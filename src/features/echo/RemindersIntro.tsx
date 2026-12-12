@@ -1,0 +1,80 @@
+import React from 'react';
+import { Modal, StyleSheet, View } from 'react-native';
+import * as Location from 'expo-location';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
+import { echoApi } from '@/services/api/echo';
+import { prefs } from '@/storage';
+import { Radius, Spacing, useTheme } from '@/theme';
+
+/** Per device as well as per account: a reinstalled app asks again (the web app's rule). */
+export const INTRO_SEEN = 'reminders.introSeen';
+const KINDS = [
+  { key: 'spot', color: '#B5EA79' },
+  { key: 'license', color: '#F3D89A' },
+  { key: 'season', color: '#8CC8FF' },
+  { key: 'trip', color: '#D6B8FF' },
+] as const;
+
+/** Sends the rough location the reminders use, when the phone already allows it; silent otherwise. */
+export async function sendLocation(): Promise<void> {
+  const perm = await Location.getForegroundPermissionsAsync();
+  if (!perm.granted) return;
+  const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+  await echoApi.setReminderPrefs({ location: { latitude: pos.coords.latitude, longitude: pos.coords.longitude } });
+}
+
+/**
+ * First run: what Echo keeps track of (followed spots, licenses, seasons, trips) and the location it needs for the
+ * license calendar and the seasons nearby. Reminders show in Echo; phone notifications need the server's push for the
+ * app (see docs/decisions.md).
+ */
+export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const finish = async (allow: boolean) => {
+    prefs.set(INTRO_SEEN, '1');
+    if (allow && (await Location.requestForegroundPermissionsAsync()).granted) await sendLocation().catch(() => undefined);
+    await echoApi.setReminderPrefs({ onboarded: true }).catch(() => undefined);
+    onDone();
+  };
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => void finish(false)}>
+      <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + Spacing.md }]}>
+        <View style={styles.stack}>
+          {KINDS.map((k) => (
+            <View key={k.key} style={[styles.notif, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <View style={[styles.dot, { backgroundColor: k.color }]} />
+              <View style={styles.flex}>
+                <AppText variant="tiny" style={{ color: k.color }}>
+                  {t(`intro.${k.key}.tag`)}
+                </AppText>
+                <AppText variant="body">{t(`intro.${k.key}.title`)}</AppText>
+                <AppText variant="small" tone="secondary">
+                  {t(`intro.${k.key}.text`)}
+                </AppText>
+              </View>
+            </View>
+          ))}
+        </View>
+        <AppText variant="h1">{t('intro.head')}</AppText>
+        <AppText tone="secondary">{t('intro.tail')}</AppText>
+        <View style={styles.grow} />
+        <Button label={t('intro.cta')} onPress={() => void finish(true)} />
+        <Button variant="ghost" label={t('intro.later')} onPress={() => void finish(false)} />
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, paddingHorizontal: Spacing.lg, gap: Spacing.sm },
+  stack: { gap: Spacing.sm, marginBottom: Spacing.lg },
+  notif: { flexDirection: 'row', gap: Spacing.sm, borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.sm + 4 },
+  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
+  flex: { flex: 1, gap: 2 },
+  grow: { flex: 1 },
+});

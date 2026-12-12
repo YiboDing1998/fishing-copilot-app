@@ -1,0 +1,184 @@
+# Decisions
+
+## Decision (2026-12-12): Expo SDK 58 with expo-router, Expo Go first
+
+Everything used runs in Expo Go (checked against `expo/bundledNativeModules.json`), so the app can be tried on a
+phone with no native build. Routes live in `src/app/` as one-line re-exports of `src/features/*` screens.
+
+## Decision (2026-12-12): preferences in expo-sqlite kv-store, not MMKV
+
+MMKV needs a native build (nitro modules) and is not in Expo Go. Preferences are small and read once at start,
+so the synchronous `expo-sqlite/kv-store` is enough; the web build uses `localStorage` (`src/storage/index.web.ts`).
+No credentials are stored by the app: sign-in is the Flask server's session cookie, kept by the platform's cookie
+store. Upgrade trigger: if a token-based sign-in comes, tokens go in `expo-secure-store`.
+
+## Decision (2026-12-12): the pond uses the Blender plates, not three.js
+
+The pond reuses the rendered shore and underwater images from the web app (`assets/pond/`) with Reanimated for
+the swimming fish and the dive. A 3D engine in React Native would need a native build for little gain.
+
+## Decision (2026-12-12): tabs and screens follow the web app 2.4.0 (Echo, Map, Community, Me)
+
+The friend's 2.4.0 code is on `fishing-copilot-v2` main, so everything talks to that one Flask server with its
+session cookie; the `/v1` FastAPI guesses for map and community were removed. Echo is the home tab (briefings,
+cards waiting for an OK, reminders, chat); followed spots and past plans open from it. Map uses react-native-maps
+(Apple Maps / Google Maps) instead of Mapbox GL, so it runs in Expo Go with no token; the layers (launches, spots,
+depth contours, NOAA chart, my spots, catches) come from the same `/api/map/*` and posts endpoints. The web build
+shows a note instead of a map.
+
+Phase 2 (same day) added the rest; see the next decisions. Post photos load from `/api/posts/photos/*`, which
+needs the cookie: check on a phone that images load before release.
+
+## Decision (2026-12-12): a catch is a post; Log a catch uses the posts API
+
+Log a catch (`/log`) follows the web app's 4-step composer: photos and one video go up first (`/api/posts/photo`,
+`/api/posts/video`, the server's AI guess is only offered), then time and place (EXIF or video metadata, else the
+phone's clock and location, else a pin), size, method and rig, and a review with the conditions of that hour
+(`/api/posts/conditions`). Saving makes or edits a post (`/api/posts`), private or shared. The old `/api/v1` catch
+log behind the Me collection is still there; when the friend moves the collection onto posts, drop it.
+Date and time use `@react-native-community/datetimepicker` (in Expo Go; its config plugin only sets Android styles).
+
+## Decision (2026-12-12): no phone push yet; the first-run page asks for location only
+
+The web app's notifications are Web Push (VAPID) and the server has no endpoint for Expo / APNs / FCM tokens. So the
+app registers no push token: the first-run page shows the four kinds of reminders, asks for location (sent to
+`/api/reminders/prefs` for licenses and seasons nearby, refreshed once a day) and marks the account onboarded.
+Reminders show inside Echo. Upgrade trigger: once the server stores Expo push tokens, add `expo-notifications`
+(needs a development build; push does not work in Expo Go on Android) and register the token here.
+
+## Decision (2026-12-12): conditions cards ported from the web app, drawn with react-native-svg
+
+The conditions tab follows `conditions.js` / `wx_cards.js`: summary, river gauge, water sensors and reports, tide,
+waves, hourly strip, weather chart and sun & moon, ordered by the kind of water. The astronomy and trend logic is a
+direct port (`wx-logic.ts`, tested). Times show at the spot's own UTC offset from the forecast, so Texas and Florida
+spots read in their local time (the web app always uses Pacific).
+
+## Decision (2026-12-12): Echo laid out like a one-companion chat; floating glass tab bar
+
+Jimmy asked for the Echo page and the tab bar to follow the Muse app's layout, in this app's own dark green and lime.
+Echo now has round History (left) and followed-spots (right, with the urgent-rules count) buttons, Echo's portrait
+with a name pill in the middle, the thread, and a round composer (+ for a new plan, mic). The followed-spot chips
+moved behind the right button (`/following`). The ☰ button opens a side drawer from the left (new plan, followed spots, log a catch,
+identify a fish, the latest 15 chats with a link to the searchable history, information sources); it closes on a tap
+outside or a drag to the left (React Native's PanResponder, no gesture library). The mic only opens the keyboard (its own mic key dictates): in-app
+speech recognition needs a development build. The right button is not a phone call: there is no voice chat yet.
+
+The tab bar floats over the screens as a frosted-glass pill (`expo-blur`, in Expo Go; Android needs the
+`dimezisBlurView` method for a real blur), icons only, with the open tab in a darker inner pill that slides on the tap with a small bounce (a spring bounded
+by time and damping ratio, so long jumps do not overshoot far) while the tab's icon pops.
+Because it floats, tab screens leave `useTabBarSpace()` at their bottom (`src/components/ui/tab-bar-space.ts`), the
+one place its size is defined.
+
+## Decision (2026-12-12): catch cards drawn like the prototype's card v2
+
+The card front follows the H5 prototype (`fish-app/src/app.tpl.html` `.v2-*`): face lit by the family color (violet
+for SR, gold for SSR), outlined English ghost name, big rotated fish cut-out, metal frame by rarity, and for SR and up
+a color-dodge foil band that drifts plus twinkling sparkles (reanimated, so they respect Reduce Motion). The big card
+in the viewer is 1 : 1.585, taller than the grid's 63 : 88, because the prototype's big card grows to fit its panel;
+the back uses the same size so flipping keeps the shape. The fish shadow uses view shadows on iOS (they follow the
+cut-out) and a CSS `drop-shadow` filter on Android and web.
+
+## Decision (2026-12-12): gear is picked from a brand list, typed by hand only when missing
+
+Adding gear starts from brand wordmark tiles (or a search over brands and series) and then the brand's series, saved
+as `brand` + `model` (the server already stores both). The list (`src/features/collection/data/gear-catalog.ts`,
+about 30 US brands, series names only) ships in the app on purpose; move it to the server when it needs updates
+without a release or per-model specs. Accessories have no list.
+
+## Decision (2026-12-12): screens slide over the theme color, not white
+
+The navigator theme (`expo-router`'s `ThemeProvider`) and the root view (`expo-system-ui`) take the theme's background,
+so pushes and the swipe back no longer flash white at the edges.
+
+## Decision (2026-12-12): one way to make room for the keyboard
+
+All keyboard handling goes through `react-native-keyboard-controller` (in Expo Go since SDK 54; `KeyboardProvider` at
+the root), so things move in step with the keyboard, frame by frame, on iOS and on Android with edge-to-edge:
+- scrolling forms (every `Screen` page, the log-a-catch steps, sign-in): `KeyboardAwareScrollView` scrolls the focused
+  field above the keyboard;
+- chat-style screens (Echo, messages, post comments, spot follow-ups): `KeyboardChatScrollView` for the thread and
+  `KeyboardStickyView` for the input bar, both with the same offset (Echo: the room the floating tab bar takes; the
+  others: the bottom safe area), so the bar rides on the keyboard and the latest messages rise with it;
+- bottom sheets: the library's `KeyboardAvoidingView` (`padding`).
+React Native's own `KeyboardAvoidingView` and keyboard listeners are not used: they jumped instead of following the
+keyboard (Jimmy saw the Echo composer jump).
+
+## Decision (2026-12-12): the collection page follows the prototype; uncaught cards are the normal card, locked
+
+Jimmy asked for the prototype's collection page as it is: big title with the cards / pond switch, the dark collector
+hero (level badge, title, ladder, all titles, rarity counts), underline tabs (all / caught / not yet), scrolling family
+pills, star and sort menus, then the grid, in the app's green and lime. A species not caught yet shows the same card as
+a caught one (photo, rarity frame, foil) under a dark veil with a lock, not a black silhouette. The star filter and
+sort use the card level (uncaught cards count as level 0).
+
+## Decision (2026-12-12): Echo shows a plan it links to as the prototype's trip card
+
+When an Echo answer starts or links a plan (`echo.done` links and `[name](#/c/<id>)` in the text), the answer shows a
+plan card built from that plan's latest job (`GET /api/conversations/<id>`, polled while it runs): verdict, best window,
+air / wind / water / sunrise, the day's hours, illustrated spot cards, the first warning, the rule and the rig. The
+prototype's bars were a bite score; the server has none, so the bars are the day's air temperature with the window
+hours lit. Each plan gets one card, under the latest answer that mentions it. One request per card; fine for a chat
+thread, cache it if a thread ever shows many plans.
+
+## Decision (2026-12-12): the gear wall is arranged by dragging, and the order lives on the server
+
+Long-press an item on the wall to lift it, drop it on another slot in the same row (rods; reels and line; lures;
+accessories) to swap the two, or on an empty slot to move it behind the others. The order is saved with
+`PUT /api/v1/me/gear/order` (all ids in wall order; the server keeps a `position` per item, and gear never arranged
+comes first, newest first), so it follows the account rather than the phone. Touch handling uses React Native's
+`PanResponder` (no gesture library added); the page stops scrolling while an item is lifted.
+
+## Decision (2026-12-12): the card back is the angler's own catch post
+
+Like the prototype (fish-cards.html `back()`): the newest own post of that species, one with a photo first, fills the
+back: the photo over the top half fading into the family color, avatar / handle / spot, the day, length, weight,
+water temperature and count, the caption, tags, rig, likes and "View post". Posts name the species in free text, so
+`card-post.ts` matches the catalog's English name or the name in the app's language. The place on the back is the
+post's county and state, never its coordinates: cards get screenshotted and shared, and spots are private. No post of
+that species yet (catches logged through the collection have no photo): the species art and the last catches, with a
+button to post one. Not caught: a dark locked back with the tips the front already has. The modal fetches the
+angler's posts once each time it opens.
+
+## Decision (2026-12-12): each pushed page is on the stack once; the card grid mounts in batches
+
+Every screen of the signed-in root stack has `dangerouslySingular`: pushing a page (route plus its id) that is already
+on the stack brings it forward instead of adding a copy, so several taps while a page opens leave one page. The
+collection grid mounts the first four cards with the page and the rest six at a time in `requestIdleCallback` (React
+Native removed `InteractionManager`), and `FishCard` is memoized so a filter, menu or opened card does not redraw all
+faces. The collection stays cached in the Zustand store for the session (the Me page refreshes it); it is not written
+to the device, because `src/storage` holds device preferences only. Catch photos use expo-image's memory and disk cache.
+
+## Decision (2026-12-12): server data goes through TanStack Query and is cached on the phone
+
+Jimmy asked for pages to open from cache. Server data is read with TanStack Query; a page shows what it loaded last at
+once and refetches behind it when that is older than 30 seconds (or when the page comes back into view). The whole
+query cache is persisted with `@tanstack/react-query-persist-client` to expo-sqlite's kv-store (`cacheStorage`; swap
+in MMKV once the app ships as a development build, the persister keeps the same API), kept a week, thrown away when
+`buster` changes. This replaces the "no account data on the device" rule (Jimmy agreed, 2026-12-12): the cache is
+cleared on sign-in, sign-out (also when the server ends the session) and account deletion, so one account never sees
+another's data. Images keep expo-image's own disk cache. No hand-made SQLite tables: those are for offline editing,
+which the app does not do. Moved so far: cards, species, gear (the Zustand collection store is gone), both community
+feeds, my posts, my profile and message threads. Other pages still fetch on their own and move when touched.
+
+## Decision (2026-12-12): the map tab is mounted ahead of the first tap
+
+Tabs mount lazily, and the map is the heaviest: the native map view starts its engine, tiles and pins on mount, so the
+first tap on Map froze. The tab layout preloads `/map` (`router.prefetch`) 1.5 s after start, once the first screen
+is up. The map's layers (followed spots, everyone's catches, my catches) come from the query cache, unchanged data keeps
+the same arrays, and `MapCanvas` is memoized, so panning (which updates the zoom) or opening a pin no longer re-diffs
+every marker. The Everyone feed query is shared with the community tab.
+
+## Decision (2026-12-12): signing out forgets the cookie on the phone; an offline launch opens from the cache
+
+From the review of PR #1. Signing out without a network used to leave the session cookie (90 days on the server) in the
+phone's cookie store, so the next launch signed the same account back in. `authStore.clear()` now also calls
+`clearSessionCookie()` (React Native's networking module `clearCookies`, which empties the app's whole cookie store; the
+server cookie is the only one; on web the cookie is httpOnly and only the server can end it). The server session itself
+still ends only when it expires or a sign-out reaches the server.
+
+An offline launch used to stop at a retry screen. The session check now waits for the cache to be read back, and the
+last `/api/auth` answer is kept in the query cache under `['auth']`. With no network (`ApiError` code `network`, not a
+server error) the app opens as that account and pages show their cached data; the first server answer settles the
+session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
+so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
+own error offline until they move to the query cache.

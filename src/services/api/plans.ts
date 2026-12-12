@@ -1,0 +1,115 @@
+import { request } from './client';
+import type { RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
+
+const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
+
+/**
+ * Entry check for a job: the dashboard reads these arrays without guarding, so they are made arrays once
+ * here (older saved jobs and running ones may lack them).
+ */
+export function toJob(raw: unknown): Job {
+  const job = (raw ?? {}) as Partial<Job> & { state?: JobState | null };
+  const state: JobState = { ...(job.state ?? {}) };
+  state.candidates = arr<Candidate>(state.candidates).filter((c) => c && typeof c.id === 'string');
+  state.reports = arr(state.reports);
+  state.gaps = arr(state.gaps);
+  state.changes = arr(state.changes);
+  state.done_stages = arr(state.done_stages);
+  state.searches = arr(state.searches);
+  return {
+    id: String(job.id ?? ''),
+    status: job.status ?? 'failed',
+    state,
+    events: arr(job.events),
+    error: job.error ?? '',
+    feedback: job.feedback ?? null,
+  };
+}
+
+export type ResearchRequest = {
+  message: string;
+  conversationId?: string | null;
+  sources: string[];
+  social: string[];
+  state?: string;
+  location?: string;
+  species?: string;
+  date?: string;
+  forcePlan?: boolean;
+  planAnyway?: boolean;
+  /** The answer a plan grows from: the plan keeps what it found (copilot/handoff.py). */
+  fromJob?: string;
+  language: 'en' | 'zh';
+};
+
+export const plansApi = {
+  async list(query = ''): Promise<ConversationSummary[]> {
+    const data = await request<{ items?: ConversationSummary[] }>(`/api/conversations?q=${encodeURIComponent(query)}`);
+    return arr<ConversationSummary>(data.items);
+  },
+
+  async get(id: string): Promise<{ conversation: Conversation; jobs: Record<string, Job> }> {
+    const data = await request<{ conversation: Conversation; jobs: Record<string, unknown> }>(`/api/conversations/${encodeURIComponent(id)}`);
+    const jobs: Record<string, Job> = {};
+    Object.entries(data.jobs ?? {}).forEach(([jid, raw]) => {
+      if (raw) jobs[jid] = toJob(raw);
+    });
+    return {
+      conversation: { ...data.conversation, messages: arr<Message>(data.conversation?.messages) },
+      jobs,
+    };
+  },
+
+  remove(id: string): Promise<{ ok: boolean }> {
+    return request(`/api/conversations/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+
+  start(body: ResearchRequest): Promise<{ conversation_id: string; job_id: string }> {
+    return request('/api/research', {
+      method: 'POST',
+      body: {
+        message: body.message,
+        conversation_id: body.conversationId ?? undefined,
+        sidebar: {
+          sources: body.sources,
+          social: body.social,
+          state: body.state,
+          location: body.location,
+          species: body.species,
+          date: body.date,
+        },
+        force_plan: !!body.forcePlan,
+        plan_anyway: !!body.planAnyway,
+        from_job: body.fromJob ?? '',
+        language: body.language,
+      },
+    });
+  },
+
+  /** Starts a rig extra: 'products' finds real products, 'image' draws the rig (feedback: what to fix in the last one). */
+  async rig(jobId: string, kind: 'products' | 'image' | 'image/approve' | 'stop', body: { feedback?: string } = {}): Promise<RigState> {
+    return (await request<{ rig?: RigState }>(`/api/jobs/${encodeURIComponent(jobId)}/rig/${kind}`, { method: 'POST', body })).rig ?? {};
+  },
+
+  async job(id: string): Promise<Job> {
+    return toJob(await request(`/api/jobs/${encodeURIComponent(id)}`));
+  },
+
+  stop(id: string): Promise<{ ok: boolean }> {
+    return request(`/api/jobs/${encodeURIComponent(id)}/stop`, { method: 'POST' });
+  },
+
+  feedback(id: string, rating: 1 | -1, comment: string): Promise<{ ok: boolean }> {
+    return request(`/api/jobs/${encodeURIComponent(id)}/feedback`, { method: 'POST', body: { rating, comment } });
+  },
+
+  /** "Get the latest intel": a quick re-check of a finished plan for its day or another one. */
+  refresh(
+    jobId: string,
+    date: string,
+    sidebar: { sources: string[]; social: string[] },
+    language: 'en' | 'zh',
+  ): Promise<{ conversation_id: string; job_id: string }> {
+    return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar, language } });
+  },
+};

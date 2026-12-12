@@ -1,0 +1,199 @@
+/** Community posts: feeds, a post, likes, comments, reports, my log (copilot/posts_routes.py, posts_social.py). */
+import { request, serverUrl } from './client';
+
+export type PostPhoto = { id: string; width: number; height: number; video?: boolean; duration?: number; ready?: boolean };
+
+/** The numbers of the day a catch was made, as the server saved them with the post. */
+export type PostConditions = {
+  weather?: { high_f?: number; low_f?: number; max_wind_mph?: number };
+  river?: { water_temp?: { now: number }; flow?: { now: number }; stage?: { now: number } };
+  /** Filled in after saving when the catch has a time and a spot: the numbers of that hour. */
+  at_catch?: Moment;
+};
+
+export type Post = {
+  id: string;
+  fished_on: string;
+  created: number;
+  visibility: 'public' | 'private';
+  water: string | null;
+  county: string | null;
+  state: string | null;
+  species: string | null;
+  count: number;
+  size: string | null;
+  method: string | null;
+  rig: string | null;
+  note: string | null;
+  caught_at: string | null;
+  length_in: number | null;
+  weight_lb: number | null;
+  mine: boolean;
+  sample: boolean;
+  lat: number | null;
+  lon: number | null;
+  approximate: boolean;
+  conditions: PostConditions;
+  photos: PostPhoto[];
+  author: string;
+  author_handle?: string;
+  author_avatar?: string;
+  author_followed?: boolean;
+  likes: number;
+  liked: boolean;
+  comments: number;
+  conversation_id?: string;
+  exact?: boolean;
+  species_ai?: FishGuess;
+};
+
+export type Comment = {
+  id: string;
+  body: string;
+  created: number;
+  author: string;
+  author_handle: string;
+  author_avatar: string;
+  mine: boolean;
+  by_owner: boolean;
+  can_delete: boolean;
+};
+
+/** What the model saw on an uploaded photo (posts_media.identify); only offered, the angler confirms. */
+export type FishGuess = { fish_visible?: boolean; species?: string; confidence?: number; alternatives?: string[] };
+export type Upload = {
+  id: string;
+  width: number;
+  height: number;
+  guess: FishGuess;
+  video?: boolean;
+  duration?: number;
+  meta?: { time?: string; lat?: number; lon?: number };
+};
+/** A file picked on the phone, as React Native's FormData takes it. */
+export type PickedFile = { uri: string; name: string; type: string };
+
+/** The fields of a new or edited post (copilot/posts_routes.py post_create / post_edit). */
+export type PostDraft = {
+  conversation_id?: string;
+  skunk: boolean;
+  photo_ids: string[];
+  species: string;
+  species_ai?: FishGuess;
+  rig: string;
+  method: string;
+  lat: number | null;
+  lon: number | null;
+  water: string;
+  county: string;
+  state: string;
+  visibility: Post['visibility'];
+  exact: boolean;
+  note: string;
+  fished_on: string;
+  caught_at: string;
+  length_in: string;
+  weight_lb: string;
+  meta?: Record<string, string>;
+};
+
+/** The weather, water, tide and moon at the hour and spot of a catch (copilot/catch_conditions.py). */
+export type Moment = {
+  weather?: { air_f?: number; sky?: string; wind_mph?: number; wind_from?: string; pressure_hpa?: number; pressure_trend?: string };
+  water?: { water_temp_f?: number; flow_cfs?: number; level_ft?: number };
+  tide?: { stage?: 'rising' | 'falling' };
+  moon?: { phase: string; illumination: number };
+};
+
+export type FeedScope = 'local' | 'national';
+export const LOCAL_MILES = 50;
+
+const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+/** Entry check: lists the screens read without guarding are made arrays here once. */
+const toPost = (raw: Partial<Post>): Post =>
+  ({
+    ...raw,
+    photos: arr<PostPhoto>(raw.photos),
+    conditions: raw.conditions ?? {},
+    likes: raw.likes ?? 0,
+    comments: raw.comments ?? 0,
+    liked: !!raw.liked,
+  }) as Post;
+const posts = (v: unknown) => arr<Partial<Post>>(v).map(toPost);
+
+export function photoUrl(photo: PostPhoto, thumb = false): string | undefined {
+  return serverUrl(`/api/posts/photos/${photo.id}${thumb ? '?thumb=1' : ''}`);
+}
+
+export const postsApi = {
+  async feed(scope: FeedScope, at?: { lat: number; lon: number } | null): Promise<Post[]> {
+    const where = scope === 'local' && at ? `&lat=${at.lat}&lon=${at.lon}` : '';
+    return posts((await request<{ items?: unknown }>(`/api/posts/feed?scope=${scope}${where}`)).items);
+  },
+  async mine(): Promise<Post[]> {
+    return posts((await request<{ items?: unknown }>('/api/posts/mine')).items);
+  },
+  async get(id: string): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`)).item);
+  },
+  like(id: string) {
+    return request<{ likes: number; liked: boolean; comments: number }>(`/api/posts/${encodeURIComponent(id)}/like`, { method: 'POST', body: {} });
+  },
+  async comments(id: string): Promise<Comment[]> {
+    return arr<Comment>((await request<{ items?: Comment[] }>(`/api/posts/${encodeURIComponent(id)}/comments`)).items);
+  },
+  async comment(id: string, body: string): Promise<Comment[]> {
+    return arr<Comment>((await request<{ items?: Comment[] }>(`/api/posts/${encodeURIComponent(id)}/comments`, { method: 'POST', body: { body } })).items);
+  },
+  deleteComment(id: string) {
+    return request(`/api/posts/comments/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  report(id: string) {
+    return request(`/api/posts/${encodeURIComponent(id)}/report`, { method: 'POST', body: {} });
+  },
+  async setVisibility(id: string, visibility: Post['visibility']): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: { visibility } })).item);
+  },
+  async settings(): Promise<{ personalize: boolean }> {
+    return { personalize: (await request<{ personalize?: boolean }>('/api/posts/settings')).personalize !== false };
+  },
+  async setPersonalize(personalize: boolean): Promise<{ personalize: boolean }> {
+    return { personalize: (await request<{ personalize?: boolean }>('/api/posts/settings', { method: 'POST', body: { personalize } })).personalize !== false };
+  },
+  /** Uploads one photo; the server keeps it unattached until a post takes it, and says what fish it sees. */
+  uploadPhoto(file: PickedFile, hint: string): Promise<Upload> {
+    const form = new FormData();
+    form.append('photo', file as unknown as Blob);
+    form.append('hint', hint);
+    return request<Upload>('/api/posts/photo', { method: 'POST', form, timeoutMs: 120_000 });
+  },
+  /** One video per post, up to the server's limit; the answer has its poster frame's size and the file's time and place. */
+  uploadVideo(file: PickedFile, hint: string): Promise<Upload> {
+    const form = new FormData();
+    form.append('video', file as unknown as Blob);
+    form.append('hint', hint);
+    return request<Upload>('/api/posts/video', { method: 'POST', form, timeoutMs: 15 * 60_000 });
+  },
+  deletePhoto(id: string) {
+    return request(`/api/posts/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  async create(draft: PostDraft): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>('/api/posts', { method: 'POST', body: { ...draft, count: 1 } })).item);
+  },
+  async update(id: string, draft: PostDraft & { count: number }): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft })).item);
+  },
+  async conditions(q: { lat: number; lon: number; time: string; water: string }): Promise<Moment> {
+    const qs = `lat=${q.lat}&lon=${q.lon}&time=${encodeURIComponent(q.time)}&water=${encodeURIComponent(q.water)}`;
+    return (await request<{ conditions?: Moment }>(`/api/posts/conditions?${qs}`)).conditions ?? {};
+  },
+  /** Identify a fish without keeping the photo or making a post (copilot/fish_id.py). */
+  identify(file: PickedFile): Promise<FishGuess> {
+    const form = new FormData();
+    form.append('photo', file as unknown as Blob);
+    return request<FishGuess>('/api/fish/identify', { method: 'POST', form, timeoutMs: 120_000 });
+  },
+  remove(id: string) {
+    return request(`/api/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+};
