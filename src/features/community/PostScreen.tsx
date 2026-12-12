@@ -95,7 +95,10 @@ export function PostScreen() {
     .filter(Boolean)
     .join(t('posts.comma'));
   const tallest = post.photos.reduce((m, ph) => Math.max(m, ph.height / Math.max(1, ph.width)), 0);
-  const mediaH = width * Math.min(4 / 3, Math.max(3 / 4, tallest || 1));
+  // The photo box takes the tallest photo's shape, kept between 16:9 and 3:4. A photo of another shape sits on a blurred
+  // copy of itself rather than black bars.
+  const boxRatio = Math.min(4 / 3, Math.max(9 / 16, tallest || 1));
+  const mediaH = width * boxRatio;
 
   return (
     <KeyboardAvoidingView style={[styles.root, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -151,7 +154,10 @@ export function PostScreen() {
               onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
             >
               {post.photos.map((ph) => (
-                <View key={ph.id} style={{ width, height: mediaH, backgroundColor: '#000' }}>
+                <View key={ph.id} style={{ width, height: mediaH, backgroundColor: colors.surface, overflow: 'hidden' }}>
+                  {Math.abs(ph.height / Math.max(1, ph.width) - boxRatio) > 0.02 ? (
+                    <Image source={photoUrl(ph, !!ph.video)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} />
+                  ) : null}
                   <Image source={photoUrl(ph, !!ph.video)} style={StyleSheet.absoluteFill} contentFit="contain" accessibilityLabel={title} />
                   {ph.video ? (
                     <View style={styles.playBig}>
