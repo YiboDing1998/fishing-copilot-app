@@ -1,0 +1,461 @@
+{
+  "tabs": {
+    "echo": "Echo",
+    "map": "地图",
+    "community": "社区",
+    "me": "我的"
+  },
+  "common": {
+    "back": "返回",
+    "cancel": "取消",
+    "close": "关闭",
+    "daysAgo_other": "{{count}} 天前",
+    "error": "出错了",
+    "loading": "加载中…",
+    "retry": "重试",
+    "send": "发送",
+    "today": "今天",
+    "yesterday": "昨天"
+  },
+  "auth": {
+    "betaNote": "测试版：你的提问和结果会被保存，用于改进应用。",
+    "createAccount": "注册账户",
+    "email": "邮箱",
+    "inviteCode": "邀请码",
+    "password": "密码",
+    "signIn": "登录",
+    "leadSignIn": "登录后开始规划你的下一次出钓。",
+    "leadSignUp": "注册账户，开始规划你的下一次出钓。"
+  },
+  "newPlan": {
+    "title": "下一次去哪钓？",
+    "lead": "告诉我水域和目标鱼，我来查规定、天气水情和最新鱼讯，给你一份出钓计划。",
+    "state": "州",
+    "where": "去哪",
+    "wherePh": "河流、湖泊或区域",
+    "fish": "目标鱼",
+    "fishPh": "如 银鲑、鳟鱼、鲈鱼",
+    "when": "哪天",
+    "research": "研究这次出钓",
+    "required": "必填",
+    "needState": "请先选择州。",
+    "orAsk": "或者直接问",
+    "askPh": "问任何钓鱼相关的问题…",
+    "planTrip": "规划出钓"
+  },
+  "today": {
+    "title": "今日关注",
+    "following": "关注的钓点",
+    "seeAll": "全部",
+    "bestWindow": "最佳 {{start}}–{{end}}",
+    "emergencyCount_other": "{{count}} 条紧急规定",
+    "emptyTitle": "关注钓点，每天在这里看到它",
+    "emptyText": "打开一个计划，点“关注”。之后每天都能看到它的天气水情和规定变化。",
+    "makePlan": "做个计划",
+    "tryOne": "试试这些",
+    "recent": "最近的计划",
+    "worthKnowing": "值得注意",
+    "noticeTitle_other": "{{water}}：{{count}} 条新鱼讯",
+    "noticeSub": "打开计划看看有什么变化",
+    "statewide_other": "全州 {{count}} 条紧急规定"
+  },
+  "following": {
+    "title": "关注的钓点",
+    "lead": "每天早上更新天气水情和规定变化。",
+    "empty": "打开计划，点“关注”添加钓点。",
+    "emptyTitle": "还没有关注的钓点",
+    "unfollow": "取消关注"
+  },
+  "history": {
+    "title": "历史",
+    "search": "搜索你的计划",
+    "empty": "还没有计划",
+    "noMatch": "没有匹配的计划"
+  },
+  "sources": {
+    "title": "信息来源",
+    "intro": "研究时去哪里找鱼讯。官方规定和天气每次都会查。",
+    "summary_other": "已开启 {{count}} 个来源",
+    "agency": {
+      "title": "州政府鱼讯",
+      "sub": "渔获统计、放流和孵化场消息"
+    },
+    "reddit": {
+      "title": "Reddit",
+      "sub": "本地钓鱼版块的帖子和评论"
+    },
+    "forums": {
+      "title": "论坛",
+      "sub": "本地钓鱼论坛"
+    },
+    "blogs": {
+      "title": "博客和向导",
+      "sub": "向导鱼讯和教程文章"
+    },
+    "youtube": {
+      "title": "YouTube",
+      "sub": "近期钓鱼视频和评论"
+    },
+    "facebook": {
+      "title": "Facebook",
+      "sub": "公开钓鱼小组（较慢）"
+    }
+  },
+  "spot": {
+    "ask": "继续提问…",
+    "earlier_other": "更早的 {{count}} 条消息",
+    "eg": "比如：下雨怎么办？",
+    "plan": "计划",
+    "planFor": "{{date}}的计划",
+    "questions": "提问",
+    "follow": "关注",
+    "following": "已关注"
+  },
+  "chat": {
+    "who": "钓鱼助手",
+    "disclaimer": "出钓前请核对官方规定，现场情况会变化。",
+    "elapsed": "已用 {{time}} · 已读 {{reports}} 条鱼讯",
+    "failed": "研究失败：{{error}}",
+    "leaveNote": "可以先离开这个页面，研究会继续进行。",
+    "makePlan": "做计划：{{label}}",
+    "quickQuestion": "快速问答",
+    "researching": "研究中…",
+    "searched": "搜索了：{{query}}",
+    "sources_other": "{{count}} 个来源",
+    "stop": "停止",
+    "stopped": "已停止。",
+    "stopping": "正在停止…",
+    "thinking": "思考中…"
+  },
+  "feedback": {
+    "ask": "这份计划有帮助吗？",
+    "failed": "发送失败：{{message}}",
+    "thanks": "谢谢反馈！",
+    "helpful": "有帮助",
+    "notHelpful": "没帮助",
+    "whatGood": "哪里有用？（选填）",
+    "whatWrong": "哪里不对？（选填）"
+  },
+  "stage": {
+    "intake": "理解需求",
+    "discovery": "寻找钓点、鱼讯和钓组",
+    "rank": "候选钓点排序",
+    "regulation": "核查规定",
+    "conditions": "查看天气和水情",
+    "setup": "挑选钓组和饵",
+    "recommend": "撰写计划"
+  },
+  "status": {
+    "discovered": "尚未核查",
+    "checking": "核查规定中",
+    "legalOpen": "开放",
+    "closed": "关闭",
+    "unresolved": "规定不明确",
+    "conditionsOk": "条件良好",
+    "conditionsRisk": "条件有风险",
+    "notChecked": "未核查",
+    "recommended": "推荐"
+  },
+  "verdict": {
+    "go": "可以去钓",
+    "scouting": "先去探钓",
+    "absent": "这里没有这种鱼",
+    "none": "没有合规钓点",
+    "unknown": "未定",
+    "dayPassed": "这一天已经过去了。",
+    "latest": "获取最新信息",
+    "otherDay": "换一天",
+    "quickUpdate": "快速更新",
+    "since": "自 {{date}} 起已更新",
+    "updateDay": "更新到新的日期",
+    "updateNote": "重新查天气、规定和最新鱼讯，约需一分钟。"
+  },
+  "plan": {
+    "tab": {
+      "overview": "概览",
+      "conditions": "天气水情",
+      "reports": "鱼讯",
+      "regulations": "规定",
+      "setup": "钓组"
+    },
+    "absentTitle": "为什么不在这里",
+    "alternatives": "备选钓点",
+    "bestWindow": "最佳时段",
+    "checkedSpots": "核查过的钓点",
+    "findWater": "在地图上找",
+    "gaps": "未能确认的内容",
+    "gear": "钓具规定",
+    "license": "钓鱼证",
+    "noWindow": "没有找到合适的时段",
+    "openMaps": "在地图中打开",
+    "rules": "规定",
+    "tips": "小贴士",
+    "waterOnly": "只确定了水域，没有具体钓位。",
+    "whatNext": "下一步",
+    "whyHere": "为什么选这里",
+    "primarySpot": "钓点",
+    "scoutingSpot": "探钓地点"
+  },
+  "conditions": {
+    "air": "气温",
+    "feelsLike": "体感",
+    "forecastPoint": "预报位置",
+    "noHazards": "没有发现危险",
+    "none": "暂无天气水情",
+    "notAvailable": "暂无数据",
+    "pressure": "气压",
+    "recentRain": "过去 3 天降雨 {{inches}} 英寸",
+    "river": "河流水文站",
+    "riverNote": "USGS 最新读数。涨水或浑水时鱼口会变差。",
+    "scoutOnly": "这里规定不明确：确认前只建议探钓。",
+    "sunrise": "日出",
+    "sunset": "日落",
+    "tide": "潮汐",
+    "weather": "天气",
+    "wind": "风",
+    "series": {
+      "water_temp": "水温",
+      "discharge": "流量",
+      "gage_height": "水位"
+    }
+  },
+  "reports": {
+    "catchReports": "渔获报告",
+    "dateUnknown": "日期不详",
+    "none": "没有找到鱼讯",
+    "openPost": "打开原帖",
+    "saying": "钓友们怎么说",
+    "filter": {
+      "all": "全部",
+      "recent": "最近",
+      "this_season": "本季",
+      "historical": "往年"
+    },
+    "outcome": {
+      "success": "有收获",
+      "failure": "空军",
+      "mixed": "有好有坏"
+    }
+  },
+  "regs": {
+    "allowed": "允许",
+    "catchRelease": "钓后放流",
+    "effect": "影响",
+    "emergency": "紧急规定",
+    "emergencyCount_other": "有 {{count}} 条紧急规定适用",
+    "emergencyUnread": "紧急规定无法读取：{{reason}}",
+    "entry": "规定条目",
+    "intro": "摘自官方规定。出发前请再核对最新版本。",
+    "notChecked": "未核查",
+    "retention": "可带走",
+    "season": "季节",
+    "whyClosed": "为什么关闭",
+    "whyUnresolved": "哪里不明确"
+  },
+  "setup": {
+    "baits": "饵和拟饵",
+    "components": "钓组",
+    "doubleCheck": "再核对",
+    "gearCheck": "钓具规定核查",
+    "howFish": "怎么钓",
+    "howRig": "怎么绑",
+    "legend": "✓ 已对照规定 · ! 需要留意",
+    "localSource": "本地来源",
+    "noGearRules": "没有找到特殊钓具规定",
+    "none": "暂无钓组",
+    "checkedLocal_other": "参考了 {{count}} 条本地鱼讯",
+    "checkedGeneral": "通用钓组：没有本地鱼讯可参考"
+  },
+  "cards": {
+    "title": "鱼卡图鉴",
+    "allFamilies": "全部",
+    "artNote": "鱼类图片：",
+    "bait": "饵",
+    "best": "最大",
+    "catches": "渔获",
+    "collectedPct": "已收集 {{pct}}%",
+    "collectorTitle": "收藏称号",
+    "first": "首次",
+    "flip": "翻面",
+    "latest": "最近",
+    "levelUp": "{{name}} 升到 LV.{{level}}（+{{xp}} 经验）",
+    "lockedHint": "记录一条这种鱼即可解锁卡片。",
+    "myCatch": "我的渔获",
+    "next": "下一张",
+    "nextAt": "{{xp}} 经验升级",
+    "nextTitle": "再收集 {{left}} 种升为「{{name}}」",
+    "noArtYet": "图片待补",
+    "noMatch": "没有匹配的卡片",
+    "prev": "上一张",
+    "time": "时间",
+    "topTitle": "已达最高称号",
+    "unlocked": "新卡片：{{name}}（+{{xp}} 经验）",
+    "water": "水域",
+    "xpGained": "{{name}} +{{xp}} 经验",
+    "own": {
+      "all": "全部",
+      "have": "已拥有",
+      "miss": "未拥有"
+    }
+  },
+  "logCatch": {
+    "title": "记一条",
+    "species": "鱼种",
+    "searchSpecies": "搜索鱼种",
+    "length": "长度（英寸）",
+    "weight": "重量（磅）",
+    "water": "水域",
+    "bait": "饵",
+    "when": "时间",
+    "notes": "备注",
+    "notesPh": "想记下的事",
+    "kept": "带走",
+    "released": "放流",
+    "save": "保存",
+    "xpNote": "每条渔获都会给这种鱼的卡片加经验。",
+    "errSpecies": "请选择鱼种。",
+    "errLength": "长度需要是大于 0 的数字。",
+    "errWeight": "重量需要是大于 0 的数字。",
+    "errTooLong": "这个长度好像太大了。",
+    "errDate": "日期不能是未来。"
+  },
+  "gear": {
+    "title": "我的装备",
+    "add": "添加装备",
+    "all": "全部",
+    "allItems": "全部装备",
+    "brand": "品牌",
+    "name": "名称",
+    "spec": "规格",
+    "specPh": "如 7'0\" ML、2500 型",
+    "errName": "请填写名称。",
+    "hang": "挂上墙",
+    "kindLabel": "类别",
+    "tierLabel": "使用频率",
+    "onWall": "墙上的装备",
+    "remove": "移除",
+    "removeTitle": "移除 {{name}}？",
+    "removeText": "它会从你的装备墙上取下。",
+    "toNext_other": "再添 {{count}} 件升级",
+    "topLevel": "已满级",
+    "empty": "装备墙还是空的，先添一根竿吧。",
+    "tapHint": "点装备查看详情。",
+    "kind": {
+      "rod": "竿",
+      "reel": "轮",
+      "line": "线",
+      "lure": "饵",
+      "acc": "配件"
+    },
+    "namePh": {
+      "rod": "如 Ugly Stik GX2",
+      "reel": "如 Shimano Sedona",
+      "line": "如 10 磅 PE 线",
+      "lure": "如 Rooster Tail",
+      "acc": "如 抄网"
+    }
+  },
+  "pond": {
+    "title": "我的鱼塘",
+    "count_other": "塘里有 {{count}} 种鱼",
+    "dive": "潜入水下",
+    "surface": "回到岸上",
+    "feed": "投喂",
+    "hintShore": "点水面潜入水下。",
+    "hintUnder": "点鱼看卡片，点水面投喂。",
+    "emptyUnder": "还没有鱼。记一条渔获，它就会游进来。"
+  },
+  "me": {
+    "title": "我的",
+    "collection": "我的收藏",
+    "enter": "进入",
+    "pondSub_other": "{{count}} 种鱼在游",
+    "gearSub": "{{rods}} 根竿 · 共 {{count}} 件",
+    "aboutYou": "关于你",
+    "aboutNote": "钓鱼助手记下的你的钓鱼习惯，用来挑选更适合你的钓点、钓组和回答。只保存和钓鱼有关的内容，你可以随时修改或删除。",
+    "learn": "从我的对话中学习",
+    "learnSub": "关闭后：不再记录新内容，也不使用已记录的内容",
+    "add": "添加",
+    "addPh": "如：我只在岸上钓，没有船",
+    "removeFact": "删除",
+    "settings": "设置",
+    "language": "语言",
+    "theme": "外观",
+    "themeMode": {
+      "system": "跟随系统",
+      "dark": "深色",
+      "light": "浅色"
+    },
+    "account": "账户",
+    "signOut": "退出登录",
+    "forget": "清除全部记忆",
+    "forgetSub": "删除记下的所有关于你的内容",
+    "forgetTitle": "清除全部记忆？",
+    "forgetText": "钓鱼助手记下的关于你的内容会全部删除，计划会保留。",
+    "delete": "删除账户",
+    "deleteSub": "删除你的账户、计划和记忆",
+    "deleteText": "此操作无法撤销。请输入密码确认。",
+    "deleteConfirm": "删除我的账户"
+  },
+  "map": {
+    "title": "地图",
+    "allWaters": "全部",
+    "locate": "定位到我",
+    "summary": "视野内 {{waters}} 个水域 · {{catches}} 条渔获",
+    "none": "这里没有水域，移动或缩放地图试试。",
+    "webNote": "地图在手机 App 里显示，下面列出普吉特湾附近的水域。",
+    "kind": {
+      "lake": "湖泊",
+      "reservoir": "水库",
+      "pond": "池塘",
+      "river": "河流",
+      "bay": "海湾"
+    },
+    "advisory": {
+      "caution": "注意",
+      "danger": "危险"
+    },
+    "bite": "鱼口 {{score}}",
+    "catches_other": "{{count}} 条渔获",
+    "new7d_other": "本周新增 {{count}}",
+    "water": "水域",
+    "biteNow": "当前鱼口",
+    "biteNote": "根据天气和季节估算，仅供参考。",
+    "biteLabel": {
+      "poor": "差",
+      "fair": "一般",
+      "good": "好",
+      "great": "很好"
+    },
+    "catchesLabel": "渔获",
+    "anglers_other": "{{count}} 位钓友",
+    "bigFish": "大鱼",
+    "planHere": "规划去这里",
+    "species": "这里钓到的鱼",
+    "best": "最大 {{length}}",
+    "stocked": "最近放流",
+    "stockedText": "{{date}} 放流 {{species}} {{count}} 条",
+    "baits": "这里好用的饵",
+    "access_other": "{{count}} 个公共钓位",
+    "boatLaunch": "有下船坡道",
+    "sources": "数据来源："
+  },
+  "community": {
+    "title": "社区",
+    "tab": {
+      "recommend": "推荐",
+      "nearby": "附近"
+    },
+    "empty": "这里还没有内容。",
+    "emptyTitle": "暂无帖子",
+    "more": "加载更多",
+    "needLocation": "允许定位后才能看附近的帖子。",
+    "notConnectedTitle": "尚未接入",
+    "notConnected": "这里需要地图和社区服务，当前版本还没有接入。",
+    "post": "帖子",
+    "comments_other": "{{count}} 条评论",
+    "noComments": "还没有评论",
+    "removed": "已删除",
+    "readOnly": "点赞和评论要等账户打通后才能用。"
+  }
+}

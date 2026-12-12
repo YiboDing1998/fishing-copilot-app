@@ -1,0 +1,72 @@
+/**
+ * HTTP client for the Fishing Copilot server (Flask, LuyangG42/fishing-copilot-v2).
+ *
+ * - Sign-in is the server's session cookie. Native fetch keeps it in the platform cookie store
+ *   (NSHTTPCookieStorage / OkHttp), so nothing auth-related is stored by the app itself.
+ * - Errors become ApiError with the server's `error` sentence.
+ * - A 401 on any call except the sign-in calls means the session ended: the registered handler signs the app out.
+ * - Accept-Language picks the language of species names in catalog, catch and card responses.
+ */
+import { currentLanguage } from '@/i18n';
+import { ApiError } from './api-error';
+
+export { ApiError };
+
+const BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
+const NO_SIGN_OUT_ON_401 = new Set(['/api/login', '/api/signup', '/api/account/delete']);
+// The server answers a research start in well under a second and a long poll never happens; 20 s only catches a dead network.
+const TIMEOUT_MS = 20_000;
+
+let onUnauthorized: (() => void) | null = null;
+
+/** The auth store registers how to sign the app out when the server says the session is gone. */
+export function registerUnauthorizedHandler(handler: () => void): void {
+  onUnauthorized = handler;
+}
+
+type RequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  signal?: AbortSignal;
+};
+
+export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  options.signal?.addEventListener('abort', () => controller.abort());
+  let response: Response;
+  try {
+    response = await fetch(BASE_URL + path, {
+      method: options.method ?? 'GET',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept-Language': currentLanguage() === 'zh' ? 'zh-CN' : 'en-US',
+        // The server logs the app the same way as the installed web app.
+        'X-App-Mode': 'standalone',
+      },
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      signal: controller.signal,
+    });
+  } catch {
+    throw new ApiError(
+      options.signal?.aborted ? 'Cancelled.' : 'Could not reach the server. Check your connection and try again.',
+      0,
+      options.signal?.aborted ? 'cancelled' : 'network',
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  if (response.status === 204) return undefined as T;
+  const data: unknown = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const body = (data ?? {}) as { error?: unknown; code?: unknown };
+    if (response.status === 401 && !NO_SIGN_OUT_ON_401.has(path)) onUnauthorized?.();
+    throw new ApiError(
+      typeof body.error === 'string' && body.error ? body.error : `Request failed (${response.status})`,
+      response.status,
+      typeof body.code === 'string' ? body.code : undefined,
+    );
+  }
+  return data as T;
+}

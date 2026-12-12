@@ -1,0 +1,45 @@
+import React from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Spacing, useTheme } from '@/theme';
+
+type Props = {
+  children: React.ReactNode;
+  /** Pull to refresh; omit for pages with nothing to reload. */
+  onRefresh?: () => void;
+  refreshing?: boolean;
+  /** Fixed header above the scroll area (e.g. NavHeader). */
+  header?: React.ReactNode;
+  /** Extra bottom space so content clears the floating tab bar. */
+  tabBarSpace?: boolean;
+  contentStyle?: ScrollViewProps['contentContainerStyle'];
+};
+
+/** A scrolling page on the theme background, inside the safe area. */
+export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle }: Props) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: header ? 0 : insets.top }]}>
+      {header}
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: (tabBarSpace ? 96 : Spacing.xl) + insets.bottom },
+          contentStyle,
+        ]}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
+        }
+      >
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  content: { paddingHorizontal: Spacing.md, paddingTop: Spacing.md, gap: Spacing.md },
+});

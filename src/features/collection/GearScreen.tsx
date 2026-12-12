@@ -1,0 +1,157 @@
+import React, { useEffect, useState } from 'react';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { Plus } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
+import { AppText } from '@/components/ui/app-text';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Chip } from '@/components/ui/chip';
+import { NavHeader } from '@/components/ui/nav-header';
+import { Screen } from '@/components/ui/screen';
+import { ErrorView, LoadingView } from '@/components/ui/state-views';
+import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearItem, type GearKind } from '@/services/api/gear';
+import { Radius, Spacing, useTheme } from '@/theme';
+import { bi } from './bi';
+import { useCollectionStore } from './collectionStore';
+import { AddGearSheet } from './components/AddGearSheet';
+import { GearArt } from './components/GearArt';
+import { GearWallView } from './components/GearWallView';
+import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
+
+export function GearScreen() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { gear, wall, error, load, loadGear } = useCollectionStore();
+  const [filter, setFilter] = useState<GearKind | 'all'>('all');
+  const [selected, setSelected] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!wall) void load();
+  }, [wall, load]);
+
+  const pick = gear.find((g) => g.id === selected) ?? null;
+  const list = gear.filter((g) => filter === 'all' || g.kind === filter);
+  const level = wall?.level ?? 1;
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setActionError(null);
+    try {
+      await fn();
+      await loadGear();
+    } catch (err) {
+      setActionError((err as Error).message);
+    }
+  };
+  const remove = (g: GearItem) =>
+    Alert.alert(t('gear.removeTitle', { name: g.name }), t('gear.removeText'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('gear.remove'),
+        style: 'destructive',
+        onPress: () =>
+          void run(async () => {
+            await gearApi.remove(g.id);
+            setSelected(null);
+          }),
+      },
+    ]);
+
+  return (
+    <Screen
+      header={
+        <NavHeader
+          title={t('gear.title')}
+          right={wall ? <Badge label={`LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])}`} tone="go" /> : undefined}
+        />
+      }
+      onRefresh={load}
+    >
+      {error && !wall ? <ErrorView message={error} onRetry={load} /> : null}
+      {!wall && !error ? <LoadingView /> : null}
+      {wall ? (
+        <>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <Chip label={t('gear.all')} count={gear.length} selected={filter === 'all'} onPress={() => setFilter('all')} />
+            {GEAR_KINDS.map((k) => (
+              <Chip key={k} label={t(`gear.kind.${k}`)} count={gear.filter((g) => g.kind === k).length} selected={filter === k} onPress={() => setFilter(k)} />
+            ))}
+          </ScrollView>
+          <GearWallView items={gear} filter={filter} selected={selected} onSelect={setSelected} onAdd={() => setAdding(true)} />
+          {pick ? (
+            <Card>
+              <View style={styles.pick}>
+                <View style={[styles.thumb, { backgroundColor: '#262b33' }]}>
+                  <GearArt kind={pick.kind} id={pick.id} width={64} height={pick.kind === 'rod' ? 14 : 48} />
+                </View>
+                <View style={styles.flex}>
+                  <AppText variant="h3">{pick.name}</AppText>
+                  <AppText variant="small" tone="secondary">
+                    {[pick.brand, pick.spec].filter(Boolean).join(' · ') || t(`gear.kind.${pick.kind}`)}
+                  </AppText>
+                </View>
+              </View>
+              <View style={styles.chipsWrap}>
+                {GEAR_TIERS.map((k) => (
+                  <Chip key={k} label={bi(GEAR_TIER_NAMES[k])} selected={pick.tier === k} onPress={() => void run(() => gearApi.update(pick.id, { tier: k }))} />
+                ))}
+                <Button small variant="danger" label={t('gear.remove')} onPress={() => remove(pick)} />
+              </View>
+            </Card>
+          ) : (
+            <AppText variant="small" tone="secondary">
+              {t(gear.length ? 'gear.tapHint' : 'gear.empty')}
+            </AppText>
+          )}
+          {actionError ? <AppText tone="bad">{actionError}</AppText> : null}
+          <View style={[styles.levelRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <AppText variant="display">{wall.count}</AppText>
+            <View style={styles.flex}>
+              <AppText variant="body">{t('gear.onWall')}</AppText>
+              <AppText variant="small" tone="secondary">
+                {wall.next_level_at ? t('gear.toNext', { count: wall.next_level_at - wall.count }) : t('gear.topLevel')}
+              </AppText>
+            </View>
+            <Button small label={t('gear.add')} icon={<Plus size={16} color={colors.onAccent} />} onPress={() => setAdding(true)} />
+          </View>
+          {list.length ? <AppText variant="h3">{t('gear.allItems')}</AppText> : null}
+          {list.map((g) => (
+            <Card key={g.id} onPress={() => setSelected(g.id)} accessibilityLabel={g.name}>
+              <View style={styles.pick}>
+                <View style={[styles.thumbSmall, { backgroundColor: '#262b33' }]}>
+                  <GearArt kind={g.kind} id={g.id} width={44} height={g.kind === 'rod' ? 10 : 34} />
+                </View>
+                <View style={styles.flex}>
+                  <AppText variant="body">{g.name}</AppText>
+                  <AppText variant="small" tone="secondary">
+                    {[t(`gear.kind.${g.kind}`), g.brand, g.spec].filter(Boolean).join(' · ')}
+                  </AppText>
+                </View>
+                <Badge label={bi(GEAR_TIER_NAMES[g.tier])} tone={g.tier === 'main' ? 'go' : g.tier === 'use' ? 'ok' : 'muted'} />
+              </View>
+            </Card>
+          ))}
+        </>
+      ) : null}
+      <AddGearSheet
+        visible={adding}
+        onClose={() => setAdding(false)}
+        onSaved={() => {
+          setAdding(false);
+          void loadGear();
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  chips: { gap: Spacing.sm },
+  chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
+  pick: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4 },
+  thumb: { width: 80, height: 64, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  thumbSmall: { width: 56, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1, gap: 2 },
+  levelRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md },
+});
