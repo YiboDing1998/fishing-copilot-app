@@ -190,8 +190,21 @@ function SourcesList({ sources }: { sources: Source[] }) {
   );
 }
 
-/** A chat answer: Markdown text, sources, and offers to make a full plan. */
-export function AnswerView({ job, onSend, label }: { job: Job; onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void; label?: string }) {
+/**
+ * A chat answer: Markdown text, what Echo did (a plan it started opens as a card), sources, and offers to make a full
+ * plan. feedback=false hides "Was this helpful?" (Echo asks it only under its latest answer).
+ */
+export function AnswerView({
+  job,
+  onSend,
+  label,
+  feedback = true,
+}: {
+  job: Job;
+  onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
+  label?: string;
+  feedback?: boolean;
+}) {
   const { t } = useTranslation();
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
@@ -199,19 +212,9 @@ export function AnswerView({ job, onSend, label }: { job: Job; onSend: (text: st
   return (
     <AssistantBlock label={label}>
       <Markdown text={s.answer ?? ''} />
-      {(s.echo?.done ?? []).map((a) => {
-        const to = appRoute(a.link);
-        return (
-          <AppText
-            key={a.text}
-            variant="small"
-            tone="ok"
-            onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}
-          >
-            ✓ {a.text}
-          </AppText>
-        );
-      })}
+      {(s.echo?.done ?? []).map((a) => (
+        <DoneAction key={a.text} text={a.text} link={a.link} />
+      ))}
       {sources.length ? <SourcesList sources={sources} /> : null}
       {offers.map((o) => (
         <Button
@@ -222,19 +225,47 @@ export function AnswerView({ job, onSend, label }: { job: Job; onSend: (text: st
           onPress={() => onSend(o.request, { plan: true, anyway: !!o.anyway })}
         />
       ))}
-      {!s.off_topic ? <FeedbackBar job={job} /> : null}
+      {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}
     </AssistantBlock>
   );
 }
 
-/** Was this helpful? 👍 / 👎 and an optional note (read by the team on the admin page). */
-export function FeedbackBar({ job }: { job: Job }) {
+/** Something Echo did for the user (echo_tools.py). A plan it started or updated is a card that opens the plan. */
+function DoneAction({ text, link }: { text: string; link?: string }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const to = appRoute(link);
+  const open = to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined;
+  if (to?.pathname !== '/spot/[id]')
+    return (
+      <AppText variant="small" tone="ok" onPress={open}>
+        ✓ {text}
+      </AppText>
+    );
+  return (
+    <Pressable
+      onPress={open}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.done, { backgroundColor: colors.accentSoft, borderColor: colors.accent, opacity: pressed ? 0.8 : 1 }]}
+    >
+      <AppText tone="accent" style={styles.flex}>
+        ✓ {text}
+      </AppText>
+      <AppText variant="caption" tone="accent">
+        {t('echo.openPlan')} ›
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** Was this helpful? 👍 / 👎 and an optional note (read by the team on the admin page). plan: asks about the plan. */
+export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [rating, setRating] = useState<0 | 1 | -1>(job.feedback?.rating ?? 0);
   const [note, setNote] = useState(job.feedback?.comment ?? '');
   const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState(job.feedback ? t('feedback.thanks') : t('feedback.ask'));
+  const [label, setLabel] = useState(job.feedback ? t('feedback.thanks') : t(plan ? 'feedback.askPlan' : 'feedback.ask'));
 
   const save = async (value: 1 | -1, comment: string) => {
     setRating(value);
@@ -287,6 +318,15 @@ export function FeedbackBar({ job }: { job: Job }) {
 const styles = StyleSheet.create({
   user: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   assistant: { gap: Spacing.sm },
+  done: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 12,
+  },
   panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },

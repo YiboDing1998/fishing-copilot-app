@@ -121,7 +121,8 @@
     "thinking": "Thinking…"
   },
   "feedback": {
-    "ask": "Was this plan helpful?",
+    "ask": "Was this helpful?",
+    "askPlan": "Was this plan helpful?",
     "failed": "Could not send: {{message}}",
     "thanks": "Thanks for the feedback!",
     "helpful": "Helpful",

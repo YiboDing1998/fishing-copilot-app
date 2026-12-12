@@ -1,6 +1,7 @@
 /**
  * The safe Markdown subset the chat answers use: headings, bullet / numbered lists, paragraphs, tables,
- * **bold**, [text](https://link) and bare https links. Anything else stays plain text.
+ * **bold** (which may hold a link), [text](https://link), in-app links like [plan](#/c/<id>) and bare https links.
+ * Anything else stays plain text.
  */
 export type Inline = { text: string; bold?: boolean; url?: string };
 export type Block =
@@ -9,19 +10,19 @@ export type Block =
   | { type: 'list'; items: Inline[][] }
   | { type: 'table'; head: Inline[][]; rows: Inline[][][] };
 
-const INLINE = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s)]+)/g;
+const INLINE = /\[([^\]]+)\]\(((?:https?:\/\/|#\/)[^)\s]+)\)|\*\*([^*]+)\*\*|(https?:\/\/[^\s)]+)/g;
 
 export function parseInline(text: string): Inline[] {
   const out: Inline[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
-  INLINE.lastIndex = 0;
-  while ((m = INLINE.exec(text))) {
+  const re = new RegExp(INLINE); // its own position: bold text is parsed again inside this loop
+  while ((m = re.exec(text))) {
     if (m.index > last) out.push({ text: text.slice(last, m.index) });
     if (m[1]) out.push({ text: m[1], url: m[2] });
-    else if (m[3]) out.push({ text: m[3], bold: true });
+    else if (m[3]) out.push(...parseInline(m[3]).map((part) => ({ ...part, bold: true })));
     else out.push({ text: m[4], url: m[4] });
-    last = INLINE.lastIndex;
+    last = re.lastIndex;
   }
   if (last < text.length) out.push({ text: text.slice(last) });
   return out;

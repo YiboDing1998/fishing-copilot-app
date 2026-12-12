@@ -116,7 +116,8 @@
     "thinking": "思考中…"
   },
   "feedback": {
-    "ask": "这份计划有帮助吗？",
+    "ask": "这个回答有帮助吗？",
+    "askPlan": "这份计划有帮助吗？",
     "failed": "发送失败：{{message}}",
     "thanks": "谢谢反馈！",
     "helpful": "有帮助",

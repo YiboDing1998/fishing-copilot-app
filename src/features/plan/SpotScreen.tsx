@@ -160,7 +160,7 @@ export function SpotScreen() {
       <AssistantBlock>
         {job.status === 'stopped' ? <AppText tone="warn">{t('chat.stopped')}</AppText> : null}
         <PlanDashboard state={job.state} jobId={job.id} onSend={send} />
-        <FeedbackBar job={job} />
+        <FeedbackBar job={job} plan />
       </AssistantBlock>
     );
   };
@@ -191,7 +191,7 @@ export function SpotScreen() {
           <>
             <VerdictCard job={latest} onUpdate={latest.status === 'done' ? update : undefined} />
             <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} />
-            {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} /> : null}
+            {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} plan /> : null}
           </>
         ) : null}
 

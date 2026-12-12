@@ -1,12 +1,16 @@
 import React, { useMemo } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { appRoute } from '@/services/api/echo';
 import { Spacing, Typography, useTheme } from '@/theme';
 import { parseMarkdown, type Inline } from './markdown-parse';
 
-/** Opens only http(s) links, in the in-app browser. */
+/** Opens http(s) links in the in-app browser and the server's web links (#/c/<id> plans...) as app screens. */
 export function openLink(url: string | undefined) {
-  if (url && /^https?:\/\//i.test(url)) void WebBrowser.openBrowserAsync(url);
+  const to = appRoute(url);
+  if (to) router.push({ pathname: to.pathname as never, params: { id: to.id } });
+  else if (url && /^https?:\/\//i.test(url)) void WebBrowser.openBrowserAsync(url);
 }
 
 function Spans({ inline }: { inline: Inline[] }) {

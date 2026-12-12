@@ -157,6 +157,8 @@ export function EchoScreen() {
 
   const { echo, today } = data;
   const rows: Row[] = [];
+  // "Was this helpful?" only under Echo's latest answer, not under every reply.
+  const lastAnswer = data.messages.reduce<string | undefined>((id, m) => (m.job_id && data.jobs[m.job_id]?.status === 'answered' ? m.job_id : id), undefined);
   data.messages.forEach((m, i) => {
     const job = m.job_id ? data.jobs[m.job_id] : undefined;
     const key = `m${i}`;
@@ -176,7 +178,14 @@ export function EchoScreen() {
       rows.push({
         at: m.created,
         key,
-        node: <AnswerView job={job} label="Echo" onSend={(text, o) => (o?.plan ? startPlan(text, job.id, o.anyway) : ask(text))} />,
+        node: (
+          <AnswerView
+            job={job}
+            label="Echo"
+            feedback={job.id === lastAnswer}
+            onSend={(text, o) => (o?.plan ? startPlan(text, job.id, o.anyway) : ask(text))}
+          />
+        ),
       });
     else if (job?.status === 'failed')
       rows.push({
