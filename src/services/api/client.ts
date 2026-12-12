@@ -31,7 +31,7 @@ export function registerUnauthorizedHandler(handler: () => void): void {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** A multipart upload (photos); sent as is, without the JSON content type. */
   form?: FormData;

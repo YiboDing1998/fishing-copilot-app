@@ -33,6 +33,12 @@ export const gearApi = {
   update(id: string, body: Partial<GearInput>): Promise<GearItem> {
     return request(`/api/v1/me/gear/${encodeURIComponent(id)}`, { method: 'PATCH', body });
   },
+  /** Saves the wall order (all ids, as dragged); answers like list(). */
+  async order(ids: string[]): Promise<{ items: GearItem[]; wall: GearWall }> {
+    const data = await request<{ items?: GearItem[]; wall?: GearWall }>('/api/v1/me/gear/order', { method: 'PUT', body: { ids } });
+    const items = Array.isArray(data.items) ? data.items : [];
+    return { items, wall: data.wall ?? { count: items.length, level: 1, next_level_at: 8 } };
+  },
   remove(id: string): Promise<void> {
     return request(`/api/v1/me/gear/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },

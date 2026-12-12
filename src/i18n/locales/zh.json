@@ -344,7 +344,7 @@
     "toNext_other": "再添 {{count}} 件升级",
     "topLevel": "已满级",
     "empty": "装备墙还是空的，先添一根竿吧。",
-    "tapHint": "点装备查看详情。",
+    "tapHint": "点装备查看详情，长按拖动可以换位置。",
     "kind": {
       "rod": "竿",
       "reel": "轮",

@@ -11,6 +11,8 @@ type CollectionStore = {
   /** Loads cards, the species list and the gear wall together (the Me page shows all three). */
   load: () => Promise<void>;
   loadGear: () => Promise<void>;
+  /** Shows the new wall order at once, then saves it (a failed save reloads the saved order and throws). */
+  reorderGear: (ids: string[]) => Promise<void>;
   loadCards: () => Promise<void>;
   clear: () => void;
 };
@@ -36,6 +38,18 @@ export const useCollectionStore = create<CollectionStore>((set) => ({
   async loadGear() {
     const gear = await gearApi.list();
     set({ gear: gear.items, wall: gear.wall });
+  },
+  async reorderGear(ids) {
+    const at = new Map(ids.map((id, i) => [id, i]));
+    set((s) => ({ gear: [...s.gear].sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0)) }));
+    try {
+      const gear = await gearApi.order(ids);
+      set({ gear: gear.items, wall: gear.wall });
+    } catch (err) {
+      const gear = await gearApi.list().catch(() => null);
+      if (gear) set({ gear: gear.items, wall: gear.wall });
+      throw err;
+    }
   },
   async loadCards() {
     set({ collection: await collectionApi.collection() });

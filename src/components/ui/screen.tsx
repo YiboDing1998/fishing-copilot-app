@@ -15,10 +15,12 @@ type Props = {
   /** Extra bottom space so content clears the floating tab bar. */
   tabBarSpace?: boolean;
   contentStyle?: ScrollViewProps['contentContainerStyle'];
+  /** false holds the page still (while something on it is being dragged). */
+  scrollEnabled?: boolean;
 };
 
 /** A scrolling page on the theme background, inside the safe area. */
-export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle }: Props) {
+export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle, scrollEnabled = true }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
@@ -32,6 +34,7 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
           { paddingBottom: tabBarSpace ? tabSpace : Spacing.xl + insets.bottom },
           contentStyle,
         ]}
+        scrollEnabled={scrollEnabled}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         bottomOffset={Spacing.lg}

@@ -353,7 +353,7 @@
     "toNext_other": "{{count}} more to level up",
     "topLevel": "Top level",
     "empty": "Your wall is empty. Add your first rod.",
-    "tapHint": "Tap an item to see it.",
+    "tapHint": "Tap an item to see it. Long-press and drag to move it.",
     "kind": {
       "rod": "Rods",
       "reel": "Reels",

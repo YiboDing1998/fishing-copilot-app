@@ -22,11 +22,12 @@ import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
 export function GearScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { gear, wall, error, load, loadGear } = useCollectionStore();
+  const { gear, wall, error, load, loadGear, reorderGear } = useCollectionStore();
   const [filter, setFilter] = useState<GearKind | 'all'>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   useEffect(() => {
     if (!wall) void load();
   }, [wall, load]);
@@ -67,6 +68,7 @@ export function GearScreen() {
         />
       }
       onRefresh={load}
+      scrollEnabled={!dragging}
     >
       {error && !wall ? <ErrorView message={error} onRetry={load} /> : null}
       {!wall && !error ? <LoadingView /> : null}
@@ -78,7 +80,18 @@ export function GearScreen() {
               <Chip key={k} label={t(`gear.kind.${k}`)} count={gear.filter((g) => g.kind === k).length} selected={filter === k} onPress={() => setFilter(k)} />
             ))}
           </ScrollView>
-          <GearWallView items={gear} filter={filter} selected={selected} onSelect={setSelected} onAdd={() => setAdding(true)} />
+          <GearWallView
+            items={gear}
+            filter={filter}
+            selected={selected}
+            onSelect={setSelected}
+            onAdd={() => setAdding(true)}
+            onReorder={(ids) => {
+              setActionError(null);
+              reorderGear(ids).catch((err: Error) => setActionError(err.message));
+            }}
+            onDragging={setDragging}
+          />
           {pick ? (
             <Card>
               <View style={styles.pick}>

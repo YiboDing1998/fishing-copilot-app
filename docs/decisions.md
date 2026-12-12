@@ -119,3 +119,11 @@ air / wind / water / sunrise, the day's hours, illustrated spot cards, the first
 prototype's bars were a bite score; the server has none, so the bars are the day's air temperature with the window
 hours lit. Each plan gets one card, under the latest answer that mentions it. One request per card; fine for a chat
 thread, cache it if a thread ever shows many plans.
+
+## Decision (2026-12-12): the gear wall is arranged by dragging, and the order lives on the server
+
+Long-press an item on the wall to lift it, drop it on another slot in the same row (rods; reels and line; lures;
+accessories) to swap the two, or on an empty slot to move it behind the others. The order is saved with
+`PUT /api/v1/me/gear/order` (all ids in wall order; the server keeps a `position` per item, and gear never arranged
+comes first, newest first), so it follows the account rather than the phone. Touch handling uses React Native's
+`PanResponder` (no gesture library added); the page stops scrolling while an item is lifted.
