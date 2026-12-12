@@ -1,8 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
-import * as Location from 'expo-location';
 import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -10,8 +8,8 @@ import { Screen } from '@/components/ui/screen';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi } from '@/services/api/messages';
-import { LOCAL_MILES, postsApi, type FeedScope } from '@/services/api/posts';
-import { useRefreshOnFocus } from '@/services/queries';
+import { LOCAL_MILES, type FeedScope } from '@/services/api/posts';
+import { useFeed, useRefreshOnFocus } from '@/services/queries';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { PostGrid } from './PostGrid';
 
@@ -24,16 +22,7 @@ export function CommunityScreen() {
   const [tab, setTab] = useState<FeedScope>('local');
   const [unread, setUnread] = useState(0);
   // Each tab's feed is cached: switching tabs or coming back shows the last feed at once and refreshes it behind.
-  const feed = useQuery({
-    queryKey: ['posts', 'feed', tab],
-    queryFn: async () => {
-      if (tab === 'national') return { posts: await postsApi.feed(tab), noLocation: false };
-      const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) return { posts: [], noLocation: true };
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-      return { posts: await postsApi.feed(tab, { lat: pos.coords.latitude, lon: pos.coords.longitude }), noLocation: false };
-    },
-  });
+  const feed = useFeed(tab);
   const posts = feed.data?.posts;
   const noLocation = !!feed.data?.noLocation;
   const error = feed.error?.message;

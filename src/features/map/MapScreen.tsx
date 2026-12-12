@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { Layers as LayersIcon, LocateFixed, X } from 'lucide-react-native';
@@ -10,7 +11,8 @@ import { AppText } from '@/components/ui/app-text';
 import { Sheet } from '@/components/ui/sheet';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { CONTOUR_CELL, CONTOURS_ZOOM, cellsIn, mapApi, PLACE_CELL, PLACES_ZOOM, zoomOf, type Contour, type Place } from '@/services/api/map';
-import { photoUrl, postsApi, type Post } from '@/services/api/posts';
+import { photoUrl } from '@/services/api/posts';
+import { useFeed, useMyPosts, useRefreshOnFocus } from '@/services/queries';
 import { watchesApi } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { Radius, Spacing, useTheme } from '@/theme';
@@ -19,6 +21,8 @@ import { MapCanvas } from './MapCanvas';
 import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
 
 const SAVED = 'map.layers';
+// One empty list for hidden layers, so the memoized map canvas sees the same props and keeps its markers.
+const NONE: never[] = [];
 
 function savedState(): { base: BaseMap; layers: Layers } {
   try {
@@ -38,9 +42,6 @@ export function MapScreen() {
   const canvas = useRef<CanvasHandle>(null);
   const [{ base, layers }, setState] = useState(savedState);
   const [panel, setPanel] = useState(false);
-  const [spots, setSpots] = useState<MySpot[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [mine, setMine] = useState<Post[]>([]);
   const [places, setPlaces] = useState<Place[]>([]);
   const [contours, setContours] = useState<Contour[]>([]);
   const [zoom, setZoom] = useState(zoomOf(SEATTLE.longitudeDelta));
@@ -65,32 +66,31 @@ export function MapScreen() {
     canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35);
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      watchesApi.list().then(
-        (ws) =>
-          setSpots(
-            ws
-              .filter((w) => w.point)
-              .map((w) => ({
-                id: w.id,
-                conversation_id: w.conversation_id,
-                lat: (w.point as [number, number])[0],
-                lon: (w.point as [number, number])[1],
-                title: w.trip.waterbody || w.trip.location || '',
-                sub: [w.trip.species, w.primary].filter(Boolean).join(' · '),
-                summary: w.summary,
-              })),
-          ),
-        () => undefined,
-      );
-      postsApi.feed('national').then(
-        (items) => setPosts(items.filter((p) => !p.mine)),
-        () => undefined,
-      );
-      postsApi.mine().then(setMine, () => undefined);
-    }, []),
+  // The layers come from the phone's cache, so the pins are there the moment the map opens; each visit refreshes them.
+  // Unchanged data keeps the same arrays (TanStack's structural sharing), so the map does not redraw its pins.
+  const watches = useQuery({ queryKey: ['watches'], queryFn: watchesApi.list });
+  const feed = useFeed('national');
+  const myPosts = useMyPosts();
+  useRefreshOnFocus(watches.refetch);
+  useRefreshOnFocus(feed.refetch);
+  useRefreshOnFocus(myPosts.refetch);
+  const spots = useMemo<MySpot[]>(
+    () =>
+      (watches.data ?? [])
+        .filter((w) => w.point)
+        .map((w) => ({
+          id: w.id,
+          conversation_id: w.conversation_id,
+          lat: (w.point as [number, number])[0],
+          lon: (w.point as [number, number])[1],
+          title: w.trip.waterbody || w.trip.location || '',
+          sub: [w.trip.species, w.primary].filter(Boolean).join(' · '),
+          summary: w.summary,
+        })),
+    [watches.data],
   );
+  const posts = useMemo(() => (feed.data?.posts ?? NONE).filter((p) => !p.mine), [feed.data]);
+  const mine = myPosts.data ?? NONE;
   useEffect(() => {
     // Start where the angler is when location is already allowed; ask only from the button or the note.
     Location.getForegroundPermissionsAsync()
@@ -143,8 +143,8 @@ export function MapScreen() {
         initial={SEATTLE}
         base={base}
         layers={layers}
-        places={zoom >= PLACES_ZOOM ? places : []}
-        contours={zoom >= CONTOURS_ZOOM ? contours : []}
+        places={zoom >= PLACES_ZOOM ? places : NONE}
+        contours={zoom >= CONTOURS_ZOOM ? contours : NONE}
         spots={spots}
         posts={posts}
         mine={mine}

@@ -159,3 +159,11 @@ cleared on sign-in, sign-out (also when the server ends the session) and account
 another's data. Images keep expo-image's own disk cache. No hand-made SQLite tables: those are for offline editing,
 which the app does not do. Moved so far: cards, species, gear (the Zustand collection store is gone), both community
 feeds, my posts, my profile and message threads. Other pages still fetch on their own and move when touched.
+
+## Decision (2026-12-12): the map tab is mounted ahead of the first tap
+
+Tabs mount lazily, and the map is the heaviest: the native map view starts its engine, tiles and pins on mount, so the
+first tap on Map froze. The tab layout preloads `/map` (`router.prefetch`) 1.5 s after start, once the first screen
+is up. The map's layers (followed spots, everyone's catches, my catches) come from the query cache, unchanged data keeps
+the same arrays, and `MapCanvas` is memoized, so panning (which updates the zoom) or opening a pin no longer re-diffs
+every marker. The Everyone feed query is shared with the community tab.
