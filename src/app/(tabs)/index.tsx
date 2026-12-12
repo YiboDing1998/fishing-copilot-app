@@ -1,1 +1,1 @@
-export { NewPlanScreen as default } from '@/features/plan/NewPlanScreen';
+export { EchoScreen as default } from '@/features/echo/EchoScreen';

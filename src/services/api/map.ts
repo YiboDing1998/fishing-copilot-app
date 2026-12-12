@@ -1,82 +1,59 @@
-/** Map and water pages of the community service (backend doc 9.1–9.4). */
-import { query, v1, type Paged } from './v1-client';
+/** Map layers from the Flask app: boat launches and fishing spots (OpenStreetMap), depth contours (copilot/map_places.py, map_contours.py). */
+import { request } from './client';
 
-export type WaterKind = 'lake' | 'reservoir' | 'pond' | 'river' | 'bay';
-export const WATER_KINDS: WaterKind[] = ['lake', 'reservoir', 'pond', 'river', 'bay'];
-export type Point = { lat: number; lng: number };
-export type SpeciesRef = { id: string; name: string };
-export type SpeciesSummary = SpeciesRef & { code: string; card_no: number; family: string; rarity: 'R' | 'SR' | 'SSR' | 'UR' };
-export type BiteLabel = 'poor' | 'fair' | 'good' | 'great';
+export type PlaceKind = 'launch' | 'access' | 'pier' | 'fishing';
+export type Place = { lat: number; lon: number; kind: PlaceKind; name: string };
+/** One contour line: its points as [lon, lat] and the depth in feet. */
+export type Contour = { id: string; depth: number; lines: [number, number][][] };
 
-export type WaterCard = {
-  id: string;
-  name: string;
-  kind: WaterKind;
-  location: Point;
-  county: string | null;
-  state: string;
-  distance_m: number | null;
-  catches_count: number;
-  new_catches_7d: number;
-  top_species: SpeciesRef[];
-  cover_url: string | null;
-  bite_score: number | null;
-  advisory_level: 'caution' | 'danger' | null;
-};
+/** The server caches places in 0.5° cells and contours in 0.1° cells; the app asks cell by cell, as the web app does. */
+export const PLACE_CELL = 0.5;
+export const CONTOUR_CELL = 0.1;
+export const PLACES_ZOOM = 9;
+export const CONTOURS_ZOOM = 11;
+/** NOAA's chart tiles (public, no key). */
+export const NOAA_CHART =
+  'https://gis.charttools.noaa.gov/arcgis/rest/services/MarineChart_Services/NOAACharts/MapServer/WMTS/tile/1.0.0/MarineChart_Services_NOAACharts/default/GoogleMapsCompatible/{z}/{y}/{x}.png';
 
-export type MapWaters = Paged<WaterCard> & { summary: { waters_count: number; catches_count: number } };
+export type Bounds = { south: number; west: number; north: number; east: number };
 
-export type Advisory = {
-  id: string;
-  kind: 'hab' | 'closure' | 'emergency_rule' | 'weather';
-  severity: 'info' | 'caution' | 'danger';
-  title: string;
-  body: string | null;
-  source_url: string;
-  starts_at: string | null;
-  ends_at: string | null;
-};
+/** The south-west corners of the cells that cover the bounds, at most `max` of them (zoomed far out asks for nothing). */
+export function cellsIn(b: Bounds, size: number, max = 16): [number, number][] {
+  const out: [number, number][] = [];
+  const round = (n: number) => Math.round(n * 10) / 10;
+  for (let s = Math.floor(b.south / size) * size; s < b.north; s += size)
+    for (let w = Math.floor(b.west / size) * size; w < b.east; w += size) {
+      out.push([round(s), round(w)]);
+      if (out.length > max) return [];
+    }
+  return out;
+}
 
-export type WaterDetail = Omit<WaterCard, 'distance_m' | 'catches_count' | 'new_catches_7d' | 'top_species' | 'cover_url' | 'bite_score' | 'advisory_level'> & {
-  description: string | null;
-  tier: 1 | 2;
-  stats: { catches_count: number; anglers_count: number; big_fish_count: number; new_catches_7d: number; last_catch_at: string | null };
-  top_species: { species: SpeciesSummary; catches_count: number; big_fish_count: number; best_length_cm: number | null; last_caught_at: string | null }[];
-  advisories: Advisory[];
-  bite: { score: number; label: BiteLabel; slot_start: string } | null;
-  access: { spots_count: number; has_boat_launch: boolean } | null;
-  last_stocking: { species: SpeciesSummary; stocked_on: string; fish_count: number } | null;
-  attribution: { name: string; url: string }[];
-};
+/** Map zoom level from the width of the visible area in degrees of longitude. */
+export const zoomOf = (longitudeDelta: number) => Math.log2(360 / Math.max(longitudeDelta, 1e-6));
 
-export type BaitStat = { bait: { id: string; code: string; name: string; category: 'lure' | 'bait' | 'fly' }; catches_count: number; share: number };
+type Geo = { type: string; coordinates: unknown };
+type Feature = { geometry?: Geo; properties?: { depth?: number } };
 
-/** A map view as the API takes it: west,south,east,north, at most 5° each way. */
-export type Box = { west: number; south: number; east: number; north: number };
-export const MAX_SPAN = 5;
-
-export function bboxParam(box: Box): string {
-  // Keep the view inside the API's limit by trimming around its centre.
-  const cx = (box.west + box.east) / 2;
-  const cy = (box.south + box.north) / 2;
-  const half = MAX_SPAN / 2 - 0.001;
-  const w = Math.max(-180, Math.max(box.west, cx - half));
-  const e = Math.min(180, Math.min(box.east, cx + half));
-  const s = Math.max(-85, Math.max(box.south, cy - half));
-  const n = Math.min(85, Math.min(box.north, cy + half));
-  return [w, s, e, n].map((v) => v.toFixed(5)).join(',');
+/** GeoJSON lines → contours; anything that is not a line is left out. */
+export function toContours(key: string, raw: { features?: Feature[] }): Contour[] {
+  const out: Contour[] = [];
+  (raw.features ?? []).forEach((f, i) => {
+    const g = f.geometry;
+    const depth = f.properties?.depth;
+    if (!g || depth == null) return;
+    const lines = g.type === 'LineString' ? [g.coordinates as [number, number][]] : g.type === 'MultiLineString' ? (g.coordinates as [number, number][][]) : [];
+    if (lines.length) out.push({ id: `${key}:${i}`, depth, lines });
+  });
+  return out;
 }
 
 export const mapApi = {
-  waters(box: Box, opts: { kind?: WaterKind | null; near?: Point | null; cursor?: string | null } = {}) {
-    return v1<MapWaters>(
-      `/map/waters${query({ bbox: bboxParam(box), kind: opts.kind, lat: opts.near?.lat, lng: opts.near?.lng, cursor: opts.cursor, limit: 30 })}`,
-    );
+  async places(south: number, west: number): Promise<Place[]> {
+    const raw = await request<{ items?: Place[] }>(`/api/map/places?lat=${south}&lon=${west}`);
+    return Array.isArray(raw.items) ? raw.items : [];
   },
-  water(id: string) {
-    return v1<WaterDetail>(`/waters/${encodeURIComponent(id)}`);
-  },
-  baits(id: string) {
-    return v1<{ data: BaitStat[] }>(`/waters/${encodeURIComponent(id)}/baits`);
+  async contours(south: number, west: number): Promise<Contour[]> {
+    return toContours(`${south},${west}`, await request(`/api/map/contours?lat=${south}&lon=${west}`));
   },
 };

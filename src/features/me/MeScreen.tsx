@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Globe, ListFilter, LogOut, Moon, Plus, Sparkles, Trash2, UserX, X } from 'lucide-react-native';
+import { BookOpen, Fish, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, UserX, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -11,11 +11,16 @@ import { SectionTitle } from '@/components/ui/section-title';
 import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage, setLanguage } from '@/i18n';
+import { echoApi, type Permissions } from '@/services/api/echo';
 import { memoryApi, type MemoryState } from '@/services/api/memory';
+import { messagesApi } from '@/services/api/messages';
+import { peopleApi, type Profile } from '@/services/api/people';
+import { postsApi } from '@/services/api/posts';
 import { useAuthStore } from '@/stores/authStore';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useCollectionStore } from '../collection/collectionStore';
+import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 
 const THEMES: ThemeMode[] = ['system', 'dark', 'light'];
@@ -23,7 +28,6 @@ const THEMES: ThemeMode[] = ['system', 'dark', 'light'];
 export function MeScreen() {
   const { t } = useTranslation();
   const { colors, themeMode, setThemeMode } = useTheme();
-  const user = useAuthStore((s) => s.user);
   const signOut = useAuthStore((s) => s.signOut);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const loadCollection = useCollectionStore((s) => s.load);
@@ -35,10 +39,30 @@ export function MeScreen() {
   const [password, setPassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const name = user?.name || (user?.email ?? '').split('@')[0];
+  const [me, setMe] = useState<Profile | null>(null);
+  const [counts, setCounts] = useState({ posts: 0, unread: 0 });
+  const [perms, setPerms] = useState<Permissions | null>(null);
+  const [personalize, setPersonalize] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {
     void loadCollection();
+    peopleApi.me().then(setMe, () => undefined);
+    postsApi.mine().then(
+      (items) => setCounts((c) => ({ ...c, posts: items.filter((x) => x.visibility === 'public').length })),
+      () => undefined,
+    );
+    messagesApi.unread().then(
+      (unread) => setCounts((c) => ({ ...c, unread })),
+      () => undefined,
+    );
+    echoApi.state().then(
+      (e) => setPerms(e.permissions),
+      () => undefined,
+    );
+    postsApi.settings().then(
+      (r) => setPersonalize(r.personalize),
+      () => undefined,
+    );
     try {
       setMemory(await memoryApi.list());
       setMemoryError(null);
@@ -80,23 +104,34 @@ export function MeScreen() {
     }
   };
 
-
   return (
     <Screen tabBarSpace onRefresh={load}>
-      <AppText variant="display">{t('me.title')}</AppText>
-      <View style={[styles.profile, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <View style={[styles.avatar, { backgroundColor: colors.accent }]}>
-          <AppText variant="h2" tone="onAccent">
-            {(name || '?').charAt(0).toUpperCase()}
-          </AppText>
-        </View>
-        <View style={styles.flex}>
-          <AppText variant="h3">{name}</AppText>
-          <AppText variant="small" tone="secondary">
-            {user?.email}
-          </AppText>
-        </View>
-      </View>
+      {me ? (
+        <ProfileHead
+          p={me}
+          actions={
+            <>
+              <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
+              <ProfileButton label={t('me.myPage')} onPress={() => router.push({ pathname: '/user/[id]', params: { id: me.handle } })} />
+            </>
+          }
+        />
+      ) : null}
+      <RowGroup>
+        <RowItem
+          icon={<BookOpen size={18} color={colors.accentText} />}
+          title={t('me.myPosts')}
+          subtitle={t('me.myPostsSub', { count: counts.posts })}
+          onPress={() => router.push('/me/posts')}
+        />
+        <RowItem
+          icon={<MessageCircle size={18} color={colors.accentText} />}
+          title={t('messages.title')}
+          subtitle={t('me.messagesSub')}
+          onPress={() => router.push('/messages')}
+          right={counts.unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
+        />
+      </RowGroup>
 
       <SectionTitle title={t('me.collection')} />
       <CollectionTiles />
@@ -145,8 +180,41 @@ export function MeScreen() {
       </RowGroup>
       {memoryError ? <AppText tone="bad">{memoryError}</AppText> : null}
 
+      {perms ? (
+        <>
+          <SectionTitle title={t('me.echoMay')} />
+          <RowGroup>
+            {(['act', 'spend'] as const).map((key) => (
+              <RowItem
+                key={key}
+                icon={<Wand2 size={18} color={colors.accentText} />}
+                title={t(`me.perm.${key}`)}
+                subtitle={t('me.permSub')}
+                value={perms[key] === 'auto'}
+                onValueChange={(v) => {
+                  setPerms({ ...perms, [key]: v ? 'auto' : 'ask' });
+                  echoApi.setPermission(key, v ? 'auto' : 'ask').catch(() => setPerms(perms));
+                }}
+              />
+            ))}
+          </RowGroup>
+        </>
+      ) : null}
+
       <SectionTitle title={t('me.settings')} />
       <RowGroup>
+        {personalize != null ? (
+          <RowItem
+            icon={<Fish size={18} color={colors.accentText} />}
+            title={t('me.personalize')}
+            subtitle={t('me.personalizeSub')}
+            value={personalize}
+            onValueChange={(v) => {
+              setPersonalize(v);
+              postsApi.setPersonalize(v).catch(() => setPersonalize(!v));
+            }}
+          />
+        ) : null}
         <RowItem
           icon={<ListFilter size={18} color={colors.accentText} />}
           title={t('sources.title')}
@@ -188,7 +256,16 @@ export function MeScreen() {
         visible={deleting}
         title={t('me.delete')}
         onClose={() => setDeleting(false)}
-        footer={<Button variant="secondary" label={t('me.deleteConfirm')} onPress={confirmDelete} loading={busy} disabled={!password} style={{ borderColor: colors.bad }} />}
+        footer={
+          <Button
+            variant="secondary"
+            label={t('me.deleteConfirm')}
+            onPress={confirmDelete}
+            loading={busy}
+            disabled={!password}
+            style={{ borderColor: colors.bad }}
+          />
+        }
       >
         <AppText>{t('me.deleteText')}</AppText>
         <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
@@ -199,9 +276,15 @@ export function MeScreen() {
 }
 
 const styles = StyleSheet.create({
-  profile: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
-  avatar: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 9, height: 9, borderRadius: 5 },
   flex: { flex: 1 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   add: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
 });

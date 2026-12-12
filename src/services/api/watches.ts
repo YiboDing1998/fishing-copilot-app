@@ -16,6 +16,8 @@ export type Watch = {
   primary_status: string;
   changes: string[];
   emergency: { title: string; url: string }[];
+  /** [lat, lon] of the water when the plan found one (the Map tab's gold stars). */
+  point: [number, number] | null;
 };
 
 export type TodayData = {
@@ -41,6 +43,7 @@ function toWatch(raw: Partial<Watch>): Watch {
     primary_status: raw.primary_status ?? '',
     changes: arr(raw.changes),
     emergency: arr(raw.emergency),
+    point: Array.isArray(raw.point) && raw.point.length === 2 ? raw.point : null,
   };
 }
 
@@ -55,9 +58,7 @@ export const watchesApi = {
     return arr<Partial<Watch>>(data.watches).map(toWatch);
   },
   async today(): Promise<TodayData> {
-    const data = await request<{ watches?: Partial<Watch>[]; notices?: TodayData['notices']; statewide?: TodayData['statewide'] }>(
-      '/api/today',
-    );
+    const data = await request<{ watches?: Partial<Watch>[]; notices?: TodayData['notices']; statewide?: TodayData['statewide'] }>('/api/today');
     return { watches: arr<Partial<Watch>>(data.watches).map(toWatch), notices: arr(data.notices), statewide: data.statewide ?? null };
   },
   follow(jobId: string): Promise<{ id: string }> {

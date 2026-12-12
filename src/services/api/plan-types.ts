@@ -3,7 +3,7 @@
  * a running job fills them in step by step, and older saved jobs lack newer fields. Only the fields the
  * app shows are typed; mappers in plans.ts make sure arrays are arrays.
  */
-export type JobStatus = 'queued' | 'running' | 'done' | 'stopped' | 'failed' | 'answered' | 'clarify';
+export type JobStatus = 'queued' | 'running' | 'done' | 'stopped' | 'failed' | 'answered' | 'clarify' | 'digest';
 
 export type CandidateStatus =
   | 'discovered'
@@ -175,6 +175,10 @@ export type JobState = {
   answer?: string;
   sources?: Source[] | Record<string, { state?: string }>;
   plan_offers?: { label: string; request: string; anyway?: boolean }[];
+  /** Echo's daily briefing (copilot/digest.py), on a job whose status is digest. */
+  digest?: { date?: string; headline?: string; spots?: DigestSpot[] };
+  /** What Echo did for the user while answering (copilot/echo_tools.py), each with the page it links to. */
+  echo?: { done?: { text: string; link?: string }[] };
   plan_offer?: { label: string; request: string; anyway?: boolean };
   off_topic?: boolean;
   next_questions?: string[];
@@ -199,3 +203,14 @@ export type Message = { role: 'user' | 'assistant'; content: string; job_id: str
 export type Conversation = { id: string; title: string; updated: number; messages: Message[] };
 
 export type ConversationSummary = { id: string; title: string; updated: number };
+
+export type SeasonPhase = 'early' | 'peak' | 'late' | 'closed' | 'off_season' | 'unknown';
+export type DigestSpot = {
+  water: string;
+  species: string;
+  phase?: SeasonPhase;
+  phase_changed?: boolean;
+  news?: boolean;
+  line?: string;
+  conversation_id: string;
+};

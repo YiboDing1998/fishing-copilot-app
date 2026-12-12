@@ -1,7 +1,9 @@
 # Fishing Copilot app
 
-React Native (Expo) client for [Fishing Copilot](https://github.com/LuyangG42/fishing-copilot-v2): ask the copilot
-for a fishing trip plan, follow spots, keep fish cards, a gear wall and a pond. CN / EN, light and dark.
+React Native (Expo) client for [Fishing Copilot](https://github.com/LuyangG42/fishing-copilot-v2) 2.4.0. Four tabs:
+Echo (the agent: briefings, plans, chat), Map (launches, spots, depth contours, NOAA chart, catches), Community
+(nearby and national posts, comments, likes, follows, profiles, direct messages) and Me (profile, my posts,
+messages, fish cards, gear wall, pond, settings). CN / EN, light and dark.
 
 ## Run
 

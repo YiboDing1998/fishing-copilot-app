@@ -9,7 +9,7 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { watchesApi, type Watch } from '@/services/api/watches';
 import { Spacing } from '@/theme';
-import { SpotCard } from '../today/SpotCard';
+import { SpotCard } from './SpotCard';
 
 export function FollowingScreen() {
   const { t } = useTranslation();

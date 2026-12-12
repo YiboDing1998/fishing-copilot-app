@@ -17,10 +17,15 @@ store. Upgrade trigger: if a token-based sign-in comes, tokens go in `expo-secur
 The pond reuses the rendered shore and underwater images from the web app (`assets/pond/`) with Reanimated for
 the swimming fish and the dive. A 3D engine in React Native would need a native build for little gain.
 
-## Decision (2026-12-12): tabs follow the deployed web app (Echo, Map, Community, Me)
+## Decision (2026-12-12): tabs and screens follow the web app 2.4.0 (Echo, Map, Community, Me)
 
-The deployed web app (2.4.0) has these four tabs. Today's followed spots and History open from Echo. The map,
-community feed and direct messages exist in that deployed build but not yet in the GitHub repo; until that code
-is pushed, Map and Community are written against the FastAPI `/v1` contract (integration/dev) behind
-`EXPO_PUBLIC_COMMUNITY_API_URL` and show "not connected" without it. Replace them with the deployed contract once
-it is in the repo.
+The friend's 2.4.0 code is on `fishing-copilot-v2` main, so everything talks to that one Flask server with its
+session cookie; the `/v1` FastAPI guesses for map and community were removed. Echo is the home tab (briefings,
+cards waiting for an OK, reminders, chat); followed spots and past plans open from it. Map uses react-native-maps
+(Apple Maps / Google Maps) instead of Mapbox GL, so it runs in Expo Go with no token; the layers (launches, spots,
+depth contours, NOAA chart, my spots, catches) come from the same `/api/map/*` and posts endpoints. The web build
+shows a note instead of a map.
+
+Not ported yet (phase 2): posting and logging a catch (photo and video upload), fish ID, push notifications and
+reminder settings, rig pictures, the newer condition cards. Post photos load from `/api/posts/photos/*`, which
+needs the cookie: check on a phone that images load before release.

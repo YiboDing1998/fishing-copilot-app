@@ -45,6 +45,14 @@
         {
           "locationWhenInUsePermission": "Fishing Copilot uses your location to show waters and posts near you."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Fishing Copilot uses your photos for your profile picture and cover.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

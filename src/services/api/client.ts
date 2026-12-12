@@ -19,6 +19,12 @@ const TIMEOUT_MS = 20_000;
 
 let onUnauthorized: (() => void) | null = null;
 
+/** A server path (photos, avatars) as a full URL for an image; full URLs and empty values pass through. */
+export function serverUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  return /^https?:/.test(path) ? path : BASE_URL + path;
+}
+
 /** The auth store registers how to sign the app out when the server says the session is gone. */
 export function registerUnauthorizedHandler(handler: () => void): void {
   onUnauthorized = handler;
@@ -27,6 +33,8 @@ export function registerUnauthorizedHandler(handler: () => void): void {
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** A multipart upload (photos); sent as is, without the JSON content type. */
+  form?: FormData;
   signal?: AbortSignal;
 };
 
@@ -40,12 +48,12 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       method: options.method ?? 'GET',
       credentials: 'include',
       headers: {
-        'Content-Type': 'application/json',
+        ...(options.form ? {} : { 'Content-Type': 'application/json' }),
         'Accept-Language': currentLanguage() === 'zh' ? 'zh-CN' : 'en-US',
         // The server logs the app the same way as the installed web app.
         'X-App-Mode': 'standalone',
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: controller.signal,
     });
   } catch {

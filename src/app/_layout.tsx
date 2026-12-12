@@ -50,15 +50,21 @@ function RootStack() {
         <Stack.Protected guard={status === 'signedIn'}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="spot/[id]" />
-          <Stack.Screen name="today" />
+          <Stack.Screen name="new" />
           <Stack.Screen name="following" />
           <Stack.Screen name="history" />
-          <Stack.Screen name="water/[id]" />
           <Stack.Screen name="post/[id]" />
           <Stack.Screen name="sources" />
           <Stack.Screen name="me/cards" />
           <Stack.Screen name="me/gear" />
           <Stack.Screen name="me/pond" options={{ animation: 'fade' }} />
+          <Stack.Screen name="me/posts" />
+          <Stack.Screen name="me/edit" />
+          <Stack.Screen name="user/[id]/index" />
+          <Stack.Screen name="user/[id]/[side]" />
+          <Stack.Screen name="messages/index" />
+          <Stack.Screen name="messages/[id]" />
+          <Stack.Screen name="messages/activity/[kind]" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />

@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { ChevronRight, Clock, Star } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/app/brand-mark';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
+import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
@@ -43,7 +44,6 @@ export function NewPlanScreen() {
   // The coming week only: hourly forecasts are reliable this far. Tomorrow by default.
   const days = Array.from({ length: 7 }, (_, i) => isoDate(addDays(new Date(), i)));
   const [date, setDate] = useState(days[1]);
-  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [missing, setMissing] = useState<string | null>(null);
 
@@ -84,29 +84,7 @@ export function NewPlanScreen() {
   };
 
   return (
-    <Screen tabBarSpace>
-      <View style={styles.topLinks}>
-        <Pressable
-          onPress={() => router.push('/today')}
-          accessibilityRole="button"
-          accessibilityLabel={t('today.title')}
-          hitSlop={8}
-          style={[styles.historyButton, { borderColor: colors.border, backgroundColor: colors.surface }]}
-        >
-          <Star size={16} color={colors.text} />
-          <AppText variant="caption">{t('today.title')}</AppText>
-        </Pressable>
-        <Pressable
-          onPress={() => router.push('/history')}
-          accessibilityRole="button"
-          accessibilityLabel={t('history.title')}
-          hitSlop={8}
-          style={[styles.historyButton, { borderColor: colors.border, backgroundColor: colors.surface }]}
-        >
-          <Clock size={16} color={colors.text} />
-          <AppText variant="caption">{t('history.title')}</AppText>
-        </Pressable>
-      </View>
+    <Screen header={<NavHeader title={t('newPlan.planTrip')} />}>
       <View style={styles.welcome}>
         <BrandMark size={44} />
         <AppText variant="h1">{t('newPlan.title')}</AppText>
@@ -176,15 +154,6 @@ export function NewPlanScreen() {
         ))}
       </View>
 
-      <Card>
-        <TextField label={t('newPlan.orAsk')} placeholder={t('newPlan.askPh')} value={message} onChangeText={setMessage} multiline />
-        <Button
-          variant="secondary"
-          label={t('common.send')}
-          disabled={!message.trim()}
-          onPress={() => void run(message.trim(), {}).then(() => setMessage(''))}
-        />
-      </Card>
       <AppText variant="tiny" tone="secondary" style={styles.center}>
         {t('chat.disclaimer')}
       </AppText>
@@ -193,8 +162,6 @@ export function NewPlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  topLinks: { flexDirection: 'row', justifyContent: 'flex-end', gap: Spacing.sm },
-  historyButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth },
   welcome: { alignItems: 'center', gap: Spacing.sm, marginVertical: Spacing.md },
   center: { textAlign: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },

@@ -45,7 +45,12 @@ export function CollectionTiles() {
 
   return (
     <View style={styles.stack}>
-      <Pressable onPress={() => router.push('/me/pond')} accessibilityRole="button" accessibilityLabel={t('pond.title')} style={[styles.tile, styles.pond, surface]}>
+      <Pressable
+        onPress={() => router.push('/me/pond')}
+        accessibilityRole="button"
+        accessibilityLabel={t('pond.title')}
+        style={[styles.tile, styles.pond, surface]}
+      >
         <Image source={THUMB} style={StyleSheet.absoluteFill} contentFit="cover" />
         <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.65)']} style={StyleSheet.absoluteFill} />
         <View style={styles.tag}>
@@ -70,7 +75,12 @@ export function CollectionTiles() {
         </View>
       </Pressable>
 
-      <Pressable onPress={() => router.push('/me/cards')} accessibilityRole="button" accessibilityLabel={t('cards.title')} style={[styles.tile, styles.dex, surface]}>
+      <Pressable
+        onPress={() => router.push('/me/cards')}
+        accessibilityRole="button"
+        accessibilityLabel={t('cards.title')}
+        style={[styles.tile, styles.dex, surface]}
+      >
         <View style={[styles.fan, { width: fanW * 2.1, height: (fanW * 88) / 63 + 10 }]}>
           {fan.map((c, i) => (
             <View
@@ -101,7 +111,12 @@ export function CollectionTiles() {
         <Go round />
       </Pressable>
 
-      <Pressable onPress={() => router.push('/me/gear')} accessibilityRole="button" accessibilityLabel={t('gear.title')} style={[styles.tile, styles.gear, surface]}>
+      <Pressable
+        onPress={() => router.push('/me/gear')}
+        accessibilityRole="button"
+        accessibilityLabel={t('gear.title')}
+        style={[styles.tile, styles.gear, surface]}
+      >
         <View style={styles.gearHead}>
           <View style={styles.flex}>
             <AppText variant="tiny" tone="accent">

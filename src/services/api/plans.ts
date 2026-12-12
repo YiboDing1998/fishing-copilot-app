@@ -37,6 +37,8 @@ export type ResearchRequest = {
   date?: string;
   forcePlan?: boolean;
   planAnyway?: boolean;
+  /** The answer a plan grows from: the plan keeps what it found (copilot/handoff.py). */
+  fromJob?: string;
   language: 'en' | 'zh';
 };
 
@@ -80,6 +82,7 @@ export const plansApi = {
         },
         force_plan: !!body.forcePlan,
         plan_anyway: !!body.planAnyway,
+        from_job: body.fromJob ?? '',
         language: body.language,
       },
     });

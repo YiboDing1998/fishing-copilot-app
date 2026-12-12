@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
+import { appRoute } from '@/services/api/echo';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
 import { Radius, Spacing, useTheme } from '@/theme';
@@ -189,14 +191,35 @@ function SourcesList({ sources }: { sources: Source[] }) {
 }
 
 /** A chat answer: Markdown text, sources, and offers to make a full plan. */
-export function AnswerView({ job, onSend }: { job: Job; onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void }) {
+export function AnswerView({
+  job,
+  onSend,
+  label,
+}: {
+  job: Job;
+  onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
+  label?: string;
+}) {
   const { t } = useTranslation();
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
   return (
-    <AssistantBlock>
+    <AssistantBlock label={label}>
       <Markdown text={s.answer ?? ''} />
+      {(s.echo?.done ?? []).map((a) => {
+        const to = appRoute(a.link);
+        return (
+          <AppText
+            key={a.text}
+            variant="small"
+            tone="ok"
+            onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}
+          >
+            ✓ {a.text}
+          </AppText>
+        );
+      })}
       {sources.length ? <SourcesList sources={sources} /> : null}
       {offers.map((o) => (
         <Button

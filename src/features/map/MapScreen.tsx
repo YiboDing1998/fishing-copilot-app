@@ -1,145 +1,331 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
+import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { LocateFixed } from 'lucide-react-native';
+import { Layers as LayersIcon, LocateFixed, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Chip } from '@/components/ui/chip';
-import { EmptyView } from '@/components/ui/state-views';
-import { ApiError } from '@/services/api/api-error';
-import { mapApi, WATER_KINDS, type Box, type Point, type WaterCard, type WaterKind } from '@/services/api/map';
-import { communityConfigured } from '@/services/api/v1-client';
+import { Sheet } from '@/components/ui/sheet';
+import { CONTOUR_CELL, CONTOURS_ZOOM, cellsIn, mapApi, PLACE_CELL, PLACES_ZOOM, zoomOf, type Contour, type Place } from '@/services/api/map';
+import { photoUrl, postsApi, type Post } from '@/services/api/posts';
+import { watchesApi } from '@/services/api/watches';
+import { prefs } from '@/storage';
 import { Radius, Spacing, useTheme } from '@/theme';
-import { MapCanvas, type MapCanvasHandle } from './MapCanvas';
-import { WaterRow } from './WaterRow';
+import { dayLabel, postTitle } from '../community/post-text';
+import { MapCanvas } from './MapCanvas';
+import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
 
-// Puget Sound: Washington is the first region with full water data.
-const START = { latitude: 47.6, longitude: -122.3, latitudeDelta: 1.6, longitudeDelta: 1.6 };
-const SETTLE_MS = 450;
+const SAVED = 'map.layers';
 
+function savedState(): { base: BaseMap; layers: Layers } {
+  try {
+    const raw = JSON.parse(prefs.get(SAVED) ?? '{}') as { base?: BaseMap; layers?: Partial<Layers> };
+    return { base: raw.base && BASES.includes(raw.base) ? raw.base : 'streets', layers: { ...DEFAULT_LAYERS, ...raw.layers } };
+  } catch {
+    return { base: 'streets', layers: DEFAULT_LAYERS };
+  }
+}
+
+/** Map: my followed spots, catches (mine and others'), boat launches, fishing spots, depth contours, NOAA chart. */
 export function MapScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const canvas = useRef<MapCanvasHandle>(null);
-  const list = useRef<FlatList<WaterCard>>(null);
-  const [box, setBox] = useState<Box | null>(null);
-  const [kind, setKind] = useState<WaterKind | null>(null);
-  const [near, setNear] = useState<Point | null>(null);
-  const [waters, setWaters] = useState<WaterCard[]>([]);
-  const [summary, setSummary] = useState<{ waters_count: number; catches_count: number } | null>(null);
-  const [selected, setSelected] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const canvas = useRef<CanvasHandle>(null);
+  const [{ base, layers }, setState] = useState(savedState);
+  const [panel, setPanel] = useState(false);
+  const [spots, setSpots] = useState<MySpot[]>([]);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [mine, setMine] = useState<Post[]>([]);
+  const [places, setPlaces] = useState<Place[]>([]);
+  const [contours, setContours] = useState<Contour[]>([]);
+  const [zoom, setZoom] = useState(zoomOf(SEATTLE.longitudeDelta));
+  const [pick, setPick] = useState<Pick | null>(null);
+  const [noLocation, setNoLocation] = useState(false);
+  // Cells already asked for: the server caches them, so each is fetched once per visit.
+  const asked = useRef(new Set<string>());
 
-  const onView = useCallback((b: Box) => setBox(b), []);
+  const save = (next: { base: BaseMap; layers: Layers }) => {
+    setState(next);
+    prefs.set(SAVED, JSON.stringify(next));
+  };
 
-  // Load the waters in view once the map stops moving.
-  useEffect(() => {
-    if (!box || !communityConfigured) return;
-    const controller = { cancelled: false };
-    const timer = setTimeout(async () => {
-      try {
-        const res = await mapApi.waters(box, { kind, near });
-        if (controller.cancelled) return;
-        setWaters(res.data);
-        setSummary(res.summary);
-        setError(null);
-      } catch (err) {
-        if (!controller.cancelled) setError(err instanceof ApiError ? err.message : String(err));
-      }
-    }, SETTLE_MS);
-    return () => {
-      controller.cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [box, kind, near]);
-
-  const locate = async () => {
-    const permission = await Location.requestForegroundPermissionsAsync();
-    if (!permission.granted) return;
+  const locate = useCallback(async () => {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    if (!perm.granted) {
+      setNoLocation(true);
+      return;
+    }
+    setNoLocation(false);
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    const here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    setNear(here);
-    canvas.current?.goTo(here);
-  };
+    canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35);
+  }, []);
 
-  const select = (id: string | null) => {
-    setSelected(id);
-    const index = id ? waters.findIndex((w) => w.id === id) : -1;
-    if (index >= 0) list.current?.scrollToIndex({ index, animated: true, viewPosition: 0 });
-  };
+  useFocusEffect(
+    useCallback(() => {
+      watchesApi.list().then(
+        (ws) =>
+          setSpots(
+            ws
+              .filter((w) => w.point)
+              .map((w) => ({
+                id: w.id,
+                conversation_id: w.conversation_id,
+                lat: (w.point as [number, number])[0],
+                lon: (w.point as [number, number])[1],
+                title: w.trip.waterbody || w.trip.location || '',
+                sub: [w.trip.species, w.primary].filter(Boolean).join(' · '),
+                summary: w.summary,
+              })),
+          ),
+        () => undefined,
+      );
+      postsApi.feed('national').then(
+        (items) => setPosts(items.filter((p) => !p.mine)),
+        () => undefined,
+      );
+      postsApi.mine().then(setMine, () => undefined);
+    }, []),
+  );
+  useEffect(() => {
+    // Start where the angler is when location is already allowed; ask only from the button or the note.
+    Location.getForegroundPermissionsAsync()
+      .then((perm) => {
+        setNoLocation(!perm.granted);
+        return perm.granted ? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }) : null;
+      })
+      .then((pos) => pos && canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35))
+      .catch(() => undefined);
+  }, []);
+
+  const onRegion = useCallback((r: Region) => {
+    const z = zoomOf(r.longitudeDelta);
+    setZoom(z);
+    const b = {
+      south: r.latitude - r.latitudeDelta / 2,
+      north: r.latitude + r.latitudeDelta / 2,
+      west: r.longitude - r.longitudeDelta / 2,
+      east: r.longitude + r.longitudeDelta / 2,
+    };
+    if (z >= PLACES_ZOOM)
+      for (const [s, w] of cellsIn(b, PLACE_CELL)) {
+        const key = `p:${s},${w}`;
+        if (asked.current.has(key)) continue;
+        asked.current.add(key);
+        mapApi.places(s, w).then(
+          (items) => setPlaces((all) => [...all, ...items]),
+          () => asked.current.delete(key),
+        );
+      }
+    if (z >= CONTOURS_ZOOM)
+      for (const [s, w] of cellsIn(b, CONTOUR_CELL, 30)) {
+        const key = `c:${s},${w}`;
+        if (asked.current.has(key)) continue;
+        asked.current.add(key);
+        mapApi.contours(s, w).then(
+          (items) => setContours((all) => [...all, ...items]),
+          () => asked.current.delete(key),
+        );
+      }
+  }, []);
+
+  const hint =
+    zoom < PLACES_ZOOM && (layers.launches || layers.spots) ? t('map.zoomPlaces') : zoom < CONTOURS_ZOOM && layers.contours ? t('map.zoomContours') : '';
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <MapCanvas ref={canvas} initial={START} waters={waters} selected={selected} onView={onView} onSelect={select} />
-
-      <View style={[styles.top, { paddingTop: insets.top + 6 }]} pointerEvents="box-none">
-        <View style={[styles.titleBar, { backgroundColor: colors.tabBar, borderColor: colors.border }]}>
-          <AppText variant="h2">{t('map.title')}</AppText>
-          {summary ? (
-            <AppText variant="small" tone="secondary">
-              {t('map.summary', { waters: summary.waters_count, catches: summary.catches_count })}
-            </AppText>
-          ) : null}
+    <View style={styles.root}>
+      <MapCanvas
+        ref={canvas}
+        initial={SEATTLE}
+        base={base}
+        layers={layers}
+        places={zoom >= PLACES_ZOOM ? places : []}
+        contours={zoom >= CONTOURS_ZOOM ? contours : []}
+        spots={spots}
+        posts={posts}
+        mine={mine}
+        onRegion={onRegion}
+        onPick={setPick}
+      />
+      <View style={[styles.tools, { top: insets.top + Spacing.sm }]}>
+        <RoundButton label={t('map.layers')} onPress={() => setPanel(true)}>
+          <LayersIcon size={20} color={colors.text} />
+        </RoundButton>
+        <RoundButton label={t('map.locate')} onPress={() => void locate()}>
+          <LocateFixed size={20} color={colors.text} />
+        </RoundButton>
+      </View>
+      {hint ? (
+        <View style={[styles.hint, { top: insets.top + Spacing.sm, backgroundColor: colors.overlay }]}>
+          <AppText variant="small" style={styles.white}>
+            {hint}
+          </AppText>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <Chip label={t('map.allWaters')} selected={!kind} onPress={() => setKind(null)} />
-          {WATER_KINDS.map((k) => (
-            <Chip key={k} label={t(`map.kind.${k}`)} selected={kind === k} onPress={() => setKind(kind === k ? null : k)} />
+      ) : null}
+      {noLocation && !pick ? (
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <AppText variant="caption" style={styles.flex}>
+            {t('map.locationNote')}
+          </AppText>
+          <Pressable onPress={() => void locate()} style={[styles.go, { backgroundColor: colors.accent }]} accessibilityRole="button">
+            <AppText variant="caption" tone="onAccent">
+              {t('map.turnOn')}
+            </AppText>
+          </Pressable>
+          <Pressable onPress={() => setNoLocation(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+            <X size={16} color={colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
+      {pick ? <PickCard pick={pick} onClose={() => setPick(null)} /> : null}
+
+      <Sheet visible={panel} title={t('map.title')} onClose={() => setPanel(false)}>
+        <AppText variant="h3">{t('map.base')}</AppText>
+        <View style={styles.bases}>
+          {BASES.map((k) => (
+            <Pressable
+              key={k}
+              onPress={() => save({ base: k, layers })}
+              style={[styles.base, { borderColor: base === k ? colors.accent : colors.border, backgroundColor: colors.surface }]}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: base === k }}
+            >
+              <AppText variant="caption" tone={base === k ? 'accent' : 'default'}>
+                {t(`map.bases.${k}`)}
+              </AppText>
+            </Pressable>
           ))}
-        </ScrollView>
-      </View>
+        </View>
+        <AppText variant="h3">{t('map.layerList')}</AppText>
+        {LAYERS.map((k) => (
+          <View key={k} style={styles.layer}>
+            <View style={[styles.swatch, { backgroundColor: SWATCH[k] }]} />
+            <AppText variant="body" style={styles.flex}>
+              {t(`map.layer.${k}`)}
+            </AppText>
+            <Switch
+              value={layers[k]}
+              onValueChange={(v) => save({ base, layers: { ...layers, [k]: v } })}
+              trackColor={{ true: colors.accent, false: colors.border }}
+              accessibilityLabel={t(`map.layer.${k}`)}
+            />
+          </View>
+        ))}
+      </Sheet>
+    </View>
+  );
+}
 
-      <Pressable
-        onPress={() => void locate()}
-        accessibilityRole="button"
-        accessibilityLabel={t('map.locate')}
-        style={[styles.locate, { backgroundColor: colors.tabBar, borderColor: colors.border }]}
-      >
-        <LocateFixed size={20} color={colors.accentText} />
+const SWATCH: Record<keyof Layers, string> = {
+  contours: PIN.contour,
+  launches: PIN.launch,
+  spots: PIN.spot,
+  chart: '#7A6440',
+  mine: PIN.mine,
+  mycatches: PIN.mycatch,
+  catches: PIN.catch,
+};
+
+function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+/** What was tapped: a catch (photo, title, by, when, note), one of my spots, or a launch / fishing spot. */
+function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  let title = '';
+  let by = '';
+  let note = '';
+  let photo: string | undefined;
+  let action: { label: string; go: () => void } | null = null;
+  if (pick.kind === 'post') {
+    const p = pick.post;
+    title = postTitle(p);
+    by = `${p.mine ? t('map.myCatch') : p.author} · ${dayLabel(p.fished_on)}`;
+    note = p.note ?? '';
+    photo = p.photos[0] ? photoUrl(p.photos[0], true) : undefined;
+    action = { label: t('map.seePost'), go: () => router.push({ pathname: '/post/[id]', params: { id: p.id } }) };
+  } else if (pick.kind === 'spot') {
+    const s = pick.spot;
+    title = s.title;
+    by = [t('map.layer.mine'), s.sub].filter(Boolean).join(' · ');
+    note = s.summary;
+    action = { label: t('map.openPlan'), go: () => router.push({ pathname: '/spot/[id]', params: { id: s.conversation_id } }) };
+  } else {
+    const p = pick.place;
+    title = t(`map.place.${p.kind}`);
+    by = p.name;
+  }
+  return (
+    <View style={[styles.card, styles.pick, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      {photo ? <Image source={photo} style={styles.photo} contentFit="cover" /> : null}
+      <View style={styles.flex}>
+        <AppText variant="h3" numberOfLines={2}>
+          {title}
+        </AppText>
+        {by ? (
+          <AppText variant="small" tone="secondary" numberOfLines={1}>
+            {by}
+          </AppText>
+        ) : null}
+        {note ? (
+          <AppText variant="caption" numberOfLines={2}>
+            {note}
+          </AppText>
+        ) : null}
+        {action ? (
+          <Pressable onPress={action.go} accessibilityRole="link" style={styles.action}>
+            <AppText variant="caption" tone="accent">
+              {action.label} ›
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+      <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+        <X size={18} color={colors.textSecondary} />
       </Pressable>
-
-      <View style={[styles.panel, { backgroundColor: colors.background, borderColor: colors.border }]}>
-        {!communityConfigured ? (
-          <EmptyView title={t('community.notConnectedTitle')} text={t('community.notConnected')} />
-        ) : error ? (
-          <AppText tone="bad" style={styles.pad}>
-            {error}
-          </AppText>
-        ) : waters.length === 0 ? (
-          <AppText tone="secondary" style={styles.pad}>
-            {box ? t('map.none') : t('common.loading')}
-          </AppText>
-        ) : (
-          <FlatList
-            ref={list}
-            data={waters}
-            keyExtractor={(w) => w.id}
-            contentContainerStyle={styles.list}
-            onScrollToIndexFailed={() => undefined}
-            renderItem={({ item }) => (
-              <WaterRow
-                water={item}
-                selected={selected === item.id}
-                onPress={() => router.push({ pathname: '/water/[id]', params: { id: item.id } })}
-              />
-            )}
-          />
-        )}
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  top: { position: 'absolute', left: 0, right: 0, top: 0, gap: Spacing.sm, paddingHorizontal: Spacing.md },
-  titleBar: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: Spacing.md, paddingVertical: 10, gap: 2 },
-  chips: { gap: Spacing.sm },
-  locate: { position: 'absolute', right: Spacing.md, bottom: '46%', width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  panel: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '42%', borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl, borderTopWidth: StyleSheet.hairlineWidth, paddingBottom: 84 },
-  list: { padding: Spacing.md, gap: Spacing.sm },
-  pad: { padding: Spacing.md },
+  flex: { flex: 1, gap: 2 },
+  white: { color: '#fff' },
+  tools: { position: 'absolute', right: Spacing.md, gap: Spacing.sm },
+  round: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  hint: { position: 'absolute', alignSelf: 'center', borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
+  card: {
+    position: 'absolute',
+    left: Spacing.md,
+    right: Spacing.md,
+    bottom: 104,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.sm + 4,
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  pick: { alignItems: 'flex-start' },
+  photo: { width: 72, height: 72, borderRadius: Radius.md },
+  action: { marginTop: 4 },
+  go: { borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
+  bases: { flexDirection: 'row', gap: Spacing.sm },
+  base: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: Radius.md, borderWidth: 1.5 },
+  layer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 4 },
+  swatch: { width: 14, height: 14, borderRadius: 4 },
 });
