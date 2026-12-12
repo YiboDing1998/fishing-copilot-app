@@ -131,12 +131,12 @@ const LOOK: Record<RarityTier, Look> = {
   },
 };
 
-/** CSS color-mix(in srgb, a p%, b) for two #RRGGBB colors. */
-export function mix(a: string, b: string, p: number) {
+/** CSS color-mix(in srgb, a p%, b) for two #RRGGBB colors, optionally see-through (for gradients that fade to it). */
+export function mix(a: string, b: string, p: number, alpha = 1) {
   const pa = parseInt(a.slice(1), 16);
   const pb = parseInt(b.slice(1), 16);
   const ch = (shift: number) => Math.round(((pa >> shift) & 255) * p + ((pb >> shift) & 255) * (1 - p));
-  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
+  return `rgba(${ch(16)}, ${ch(8)}, ${ch(0)}, ${alpha})`;
 }
 
 /** Name size in % of the card width so the name fits on one line (CJK glyphs ~1 em wide, Latin bold italic ~0.6). */

@@ -1,10 +1,14 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router, type Href } from 'expo-router';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Card } from '@/services/api/collection';
+import { peopleApi, type PersonCard } from '@/services/api/people';
+import { postsApi, type Post } from '@/services/api/posts';
 import { Spacing } from '@/theme';
+import { postFor } from '../card-post';
 import { CardBack } from './CardBack';
 import { FishCard } from './FishCard';
 
@@ -26,7 +30,25 @@ export function CardModal({
   const { t } = useTranslation();
   const { width } = useWindowDimensions();
   const [back, setBack] = useState(false);
+  // The backs show the angler's own posts: fetched once each time the modal opens (a new post shows next time).
+  const [mine, setMine] = useState<{ posts: Post[]; me: PersonCard | null }>({ posts: [], me: null });
   const card = index === null ? null : cards[index];
+  const open = !!card;
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    Promise.all([postsApi.mine(), peopleApi.me()]).then(
+      ([posts, me]) => live && setMine({ posts, me }),
+      () => undefined, // no posts or profile: the backs show the logged catches instead
+    );
+    return () => {
+      live = false;
+    };
+  }, [open]);
+  const leave = (href: Href) => {
+    onClose();
+    router.push(href);
+  };
   const cardWidth = Math.min(340, width - 48);
   const step = (d: number) => {
     if (index === null || !cards.length) return;
@@ -45,7 +67,11 @@ export function CardModal({
         ) : null}
         {card ? (
           <Pressable onPress={() => setBack((b) => !b)} accessibilityRole="button" accessibilityLabel={t('cards.flip')}>
-            {back ? <CardBack card={card} width={cardWidth} /> : <FishCard card={card} width={cardWidth} />}
+            {back ? (
+              <CardBack card={card} width={cardWidth} post={postFor(card, mine.posts)} me={mine.me} onOpen={leave} />
+            ) : (
+              <FishCard card={card} width={cardWidth} />
+            )}
           </Pressable>
         ) : null}
         <AppText variant="small" style={styles.tip}>

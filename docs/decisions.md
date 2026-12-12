@@ -127,3 +127,14 @@ accessories) to swap the two, or on an empty slot to move it behind the others. 
 `PUT /api/v1/me/gear/order` (all ids in wall order; the server keeps a `position` per item, and gear never arranged
 comes first, newest first), so it follows the account rather than the phone. Touch handling uses React Native's
 `PanResponder` (no gesture library added); the page stops scrolling while an item is lifted.
+
+## Decision (2026-12-12): the card back is the angler's own catch post
+
+Like the prototype (fish-cards.html `back()`): the newest own post of that species, one with a photo first, fills the
+back: the photo over the top half fading into the family color, avatar / handle / spot, the day, length, weight,
+water temperature and count, the caption, tags, rig, likes and "View post". Posts name the species in free text, so
+`card-post.ts` matches the catalog's English name or the name in the app's language. The place on the back is the
+post's county and state, never its coordinates: cards get screenshotted and shared, and spots are private. No post of
+that species yet (catches logged through the collection have no photo): the species art and the last catches, with a
+button to post one. Not caught: a dark locked back with the tips the front already has. The modal fetches the
+angler's posts once each time it opens.
