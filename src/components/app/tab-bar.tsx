@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
 import { Map, Sparkles, User, Users } from 'lucide-react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/components/ui/tab-bar-space';
@@ -18,6 +18,8 @@ const TABS = {
 
 const HEIGHT = TAB_BAR_HEIGHT;
 const PAD = 6;
+// A short ease-out, no spring: a spring overshot past the tab (live 12/12, "跳的幅度特别大").
+const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
 
 /**
  * Bottom tabs: Echo (the copilot), Map, Community, Me. A floating frosted-glass pill with icons only; the open tab
@@ -32,9 +34,17 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const [width, setWidth] = useState(0);
   const slot = width ? (width - PAD * 2) / routes.length : 0;
   const x = useSharedValue(0);
-  useEffect(() => {
-    x.value = slot ? withSpring(active * slot, { damping: 20, stiffness: 220 }) : 0;
-  }, [active, slot, x]);
+  const target = useRef({ index: -1, slot: 0 });
+  // The pill starts moving on the tap itself (UI thread), not after the next screen has rendered: opening a
+  // heavy tab (the map) kept the JS thread busy and the pill lagged behind the finger.
+  const slideTo = (index: number) => {
+    if (!slot || (target.current.index === index && target.current.slot === slot)) return;
+    // First placement, or the bar changed width: jump there; a tab change: slide.
+    x.value = target.current.slot === slot ? withTiming(index * slot, SLIDE) : index * slot;
+    target.current = { index, slot };
+  };
+  // Also follow tab changes that do not come from a tap here (a link that opens another tab).
+  useEffect(() => slideTo(active));
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const dark = resolvedMode === 'dark';
 
@@ -64,7 +74,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
           const Icon = tab.icon;
           const onPress = () => {
             const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+            if (focused || event.defaultPrevented) return;
+            slideTo(index);
+            navigateToTab(route.key);
           };
           return (
             <Pressable
