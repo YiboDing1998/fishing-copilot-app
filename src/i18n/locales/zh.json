@@ -456,7 +456,9 @@
     "openLink": "去办理 ›",
     "gotIt": "知道了",
     "logCatch": "记一条渔获",
-    "voice": "语音输入（用键盘上的麦克风）"
+    "voice": "语音输入（用键盘上的麦克风）",
+    "recent": "最近的对话",
+    "allHistory": "全部历史"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",

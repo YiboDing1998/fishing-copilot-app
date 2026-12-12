@@ -58,10 +58,13 @@ spots read in their local time (the web app always uses Pacific).
 Jimmy asked for the Echo page and the tab bar to follow the Muse app's layout, in this app's own dark green and lime.
 Echo now has round History (left) and followed-spots (right, with the urgent-rules count) buttons, Echo's portrait
 with a name pill in the middle, the thread, and a round composer (+ for a new plan, mic). The followed-spot chips
-moved behind the right button (`/following`). The mic only opens the keyboard (its own mic key dictates): in-app
+moved behind the right button (`/following`). The ☰ button opens a side drawer from the left (new plan, followed spots, log a catch,
+identify a fish, the latest 15 chats with a link to the searchable history, information sources); it closes on a tap
+outside or a drag to the left (React Native's PanResponder, no gesture library). The mic only opens the keyboard (its own mic key dictates): in-app
 speech recognition needs a development build. The right button is not a phone call: there is no voice chat yet.
 
 The tab bar floats over the screens as a frosted-glass pill (`expo-blur`, in Expo Go; Android needs the
-`dimezisBlurView` method for a real blur), icons only, with the open tab in a darker inner pill that slides.
+`dimezisBlurView` method for a real blur), icons only, with the open tab in a darker inner pill that slides on the tap with a small bounce (a spring bounded
+by time and damping ratio, so long jumps do not overshoot far) while the tab's icon pops.
 Because it floats, tab screens leave `useTabBarSpace()` at their bottom (`src/components/ui/tab-bar-space.ts`), the
 one place its size is defined.

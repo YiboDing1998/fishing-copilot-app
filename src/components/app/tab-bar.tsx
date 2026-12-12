@@ -3,7 +3,7 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
 import { Map, Sparkles, User, Users } from 'lucide-react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/components/ui/tab-bar-space';
@@ -18,8 +18,9 @@ const TABS = {
 
 const HEIGHT = TAB_BAR_HEIGHT;
 const PAD = 6;
-// A short ease-out, no spring: a spring overshot past the tab (live 12/12, "跳的幅度特别大").
-const SLIDE = { duration: 220, easing: Easing.out(Easing.cubic) };
+// A quick spring with a small bounce at the end. Bounded by time and damping ratio, so a long jump (Echo -> Me)
+// bounces about as little as a short one (the first spring overshot far on long jumps, live 12/12).
+const SLIDE = { duration: 420, dampingRatio: 0.72 };
 
 /**
  * Bottom tabs: Echo (the copilot), Map, Community, Me. A floating frosted-glass pill with icons only; the open tab
@@ -40,7 +41,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const slideTo = (index: number) => {
     if (!slot || (target.current.index === index && target.current.slot === slot)) return;
     // First placement, or the bar changed width: jump there; a tab change: slide.
-    x.value = target.current.slot === slot ? withTiming(index * slot, SLIDE) : index * slot;
+    x.value = target.current.slot === slot ? withSpring(index * slot, SLIDE) : index * slot;
     target.current = { index, slot };
   };
   // Also follow tab changes that do not come from a tap here (a link that opens another tab).
@@ -71,7 +72,6 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         {routes.map((route, index) => {
           const tab = TABS[route.name as keyof typeof TABS];
           const focused = index === active;
-          const Icon = tab.icon;
           const onPress = () => {
             const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
             if (focused || event.defaultPrevented) return;
@@ -87,12 +87,31 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
               accessibilityLabel={t(tab.label)}
               style={styles.item}
             >
-              <Icon size={24} color={focused ? colors.accentText : colors.text} strokeWidth={focused ? 2.2 : 1.8} />
+              <TabIcon icon={tab.icon} focused={focused} color={focused ? colors.accentText : colors.text} />
             </Pressable>
           );
         })}
       </View>
     </View>
+  );
+}
+
+/** A tab's icon: dips and pops back with a bounce when its tab opens. */
+function TabIcon({ icon: Icon, focused, color }: { icon: (typeof TABS)[keyof typeof TABS]['icon']; focused: boolean; color: string }) {
+  const scale = useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (focused) scale.value = withSequence(withTiming(0.82, { duration: 90 }), withSpring(1, { duration: 450, dampingRatio: 0.45 }));
+  }, [focused, scale]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Animated.View style={style}>
+      <Icon size={24} color={color} strokeWidth={focused ? 2.2 : 1.8} />
+    </Animated.View>
   );
 }
 

@@ -34,6 +34,7 @@ import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } fro
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
+import { EchoDrawer } from './EchoDrawer';
 import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
@@ -41,10 +42,10 @@ type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messag
 type Row = { at: number; key: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home (laid out like a chat with one companion): round buttons for History (left) and
- * the followed spots (right), Echo's portrait and name in the middle, then one thread of what Echo did (daily
- * briefings, reminders, answers, actions waiting for an OK) and the user's questions, with the composer above the
- * floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
+ * Echo, the app's agent and home (laid out like a chat with one companion): round buttons for the side drawer
+ * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and name in the
+ * middle, then one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
+ * user's questions, with the composer above the floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
  */
 export function EchoScreen() {
   const { t } = useTranslation();
@@ -72,6 +73,7 @@ export function EchoScreen() {
   const [sendError, setSendError] = useState<string | null>(null);
 
   const [intro, setIntro] = useState(false);
+  const [drawer, setDrawer] = useState(false);
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
@@ -219,8 +221,9 @@ export function EchoScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
+      {drawer ? <EchoDrawer urgent={urgent} onClose={() => setDrawer(false)} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-        <RoundButton label={t('history.title')} onPress={() => router.push('/history')}>
+        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
           <Menu size={22} color={colors.text} />
         </RoundButton>
         <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo">

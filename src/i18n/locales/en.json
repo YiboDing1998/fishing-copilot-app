@@ -468,7 +468,9 @@
     "openLink": "Open ›",
     "gotIt": "Got it",
     "logCatch": "Log a catch",
-    "voice": "Speak (uses the keyboard's mic)"
+    "voice": "Speak (uses the keyboard's mic)",
+    "recent": "RECENT CHATS",
+    "allHistory": "All history"
   },
   "posts": {
     "nearby": "Nearby · {{miles}} mi",
