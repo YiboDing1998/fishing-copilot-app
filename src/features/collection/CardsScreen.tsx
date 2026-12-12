@@ -13,7 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import type { Card, CardEvent, Collection } from '@/services/api/collection';
 import { Rarity, Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { bi } from './bi';
-import { useCollectionStore } from './collectionStore';
+import { useCollection, useSpecies } from './queries';
 import { CardModal } from './components/CardModal';
 import { FishCard, mix } from './components/FishCard';
 import { LogCatchSheet } from './components/LogCatchSheet';
@@ -55,7 +55,8 @@ export function CardsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const { collection, species, error, load, loadCards } = useCollectionStore();
+  const { data: collection, error, refetch } = useCollection();
+  const { data: species = [] } = useSpecies();
   const [own, setOwn] = useState<Own>('all');
   const [family, setFamily] = useState('all');
   const [stars, setStars] = useState<Stars>('all');
@@ -64,9 +65,6 @@ export function CardsScreen() {
   const [logging, setLogging] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [shown, setShown] = useState(FIRST_CARDS);
-  useEffect(() => {
-    if (!collection) void load();
-  }, [collection, load]);
 
   const cards = useMemo(() => collection?.cards ?? [], [collection]);
   const owned = cards.filter((c) => c.owned).length;
@@ -90,8 +88,7 @@ export function CardsScreen() {
 
   const saved = async (code: string, event: CardEvent) => {
     setLogging(false);
-    await loadCards();
-    const all = useCollectionStore.getState().collection?.cards ?? [];
+    const all = (await refetch()).data?.cards ?? [];
     const at = all.findIndex((c) => c.species.code === code);
     const name = all[at]?.species.name ?? '';
     setBanner(
@@ -119,7 +116,7 @@ export function CardsScreen() {
           }
         />
       }
-      onRefresh={load}
+      onRefresh={() => void refetch()}
     >
       <View style={styles.head}>
         <View style={styles.flex}>
@@ -136,7 +133,7 @@ export function CardsScreen() {
         </View>
       </View>
 
-      {error && !collection ? <ErrorView message={error} onRetry={load} /> : null}
+      {error && !collection ? <ErrorView message={error.message} onRetry={() => void refetch()} /> : null}
       {!collection && !error ? <LoadingView /> : null}
       {collection ? (
         <>

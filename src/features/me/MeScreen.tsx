@@ -14,12 +14,12 @@ import { currentLanguage, setLanguage } from '@/i18n';
 import { echoApi, type Permissions } from '@/services/api/echo';
 import { memoryApi, type MemoryState } from '@/services/api/memory';
 import { messagesApi } from '@/services/api/messages';
-import { peopleApi, type Profile } from '@/services/api/people';
+import { useMyPosts, useMyProfile } from '@/services/queries';
 import { postsApi } from '@/services/api/posts';
 import { useAuthStore } from '@/stores/authStore';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
-import { useCollectionStore } from '../collection/collectionStore';
+import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 
@@ -30,7 +30,7 @@ export function MeScreen() {
   const { colors, themeMode, setThemeMode } = useTheme();
   const signOut = useAuthStore((s) => s.signOut);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
-  const loadCollection = useCollectionStore((s) => s.load);
+  const queryClient = useQueryClient();
   const sourcesOn = useResearchPrefs((s) => s.enabled.length);
   const [memory, setMemory] = useState<MemoryState | null>(null);
   const [memoryError, setMemoryError] = useState<string | null>(null);
@@ -39,22 +39,20 @@ export function MeScreen() {
   const [password, setPassword] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [me, setMe] = useState<Profile | null>(null);
-  const [counts, setCounts] = useState({ posts: 0, unread: 0 });
+  const [unread, setUnread] = useState(0);
   const [perms, setPerms] = useState<Permissions | null>(null);
   const [personalize, setPersonalize] = useState<boolean | null>(null);
+  const { data: me } = useMyProfile();
+  const { data: myPosts } = useMyPosts();
+  const publicPosts = (myPosts ?? []).filter((x) => x.visibility === 'public').length;
 
   const load = useCallback(async () => {
-    void loadCollection();
-    peopleApi.me().then(setMe, () => undefined);
-    postsApi.mine().then(
-      (items) => setCounts((c) => ({ ...c, posts: items.filter((x) => x.visibility === 'public').length })),
-      () => undefined,
-    );
-    messagesApi.unread().then(
-      (unread) => setCounts((c) => ({ ...c, unread })),
-      () => undefined,
-    );
+    // The profile, post count and collection tiles show the cache at once; each visit refreshes them behind.
+    void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
+    void queryClient.invalidateQueries({ queryKey: ['posts', 'mine'] });
+    void queryClient.invalidateQueries({ queryKey: ['collection'] });
+    void queryClient.invalidateQueries({ queryKey: ['gear'] });
+    messagesApi.unread().then(setUnread, () => undefined);
     echoApi.state().then(
       (e) => setPerms(e.permissions),
       () => undefined,
@@ -69,7 +67,7 @@ export function MeScreen() {
     } catch (err) {
       setMemoryError((err as Error).message);
     }
-  }, [loadCollection]);
+  }, [queryClient]);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -121,7 +119,7 @@ export function MeScreen() {
         <RowItem
           icon={<BookOpen size={18} color={colors.accentText} />}
           title={t('me.myPosts')}
-          subtitle={t('me.myPostsSub', { count: counts.posts })}
+          subtitle={t('me.myPostsSub', { count: publicPosts })}
           onPress={() => router.push('/me/posts')}
         />
         <RowItem
@@ -129,7 +127,7 @@ export function MeScreen() {
           title={t('messages.title')}
           subtitle={t('me.messagesSub')}
           onPress={() => router.push('/messages')}
-          right={counts.unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
+          right={unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
         />
       </RowGroup>
 

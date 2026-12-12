@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +10,8 @@ import { Screen } from '@/components/ui/screen';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi } from '@/services/api/messages';
-import { LOCAL_MILES, postsApi, type FeedScope, type Post } from '@/services/api/posts';
+import { LOCAL_MILES, postsApi, type FeedScope } from '@/services/api/posts';
+import { useRefreshOnFocus } from '@/services/queries';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { PostGrid } from './PostGrid';
 
@@ -20,47 +22,34 @@ export function CommunityScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [tab, setTab] = useState<FeedScope>('local');
-  const [posts, setPosts] = useState<Post[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [noLocation, setNoLocation] = useState(false);
   const [unread, setUnread] = useState(0);
-
-  const load = useCallback(async (scope: FeedScope) => {
-    try {
-      let at = null;
-      if (scope === 'local') {
-        const permission = await Location.requestForegroundPermissionsAsync();
-        if (!permission.granted) {
-          setNoLocation(true);
-          setPosts([]);
-          return;
-        }
-        const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-        at = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-      }
-      setNoLocation(false);
-      setPosts(await postsApi.feed(scope, at));
-      setError(null);
-    } catch (err) {
-      setError((err as Error).message);
-    }
-  }, []);
+  // Each tab's feed is cached: switching tabs or coming back shows the last feed at once and refreshes it behind.
+  const feed = useQuery({
+    queryKey: ['posts', 'feed', tab],
+    queryFn: async () => {
+      if (tab === 'national') return { posts: await postsApi.feed(tab), noLocation: false };
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted) return { posts: [], noLocation: true };
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+      return { posts: await postsApi.feed(tab, { lat: pos.coords.latitude, lon: pos.coords.longitude }), noLocation: false };
+    },
+  });
+  const posts = feed.data?.posts;
+  const noLocation = !!feed.data?.noLocation;
+  const error = feed.error?.message;
+  const load = () => void feed.refetch();
+  useRefreshOnFocus(feed.refetch);
   useFocusEffect(
     useCallback(() => {
-      void load(tab);
       messagesApi.unread().then(setUnread, () => undefined);
-    }, [load, tab]),
+    }, []),
   );
 
-  const pick = (k: FeedScope) => {
-    if (k === tab) return;
-    setPosts(null);
-    setTab(k);
-  };
+  const pick = (k: FeedScope) => setTab(k);
 
   return (
     <View style={styles.root}>
-      <Screen tabBarSpace onRefresh={() => void load(tab)}>
+      <Screen tabBarSpace onRefresh={load}>
         <View style={styles.head}>
           <View style={styles.tabs}>
             {TABS.map((k) => (
@@ -77,7 +66,7 @@ export function CommunityScreen() {
             {unread ? <View style={[styles.badge, { backgroundColor: colors.bad }]} /> : null}
           </Pressable>
         </View>
-        {error && !posts ? <ErrorView message={error} onRetry={() => void load(tab)} /> : null}
+        {error && !posts ? <ErrorView message={error} onRetry={load} /> : null}
         {!posts && !error ? <LoadingView /> : null}
         {posts && !posts.length ? (
           noLocation ? (

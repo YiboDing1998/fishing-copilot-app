@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { bi } from '../collection/bi';
-import { useCollectionStore } from '../collection/collectionStore';
+import { useCollection, useGear } from '../collection/queries';
 import { FishCard } from '../collection/components/FishCard';
 import { GearWallView } from '../collection/components/GearWallView';
 import { FISH_PHOTOS } from '../collection/data/species-art';
@@ -30,7 +30,8 @@ export function CollectionTiles() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const { collection, gear, error } = useCollectionStore();
+  const { data: collection, error } = useCollection();
+  const gear = useGear().data?.items ?? [];
   const cards = collection?.cards ?? [];
   const owned = cards.filter((c) => c.owned);
   const title = collectorTitle(owned.length);
@@ -131,7 +132,7 @@ export function CollectionTiles() {
         </View>
         <GearWallView items={gear} mini />
       </Pressable>
-      {error ? <AppText tone="bad">{error}</AppText> : null}
+      {error ? <AppText tone="bad">{error.message}</AppText> : null}
     </View>
   );
 }

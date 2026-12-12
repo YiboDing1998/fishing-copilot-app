@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearItem, type GearKind } from '@/services/api/gear';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { bi } from './bi';
-import { useCollectionStore } from './collectionStore';
+import { useGear, useReorderGear } from './queries';
 import { AddGearSheet } from './components/AddGearSheet';
 import { GearArt } from './components/GearArt';
 import { GearWallView } from './components/GearWallView';
@@ -22,15 +22,15 @@ import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
 export function GearScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { gear, wall, error, load, loadGear, reorderGear } = useCollectionStore();
+  const { data, error, refetch } = useGear();
+  const reorder = useReorderGear();
+  const gear = data?.items ?? [];
+  const wall = data?.wall;
   const [filter, setFilter] = useState<GearKind | 'all'>('all');
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  useEffect(() => {
-    if (!wall) void load();
-  }, [wall, load]);
 
   const pick = gear.find((g) => g.id === selected) ?? null;
   const list = gear.filter((g) => filter === 'all' || g.kind === filter);
@@ -40,7 +40,7 @@ export function GearScreen() {
     setActionError(null);
     try {
       await fn();
-      await loadGear();
+      await refetch();
     } catch (err) {
       setActionError((err as Error).message);
     }
@@ -67,10 +67,10 @@ export function GearScreen() {
           right={wall ? <Badge label={`LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])}`} tone="go" /> : undefined}
         />
       }
-      onRefresh={load}
+      onRefresh={() => void refetch()}
       scrollEnabled={!dragging}
     >
-      {error && !wall ? <ErrorView message={error} onRetry={load} /> : null}
+      {error && !wall ? <ErrorView message={error.message} onRetry={() => void refetch()} /> : null}
       {!wall && !error ? <LoadingView /> : null}
       {wall ? (
         <>
@@ -88,7 +88,7 @@ export function GearScreen() {
             onAdd={() => setAdding(true)}
             onReorder={(ids) => {
               setActionError(null);
-              reorderGear(ids).catch((err: Error) => setActionError(err.message));
+              reorder.mutate(ids, { onError: (err) => setActionError(err.message) });
             }}
             onDragging={setDragging}
           />
@@ -157,7 +157,7 @@ export function GearScreen() {
         onClose={() => setAdding(false)}
         onSaved={() => {
           setAdding(false);
-          void loadGear();
+          void refetch();
         }}
       />
     </Screen>

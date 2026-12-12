@@ -7,8 +7,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
+import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
 
@@ -94,12 +96,14 @@ function RootStack() {
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider>
-      <KeyboardProvider>
-        <ThemeProvider>
-          <RootStack />
-        </ThemeProvider>
-      </KeyboardProvider>
-    </SafeAreaProvider>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+      <SafeAreaProvider>
+        <KeyboardProvider>
+          <ThemeProvider>
+            <RootStack />
+          </ThemeProvider>
+        </KeyboardProvider>
+      </SafeAreaProvider>
+    </PersistQueryClientProvider>
   );
 }

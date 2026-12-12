@@ -16,3 +16,13 @@ export const prefs = {
     Storage.removeItemSync(key);
   },
 };
+
+/**
+ * The server data cache (services/query.ts): the account's last loaded lists, so pages open at once and refresh behind.
+ * Asynchronous, in its own key. Emptied on sign-in, sign-out and account deletion (authStore).
+ */
+export const cacheStorage = {
+  getItem: (key: string) => Storage.getItem(key),
+  setItem: (key: string, value: string) => Storage.setItem(key, value),
+  removeItem: (key: string) => Storage.removeItem(key),
+};

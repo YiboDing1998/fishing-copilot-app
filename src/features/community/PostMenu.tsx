@@ -2,6 +2,7 @@ import { ActionSheetIOS, Alert, Platform } from 'react-native';
 import { router } from 'expo-router';
 import i18n from '@/i18n';
 import { postsApi, type Post } from '@/services/api/posts';
+import { queryClient } from '@/services/query';
 
 type Item = { label: string; go: () => void; danger?: boolean };
 
@@ -25,7 +26,13 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
           go: () =>
             Alert.alert(t('posts.deleteAsk'), undefined, [
               { text: t('common.cancel'), style: 'cancel' },
-              { text: t('posts.delete'), style: 'destructive', onPress: () => void postsApi.remove(p.id).then(() => after(true), fail) },
+              { text: t('posts.delete'), style: 'destructive', onPress: () =>
+                  void postsApi.remove(p.id).then(() => {
+                    void queryClient.invalidateQueries({ queryKey: ['posts'] });
+                    void queryClient.invalidateQueries({ queryKey: ['collection'] });
+                    after(true);
+                  }, fail),
+              },
             ]),
         },
       ]

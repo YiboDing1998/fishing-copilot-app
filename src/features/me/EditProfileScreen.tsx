@@ -13,6 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
+import { queryClient } from '@/services/query';
 import { Radius, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 
@@ -64,6 +65,7 @@ export function EditProfileScreen() {
     setBusy('save');
     try {
       await peopleApi.edit({ name: name.trim(), bio: bio.trim() });
+      void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
       router.back();
     } catch (err) {
       Alert.alert(t('common.error'), (err as Error).message);

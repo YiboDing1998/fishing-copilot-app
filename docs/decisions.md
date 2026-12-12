@@ -147,3 +147,15 @@ collection grid mounts the first four cards with the page and the rest six at a 
 Native removed `InteractionManager`), and `FishCard` is memoized so a filter, menu or opened card does not redraw all
 faces. The collection stays cached in the Zustand store for the session (the Me page refreshes it); it is not written
 to the device, because `src/storage` holds device preferences only. Catch photos use expo-image's memory and disk cache.
+
+## Decision (2026-12-12): server data goes through TanStack Query and is cached on the phone
+
+Jimmy asked for pages to open from cache. Server data is read with TanStack Query; a page shows what it loaded last at
+once and refetches behind it when that is older than 30 seconds (or when the page comes back into view). The whole
+query cache is persisted with `@tanstack/react-query-persist-client` to expo-sqlite's kv-store (`cacheStorage`; swap
+in MMKV once the app ships as a development build, the persister keeps the same API), kept a week, thrown away when
+`buster` changes. This replaces the "no account data on the device" rule (Jimmy agreed, 2026-12-12): the cache is
+cleared on sign-in, sign-out (also when the server ends the session) and account deletion, so one account never sees
+another's data. Images keep expo-image's own disk cache. No hand-made SQLite tables: those are for offline editing,
+which the app does not do. Moved so far: cards, species, gear (the Zustand collection store is gone), both community
+feeds, my posts, my profile and message threads. Other pages still fetch on their own and move when touched.

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView } from '@/components/ui/state-views';
-import { useCollectionStore } from './collectionStore';
+import { useCollection } from './queries';
 import { CardModal } from './components/CardModal';
 import { SwimmingFish } from './components/SwimmingFish';
 
@@ -49,14 +49,11 @@ export function PondScreen() {
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { collection, error, load } = useCollectionStore();
+  const { data: collection, error, refetch } = useCollection();
   const [under, setUnder] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [feedX, setFeedX] = useState<number | null>(null);
   const dive = useSharedValue(0);
-  useEffect(() => {
-    if (!collection) void load();
-  }, [collection, load]);
   useEffect(() => {
     dive.value = withTiming(under ? 1 : 0, { duration: 700, easing: Easing.inOut(Easing.cubic) });
   }, [under, dive]);
@@ -143,7 +140,7 @@ export function PondScreen() {
       </View>
       {error && !collection ? (
         <View style={styles.error}>
-          <ErrorView message={error} onRetry={load} />
+          <ErrorView message={error.message} onRetry={() => void refetch()} />
         </View>
       ) : null}
       <CardModal cards={cards} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />

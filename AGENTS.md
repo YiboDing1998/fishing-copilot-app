@@ -3,7 +3,8 @@
 Phone app for Fishing Copilot: plan a fishing trip with the copilot ("Echo"), keep a catch-card collection, a gear
 wall and a pond. It talks to the Flask server in `LuyangG42/fishing-copilot-v2`; this repo has no backend.
 
-- Stack: Expo SDK 58, React Native 0.88, expo-router (routes in `src/app/`), Zustand, i18next, TypeScript strict.
+- Stack: Expo SDK 58, React Native 0.88, expo-router (routes in `src/app/`), TanStack Query (server data, cached on the
+  phone), Zustand (app state), i18next, TypeScript strict.
 - Layout: `src/app/` routes are one-line re-exports of screens in `src/features/<feature>/`. Shared UI in
   `src/components/ui`, app-level pieces in `src/components/app`, server calls in `src/services/api`, stores in
   `src/stores`, theme tokens in `src/theme`, CN/EN copy in `src/i18n/locales`.
@@ -34,12 +35,13 @@ wall and a pond. It talks to the Flask server in `LuyangG42/fishing-copilot-v2`;
 - 同一件事只保留一种实现。iOS / Android / Web 差异用 `Platform.select` 或 `.web.tsx` 平台文件在最小范围内处理。
 - 重构或迁移时不保留旧实现、兼容分支或 fallback。
 - 服务器旧字段 / 新字段兼容只放在 `src/services/api` 映射层，并写清服务器哪个版本之后可以删。
+- 服务器数据用 TanStack Query（`useQuery` / `useMutation`，key 以资源名开头，如 `['posts', 'mine']`），会持久化到手机；不要把服务器列表再放进 Zustand 或页面 state。改了数据后 invalidate 对应的 key。
 
 ### 账号数据与隐私
 
 - 登录状态是服务器的 session cookie，由系统 cookie 存储保管；App 自己不存任何凭据。
-- `src/storage` 只放设备偏好（语言、主题、单位、信息来源），不放凭据或个人数据。
-- 退出登录时清掉内存里属于这个账号的 store（`authStore` 负责统一清理）。
+- `src/storage` 只放设备偏好（语言、主题、单位、信息来源）和服务器数据缓存（`cacheStorage`，由 `src/services/query.ts` 写入），不放凭据。
+- 登录、退出登录、删除账户时清掉上一个账号的数据：内存里的 store 和手机上的缓存（`authStore` 调 `clearServerCache` 统一清理）。
 - 用户可见文案全部走 i18n（`en.json` 和 `zh.json` 一起改）。服务器返回的错误句子原样显示。
 - 不用 `console.*`（lint 报错）。
 

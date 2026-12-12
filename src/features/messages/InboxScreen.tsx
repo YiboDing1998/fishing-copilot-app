@@ -1,13 +1,15 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import { Heart, MessageSquare, UserPlus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
-import { ACTIVITY_KINDS, messagesApi, type ActivityKind, type Thread } from '@/services/api/messages';
+import { ACTIVITY_KINDS, messagesApi, type ActivityKind } from '@/services/api/messages';
+import { useRefreshOnFocus } from '@/services/queries';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
@@ -22,24 +24,24 @@ const TILE: Record<ActivityKind, { icon: typeof Heart; color: string }> = {
 export function InboxScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [threads, setThreads] = useState<Thread[] | null>(null);
+  const { data: threads, error: failed, refetch } = useQuery({ queryKey: ['messages', 'threads'], queryFn: messagesApi.threads });
+  const error = failed?.message;
+  useRefreshOnFocus(refetch);
   const [news, setNews] = useState<Record<ActivityKind, number>>({ likes: 0, followers: 0, comments: 0 });
-  const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    messagesApi.threads().then(
-      (items) => {
-        setThreads(items);
-        setError(null);
-      },
-      (err: Error) => setError(err.message),
-    );
     messagesApi.news().then(setNews, () => undefined);
   }, []);
   useFocusEffect(load);
 
   return (
-    <Screen header={<NavHeader title={t('messages.title')} />} onRefresh={load}>
+    <Screen
+      header={<NavHeader title={t('messages.title')} />}
+      onRefresh={() => {
+        load();
+        void refetch();
+      }}
+    >
       <View style={styles.tiles}>
         {ACTIVITY_KINDS.map((k) => {
           const Icon = TILE[k].icon;

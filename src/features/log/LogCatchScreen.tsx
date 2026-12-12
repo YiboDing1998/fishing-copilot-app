@@ -8,6 +8,7 @@ import * as Location from 'expo-location';
 import { Camera, Check, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { queryClient } from '@/services/query';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -209,6 +210,8 @@ export function LogCatchScreen() {
     setMsg('');
     try {
       const item = editing ? await postsApi.update(editing.id, { ...draft(), count: Math.max(1, editing.count || 1) }) : await postsApi.create(draft());
+      void queryClient.invalidateQueries({ queryKey: ['posts'] });
+      void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });
     } catch (err) {
       setMsg((err as Error).message);

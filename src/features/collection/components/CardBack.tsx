@@ -15,7 +15,7 @@ import { GoldFoil, type RarityTier } from '@/theme';
 import { Avatar } from '@/features/people/Avatar';
 import { bi } from '../bi';
 import { cmToIn, gToLb } from '../catch-form';
-import { useCollectionStore } from '../collectionStore';
+import { useCollection } from '../queries';
 import { CARD_FACTS, CATALOG_NAMES, FISH_PHOTOS } from '../data/species-art';
 import { BIG_CARD_RATIO, mix } from './FishCard';
 import { FishSilhouette } from './FishSilhouette';
@@ -48,7 +48,7 @@ type Props = {
 export function CardBack({ card, width, post, me, onOpen }: Props) {
   const { t } = useTranslation();
   const unit = useResearchPrefs((p) => p.tempUnit);
-  const total = useCollectionStore((s) => s.collection?.summary.total ?? 0);
+  const total = useCollection().data?.summary.total ?? 0;
   const s = card.species;
   const u = width / 100; // like CSS cqw: 1% of the card's width
   const height = width * BIG_CARD_RATIO; // same size as the big front, so flipping keeps the card's shape
