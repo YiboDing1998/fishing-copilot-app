@@ -6,6 +6,7 @@ import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
+import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi } from '@/services/api/messages';
 import { LOCAL_MILES, postsApi, type FeedScope, type Post } from '@/services/api/posts';
@@ -97,12 +98,13 @@ function AddButton() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
+  const bottom = useTabBarSpace();
   const go = (path: '/log' | '/fish-id') => {
     setOpen(false);
     router.push(path);
   };
   return (
-    <View style={styles.fab} pointerEvents="box-none">
+    <View style={[styles.fab, { bottom }]} pointerEvents="box-none">
       {open ? (
         <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Pressable onPress={() => go('/log')} style={styles.menuItem} accessibilityRole="menuitem">
@@ -130,7 +132,7 @@ function AddButton() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  fab: { position: 'absolute', right: Spacing.md, bottom: 104, alignItems: 'flex-end', gap: Spacing.sm },
+  fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: Spacing.sm },
   plus: {
     width: 56,
     height: 56,

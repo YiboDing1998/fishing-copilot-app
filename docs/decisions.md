@@ -52,3 +52,16 @@ The conditions tab follows `conditions.js` / `wx_cards.js`: summary, river gauge
 waves, hourly strip, weather chart and sun & moon, ordered by the kind of water. The astronomy and trend logic is a
 direct port (`wx-logic.ts`, tested). Times show at the spot's own UTC offset from the forecast, so Texas and Florida
 spots read in their local time (the web app always uses Pacific).
+
+## Decision (2026-12-12): Echo laid out like a one-companion chat; floating glass tab bar
+
+Jimmy asked for the Echo page and the tab bar to follow the Muse app's layout, in this app's own dark green and lime.
+Echo now has round History (left) and followed-spots (right, with the urgent-rules count) buttons, Echo's portrait
+with a name pill in the middle, the thread, and a round composer (+ for a new plan, mic). The followed-spot chips
+moved behind the right button (`/following`). The mic only opens the keyboard (its own mic key dictates): in-app
+speech recognition needs a development build. The right button is not a phone call: there is no voice chat yet.
+
+The tab bar floats over the screens as a frosted-glass pill (`expo-blur`, in Expo Go; Android needs the
+`dimezisBlurView` method for a real blur), icons only, with the open tab in a darker inner pill that slides.
+Because it floats, tab screens leave `useTabBarSpace()` at their bottom (`src/components/ui/tab-bar-space.ts`), the
+one place its size is defined.

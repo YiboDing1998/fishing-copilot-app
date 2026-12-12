@@ -2,6 +2,7 @@ import React from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spacing, useTheme } from '@/theme';
+import { useTabBarSpace } from './tab-bar-space';
 
 type Props = {
   children: React.ReactNode;
@@ -19,13 +20,14 @@ type Props = {
 export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: header ? 0 : insets.top }]}>
       {header}
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingBottom: (tabBarSpace ? 96 : Spacing.xl) + insets.bottom },
+          { paddingBottom: tabBarSpace ? tabSpace : Spacing.xl + insets.bottom },
           contentStyle,
         ]}
         keyboardShouldPersistTaps="handled"

@@ -455,7 +455,8 @@
     "openConversation": "回到对话 ›",
     "openLink": "去办理 ›",
     "gotIt": "知道了",
-    "logCatch": "记一条渔获"
+    "logCatch": "记一条渔获",
+    "voice": "语音输入（用键盘上的麦克风）"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",

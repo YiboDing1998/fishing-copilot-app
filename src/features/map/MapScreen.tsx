@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Sheet } from '@/components/ui/sheet';
+import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { CONTOUR_CELL, CONTOURS_ZOOM, cellsIn, mapApi, PLACE_CELL, PLACES_ZOOM, zoomOf, type Contour, type Place } from '@/services/api/map';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
 import { watchesApi } from '@/services/api/watches';
@@ -33,6 +34,7 @@ export function MapScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const canvas = useRef<CanvasHandle>(null);
   const [{ base, layers }, setState] = useState(savedState);
   const [panel, setPanel] = useState(false);
@@ -165,7 +167,7 @@ export function MapScreen() {
         </View>
       ) : null}
       {noLocation && !pick ? (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.card, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="caption" style={styles.flex}>
             {t('map.locationNote')}
           </AppText>
@@ -246,6 +248,7 @@ function RoundButton({ label, onPress, children }: { label: string; onPress: () 
 function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const tabSpace = useTabBarSpace();
   let title = '';
   let by = '';
   let note = '';
@@ -270,7 +273,7 @@ function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
     by = p.name;
   }
   return (
-    <View style={[styles.card, styles.pick, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, styles.pick, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
       {photo ? <Image source={photo} style={styles.photo} contentFit="cover" /> : null}
       <View style={styles.flex}>
         <AppText variant="h3" numberOfLines={2}>
@@ -312,7 +315,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Spacing.md,
     right: Spacing.md,
-    bottom: 104,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,

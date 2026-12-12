@@ -1,11 +1,13 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { BlurView } from 'expo-blur';
 import { Map, Sparkles, User, Users } from 'lucide-react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/app-text';
-import { useTheme } from '@/theme';
+import { TAB_BAR_HEIGHT, tabBarBottom } from '@/components/ui/tab-bar-space';
+import { useTheme, withAlpha } from '@/theme';
 
 const TABS = {
   index: { icon: Sparkles, label: 'tabs.echo' },
@@ -14,44 +16,94 @@ const TABS = {
   me: { icon: User, label: 'tabs.me' },
 } as const;
 
-/** Bottom tabs: Echo (the copilot), Map, Community, Me. */
+const HEIGHT = TAB_BAR_HEIGHT;
+const PAD = 6;
+
+/**
+ * Bottom tabs: Echo (the copilot), Map, Community, Me. A floating frosted-glass pill with icons only; the open tab
+ * sits in a darker inner pill that slides between tabs.
+ */
 export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
-  const { colors } = useTheme();
+  const { colors, resolvedMode } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const routes = state.routes.filter((r) => r.name in TABS);
+  const active = routes.findIndex((r) => r.key === state.routes[state.index]?.key);
+  const [width, setWidth] = useState(0);
+  const slot = width ? (width - PAD * 2) / routes.length : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    x.value = slot ? withSpring(active * slot, { damping: 20, stiffness: 220 }) : 0;
+  }, [active, slot, x]);
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const dark = resolvedMode === 'dark';
+
   return (
-    <View style={[styles.bar, { backgroundColor: colors.tabBar, borderTopColor: colors.divider, paddingBottom: insets.bottom || 10 }]}>
-      {state.routes.map((route, index) => {
-        const tab = TABS[route.name as keyof typeof TABS];
-        if (!tab) return null;
-        const focused = state.index === index;
-        const Icon = tab.icon;
-        const color = focused ? colors.accentText : colors.textSecondary;
-        const onPress = () => {
-          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
-        };
-        return (
-          <Pressable
-            key={route.key}
-            onPress={onPress}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
-            accessibilityLabel={t(tab.label)}
-            style={styles.item}
-          >
-            <Icon size={22} color={color} strokeWidth={focused ? 2.2 : 1.8} />
-            <AppText variant="tiny" style={{ color }}>
-              {t(tab.label)}
-            </AppText>
-          </Pressable>
-        );
-      })}
+    // Two layers: the outer one casts the shadow, the inner one clips the glass to the pill shape.
+    <View style={[styles.float, { bottom: tabBarBottom(insets.bottom), shadowOpacity: dark ? 0.45 : 0.12 }]}>
+      <View
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        style={[styles.bar, { borderColor: dark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(10, 30, 20, 0.08)' }]}
+      >
+        <BlurView
+          intensity={dark ? 40 : 60}
+          tint={dark ? 'dark' : 'light'}
+          // Android draws no blur without this method; there the tint below carries the look.
+          experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.surfaceRaised, dark ? 0.45 : 0.55) }]} />
+        {slot && active >= 0 ? (
+          <Animated.View
+            style={[styles.pill, { width: slot, backgroundColor: dark ? withAlpha(colors.background, 0.78) : 'rgba(255, 255, 255, 0.9)' }, pill]}
+          />
+        ) : null}
+        {routes.map((route, index) => {
+          const tab = TABS[route.name as keyof typeof TABS];
+          const focused = index === active;
+          const Icon = tab.icon;
+          const onPress = () => {
+            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+            if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+          };
+          return (
+            <Pressable
+              key={route.key}
+              onPress={onPress}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
+              accessibilityLabel={t(tab.label)}
+              style={styles.item}
+            >
+              <Icon size={24} color={focused ? colors.accentText : colors.text} strokeWidth={focused ? 2.2 : 1.8} />
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 8 },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: 3, minHeight: 48 },
+  float: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    borderRadius: HEIGHT / 2,
+    shadowColor: '#000',
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 10,
+  },
+  bar: {
+    height: HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: PAD,
+    borderRadius: HEIGHT / 2,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: 'hidden',
+  },
+  pill: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: (HEIGHT - PAD * 2) / 2 },
+  item: { flex: 1, height: HEIGHT, alignItems: 'center', justifyContent: 'center' },
 });
