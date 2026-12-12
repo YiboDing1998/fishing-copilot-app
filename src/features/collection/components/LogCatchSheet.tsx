@@ -106,7 +106,14 @@ export function LogCatchSheet({ visible, species, initialSpecies, onClose, onSav
       </View>
       <TextField label={t('logCatch.water')} value={form.water} onChangeText={(v) => set('water', v)} placeholder="Lake Sammamish" maxLength={80} />
       <TextField label={t('logCatch.bait')} value={form.bait} onChangeText={(v) => set('bait', v)} placeholder="Crawfish jig" maxLength={40} />
-      <TextField label={t('logCatch.notes')} value={form.notes} onChangeText={(v) => set('notes', v)} placeholder={t('logCatch.notesPh')} maxLength={500} multiline />
+      <TextField
+        label={t('logCatch.notes')}
+        value={form.notes}
+        onChangeText={(v) => set('notes', v)}
+        placeholder={t('logCatch.notesPh')}
+        maxLength={500}
+        multiline
+      />
       <View style={styles.wrap}>
         <Chip label={t('logCatch.released')} selected={form.released === true} onPress={() => set('released', form.released === true ? null : true)} />
         <Chip label={t('logCatch.kept')} selected={form.released === false} onPress={() => set('released', form.released === false ? null : false)} />

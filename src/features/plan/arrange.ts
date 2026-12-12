@@ -1,9 +1,6 @@
 import type { Job, Message } from '@/services/api/plan-types';
 
-export type ThreadItem =
-  | { kind: 'user'; key: string; text: string }
-  | { kind: 'job'; key: string; job: Job }
-  | { kind: 'text'; key: string; text: string };
+export type ThreadItem = { kind: 'user'; key: string; text: string } | { kind: 'job'; key: string; job: Job } | { kind: 'text'; key: string; text: string };
 
 export type Arranged = {
   latest: Job | null;

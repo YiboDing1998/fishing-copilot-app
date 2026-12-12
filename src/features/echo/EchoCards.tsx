@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { logFromPlan } from '../log/from-plan';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { currentLanguage } from '@/i18n';
@@ -124,7 +125,8 @@ export function ReminderCard({
   const after = /:after$/.test(item.key ?? '');
   return (
     <EchoCard title={words.title ?? ''} text={words.body}>
-      {after && cid ? <Button small label={t('echo.lookBack')} onPress={() => onLookBack(cid)} /> : null}
+      {after && cid ? <Button small label={t('echo.logCatch')} onPress={() => void logFromPlan(cid)} /> : null}
+      {after && cid ? <Button small variant="secondary" label={t('echo.lookBack')} onPress={() => onLookBack(cid)} /> : null}
       {!after && cid ? (
         <Button small variant="secondary" label={t('echo.openConversation')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: cid } })} />
       ) : null}

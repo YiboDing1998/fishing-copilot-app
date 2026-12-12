@@ -65,6 +65,8 @@ function RootStack() {
           <Stack.Screen name="messages/index" />
           <Stack.Screen name="messages/[id]" />
           <Stack.Screen name="messages/activity/[kind]" />
+          <Stack.Screen name="log" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="fish-id" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />

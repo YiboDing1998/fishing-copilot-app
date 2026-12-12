@@ -11,6 +11,7 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
   const fail = (err: unknown) => Alert.alert(t('common.error'), (err as Error).message);
   const items: Item[] = p.mine
     ? [
+        { label: t('posts.edit'), go: () => router.push({ pathname: '/log', params: { edit: p.id } }) },
         ...(p.conversation_id
           ? [{ label: t('posts.openPlan'), go: () => router.push({ pathname: '/spot/[id]', params: { id: p.conversation_id as string } }) }]
           : []),

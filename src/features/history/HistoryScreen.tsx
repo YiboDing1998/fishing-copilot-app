@@ -47,18 +47,10 @@ export function HistoryScreen() {
 
   return (
     <Screen header={<NavHeader title={t('history.title')} />}>
-      <TextField
-        value={query}
-        onChangeText={setQuery}
-        placeholder={t('history.search')}
-        autoCorrect={false}
-        accessibilityLabel={t('history.search')}
-      />
+      <TextField value={query} onChangeText={setQuery} placeholder={t('history.search')} autoCorrect={false} accessibilityLabel={t('history.search')} />
       {error && !items ? <ErrorView message={error} onRetry={() => load(query)} /> : null}
       {!items && !error ? <LoadingView /> : null}
-      {items && !items.length ? (
-        <EmptyView title={t(query ? 'history.noMatch' : 'history.empty')} />
-      ) : null}
+      {items && !items.length ? <EmptyView title={t(query ? 'history.noMatch' : 'history.empty')} /> : null}
       {items?.length ? (
         <RowGroup>
           {items.map((r) => (

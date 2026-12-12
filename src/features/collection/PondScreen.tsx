@@ -127,7 +127,12 @@ export function PondScreen() {
             {t('pond.count', { count: owned.length })}
           </AppText>
         </View>
-        <Pressable onPress={() => setUnder((u) => !u)} style={styles.round} accessibilityRole="button" accessibilityLabel={t(under ? 'pond.surface' : 'pond.dive')}>
+        <Pressable
+          onPress={() => setUnder((u) => !u)}
+          style={styles.round}
+          accessibilityRole="button"
+          accessibilityLabel={t(under ? 'pond.surface' : 'pond.dive')}
+        >
           {under ? <ArrowUp color="#fff" size={22} /> : <ArrowDown color="#fff" size={22} />}
         </Pressable>
       </View>

@@ -37,6 +37,9 @@ export type Reminder = {
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
+/** Reminder settings (copilot/reminder_prefs.py): whether the first-run guide was seen, and a rough location. */
+export type ReminderPrefs = { onboarded: boolean; location: { at?: number; state?: string } | null };
+
 export const echoApi = {
   async state(): Promise<EchoState> {
     const raw = await request<Partial<EchoState>>('/api/echo');
@@ -60,6 +63,14 @@ export const echoApi = {
   },
   async reminders(): Promise<Reminder[]> {
     return arr<Reminder>((await request<{ items?: Reminder[] }>('/api/reminders')).items);
+  },
+  async reminderPrefs(): Promise<ReminderPrefs> {
+    const raw = await request<Partial<ReminderPrefs>>('/api/reminders/prefs');
+    return { onboarded: !!raw.onboarded, location: raw.location ?? null };
+  },
+  /** The server keeps only the state and a point rounded to about 10 km (for license dates and seasons nearby). */
+  setReminderPrefs(body: { onboarded?: true; location?: { latitude: number; longitude: number } }) {
+    return request('/api/reminders/prefs', { method: 'POST', body });
   },
   dismissReminder(id: string) {
     return request(`/api/reminders/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });

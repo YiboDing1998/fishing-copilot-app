@@ -49,10 +49,7 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
           {primary.coordinates && primary.place_precision === 'water' ? (
             <>
               <AppText tone="warn">{t('plan.waterOnly')}</AppText>
-              <LinkText
-                url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primary.name)}`}
-                label={t('plan.findWater')}
-              />
+              <LinkText url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primary.name)}`} label={t('plan.findWater')} />
             </>
           ) : primary.coordinates ? (
             <LinkText
@@ -125,7 +122,7 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
                 </AppText>
                 <StatusBadge status={c.status} />
               </View>
-              {(rec.alternative_notes?.[c.id] || c.status_reason) ? (
+              {rec.alternative_notes?.[c.id] || c.status_reason ? (
                 <AppText variant="small" tone="secondary">
                   {rec.alternative_notes?.[c.id] || c.status_reason}
                 </AppText>

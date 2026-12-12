@@ -24,10 +24,3 @@ export function dayLabel(iso: string, options?: Intl.DateTimeFormatOptions): str
 export function daysAgo(unixSeconds: number, now = Date.now()): number {
   return Math.max(0, Math.floor((now / 1000 - unixSeconds) / 86400));
 }
-
-/** Clock time of an ISO timestamp in the trip's zone (the server's waters are all Pacific or Central/Eastern; it sends offsets). */
-export function clockTime(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString(currentLocale(), { hour: 'numeric', minute: '2-digit' });
-}

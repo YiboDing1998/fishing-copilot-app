@@ -49,11 +49,12 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Fishing Copilot uses your photos for your profile picture and cover.",
-          "cameraPermission": false,
-          "microphonePermission": false
+          "photosPermission": "Fishing Copilot uses your photos for your profile picture, your cover and the catches you log.",
+          "cameraPermission": "Fishing Copilot uses the camera to photograph a catch or identify a fish.",
+          "microphonePermission": "Fishing Copilot records sound when you film a catch video."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

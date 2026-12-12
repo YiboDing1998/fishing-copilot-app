@@ -9,7 +9,13 @@ import { CardBack } from './CardBack';
 import { FishCard } from './FishCard';
 
 /** One big card over the page: tap to flip to the angler's record, arrows for the previous / next card. */
-export function CardModal({ cards, index, onIndex, onClose, banner }: {
+export function CardModal({
+  cards,
+  index,
+  onIndex,
+  onClose,
+  banner,
+}: {
   cards: Card[];
   index: number | null;
   onIndex: (i: number) => void;

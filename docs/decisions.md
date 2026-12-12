@@ -26,6 +26,29 @@ cards waiting for an OK, reminders, chat); followed spots and past plans open fr
 depth contours, NOAA chart, my spots, catches) come from the same `/api/map/*` and posts endpoints. The web build
 shows a note instead of a map.
 
-Not ported yet (phase 2): posting and logging a catch (photo and video upload), fish ID, push notifications and
-reminder settings, rig pictures, the newer condition cards. Post photos load from `/api/posts/photos/*`, which
+Phase 2 (same day) added the rest; see the next decisions. Post photos load from `/api/posts/photos/*`, which
 needs the cookie: check on a phone that images load before release.
+
+## Decision (2026-12-12): a catch is a post; Log a catch uses the posts API
+
+Log a catch (`/log`) follows the web app's 4-step composer: photos and one video go up first (`/api/posts/photo`,
+`/api/posts/video`, the server's AI guess is only offered), then time and place (EXIF or video metadata, else the
+phone's clock and location, else a pin), size, method and rig, and a review with the conditions of that hour
+(`/api/posts/conditions`). Saving makes or edits a post (`/api/posts`), private or shared. The old `/api/v1` catch
+log behind the Me collection is still there; when the friend moves the collection onto posts, drop it.
+Date and time use `@react-native-community/datetimepicker` (in Expo Go; its config plugin only sets Android styles).
+
+## Decision (2026-12-12): no phone push yet; the first-run page asks for location only
+
+The web app's notifications are Web Push (VAPID) and the server has no endpoint for Expo / APNs / FCM tokens. So the
+app registers no push token: the first-run page shows the four kinds of reminders, asks for location (sent to
+`/api/reminders/prefs` for licenses and seasons nearby, refreshed once a day) and marks the account onboarded.
+Reminders show inside Echo. Upgrade trigger: once the server stores Expo push tokens, add `expo-notifications`
+(needs a development build; push does not work in Expo Go on Android) and register the token here.
+
+## Decision (2026-12-12): conditions cards ported from the web app, drawn with react-native-svg
+
+The conditions tab follows `conditions.js` / `wx_cards.js`: summary, river gauge, water sensors and reports, tide,
+waves, hourly strip, weather chart and sun & moon, ordered by the kind of water. The astronomy and trend logic is a
+direct port (`wx-logic.ts`, tested). Times show at the spot's own UTC offset from the forecast, so Texas and Florida
+spots read in their local time (the web app always uses Pacific).

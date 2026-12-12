@@ -7,6 +7,8 @@ export type PostPhoto = { id: string; width: number; height: number; video?: boo
 export type PostConditions = {
   weather?: { high_f?: number; low_f?: number; max_wind_mph?: number };
   river?: { water_temp?: { now: number }; flow?: { now: number }; stage?: { now: number } };
+  /** Filled in after saving when the catch has a time and a spot: the numbers of that hour. */
+  at_catch?: Moment;
 };
 
 export type Post = {
@@ -41,6 +43,8 @@ export type Post = {
   liked: boolean;
   comments: number;
   conversation_id?: string;
+  exact?: boolean;
+  species_ai?: FishGuess;
 };
 
 export type Comment = {
@@ -53,6 +57,52 @@ export type Comment = {
   mine: boolean;
   by_owner: boolean;
   can_delete: boolean;
+};
+
+/** What the model saw on an uploaded photo (posts_media.identify); only offered, the angler confirms. */
+export type FishGuess = { fish_visible?: boolean; species?: string; confidence?: number; alternatives?: string[] };
+export type Upload = {
+  id: string;
+  width: number;
+  height: number;
+  guess: FishGuess;
+  video?: boolean;
+  duration?: number;
+  meta?: { time?: string; lat?: number; lon?: number };
+};
+/** A file picked on the phone, as React Native's FormData takes it. */
+export type PickedFile = { uri: string; name: string; type: string };
+
+/** The fields of a new or edited post (copilot/posts_routes.py post_create / post_edit). */
+export type PostDraft = {
+  conversation_id?: string;
+  skunk: boolean;
+  photo_ids: string[];
+  species: string;
+  species_ai?: FishGuess;
+  rig: string;
+  method: string;
+  lat: number | null;
+  lon: number | null;
+  water: string;
+  county: string;
+  state: string;
+  visibility: Post['visibility'];
+  exact: boolean;
+  note: string;
+  fished_on: string;
+  caught_at: string;
+  length_in: string;
+  weight_lb: string;
+  meta?: Record<string, string>;
+};
+
+/** The weather, water, tide and moon at the hour and spot of a catch (copilot/catch_conditions.py). */
+export type Moment = {
+  weather?: { air_f?: number; sky?: string; wind_mph?: number; wind_from?: string; pressure_hpa?: number; pressure_trend?: string };
+  water?: { water_temp_f?: number; flow_cfs?: number; level_ft?: number };
+  tide?: { stage?: 'rising' | 'falling' };
+  moon?: { phase: string; illumination: number };
 };
 
 export type FeedScope = 'local' | 'national';
@@ -109,6 +159,39 @@ export const postsApi = {
   },
   async setPersonalize(personalize: boolean): Promise<{ personalize: boolean }> {
     return { personalize: (await request<{ personalize?: boolean }>('/api/posts/settings', { method: 'POST', body: { personalize } })).personalize !== false };
+  },
+  /** Uploads one photo; the server keeps it unattached until a post takes it, and says what fish it sees. */
+  uploadPhoto(file: PickedFile, hint: string): Promise<Upload> {
+    const form = new FormData();
+    form.append('photo', file as unknown as Blob);
+    form.append('hint', hint);
+    return request<Upload>('/api/posts/photo', { method: 'POST', form, timeoutMs: 120_000 });
+  },
+  /** One video per post, up to the server's limit; the answer has its poster frame's size and the file's time and place. */
+  uploadVideo(file: PickedFile, hint: string): Promise<Upload> {
+    const form = new FormData();
+    form.append('video', file as unknown as Blob);
+    form.append('hint', hint);
+    return request<Upload>('/api/posts/video', { method: 'POST', form, timeoutMs: 15 * 60_000 });
+  },
+  deletePhoto(id: string) {
+    return request(`/api/posts/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+  async create(draft: PostDraft): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>('/api/posts', { method: 'POST', body: { ...draft, count: 1 } })).item);
+  },
+  async update(id: string, draft: PostDraft & { count: number }): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft })).item);
+  },
+  async conditions(q: { lat: number; lon: number; time: string; water: string }): Promise<Moment> {
+    const qs = `lat=${q.lat}&lon=${q.lon}&time=${encodeURIComponent(q.time)}&water=${encodeURIComponent(q.water)}`;
+    return (await request<{ conditions?: Moment }>(`/api/posts/conditions?${qs}`)).conditions ?? {};
+  },
+  /** Identify a fish without keeping the photo or making a post (copilot/fish_id.py). */
+  identify(file: PickedFile): Promise<FishGuess> {
+    const form = new FormData();
+    form.append('photo', file as unknown as Blob);
+    return request<FishGuess>('/api/fish/identify', { method: 'POST', form, timeoutMs: 120_000 });
   },
   remove(id: string) {
     return request(`/api/posts/${encodeURIComponent(id)}`, { method: 'DELETE' });

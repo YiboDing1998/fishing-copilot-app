@@ -37,10 +37,7 @@ export function RegulationsTab({ state }: { state: JobState }) {
                 <KeyValue label={t('regs.entry')} value={r.reach_name} />
                 <Quote text={r.reach_boundaries_quote} url={r.reach_url} />
                 <Quote text={r.annual_rule_quote} />
-                <KeyValue
-                  label={t('regs.season')}
-                  value={r.season_on_trip_date === 'catch_and_release' ? t('regs.catchRelease') : r.season_on_trip_date}
-                />
+                <KeyValue label={t('regs.season')} value={r.season_on_trip_date === 'catch_and_release' ? t('regs.catchRelease') : r.season_on_trip_date} />
                 <KeyValue label={t('regs.allowed')} value={plainRule(r, 'species_rule_summary')} />
                 <KeyValue label={t('plan.gear')} value={plainRule(r, 'gear_rules')} />
                 <KeyValue label={t('regs.retention')} value={plainRule(r, 'retention_rules')} />

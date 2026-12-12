@@ -2,7 +2,14 @@ import type { Job, Message } from '@/services/api/plan-types';
 import { arrangeConversation } from './arrange';
 
 const job = (id: string, status: Job['status'], candidates = 0): Job =>
-  ({ id, status, state: { candidates: Array.from({ length: candidates }, (_, i) => ({ id: `c${i}` })) }, events: [], error: '', feedback: null }) as unknown as Job;
+  ({
+    id,
+    status,
+    state: { candidates: Array.from({ length: candidates }, (_, i) => ({ id: `c${i}` })) },
+    events: [],
+    error: '',
+    feedback: null,
+  }) as unknown as Job;
 const msg = (role: Message['role'], content: string, job_id: string | null = null): Message => ({ role, content, job_id, created: 0 });
 
 describe('arrangeConversation', () => {

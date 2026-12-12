@@ -1,5 +1,5 @@
 import { request } from './client';
-import type { Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
+import type { RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
@@ -49,9 +49,7 @@ export const plansApi = {
   },
 
   async get(id: string): Promise<{ conversation: Conversation; jobs: Record<string, Job> }> {
-    const data = await request<{ conversation: Conversation; jobs: Record<string, unknown> }>(
-      `/api/conversations/${encodeURIComponent(id)}`,
-    );
+    const data = await request<{ conversation: Conversation; jobs: Record<string, unknown> }>(`/api/conversations/${encodeURIComponent(id)}`);
     const jobs: Record<string, Job> = {};
     Object.entries(data.jobs ?? {}).forEach(([jid, raw]) => {
       if (raw) jobs[jid] = toJob(raw);
@@ -86,6 +84,11 @@ export const plansApi = {
         language: body.language,
       },
     });
+  },
+
+  /** Starts a rig extra: 'products' finds real products, 'image' draws the rig (feedback: what to fix in the last one). */
+  async rig(jobId: string, kind: 'products' | 'image' | 'image/approve' | 'stop', body: { feedback?: string } = {}): Promise<RigState> {
+    return (await request<{ rig?: RigState }>(`/api/jobs/${encodeURIComponent(jobId)}/rig/${kind}`, { method: 'POST', body })).rig ?? {};
   },
 
   async job(id: string): Promise<Job> {

@@ -13,6 +13,7 @@ import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/post
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
+import { methodLabel } from '../log/methods';
 import { postMenu } from './PostMenu';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
 
@@ -179,7 +180,7 @@ export function PostScreen() {
               <AppText variant="tiny" tone="secondary">
                 {t('posts.caughtOn')}
               </AppText>
-              {post.method ? <AppText variant="body">{post.method.split(':').pop()}</AppText> : null}
+              {post.method ? <AppText variant="body">{methodLabel(post.method)}</AppText> : null}
               {post.rig ? (
                 <AppText variant="caption" tone="secondary">
                   {post.rig}

@@ -94,7 +94,12 @@ export function GearScreen() {
               </View>
               <View style={styles.chipsWrap}>
                 {GEAR_TIERS.map((k) => (
-                  <Chip key={k} label={bi(GEAR_TIER_NAMES[k])} selected={pick.tier === k} onPress={() => void run(() => gearApi.update(pick.id, { tier: k }))} />
+                  <Chip
+                    key={k}
+                    label={bi(GEAR_TIER_NAMES[k])}
+                    selected={pick.tier === k}
+                    onPress={() => void run(() => gearApi.update(pick.id, { tier: k }))}
+                  />
                 ))}
                 <Button small variant="danger" label={t('gear.remove')} onPress={() => remove(pick)} />
               </View>
@@ -153,5 +158,12 @@ const styles = StyleSheet.create({
   thumb: { width: 80, height: 64, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   thumbSmall: { width: 56, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
-  levelRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md },
+  levelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm + 4,
+    borderRadius: Radius.lg,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: Spacing.md,
+  },
 });

@@ -14,7 +14,7 @@ const TABS = ['overview', 'conditions', 'reports', 'regulations', 'setup'] as co
 type Tab = (typeof TABS)[number];
 
 /** A plan's five tabs: Overview · Conditions · Reports · Regulations · Setup. */
-export function PlanDashboard({ state, onSend }: { state: JobState; onSend: (text: string) => void }) {
+export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId: string; onSend: (text: string) => void }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('overview');
   return (
@@ -28,7 +28,7 @@ export function PlanDashboard({ state, onSend }: { state: JobState; onSend: (tex
       {tab === 'conditions' ? <ConditionsTab state={state} /> : null}
       {tab === 'reports' ? <ReportsTab state={state} /> : null}
       {tab === 'regulations' ? <RegulationsTab state={state} /> : null}
-      {tab === 'setup' ? <SetupTab state={state} /> : null}
+      {tab === 'setup' ? <SetupTab state={state} jobId={jobId} /> : null}
     </View>
   );
 }

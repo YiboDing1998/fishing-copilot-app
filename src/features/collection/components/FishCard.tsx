@@ -95,10 +95,7 @@ export function FishCard({ card, width, compact }: { card: Card; width: number; 
             <Text style={{ color: '#fff', fontSize: 10 * u, fontWeight: '800', fontStyle: 'italic' }}>LV.{level || '–'}</Text>
             <View style={[styles.pips, { gap: 2 * u }]}>
               {Array.from({ length: LEVELS }, (_, i) => (
-                <View
-                  key={i}
-                  style={{ width: 9 * u, height: 4 * u, borderRadius: 2 * u, backgroundColor: i < level ? '#5AA6FF' : 'rgba(255,255,255,0.22)' }}
-                />
+                <View key={i} style={{ width: 9 * u, height: 4 * u, borderRadius: 2 * u, backgroundColor: i < level ? '#5AA6FF' : 'rgba(255,255,255,0.22)' }} />
               ))}
             </View>
           </View>

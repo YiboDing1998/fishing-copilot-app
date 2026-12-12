@@ -124,7 +124,12 @@ export function NewPlanScreen() {
         </AppText>
         <View style={styles.wrap}>
           {days.map((d, i) => (
-            <Chip key={d} label={i === 0 ? t('common.today') : dayLabel(d, { weekday: 'short', month: 'numeric', day: 'numeric' })} selected={date === d} onPress={() => setDate(d)} />
+            <Chip
+              key={d}
+              label={i === 0 ? t('common.today') : dayLabel(d, { weekday: 'short', month: 'numeric', day: 'numeric' })}
+              selected={date === d}
+              onPress={() => setDate(d)}
+            />
           ))}
         </View>
         <Pressable

@@ -91,7 +91,12 @@ export function VerdictCard({ job, onUpdate }: Props) {
             <>
               <View style={styles.row}>
                 {days.map((d) => (
-                  <Chip key={d} label={d === today ? t('common.today') : dayLabel(d, { weekday: 'short', day: 'numeric' })} selected={picked === d} onPress={() => setPicked(d)} />
+                  <Chip
+                    key={d}
+                    label={d === today ? t('common.today') : dayLabel(d, { weekday: 'short', day: 'numeric' })}
+                    selected={picked === d}
+                    onPress={() => setPicked(d)}
+                  />
                 ))}
               </View>
               <Button small label={t('verdict.updateDay')} disabled={!picked} loading={busy && !!picked} onPress={() => picked && run(picked)} />

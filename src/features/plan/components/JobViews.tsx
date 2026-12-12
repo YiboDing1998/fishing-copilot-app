@@ -191,15 +191,7 @@ function SourcesList({ sources }: { sources: Source[] }) {
 }
 
 /** A chat answer: Markdown text, sources, and offers to make a full plan. */
-export function AnswerView({
-  job,
-  onSend,
-  label,
-}: {
-  job: Job;
-  onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
-  label?: string;
-}) {
+export function AnswerView({ job, onSend, label }: { job: Job; onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void; label?: string }) {
   const { t } = useTranslation();
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
@@ -277,12 +269,7 @@ export function FeedbackBar({ job }: { job: Job }) {
       </View>
       {open ? (
         <View style={styles.head}>
-          <TextField
-            value={note}
-            onChangeText={setNote}
-            placeholder={t(rating < 0 ? 'feedback.whatWrong' : 'feedback.whatGood')}
-            maxLength={2000}
-          />
+          <TextField value={note} onChangeText={setNote} placeholder={t(rating < 0 ? 'feedback.whatWrong' : 'feedback.whatGood')} maxLength={2000} />
           <Button
             small
             label={t('common.send')}

@@ -98,7 +98,13 @@ export function CardsScreen() {
             </View>
             <View style={styles.ladder}>
               {COLLECTOR_TITLES.map((_, k) => (
-                <View key={k} style={[styles.rung, { backgroundColor: k < title.level ? colors.accent : colors.surfaceRaised, opacity: k === title.level - 1 ? 1 : k < title.level ? 0.6 : 1 }]} />
+                <View
+                  key={k}
+                  style={[
+                    styles.rung,
+                    { backgroundColor: k < title.level ? colors.accent : colors.surfaceRaised, opacity: k === title.level - 1 ? 1 : k < title.level ? 0.6 : 1 },
+                  ]}
+                />
               ))}
             </View>
             <AppText variant="small" tone="secondary">
@@ -138,7 +144,13 @@ export function CardsScreen() {
           <View style={styles.wrap}>
             <Chip label={t('cards.allFamilies')} selected={family === 'all'} onPress={() => setFamily('all')} />
             {families.map((f) => (
-              <Chip key={f.code} label={f.name} selected={family === f.code} onPress={() => setFamily(f.code)} icon={<FamilyGlyph family={f.code} color={f.color} size={20} />} />
+              <Chip
+                key={f.code}
+                label={f.name}
+                selected={family === f.code}
+                onPress={() => setFamily(f.code)}
+                icon={<FamilyGlyph family={f.code} color={f.color} size={20} />}
+              />
             ))}
           </View>
 

@@ -32,7 +32,9 @@ export function CardBack({ card, width }: { card: Card; width: number }) {
               LV.{card.level} · {card.xp} XP{card.next_level_xp ? ` · ${t('cards.nextAt', { xp: card.next_level_xp })}` : ''}
             </Text>
             <View style={[styles.bar, { height: 5 * u, borderRadius: 3 * u }]}>
-              <View style={{ width: `${xpSpan ? Math.min(100, (xpInto / xpSpan) * 100) : 100}%`, height: '100%', backgroundColor: '#B5EA79', borderRadius: 3 * u }} />
+              <View
+                style={{ width: `${xpSpan ? Math.min(100, (xpInto / xpSpan) * 100) : 100}%`, height: '100%', backgroundColor: '#B5EA79', borderRadius: 3 * u }}
+              />
             </View>
           </View>
           <Text style={[styles.kicker, { fontSize: 10 * u }]}>{t('cards.latest')}</Text>

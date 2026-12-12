@@ -77,9 +77,7 @@ export function SignInScreen() {
           textContentType={up ? 'newPassword' : 'password'}
           onSubmitEditing={submit}
         />
-        {up && codeRequired ? (
-          <TextField label={t('auth.inviteCode')} value={code} onChangeText={setCode} autoCapitalize="none" />
-        ) : null}
+        {up && codeRequired ? <TextField label={t('auth.inviteCode')} value={code} onChangeText={setCode} autoCapitalize="none" /> : null}
         {error ? (
           <AppText tone="bad" accessibilityLiveRegion="polite">
             {error}

@@ -36,11 +36,13 @@ type RequestOptions = {
   /** A multipart upload (photos); sent as is, without the JSON content type. */
   form?: FormData;
   signal?: AbortSignal;
+  /** Longer than the default for uploads (a video can take minutes on a phone network). */
+  timeoutMs?: number;
 };
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? TIMEOUT_MS);
   options.signal?.addEventListener('abort', () => controller.abort());
   let response: Response;
   try {

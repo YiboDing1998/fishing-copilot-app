@@ -6,8 +6,9 @@ import { Card } from '@/components/ui/card';
 import type { JobState } from '@/services/api/plan-types';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Bullets, Heading, LinkText } from './bits';
+import { RigExtras } from './RigExtras';
 
-export function SetupTab({ state }: { state: JobState }) {
+export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const s = state.setup;
@@ -30,12 +31,7 @@ export function SetupTab({ state }: { state: JobState }) {
           {parts.map((c, i) => (
             <View key={i} style={styles.part}>
               <View style={styles.rail}>
-                <View
-                  style={[
-                    styles.node,
-                    { borderColor: colors.accent, backgroundColor: c.basis === 'local_source' ? colors.accent : 'transparent' },
-                  ]}
-                >
+                <View style={[styles.node, { borderColor: colors.accent, backgroundColor: c.basis === 'local_source' ? colors.accent : 'transparent' }]}>
                   <AppText variant="tiny" style={{ color: c.basis === 'local_source' ? colors.onAccent : colors.accentText }}>
                     {i + 1}
                   </AppText>
@@ -74,6 +70,7 @@ export function SetupTab({ state }: { state: JobState }) {
       <Card title={t('setup.gearCheck')}>
         <AppText>{s.gear_rule_check || t('setup.noGearRules')}</AppText>
       </Card>
+      <RigExtras jobId={jobId} initial={state.rig ?? {}} />
     </View>
   );
 }

@@ -38,11 +38,7 @@ export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd,
         disabled={!onSelect}
         accessibilityRole="button"
         accessibilityLabel={g.name}
-        style={[
-          styles.item,
-          { left: x, top: y, width: iw, height: ih, opacity: dim ? 0.25 : 1 },
-          selected === g.id && styles.selected,
-        ]}
+        style={[styles.item, { left: x, top: y, width: iw, height: ih, opacity: dim ? 0.25 : 1 }, selected === g.id && styles.selected]}
       >
         <GearArt kind={g.kind} id={g.id} width={iw} height={ih} />
       </Pressable>
@@ -69,21 +65,13 @@ export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd,
       <LinearGradient colors={['rgba(255,255,255,0.13)', 'rgba(255,255,255,0)']} style={styles.light} />
       {w > 0 ? (
         <>
-          {rods.map((g, i) => (
-            item(g, w * 0.04, 24 + i * 40, w * 0.92, 26)
-          ))}
+          {rods.map((g, i) => item(g, w * 0.04, 24 + i * 40, w * 0.92, 26))}
           {!mini ? (
             <>
-              {middle.map((g, i) => (
-                item(g, w * (0.05 + i * 0.235), 160, w * 0.2, 70)
-              ))}
-              {lures.map((g, i) => (
-                item(g, w * (0.06 + i * 0.13), 256, w * 0.09, 74)
-              ))}
+              {middle.map((g, i) => item(g, w * (0.05 + i * 0.235), 160, w * 0.2, 70))}
+              {lures.map((g, i) => item(g, w * (0.06 + i * 0.13), 256, w * 0.09, 74))}
               {lures.length < 5 ? slot(w * (0.06 + lures.length * 0.13), 272) : null}
-              {acc.map((g, i) => (
-                item(g, w * (0.05 + i * 0.235), height - 32 - 72, w * 0.19, 72)
-              ))}
+              {acc.map((g, i) => item(g, w * (0.05 + i * 0.235), height - 32 - 72, w * 0.19, 72))}
             </>
           ) : null}
         </>
@@ -98,7 +86,17 @@ const styles = StyleSheet.create({
   light: { position: 'absolute', left: 0, right: 0, top: 0, height: 120 },
   item: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   selected: { backgroundColor: 'rgba(181,234,121,0.18)', borderWidth: 1.5, borderColor: '#B5EA79' },
-  slot: { position: 'absolute', width: 40, height: 40, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)', alignItems: 'center', justifyContent: 'center' },
+  slot: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderRadius: 8,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(255,255,255,0.3)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   plusH: { position: 'absolute', width: 14, height: 2, backgroundColor: 'rgba(255,255,255,0.45)' },
   plusV: { position: 'absolute', width: 2, height: 14, backgroundColor: 'rgba(255,255,255,0.45)' },
   shelf: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 28 },

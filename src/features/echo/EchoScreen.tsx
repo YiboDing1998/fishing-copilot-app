@@ -13,6 +13,7 @@ import { echoApi, type EchoState, type Reminder } from '@/services/api/echo';
 import type { Job, Message } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
+import { prefs } from '@/storage';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, Typography, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
@@ -21,6 +22,7 @@ import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { HeroArt } from './HeroArt';
+import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
 type Row = { at: number; key: string; node: React.ReactNode };
@@ -43,11 +45,20 @@ export function EchoScreen() {
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
 
+  const [intro, setIntro] = useState(false);
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
       const conv = await plansApi.get(echo.conversation_id);
       setData({ echo, today, reminders, messages: conv.conversation.messages, jobs: conv.jobs });
+      // First run on this device or account: the reminders guide; later, the rough location once a day.
+      echoApi.reminderPrefs().then(
+        (r) => {
+          if (!r.onboarded || !prefs.get(INTRO_SEEN)) setIntro(true);
+          else if (Date.now() / 1000 - (r.location?.at ?? 0) > 86400) sendLocation().catch(() => undefined);
+        },
+        () => undefined,
+      );
       setPending(null);
       setError(null);
     } catch (err) {
@@ -180,6 +191,7 @@ export function EchoScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.background }]}>
+      <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
       <View style={[styles.top, { paddingTop: insets.top + 6, borderBottomColor: colors.divider }]}>
         <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel={t('history.title')} hitSlop={8} style={styles.icon}>
           <Menu size={22} color={colors.text} />

@@ -53,36 +53,68 @@ export type Regulation = {
 
 export type HourlyWeather = {
   time: string;
+  /** WMO weather code (Open-Meteo). */
+  code?: number;
   temp_f?: number;
   feels_f?: number;
   wind_mph?: number;
   gust_mph?: number;
   wind_dir?: number;
   rain_chance?: number;
+  rain_in?: number;
+  humidity?: number;
   pressure_hpa?: number;
 };
 
 export type SeriesPoint = { time?: string; x?: string; value: number };
+export type TimedPoint = { time: string; value: number };
+type Sourced = { sources?: Source[] };
 
 export type Conditions = {
   hazards?: string[];
   cautions?: string[];
   gaps?: string[];
-  point?: { label?: string };
+  regional?: boolean;
+  point?: { label?: string; latitude?: number; longitude?: number };
+  sources?: Source[];
   weather?: {
     hours?: HourlyWeather[];
     sun?: { sunrise?: string; sunset?: string };
     moon?: { phase?: string; illumination?: number };
     past_72h_rain_in?: number;
+    past_rain_days?: { day: string; rain_in?: number }[];
   };
-  river?: {
+  river?: Sourced & {
     station?: string;
     station_id?: string;
     distance_km?: number;
-    series?: Record<string, { unit?: string; points: SeriesPoint[] }>;
+    series?: Record<string, { unit?: string; points: TimedPoint[]; week?: TimedPoint[] }>;
   };
-  tide?: { station?: string; station_id?: string; events: { type: string; time: string; height_ft?: number }[] };
+  water_quality?: Sourced & {
+    station?: string;
+    station_id?: string;
+    distance_km?: number;
+    readings?: Record<string, { latest?: number; min_7d?: number; max_7d?: number; unit?: string }>;
+  };
+  tide?: Sourced & {
+    station?: string;
+    station_id?: string;
+    distance_km?: number;
+    events: { type: string; time: string; height_ft?: number }[];
+    hourly?: { time: string; height_ft?: number }[];
+  };
+  waves?: Sourced & { hours?: { time: string; wave_ft?: number; swell_ft?: number; swell_period_s?: number; sst_f?: number }[] };
   alerts?: { items?: { event?: string; headline?: string }[] };
+};
+
+/** Reports about the water itself for one spot (copilot water quality research). */
+export type WaterQuality = {
+  spot_id?: string;
+  clarity?: string;
+  summary?: string;
+  cautions?: string[];
+  measured_notes?: string[];
+  findings?: { kind: string; status?: string; date?: string; official?: boolean; summary?: string; quote?: string; url?: string }[];
 };
 
 export type Candidate = {
@@ -95,6 +127,8 @@ export type Candidate = {
   history?: string[];
   coordinates?: { latitude: number; longitude: number; source?: string };
   place_precision?: string;
+  /** river | tidal_river | lake | coast: which condition cards lead. */
+  water_type?: string;
   regulation?: Regulation;
   conditions?: Conditions;
 };
@@ -137,6 +171,8 @@ export type DigestPost = {
 export type RigComponent = {
   name: string;
   spec?: string;
+  /** Where it goes on the rig: rod, reel, line, leader, hook… */
+  placement?: string;
   connection?: string;
   basis?: string;
   source_url?: string;
@@ -155,6 +191,30 @@ export type Setup = {
 
 export type Source = { title?: string; url: string; cited?: boolean };
 
+/** A paid extra on a plan's rig (copilot/rig_*.py): real product photos, or a drawn picture of the rig. */
+export type RigTask = { status?: 'running' | 'done' | 'failed'; started?: number; message?: string };
+export type RigProduct = {
+  component: number;
+  component_name: string;
+  title: string;
+  url: string;
+  brand?: string;
+  variant?: string;
+  price?: string;
+  note?: string;
+  photo_file?: string;
+};
+export type RigImage = RigTask & {
+  file?: string;
+  attempts?: unknown[];
+  approved?: { file?: string } | null;
+  check?: { checks?: Record<string, boolean | null>; matches?: boolean | null; problems?: string[]; error?: string } | null;
+};
+export type RigState = {
+  products?: RigTask & { items?: RigProduct[]; gaps?: { component: number; reason: string }[] };
+  image?: RigImage;
+};
+
 export type JobState = {
   phase?: string;
   stage?: string;
@@ -166,6 +226,8 @@ export type JobState = {
   reports?: CatchReport[];
   social_digest?: { overall?: string; posts?: DigestPost[] };
   setup?: Setup;
+  rig?: RigState;
+  water_quality?: WaterQuality;
   gaps?: string[];
   changes?: string[];
   refresh?: { date?: string; from_date?: string };

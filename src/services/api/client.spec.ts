@@ -1,7 +1,6 @@
 import { ApiError, registerUnauthorizedHandler, request } from './client';
 
-const reply = (status: number, body: unknown) =>
-  jest.fn().mockResolvedValue({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) });
+const reply = (status: number, body: unknown) => jest.fn().mockResolvedValue({ status, ok: status >= 200 && status < 300, json: () => Promise.resolve(body) });
 
 describe('request', () => {
   const signOut = jest.fn();
