@@ -1,5 +1,6 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { Heart, MessageCircle, MoreHorizontal, Play, Send, Share2 } from 'lucide-react-native';
@@ -101,7 +102,7 @@ export function PostScreen() {
   const mediaH = width * boxRatio;
 
   return (
-    <KeyboardAvoidingView style={[styles.root, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
       <NavHeader
         title=""
         right={
@@ -144,7 +145,7 @@ export function PostScreen() {
           </View>
         }
       />
-      <ScrollView keyboardShouldPersistTaps="handled">
+      <KeyboardChatScrollView offset={insets.bottom} keyboardShouldPersistTaps="handled">
         {post.photos.length ? (
           <View>
             <ScrollView
@@ -258,8 +259,9 @@ export function PostScreen() {
             </AppText>
           ) : null}
         </View>
-      </ScrollView>
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      </KeyboardChatScrollView>
+      {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
         <TextInput
           value={words}
           onChangeText={setWords}
@@ -299,8 +301,8 @@ export function PostScreen() {
             </View>
           </>
         )}
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardStickyView>
+    </View>
   );
 }
 

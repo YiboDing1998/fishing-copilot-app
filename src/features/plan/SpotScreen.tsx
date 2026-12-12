@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Send, Star } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,7 +9,6 @@ import { AppText } from '@/components/ui/app-text';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job } from '@/services/api/plan-types';
@@ -41,7 +41,6 @@ export function SpotScreen() {
   const [draft, setDraft] = useState('');
   const [openOlder, setOpenOlder] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
-  useScrollToEndOnKeyboard(scroll);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -167,7 +166,7 @@ export function SpotScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <NavHeader
         title={primary?.name || trip.waterbody || trip.location || conversation.title}
         subtitle={[primary ? trip.waterbody || trip.location : '', trip.species].filter(Boolean).join(' · ')}
@@ -187,7 +186,7 @@ export function SpotScreen() {
           ) : undefined
         }
       />
-      <ScrollView ref={scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {latest ? (
           <>
             <VerdictCard job={latest} onUpdate={latest.status === 'done' ? update : undefined} />
@@ -227,9 +226,10 @@ export function SpotScreen() {
         {pending ? <UserBubble text={pending} /> : null}
         {live ? <ProgressView job={live} started={started} /> : null}
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
-      </ScrollView>
+      </KeyboardChatScrollView>
 
-      <View style={[styles.composer, { borderTopColor: colors.divider, paddingBottom: insets.bottom + Spacing.sm, backgroundColor: colors.background }]}>
+      {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.composer, { borderTopColor: colors.divider, paddingBottom: insets.bottom + Spacing.sm, backgroundColor: colors.background }]}>
         {arranged.nextQuestions.length && !runningId ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest}>
             {arranged.nextQuestions.map((q) => (
@@ -259,8 +259,8 @@ export function SpotScreen() {
         <AppText variant="tiny" tone="secondary" style={styles.note}>
           {t('chat.disclaimer')}
         </AppText>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardStickyView>
+    </View>
   );
 }
 

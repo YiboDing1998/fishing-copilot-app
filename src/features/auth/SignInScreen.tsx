@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/app/brand-mark';
@@ -43,8 +44,8 @@ export function SignInScreen() {
   };
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.background }]}>
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]} keyboardShouldPersistTaps="handled">
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+      <KeyboardAwareScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]} keyboardShouldPersistTaps="handled" bottomOffset={Spacing.lg}>
         <View style={styles.top}>
           <LanguageSwitch />
         </View>
@@ -87,8 +88,8 @@ export function SignInScreen() {
         <AppText variant="small" tone="secondary" style={styles.center}>
           {t('auth.betaNote')}
         </AppText>
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 

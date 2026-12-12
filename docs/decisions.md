@@ -92,9 +92,13 @@ so pushes and the swipe back no longer flash white at the edges.
 
 ## Decision (2026-12-12): one way to make room for the keyboard
 
-Scrolling forms (every `Screen` page and the log-a-catch steps) use the ScrollView's `automaticallyAdjustKeyboardInsets`:
-iOS insets the page by the keyboard and scrolls the focused field above it. Screens with an input bar fixed at the
-bottom (Echo, chats, post comments, spot follow-ups) and bottom sheets use `KeyboardAvoidingView` with `padding`; the chat threads also scroll to the latest message when the
-keyboard opens (`useScrollToEndOnKeyboard`).
-Android is not handled yet: with edge-to-edge the window no longer resizes, so it needs `react-native-keyboard-controller`
-once the app ships as a development build (not in Expo Go).
+All keyboard handling goes through `react-native-keyboard-controller` (in Expo Go since SDK 54; `KeyboardProvider` at
+the root), so things move in step with the keyboard, frame by frame, on iOS and on Android with edge-to-edge:
+- scrolling forms (every `Screen` page, the log-a-catch steps, sign-in): `KeyboardAwareScrollView` scrolls the focused
+  field above the keyboard;
+- chat-style screens (Echo, messages, post comments, spot follow-ups): `KeyboardChatScrollView` for the thread and
+  `KeyboardStickyView` for the input bar, both with the same offset (Echo: the room the floating tab bar takes; the
+  others: the bottom safe area), so the bar rides on the keyboard and the latest messages rise with it;
+- bottom sheets: the library's `KeyboardAvoidingView` (`padding`).
+React Native's own `KeyboardAvoidingView` and keyboard listeners are not used: they jumped instead of following the
+keyboard (Jimmy saw the Echo composer jump).

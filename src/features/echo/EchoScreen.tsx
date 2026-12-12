@@ -1,8 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,13 +12,13 @@ import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowUp, MapPin, Menu, Mic, Plus } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
-import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { currentLanguage } from '@/i18n';
 import { echoApi, type EchoState, type Reminder } from '@/services/api/echo';
 import type { Job, Message } from '@/services/api/plan-types';
@@ -53,20 +50,10 @@ export function EchoScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  const lift = tabSpace - Spacing.sm; // how far the composer sits above the keyboard's top when the keyboard is down
   const chosen = useResearchPrefs((s) => s.chosen);
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
-  useScrollToEndOnKeyboard(scroll);
-  // The tab bar hides behind the keyboard, so the composer then sits right on the keyboard instead of above the bar.
-  const [typing, setTyping] = useState(false);
-  useEffect(() => {
-    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setTyping(true));
-    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setTyping(false));
-    return () => {
-      show.remove();
-      hide.remove();
-    };
-  }, []);
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
@@ -221,7 +208,7 @@ export function EchoScreen() {
 
   const canSend = !!draft.trim() && !runningId;
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={[styles.fill, { backgroundColor: colors.background }]}>
+    <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
       {drawer ? <EchoDrawer urgent={urgent} onClose={() => setDrawer(false)} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
@@ -252,7 +239,9 @@ export function EchoScreen() {
         <LinearGradient colors={[colors.background, withAlpha(colors.background, 0)]} style={styles.fade} pointerEvents="none" />
       </View>
 
-      <ScrollView ref={scroll} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+      {/* The thread and the composer move with the keyboard frame by frame. The composer rests above the floating tab
+          bar and, with the keyboard up, right on the keyboard: both rise by the keyboard minus the tab bar's room. */}
+      <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
         <EchoSaid>
           <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
         </EchoSaid>
@@ -290,9 +279,9 @@ export function EchoScreen() {
         {pending ? <UserBubble text={pending} /> : null}
         {live ? <ProgressView job={live} started={started} /> : null}
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
-      </ScrollView>
+      </KeyboardChatScrollView>
 
-      <View style={styles.dock}>
+      <KeyboardStickyView offset={{ opened: lift }} style={styles.dock}>
         {!runningId && !rows.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints}>
             {hints.map((q) => (
@@ -331,9 +320,9 @@ export function EchoScreen() {
             </Pressable>
           )}
         </View>
-      </View>
-      <View style={{ height: typing ? Spacing.sm : tabSpace }} />
-    </KeyboardAvoidingView>
+      </KeyboardStickyView>
+      <View style={{ height: tabSpace }} />
+    </View>
   );
 }
 

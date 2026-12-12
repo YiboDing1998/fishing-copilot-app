@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Alert, Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
 import { Radius, Spacing, useTheme } from '@/theme';
@@ -28,7 +28,6 @@ export function ChatScreen() {
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
-  useScrollToEndOnKeyboard(scroll);
 
   const load = useCallback(() => {
     messagesApi.thread(id).then(
@@ -74,7 +73,7 @@ export function ChatScreen() {
   );
 
   return (
-    <KeyboardAvoidingView style={[styles.root, { backgroundColor: colors.background }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
       <NavHeader title="" right={title} />
       {!items ? (
         error ? (
@@ -83,7 +82,7 @@ export function ChatScreen() {
           <LoadingView />
         )
       ) : (
-        <ScrollView ref={scroll} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
+        <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
           {!items.length ? (
             <AppText variant="caption" tone="secondary" style={styles.center}>
               {t('messages.sayHello', { name: who?.name ?? '' })}
@@ -112,9 +111,10 @@ export function ChatScreen() {
               </View>
             );
           })}
-        </ScrollView>
+        </KeyboardChatScrollView>
       )}
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider }]}>
+      {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
         <TextInput
           value={words}
           onChangeText={setWords}
@@ -134,8 +134,8 @@ export function ChatScreen() {
         >
           <Send size={18} color={words.trim() ? colors.onAccent : colors.muted} />
         </Pressable>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardStickyView>
+    </View>
   );
 }
 

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -258,8 +259,8 @@ export function LogCatchScreen() {
           </Pressable>
         ))}
       </View>
-      {/* iOS: room for the keyboard, the focused field scrolled above it (the step buttons stay under the keyboard). */}
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive">
+      {/* The focused field scrolls above the keyboard; the step buttons stay under it while typing. */}
+      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" bottomOffset={Spacing.lg}>
         {step === 0 ? (
           <>
             <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -573,7 +574,7 @@ export function LogCatchScreen() {
             </AppText>
           </>
         ) : null}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <View style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
         {msg ? (
           <AppText variant="small" tone="bad">

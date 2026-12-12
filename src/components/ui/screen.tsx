@@ -1,5 +1,6 @@
 import React from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { RefreshControl, StyleSheet, View, type ScrollViewProps } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Spacing, useTheme } from '@/theme';
 import { useTabBarSpace } from './tab-bar-space';
@@ -24,22 +25,22 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: header ? 0 : insets.top }]}>
       {header}
-      <ScrollView
+      {/* With the keyboard up, the focused field scrolls above it (in step with the keyboard); drag down to close it. */}
+      <KeyboardAwareScrollView
         contentContainerStyle={[
           styles.content,
           { paddingBottom: tabBarSpace ? tabSpace : Spacing.xl + insets.bottom },
           contentStyle,
         ]}
         keyboardShouldPersistTaps="handled"
-        // iOS: the page makes room for the keyboard and scrolls the focused field above it; drag down to close it.
-        automaticallyAdjustKeyboardInsets
         keyboardDismissMode="interactive"
+        bottomOffset={Spacing.lg}
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
         }
       >
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </View>
   );
 }
