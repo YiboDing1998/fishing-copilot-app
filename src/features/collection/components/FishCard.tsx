@@ -132,7 +132,7 @@ const LOOK: Record<RarityTier, Look> = {
 };
 
 /** CSS color-mix(in srgb, a p%, b) for two #RRGGBB colors. */
-function mix(a: string, b: string, p: number) {
+export function mix(a: string, b: string, p: number) {
   const pa = parseInt(a.slice(1), 16);
   const pb = parseInt(b.slice(1), 16);
   const ch = (shift: number) => Math.round(((pa >> shift) & 255) * p + ((pb >> shift) & 255) * (1 - p));
@@ -158,8 +158,8 @@ const SPARKS = [
  * for SSR), dot texture, a diagonal light band, the English name as a huge outlined ghost behind a big centered fish
  * cut-out, a skewed rarity chip, the card number, and at the bottom the family tag, a heavy italic name, the second
  * name line and LV with 12 pips. A metal frame by rarity; SR and up add a moving foil band and sparkles. The big card
- * (not compact) adds a glass panel with the species' skills and three facts. Not caught yet: a black silhouette and
- * a lock.
+ * (not compact) adds a glass panel with the species' skills and three facts. Not caught yet: the same card under a
+ * dark veil with a lock (Jimmy, 2026-12-12: the normal card, locked).
  */
 export function FishCard({ card, width, compact }: { card: Card; width: number; compact?: boolean }) {
   const { t } = useTranslation();
@@ -182,15 +182,14 @@ export function FishCard({ card, width, compact }: { card: Card; width: number; 
   const art = compact ? { top: 12, height: 92, maxH: 90 } : { top: 10, height: 62, maxH: 60 };
   const fishW = photo ? Math.min(94 * u, 74 * u * photo.aspect, art.maxH * u * photo.aspect) : 70 * u;
   const fishH = photo ? fishW / photo.aspect : 0;
-  const glowColor = locked ? 'rgba(120,180,255,0.35)' : mix(tc, '#000000', 1);
   // iOS draws a view's shadow from what it contains, so it follows the cut-out; Android and web need a CSS filter.
   const fishShade = Platform.select({
     ios: [
       { shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 3 * u, shadowOffset: { width: 0, height: 3.5 * u } },
-      { shadowColor: glowColor, shadowOpacity: locked ? 1 : 0.6, shadowRadius: 2.5 * u, shadowOffset: { width: 0, height: 0 } },
+      { shadowColor: tc, shadowOpacity: 0.6, shadowRadius: 2.5 * u, shadowOffset: { width: 0, height: 0 } },
     ],
     default: [
-      { filter: `drop-shadow(0px ${3.5 * u}px ${3 * u}px rgba(0,0,0,0.6)) drop-shadow(0px 0px ${2.5 * u}px ${locked ? glowColor : tc})` },
+      { filter: `drop-shadow(0px ${3.5 * u}px ${3 * u}px rgba(0,0,0,0.6)) drop-shadow(0px 0px ${2.5 * u}px ${tc})` },
       {},
     ],
   });
@@ -267,30 +266,19 @@ export function FishCard({ card, width, compact }: { card: Card; width: number; 
         {/* The fish */}
         <View style={[styles.art, { top: art.top * u, height: art.height * u }]}>
           {photo ? (
-            <View style={[fishShade[0], { opacity: locked ? 0.55 : 1, transform: [{ rotate: '-4deg' }] }]}>
+            <View style={[fishShade[0], { transform: [{ rotate: '-4deg' }] }]}>
               <View style={fishShade[1]}>
                 <Image
                   source={photo.source}
                   style={{ width: fishW, height: fishH }}
                   contentFit="contain"
-                  tintColor={locked ? '#000000' : undefined}
                   accessibilityIgnoresInvertColors
                 />
               </View>
             </View>
           ) : (
-            <FishSilhouette width={fishW} color={locked ? 'rgba(0,0,0,0.6)' : 'rgba(255,255,255,0.22)'} />
+            <FishSilhouette width={fishW} color="rgba(255,255,255,0.22)" />
           )}
-          {locked && compact ? (
-            <View style={[styles.lock, { width: 9 * u, height: 9 * u, borderRadius: 4.5 * u, top: 18 * u }]}>
-              <Lock size={4.4 * u} color="#fff" />
-            </View>
-          ) : null}
-          {locked && !compact ? (
-            <View style={[styles.lockPill, { bottom: 4 * u, paddingHorizontal: 4 * u, paddingVertical: 1.6 * u, borderRadius: 5 * u }]}>
-              <Text style={{ color: '#fff', fontSize: 3.2 * u, fontWeight: '800', letterSpacing: 0.4 * u }}>{t('cards.notCaught')}</Text>
-            </View>
-          ) : null}
         </View>
 
         {/* Top row: family emblem, rarity chip, number */}
@@ -429,6 +417,21 @@ export function FishCard({ card, width, compact }: { card: Card; width: number; 
             { borderRadius: 3.6 * u, borderWidth: Math.max(StyleSheet.hairlineWidth, 0.25 * u), borderColor: 'rgba(255,255,255,0.18)' },
           ]}
         />
+
+        {locked ? (
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil]}>
+            <View style={[styles.art, { top: art.top * u, height: art.height * u, gap: 3 * u }]}>
+              <View style={[styles.lock, { width: (compact ? 16 : 14) * u, height: (compact ? 16 : 14) * u, borderRadius: 8 * u }]}>
+                <Lock size={(compact ? 7.5 : 6.5) * u} color="#fff" strokeWidth={2.4} />
+              </View>
+              {!compact ? (
+                <View style={[styles.lockPill, { paddingHorizontal: 4 * u, paddingVertical: 1.6 * u, borderRadius: 5 * u }]}>
+                  <Text style={{ color: '#fff', fontSize: 3.2 * u, fontWeight: '800', letterSpacing: 0.4 * u }}>{t('cards.notCaught')}</Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -538,22 +541,15 @@ const styles = StyleSheet.create({
   frame: { shadowOpacity: 0.55, elevation: 8 },
   face: { flex: 1, overflow: 'hidden', backgroundColor: '#071426' },
   art: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  veil: { backgroundColor: 'rgba(3,8,18,0.5)' },
   lock: {
-    position: 'absolute',
-    alignSelf: 'center',
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.6)',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.75)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  lockPill: {
-    position: 'absolute',
-    alignSelf: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.7)',
-  },
+  lockPill: { backgroundColor: 'rgba(0,0,0,0.55)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' },
   emblem: { alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.6, shadowOffset: { width: 0, height: 0 } },
   foil: { overflow: 'hidden', mixBlendMode: 'color-dodge' },
   top: { position: 'absolute', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },

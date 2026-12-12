@@ -102,3 +102,11 @@ the root), so things move in step with the keyboard, frame by frame, on iOS and 
 - bottom sheets: the library's `KeyboardAvoidingView` (`padding`).
 React Native's own `KeyboardAvoidingView` and keyboard listeners are not used: they jumped instead of following the
 keyboard (Jimmy saw the Echo composer jump).
+
+## Decision (2026-12-12): the collection page follows the prototype; uncaught cards are the normal card, locked
+
+Jimmy asked for the prototype's collection page as it is: big title with the cards / pond switch, the dark collector
+hero (level badge, title, ladder, all titles, rarity counts), underline tabs (all / caught / not yet), scrolling family
+pills, star and sort menus, then the grid, in the app's green and lime. A species not caught yet shows the same card as
+a caught one (photo, rarity frame, foil) under a dark veil with a lock, not a black silhouette. The star filter and
+sort use the card level (uncaught cards count as level 0).

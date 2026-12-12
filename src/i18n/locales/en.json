@@ -268,7 +268,7 @@
     "myCatch": "My catch",
     "next": "Next",
     "nextAt": "Next level at {{xp}} XP",
-    "nextTitle": "{{left}} more species to {{name}}",
+    "nextTitle": "<b>{{left}}</b> more species to <b>{{name}}</b>",
     "noArtYet": "Art coming",
     "noMatch": "No cards match",
     "prev": "Previous",
@@ -282,7 +282,26 @@
       "miss": "Not yet"
     },
     "avoid": "Weak to",
-    "waterTemp": "Comfortable water: {{range}}"
+    "waterTemp": "Comfortable water: {{range}}",
+    "allTitles": "All titles",
+    "hideTitles": "Hide",
+    "titleAt": "{{count}} species",
+    "locked": "locked",
+    "count_one": "{{count}} card",
+    "count_other": "{{count}} cards",
+    "stars": {
+      "all": "All stars",
+      "range": "{{range}} stars"
+    },
+    "sort": {
+      "no": "Sort: No.",
+      "up": "Stars: low to high",
+      "dn": "Stars: high to low"
+    },
+    "mode": {
+      "cards": "Cards",
+      "pond": "Pond"
+    }
   },
   "logCatch": {
     "title": "Log a catch",
