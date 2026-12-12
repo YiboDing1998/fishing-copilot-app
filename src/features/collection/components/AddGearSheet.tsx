@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -7,17 +7,30 @@ import { Chip } from '@/components/ui/chip';
 import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
 import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearKind, type GearTier } from '@/services/api/gear';
-import { Spacing } from '@/theme';
+import { Spacing, useTheme } from '@/theme';
 import { bi } from '../bi';
+import { GEAR_BRANDS, type GearBrand } from '../data/gear-catalog';
 import { GEAR_TIER_NAMES } from '../data/species-art';
 
-/** "Add gear": kind, name, brand, spec, how often it is used. Trip plans can use what is on the wall. */
+const SEARCH_LIMIT = 12;
+
+/**
+ * "Add gear": pick the kind, then the brand (wordmark tiles, or search a brand or series), then its series; anything
+ * not listed is typed by hand ("other brand", or "not listed" under a brand). Then the size and how often it is used.
+ * Trip plans can use what is on the wall.
+ */
 export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; onClose: () => void; onSaved: () => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [kind, setKind] = useState<GearKind>('rod');
   const [tier, setTier] = useState<GearTier>('main');
+  const [query, setQuery] = useState('');
+  /** null = still choosing; 'other' = a brand typed by hand. */
+  const [brand, setBrand] = useState<GearBrand | 'other' | null>(null);
+  const [series, setSeries] = useState<string | null>(null);
+  const [typing, setTyping] = useState(false); // the model is typed by hand under a listed brand
   const [name, setName] = useState('');
-  const [brand, setBrand] = useState('');
+  const [brandText, setBrandText] = useState('');
   const [spec, setSpec] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,22 +39,50 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
   if (visible !== wasVisible) {
     setWasVisible(visible);
     if (visible) {
-      setName('');
-      setBrand('');
+      pickBrand(null);
+      setQuery('');
       setSpec('');
-      setError(null);
     }
   }
 
+  function pickBrand(next: GearBrand | 'other' | null, nextSeries: string | null = null) {
+    setBrand(next);
+    setSeries(nextSeries);
+    setTyping(false);
+    setName('');
+    setBrandText('');
+    setError(null);
+  }
+
+  const brands = GEAR_BRANDS.filter((b) => b.series[kind]?.length);
+  const manual = brand === 'other' || !brands.length; // accessories have no list
+  const q = query.trim().toLowerCase();
+  const hits = q
+    ? brands
+        .flatMap((b) => (b.series[kind] ?? []).map((s) => ({ b, s })))
+        .filter(({ b, s }) => `${b.name} ${s}`.toLowerCase().includes(q))
+        .slice(0, SEARCH_LIMIT)
+    : [];
+  const finalName = series ?? name.trim();
+  const ready = !!finalName && (brand !== null || manual);
+
   const save = async () => {
-    if (!name.trim()) {
+    if (!finalName) {
       setError(t('gear.errName'));
       return;
     }
     setBusy(true);
     setError(null);
     try {
-      await gearApi.add({ kind, tier, name: name.trim(), brand: brand.trim() || null, spec: spec.trim() || null });
+      const listed = brand && brand !== 'other' && !manual ? brand.name : null;
+      await gearApi.add({
+        kind,
+        tier,
+        name: finalName,
+        brand: listed ?? (brandText.trim() || null),
+        model: series,
+        spec: spec.trim() || null,
+      });
       onSaved();
     } catch (err) {
       const message = (err as Error).message;
@@ -52,34 +93,176 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
   };
 
   return (
-    <Sheet visible={visible} title={t('gear.add')} onClose={onClose} footer={<Button label={t('gear.hang')} onPress={save} loading={busy} />}>
+    <Sheet
+      visible={visible}
+      title={t('gear.add')}
+      onClose={onClose}
+      footer={<Button label={t('gear.hang')} onPress={save} loading={busy} disabled={!ready} />}
+    >
       <AppText variant="caption" tone="secondary">
         {t('gear.kindLabel')}
       </AppText>
       <View style={styles.wrap}>
         {GEAR_KINDS.map((k) => (
-          <Chip key={k} label={t(`gear.kind.${k}`)} selected={kind === k} onPress={() => setKind(k)} />
+          <Chip
+            key={k}
+            label={t(`gear.kind.${k}`)}
+            selected={kind === k}
+            onPress={() => {
+              setKind(k);
+              pickBrand(null);
+            }}
+          />
         ))}
       </View>
-      <TextField label={t('gear.name')} value={name} onChangeText={setName} placeholder={t(`gear.namePh.${kind}`)} maxLength={80} />
-      <View style={styles.row}>
-        <TextField label={t('gear.brand')} value={brand} onChangeText={setBrand} placeholder="St. Croix" maxLength={40} />
-        <TextField label={t('gear.spec')} value={spec} onChangeText={setSpec} placeholder={t('gear.specPh')} maxLength={80} />
-      </View>
-      <AppText variant="caption" tone="secondary">
-        {t('gear.tierLabel')}
-      </AppText>
-      <View style={styles.wrap}>
-        {GEAR_TIERS.map((k) => (
-          <Chip key={k} label={bi(GEAR_TIER_NAMES[k])} selected={tier === k} onPress={() => setTier(k)} />
-        ))}
-      </View>
+
+      {brand === null && !manual ? (
+        <>
+          <TextField value={query} onChangeText={setQuery} placeholder={t('gear.search')} autoCorrect={false} maxLength={40} />
+          {q ? (
+            <View style={[styles.list, { borderColor: colors.border }]}>
+              {hits.map(({ b, s }) => (
+                <Pressable
+                  key={`${b.name}/${s}`}
+                  onPress={() => pickBrand(b, s)}
+                  style={[styles.hit, { borderBottomColor: colors.border }]}
+                  accessibilityRole="button"
+                >
+                  <Wordmark brand={b} size={13} />
+                  <AppText>{s}</AppText>
+                </Pressable>
+              ))}
+              <Pressable onPress={() => pickBrand('other')} style={styles.hit} accessibilityRole="button">
+                <AppText tone="secondary">{hits.length ? t('gear.otherBrand') : t('gear.noMatch')}</AppText>
+              </Pressable>
+            </View>
+          ) : (
+            <>
+              <AppText variant="caption" tone="secondary">
+                {t('gear.pickBrand')}
+              </AppText>
+              <View style={styles.grid}>
+                {brands.map((b) => (
+                  <Pressable key={b.name} onPress={() => pickBrand(b)} style={styles.tile} accessibilityRole="button" accessibilityLabel={b.name}>
+                    <Wordmark brand={b} size={15} />
+                  </Pressable>
+                ))}
+                <Pressable onPress={() => pickBrand('other')} style={[styles.tile, styles.other]} accessibilityRole="button">
+                  <Text style={styles.otherText}>{t('gear.otherBrand')}</Text>
+                </Pressable>
+              </View>
+            </>
+          )}
+        </>
+      ) : null}
+
+      {brand && brand !== 'other' && !manual ? (
+        <>
+          <View style={styles.head}>
+            <View style={styles.tileSmall}>
+              <Wordmark brand={brand} size={14} />
+            </View>
+            <Pressable onPress={() => pickBrand(null)} hitSlop={8} accessibilityRole="button">
+              <AppText variant="caption" style={{ color: colors.accentText }}>
+                {t('gear.changeBrand')}
+              </AppText>
+            </Pressable>
+          </View>
+          <AppText variant="caption" tone="secondary">
+            {t('gear.pickSeries')}
+          </AppText>
+          <View style={styles.wrap}>
+            {(brand.series[kind] ?? []).map((s) => (
+              <Chip
+                key={s}
+                label={s}
+                selected={series === s}
+                onPress={() => {
+                  setSeries(s);
+                  setTyping(false);
+                }}
+              />
+            ))}
+            <Chip
+              label={t('gear.notListed')}
+              selected={typing}
+              onPress={() => {
+                setSeries(null);
+                setTyping(true);
+              }}
+            />
+          </View>
+          {typing ? <TextField label={t('gear.model')} value={name} onChangeText={setName} placeholder={t(`gear.namePh.${kind}`)} maxLength={80} /> : null}
+        </>
+      ) : null}
+
+      {manual ? (
+        <>
+          {brands.length ? (
+            <View style={styles.head}>
+              <AppText variant="h3">{t('gear.otherBrand')}</AppText>
+              <Pressable onPress={() => pickBrand(null)} hitSlop={8} accessibilityRole="button">
+                <AppText variant="caption" style={{ color: colors.accentText }}>
+                  {t('gear.changeBrand')}
+                </AppText>
+              </Pressable>
+            </View>
+          ) : null}
+          <View style={styles.row}>
+            <TextField label={t('gear.brand')} value={brandText} onChangeText={setBrandText} placeholder="Fenwick" maxLength={40} />
+            <TextField label={t('gear.name')} value={name} onChangeText={setName} placeholder={t(`gear.namePh.${kind}`)} maxLength={80} />
+          </View>
+        </>
+      ) : null}
+
+      {ready ? (
+        <>
+          <TextField label={t('gear.spec')} value={spec} onChangeText={setSpec} placeholder={t('gear.specPh')} maxLength={80} />
+          <AppText variant="caption" tone="secondary">
+            {t('gear.tierLabel')}
+          </AppText>
+          <View style={styles.wrap}>
+            {GEAR_TIERS.map((k) => (
+              <Chip key={k} label={bi(GEAR_TIER_NAMES[k])} selected={tier === k} onPress={() => setTier(k)} />
+            ))}
+          </View>
+        </>
+      ) : null}
       {error ? <AppText tone="bad">{error}</AppText> : null}
     </Sheet>
+  );
+}
+
+/** A brand's name as a text wordmark in its color (no logos). */
+function Wordmark({ brand, size }: { brand: GearBrand; size: number }) {
+  return (
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: brand.color, fontSize: size, fontWeight: '900', fontStyle: brand.italic ? 'italic' : 'normal' }}>
+      {brand.name.toUpperCase()}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   row: { flexDirection: 'row', gap: Spacing.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  // Wordmark tiles stay dark in both themes so every brand color reads.
+  tile: {
+    flexBasis: '31%',
+    flexGrow: 1,
+    height: 52,
+    borderRadius: 12,
+    backgroundColor: '#0e1a1d',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+  },
+  tileSmall: { height: 40, borderRadius: 10, backgroundColor: '#0e1a1d', justifyContent: 'center', paddingHorizontal: 14 },
+  other: { borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)' },
+  otherText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  list: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  hit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.md, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
 });

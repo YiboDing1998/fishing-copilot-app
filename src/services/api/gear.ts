@@ -19,7 +19,7 @@ export type GearItem = {
 /** Wall level 1-4 from 0, 8, 20, 40 items (copilot/gear.py). */
 export type GearWall = { count: number; level: number; next_level_at: number | null };
 
-export type GearInput = { kind: GearKind; name: string; brand?: string | null; spec?: string | null; tier: GearTier };
+export type GearInput = { kind: GearKind; name: string; brand?: string | null; model?: string | null; spec?: string | null; tier: GearTier };
 
 export const gearApi = {
   async list(): Promise<{ items: GearItem[]; wall: GearWall }> {

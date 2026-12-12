@@ -77,3 +77,15 @@ a color-dodge foil band that drifts plus twinkling sparkles (reanimated, so they
 in the viewer is 1 : 1.585, taller than the grid's 63 : 88, because the prototype's big card grows to fit its panel;
 the back uses the same size so flipping keeps the shape. The fish shadow uses view shadows on iOS (they follow the
 cut-out) and a CSS `drop-shadow` filter on Android and web.
+
+## Decision (2026-12-12): gear is picked from a brand list, typed by hand only when missing
+
+Adding gear starts from brand wordmark tiles (or a search over brands and series) and then the brand's series, saved
+as `brand` + `model` (the server already stores both). The list (`src/features/collection/data/gear-catalog.ts`,
+about 30 US brands, series names only) ships in the app on purpose; move it to the server when it needs updates
+without a release or per-model specs. Accessories have no list.
+
+## Decision (2026-12-12): screens slide over the theme color, not white
+
+The navigator theme (`expo-router`'s `ThemeProvider`) and the root view (`expo-system-ui`) take the theme's background,
+so pushes and the swipe back no longer flash white at the edges.
