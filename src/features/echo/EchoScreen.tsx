@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
+import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { currentLanguage } from '@/i18n';
 import { echoApi, type EchoState, type Reminder } from '@/services/api/echo';
 import type { Job, Message } from '@/services/api/plan-types';
@@ -55,6 +56,7 @@ export function EchoScreen() {
   const chosen = useResearchPrefs((s) => s.chosen);
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
+  useScrollToEndOnKeyboard(scroll);
   // The tab bar hides behind the keyboard, so the composer then sits right on the keyboard instead of above the bar.
   const [typing, setTyping] = useState(false);
   useEffect(() => {

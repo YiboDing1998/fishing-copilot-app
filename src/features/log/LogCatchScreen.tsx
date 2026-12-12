@@ -258,7 +258,8 @@ export function LogCatchScreen() {
           </Pressable>
         ))}
       </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      {/* iOS: room for the keyboard, the focused field scrolled above it (the step buttons stay under the keyboard). */}
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode="interactive">
         {step === 0 ? (
           <>
             <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>

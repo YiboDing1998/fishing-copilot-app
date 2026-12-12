@@ -31,6 +31,9 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
           contentStyle,
         ]}
         keyboardShouldPersistTaps="handled"
+        // iOS: the page makes room for the keyboard and scrolls the focused field above it; drag down to close it.
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="interactive"
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
         }

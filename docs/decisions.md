@@ -89,3 +89,12 @@ without a release or per-model specs. Accessories have no list.
 
 The navigator theme (`expo-router`'s `ThemeProvider`) and the root view (`expo-system-ui`) take the theme's background,
 so pushes and the swipe back no longer flash white at the edges.
+
+## Decision (2026-12-12): one way to make room for the keyboard
+
+Scrolling forms (every `Screen` page and the log-a-catch steps) use the ScrollView's `automaticallyAdjustKeyboardInsets`:
+iOS insets the page by the keyboard and scrolls the focused field above it. Screens with an input bar fixed at the
+bottom (Echo, chats, post comments, spot follow-ups) and bottom sheets use `KeyboardAvoidingView` with `padding`; the chat threads also scroll to the latest message when the
+keyboard opens (`useScrollToEndOnKeyboard`).
+Android is not handled yet: with edge-to-edge the window no longer resizes, so it needs `react-native-keyboard-controller`
+once the app ships as a development build (not in Expo Go).

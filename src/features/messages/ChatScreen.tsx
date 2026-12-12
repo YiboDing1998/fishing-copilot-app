@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
+import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
 import { Radius, Spacing, useTheme } from '@/theme';
@@ -27,6 +28,7 @@ export function ChatScreen() {
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToEndOnKeyboard(scroll);
 
   const load = useCallback(() => {
     messagesApi.thread(id).then(

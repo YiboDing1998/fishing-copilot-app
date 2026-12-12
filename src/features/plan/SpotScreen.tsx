@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
+import { useScrollToEndOnKeyboard } from '@/components/ui/keyboard';
 import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job } from '@/services/api/plan-types';
@@ -40,6 +41,7 @@ export function SpotScreen() {
   const [draft, setDraft] = useState('');
   const [openOlder, setOpenOlder] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  useScrollToEndOnKeyboard(scroll);
 
   const load = useCallback(async () => {
     if (!id) return;
