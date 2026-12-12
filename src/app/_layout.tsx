@@ -62,25 +62,27 @@ function RootStack() {
       <StatusBar style={colors.statusBarStyle} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Protected guard={status === 'signedIn'}>
+          {/* dangerouslySingular: a page (route + id) is on the stack once. A second tap while a page is still opening
+              brings that page forward instead of stacking a copy (Jimmy, 2026-12-12: double taps opened the collection twice). */}
           <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="spot/[id]" />
-          <Stack.Screen name="new" />
-          <Stack.Screen name="following" />
-          <Stack.Screen name="history" />
-          <Stack.Screen name="post/[id]" />
-          <Stack.Screen name="sources" />
-          <Stack.Screen name="me/cards" />
-          <Stack.Screen name="me/gear" />
-          <Stack.Screen name="me/pond" options={{ animation: 'fade' }} />
-          <Stack.Screen name="me/posts" />
-          <Stack.Screen name="me/edit" />
-          <Stack.Screen name="user/[id]/index" />
-          <Stack.Screen name="user/[id]/[side]" />
-          <Stack.Screen name="messages/index" />
-          <Stack.Screen name="messages/[id]" />
-          <Stack.Screen name="messages/activity/[kind]" />
-          <Stack.Screen name="log" options={{ presentation: 'fullScreenModal' }} />
-          <Stack.Screen name="fish-id" />
+          <Stack.Screen dangerouslySingular name="spot/[id]" />
+          <Stack.Screen dangerouslySingular name="new" />
+          <Stack.Screen dangerouslySingular name="following" />
+          <Stack.Screen dangerouslySingular name="history" />
+          <Stack.Screen dangerouslySingular name="post/[id]" />
+          <Stack.Screen dangerouslySingular name="sources" />
+          <Stack.Screen dangerouslySingular name="me/cards" />
+          <Stack.Screen dangerouslySingular name="me/gear" />
+          <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade' }} />
+          <Stack.Screen dangerouslySingular name="me/posts" />
+          <Stack.Screen dangerouslySingular name="me/edit" />
+          <Stack.Screen dangerouslySingular name="user/[id]/index" />
+          <Stack.Screen dangerouslySingular name="user/[id]/[side]" />
+          <Stack.Screen dangerouslySingular name="messages/index" />
+          <Stack.Screen dangerouslySingular name="messages/[id]" />
+          <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
+          <Stack.Screen dangerouslySingular name="log" options={{ presentation: 'fullScreenModal' }} />
+          <Stack.Screen dangerouslySingular name="fish-id" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>
           <Stack.Screen name="sign-in" />

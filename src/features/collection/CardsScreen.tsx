@@ -27,6 +27,13 @@ type Sort = 'no' | 'up' | 'dn';
 
 const STARS: Stars[] = ['all', '1-3', '4-6', '7-9', '10-12'];
 const GRID_GAP = 12;
+/**
+ * Cards are heavy to draw (art, foil, sparkles, two SVG layers each). The first screenful mounts with the page and the
+ * rest follow in small batches when the JS thread is idle, so the push animation runs at once instead of waiting for
+ * every card (Jimmy, 2026-12-12: tapping into the collection froze).
+ */
+const FIRST_CARDS = 4;
+const CARD_BATCH = 6;
 /** Badge metal per collector level (grey, bronze, silver, blue, violet, gold, pink, legend), as in the prototype. */
 const BADGE: [string, string][] = [
   ['#c9d3e0', '#7d8aa0'],
@@ -56,6 +63,7 @@ export function CardsScreen() {
   const [open, setOpen] = useState<number | null>(null);
   const [logging, setLogging] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [shown, setShown] = useState(FIRST_CARDS);
   useEffect(() => {
     if (!collection) void load();
   }, [collection, load]);
@@ -74,6 +82,11 @@ export function CardsScreen() {
     .filter((c) => lv(c) >= lo && lv(c) <= hi)
     .sort((a, b) => (sort === 'up' ? lv(a) - lv(b) : sort === 'dn' ? lv(b) - lv(a) : 0) || a.species.card_no - b.species.card_no);
   const cardWidth = (width - Spacing.md * 2 - GRID_GAP) / 2;
+  useEffect(() => {
+    if (shown >= visible.length) return;
+    const id = requestIdleCallback(() => setShown((n) => n + CARD_BATCH));
+    return () => cancelIdleCallback(id);
+  }, [shown, visible.length]);
 
   const saved = async (code: string, event: CardEvent) => {
     setLogging(false);
@@ -169,7 +182,7 @@ export function CardsScreen() {
 
           {visible.length ? (
             <View style={styles.grid}>
-              {visible.map((c) => (
+              {visible.slice(0, shown).map((c) => (
                 <Pressable
                   key={c.species.code}
                   onPress={() => {

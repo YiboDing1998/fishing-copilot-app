@@ -161,7 +161,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
     <View style={[styles.box, { width, height, borderRadius: 4.5 * u, backgroundColor: bg(1) }]}>
       <View style={[styles.photo, { height: height * 0.56 }]}>
         {photo ? (
-          <Image source={photoUrl(photo, !!photo.video)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
+          <Image source={photoUrl(photo, !!photo.video)} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={150} accessibilityIgnoresInvertColors />
         ) : (
           <Scene code={s.code} tc={tc} u={u} />
         )}

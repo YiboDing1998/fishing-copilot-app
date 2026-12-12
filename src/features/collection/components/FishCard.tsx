@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { memo, useEffect } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { Image } from 'expo-image';
@@ -159,9 +159,10 @@ const SPARKS = [
  * cut-out, a skewed rarity chip, the card number, and at the bottom the family tag, a heavy italic name, the second
  * name line and LV with 12 pips. A metal frame by rarity; SR and up add a moving foil band and sparkles. The big card
  * (not compact) adds a glass panel with the species' skills and three facts. Not caught yet: the same card under a
- * dark veil with a lock (Jimmy, 2026-12-12: the normal card, locked).
+ * dark veil with a lock (Jimmy, 2026-12-12: the normal card, locked). Memoized: the grid re-renders on every filter,
+ * menu or modal change, and redrawing 32 faces each time made taps lag.
  */
-export function FishCard({ card, width, compact }: { card: Card; width: number; compact?: boolean }) {
+export const FishCard = memo(function FishCard({ card, width, compact }: { card: Card; width: number; compact?: boolean }) {
   const { t } = useTranslation();
   const s = card.species;
   const u = width / 100; // like CSS cqw: 1% of the card's width
@@ -435,7 +436,7 @@ export function FishCard({ card, width, compact }: { card: Card; width: number; 
       </View>
     </View>
   );
-}
+});
 
 /** The holo foil: a rainbow (or gold) band, color-dodged over the face, drifting slowly side to side. */
 function Foil({ holo, width, height }: { holo: NonNullable<Look['holo']>; width: number; height: number }) {

@@ -138,3 +138,12 @@ post's county and state, never its coordinates: cards get screenshotted and shar
 that species yet (catches logged through the collection have no photo): the species art and the last catches, with a
 button to post one. Not caught: a dark locked back with the tips the front already has. The modal fetches the
 angler's posts once each time it opens.
+
+## Decision (2026-12-12): each pushed page is on the stack once; the card grid mounts in batches
+
+Every screen of the signed-in root stack has `dangerouslySingular`: pushing a page (route plus its id) that is already
+on the stack brings it forward instead of adding a copy, so several taps while a page opens leave one page. The
+collection grid mounts the first four cards with the page and the rest six at a time in `requestIdleCallback` (React
+Native removed `InteractionManager`), and `FishCard` is memoized so a filter, menu or opened card does not redraw all
+faces. The collection stays cached in the Zustand store for the session (the Me page refreshes it); it is not written
+to the device, because `src/storage` holds device preferences only. Catch photos use expo-image's memory and disk cache.
