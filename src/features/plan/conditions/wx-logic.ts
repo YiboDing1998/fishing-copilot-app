@@ -4,7 +4,7 @@
  * Nothing here makes up a reading: every value is computed from data already collected, or left out.
  */
 import { currentLocale } from '@/i18n';
-import type { HourlyWeather, TimedPoint } from '@/services/api/plan-types';
+import type { HourlyWeather, JobState, TimedPoint } from '@/services/api/plan-types';
 
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
@@ -197,4 +197,14 @@ export function wxKit(unit: Unit, offset: string) {
       return new Date(ms + shift).toLocaleString(currentLocale(), { ...(options ?? { hour: 'numeric', minute: '2-digit' }), timeZone: 'UTC' });
     },
   };
+}
+
+/** The fishing window on the trip day as epoch ms, using the forecast's own UTC offset. */
+export function windowMs(state: Pick<JobState, 'recommendation' | 'trip'>, offset: string) {
+  const w = state.recommendation?.window;
+  const date = state.trip?.date;
+  if (!w || !date) return null;
+  const start = Date.parse(`${date}T${w.start}:00${offset}`);
+  const end = Date.parse(`${date}T${w.end}:00${offset}`);
+  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : null;
 }

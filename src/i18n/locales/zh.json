@@ -883,5 +883,24 @@
       "stormHail": "雷暴伴冰雹",
       "unknown": "暂无天气"
     }
+  },
+  "planCard": {
+    "plan": "方案",
+    "making": "正在做方案",
+    "unfinished": "方案没做完",
+    "newPlan": "新方案",
+    "step": "第 {{n}}/{{total}} 步 · {{stage}}",
+    "watch": "看进度",
+    "open": "查看完整方案",
+    "air": "气温",
+    "wind": "风 mph",
+    "water": "水温",
+    "rain": "降雨",
+    "sunrise": "日出",
+    "window": "最佳时段 {{start}}–{{end}}",
+    "heads": "注意",
+    "rules": "法规",
+    "rig": "钓组",
+    "items_other": "{{count}} 件"
   }
 }

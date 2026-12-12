@@ -8,19 +8,9 @@ import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Spacing } from '@/theme';
 import { HeroCard, HourlyCard, TrendCard } from '../conditions/WeatherCards';
 import { RiverCard, SkyCard, TideCard, WaterQualityCard, WavesCard } from '../conditions/WaterCards';
-import { layout, wxKit } from '../conditions/wx-logic';
+import { layout, windowMs, wxKit } from '../conditions/wx-logic';
 import type { Ctx } from '../conditions/wx';
 import { Bullets, StatusBadge } from './bits';
-
-/** The fishing window on the trip day as epoch ms, using the forecast's own UTC offset. */
-function windowMs(state: JobState, offset: string) {
-  const w = state.recommendation?.window;
-  const date = state.trip?.date;
-  if (!w || !date) return null;
-  const start = Date.parse(`${date}T${w.start}:00${offset}`);
-  const end = Date.parse(`${date}T${w.end}:00${offset}`);
-  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : null;
-}
 
 /**
  * One spot: a weather summary on top, then the cards that matter for this kind of water (rivers lead with the gauge,

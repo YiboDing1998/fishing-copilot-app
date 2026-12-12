@@ -29,6 +29,7 @@ import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } from '../plan/components/JobViews';
+import { planLinks } from '../plan/plan-links';
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
@@ -159,6 +160,12 @@ export function EchoScreen() {
   const rows: Row[] = [];
   // "Was this helpful?" only under Echo's latest answer, not under every reply.
   const lastAnswer = data.messages.reduce<string | undefined>((id, m) => (m.job_id && data.jobs[m.job_id]?.status === 'answered' ? m.job_id : id), undefined);
+  // A plan's card shows once, under the latest answer that mentions it ("started" and later "done" are the same plan).
+  const planCardAt = new Map<string, string>();
+  data.messages.forEach((m) => {
+    const job = m.job_id ? data.jobs[m.job_id] : undefined;
+    if (job?.status === 'answered') planLinks(job).forEach((p) => planCardAt.set(p.id, job.id));
+  });
   data.messages.forEach((m, i) => {
     const job = m.job_id ? data.jobs[m.job_id] : undefined;
     const key = `m${i}`;
@@ -183,6 +190,7 @@ export function EchoScreen() {
             job={job}
             label="Echo"
             feedback={job.id === lastAnswer}
+            plans={(id) => planCardAt.get(id) === job.id}
             onSend={(text, o) => (o?.plan ? startPlan(text, job.id, o.anyway) : ask(text))}
           />
         ),

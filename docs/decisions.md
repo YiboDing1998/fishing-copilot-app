@@ -110,3 +110,12 @@ hero (level badge, title, ladder, all titles, rarity counts), underline tabs (al
 pills, star and sort menus, then the grid, in the app's green and lime. A species not caught yet shows the same card as
 a caught one (photo, rarity frame, foil) under a dark veil with a lock, not a black silhouette. The star filter and
 sort use the card level (uncaught cards count as level 0).
+
+## Decision (2026-12-12): Echo shows a plan it links to as the prototype's trip card
+
+When an Echo answer starts or links a plan (`echo.done` links and `[name](#/c/<id>)` in the text), the answer shows a
+plan card built from that plan's latest job (`GET /api/conversations/<id>`, polled while it runs): verdict, best window,
+air / wind / water / sunrise, the day's hours, illustrated spot cards, the first warning, the rule and the rig. The
+prototype's bars were a bite score; the server has none, so the bars are the day's air temperature with the window
+hours lit. Each plan gets one card, under the latest answer that mentions it. One request per card; fine for a chat
+thread, cache it if a thread ever shows many plans.

@@ -13,6 +13,8 @@ import { Radius, Spacing, useTheme } from '@/theme';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
+import { PlanCard } from './PlanCard';
+import { planLinks } from '../plan-links';
 
 export function UserBubble({ text }: { text: string }) {
   const { colors } = useTheme();
@@ -191,7 +193,7 @@ function SourcesList({ sources }: { sources: Source[] }) {
 }
 
 /**
- * A chat answer: Markdown text, what Echo did (a plan it started opens as a card), sources, and offers to make a full
+ * A chat answer: Markdown text, what Echo did, a PlanCard for each plan it links to, sources, and offers to make a full
  * plan. feedback=false hides "Was this helpful?" (Echo asks it only under its latest answer).
  */
 export function AnswerView({
@@ -199,21 +201,28 @@ export function AnswerView({
   onSend,
   label,
   feedback = true,
+  plans: showPlan = () => true,
 }: {
   job: Job;
   onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
   label?: string;
   feedback?: boolean;
+  /** Which of the plans this answer mentions get their card here (Echo shows each plan once). */
+  plans?: (id: string) => boolean;
 }) {
   const { t } = useTranslation();
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
+  const plans = planLinks(job).filter((p) => showPlan(p.id));
   return (
     <AssistantBlock label={label}>
       <Markdown text={s.answer ?? ''} />
       {(s.echo?.done ?? []).map((a) => (
         <DoneAction key={a.text} text={a.text} link={a.link} />
+      ))}
+      {plans.map((p) => (
+        <PlanCard key={p.id} id={p.id} fallback={p.text} />
       ))}
       {sources.length ? <SourcesList sources={sources} /> : null}
       {offers.map((o) => (
@@ -230,31 +239,13 @@ export function AnswerView({
   );
 }
 
-/** Something Echo did for the user (echo_tools.py). A plan it started or updated is a card that opens the plan. */
+/** Something Echo did for the user (echo_tools.py); a plan it started or updated also gets a PlanCard below. */
 function DoneAction({ text, link }: { text: string; link?: string }) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
   const to = appRoute(link);
-  const open = to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined;
-  if (to?.pathname !== '/spot/[id]')
-    return (
-      <AppText variant="small" tone="ok" onPress={open}>
-        ✓ {text}
-      </AppText>
-    );
   return (
-    <Pressable
-      onPress={open}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.done, { backgroundColor: colors.accentSoft, borderColor: colors.accent, opacity: pressed ? 0.8 : 1 }]}
-    >
-      <AppText tone="accent" style={styles.flex}>
-        ✓ {text}
-      </AppText>
-      <AppText variant="caption" tone="accent">
-        {t('echo.openPlan')} ›
-      </AppText>
-    </Pressable>
+    <AppText variant="small" tone="ok" onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}>
+      ✓ {text}
+    </AppText>
   );
 }
 
@@ -318,15 +309,6 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
 const styles = StyleSheet.create({
   user: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   assistant: { gap: Spacing.sm },
-  done: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 12,
-  },
   panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },

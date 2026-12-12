@@ -11,7 +11,7 @@ import { SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, wxS
 import { WxChart, type Series } from './WxChart';
 
 /** The hour at the window start, or 7 AM, or the first hour. */
-export function nearHour({ win, hours }: Ctx) {
+export function nearHour({ win, hours }: Pick<Ctx, 'win' | 'hours'>) {
   return (win && hours.find((h) => Math.abs(Date.parse(h.time) - win.start) < 3_600_000)) || hours[7] || hours[0];
 }
 

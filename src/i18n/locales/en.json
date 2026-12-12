@@ -900,5 +900,25 @@
       "stormHail": "Thunderstorm with hail",
       "unknown": "Weather unavailable"
     }
+  },
+  "planCard": {
+    "plan": "Plan",
+    "making": "Making your plan",
+    "unfinished": "Plan not finished",
+    "newPlan": "New plan",
+    "step": "Step {{n}} of {{total}} · {{stage}}",
+    "watch": "Watch progress",
+    "open": "Open the full plan",
+    "air": "Air",
+    "wind": "Wind mph",
+    "water": "Water",
+    "rain": "Rain",
+    "sunrise": "Sunrise",
+    "window": "Best window {{start}}–{{end}}",
+    "heads": "Heads up",
+    "rules": "Rules",
+    "rig": "Rig",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items"
   }
 }
