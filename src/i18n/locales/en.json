@@ -253,7 +253,7 @@
     "title": "Fish cards",
     "allFamilies": "All",
     "artNote": "Fish photos:",
-    "bait": "Bait",
+    "bait": "Loves",
     "best": "Best",
     "catches": "Catches",
     "collectedPct": "{{pct}}% collected",
@@ -263,6 +263,7 @@
     "latest": "Latest",
     "levelUp": "{{name}} reached LV.{{level}} (+{{xp}} XP)",
     "lockedHint": "Log a catch of this fish to unlock its card.",
+    "notCaught": "NOT CAUGHT YET · LOG ONE TO UNLOCK",
     "myCatch": "My catch",
     "next": "Next",
     "nextAt": "Next level at {{xp}} XP",
@@ -270,16 +271,17 @@
     "noArtYet": "Art coming",
     "noMatch": "No cards match",
     "prev": "Previous",
-    "time": "Time",
+    "time": "Best time",
     "topTitle": "Top title reached",
     "unlocked": "New card: {{name}} (+{{xp}} XP)",
-    "water": "Water",
     "xpGained": "{{name}} +{{xp}} XP",
     "own": {
       "all": "All",
       "have": "Caught",
       "miss": "Not yet"
-    }
+    },
+    "avoid": "Weak to",
+    "waterTemp": "Comfortable water: {{range}}"
   },
   "logCatch": {
     "title": "Log a catch",

@@ -68,3 +68,12 @@ The tab bar floats over the screens as a frosted-glass pill (`expo-blur`, in Exp
 by time and damping ratio, so long jumps do not overshoot far) while the tab's icon pops.
 Because it floats, tab screens leave `useTabBarSpace()` at their bottom (`src/components/ui/tab-bar-space.ts`), the
 one place its size is defined.
+
+## Decision (2026-12-12): catch cards drawn like the prototype's card v2
+
+The card front follows the H5 prototype (`fish-app/src/app.tpl.html` `.v2-*`): face lit by the family color (violet
+for SR, gold for SSR), outlined English ghost name, big rotated fish cut-out, metal frame by rarity, and for SR and up
+a color-dodge foil band that drifts plus twinkling sparkles (reanimated, so they respect Reduce Motion). The big card
+in the viewer is 1 : 1.585, taller than the grid's 63 : 88, because the prototype's big card grows to fit its panel;
+the back uses the same size so flipping keeps the shape. The fish shadow uses view shadows on iOS (they follow the
+cut-out) and a CSS `drop-shadow` filter on Android and web.

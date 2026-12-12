@@ -246,7 +246,7 @@
     "title": "鱼卡图鉴",
     "allFamilies": "全部",
     "artNote": "鱼类图片：",
-    "bait": "饵",
+    "bait": "爱吃",
     "best": "最大",
     "catches": "渔获",
     "collectedPct": "已收集 {{pct}}%",
@@ -256,6 +256,7 @@
     "latest": "最近",
     "levelUp": "{{name}} 升到 LV.{{level}}（+{{xp}} 经验）",
     "lockedHint": "记录一条这种鱼即可解锁卡片。",
+    "notCaught": "还没钓到 · 记一条就能解锁",
     "myCatch": "我的渔获",
     "next": "下一张",
     "nextAt": "{{xp}} 经验升级",
@@ -263,16 +264,17 @@
     "noArtYet": "图片待补",
     "noMatch": "没有匹配的卡片",
     "prev": "上一张",
-    "time": "时间",
+    "time": "时段",
     "topTitle": "已达最高称号",
     "unlocked": "新卡片：{{name}}（+{{xp}} 经验）",
-    "water": "水域",
     "xpGained": "{{name}} +{{xp}} 经验",
     "own": {
       "all": "全部",
       "have": "已拥有",
       "miss": "未拥有"
-    }
+    },
+    "avoid": "弱点",
+    "waterTemp": "适宜水温 {{range}}"
   },
   "logCatch": {
     "title": "记一条",

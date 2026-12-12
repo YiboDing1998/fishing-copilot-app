@@ -5,11 +5,12 @@ import { useTranslation } from 'react-i18next';
 import { currentLocale } from '@/i18n';
 import type { Card } from '@/services/api/collection';
 import { cmToIn } from '../catch-form';
+import { BIG_CARD_RATIO } from './FishCard';
 
 /** The back of a card: the angler's own record of this species (best size, count, latest catches). */
 export function CardBack({ card, width }: { card: Card; width: number }) {
   const { t } = useTranslation();
-  const height = (width * 88) / 63;
+  const height = width * BIG_CARD_RATIO; // same size as the big front, so flipping keeps the card's shape
   const u = width / 252;
   const day = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString(currentLocale(), { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
   const xpSpan = card.next_level_xp && card.level_start_xp !== null ? card.next_level_xp - card.level_start_xp : null;
