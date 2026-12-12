@@ -7,6 +7,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
@@ -42,9 +43,11 @@ function RootStack() {
         .finally(() => void SplashScreen.hideAsync()),
     [bootstrap],
   );
+  // The session check waits for the phone's cache to be read back, so an offline launch can open from it.
+  const restoring = useIsRestoring();
   useEffect(() => {
-    void runBoot();
-  }, [runBoot]);
+    if (!restoring) void runBoot();
+  }, [restoring, runBoot]);
   const boot = () => {
     setBootError(null);
     void runBoot();

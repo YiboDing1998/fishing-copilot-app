@@ -1,7 +1,9 @@
 import { create } from 'zustand';
-import { authApi, type User } from '@/services/api/auth';
+import { ApiError } from '@/services/api/api-error';
+import { authApi, type AuthState, type User } from '@/services/api/auth';
 import { registerUnauthorizedHandler } from '@/services/api/client';
-import { clearServerCache } from '@/services/query';
+import { clearSessionCookie } from '@/services/api/session-cookie';
+import { clearServerCache, queryClient } from '@/services/query';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -10,7 +12,7 @@ type AuthStore = {
   user: User | null;
   admin: boolean;
   signupCodeRequired: boolean;
-  /** Startup: ask the server whether the session cookie is still signed in. */
+  /** Startup: ask the server whether the session cookie is still signed in; offline, open from the phone's cache. */
   bootstrap: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, code: string) => Promise<void>;
@@ -27,7 +29,18 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   signupCodeRequired: false,
 
   async bootstrap() {
-    const auth = await authApi.status();
+    let auth: AuthState;
+    try {
+      auth = await authApi.status();
+      queryClient.setQueryData(['auth'], auth);
+    } catch (err) {
+      // No network at launch: open as the account this phone was last signed in to, kept in the query cache (which is
+      // emptied on every sign-in, sign-out and account deletion). Pages show their cached data; the first server answer
+      // settles the session (a 401 signs out). Without a cached account the error goes to the retry screen.
+      const cached = queryClient.getQueryData<AuthState>(['auth']);
+      if (!(err instanceof ApiError && err.code === 'network') || !cached) throw err;
+      auth = cached;
+    }
     set({
       status: auth.signed_in && auth.user ? 'signedIn' : 'signedOut',
       user: auth.user,
@@ -52,7 +65,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     try {
       await authApi.signOut();
     } finally {
-      // Signed out on this phone even if the server could not be reached; the session cookie expires on its own.
+      // Signed out on this phone even if the server could not be reached: clear() also forgets the session cookie.
       get().clear();
     }
   },
@@ -63,8 +76,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   clear() {
-    // Everything that holds this account's data is emptied here, so the next account never sees it.
+    // Everything that holds this account's data is emptied here, so the next account never sees it. The cookie goes
+    // too, or the next launch would sign the same account back in (it lasts 90 days on the server).
     void clearServerCache();
+    void clearSessionCookie();
     set({ status: 'signedOut', user: null, admin: false });
   },
 }));

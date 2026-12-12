@@ -167,3 +167,18 @@ first tap on Map froze. The tab layout preloads `/map` (`router.prefetch`) 1.5 s
 is up. The map's layers (followed spots, everyone's catches, my catches) come from the query cache, unchanged data keeps
 the same arrays, and `MapCanvas` is memoized, so panning (which updates the zoom) or opening a pin no longer re-diffs
 every marker. The Everyone feed query is shared with the community tab.
+
+## Decision (2026-12-12): signing out forgets the cookie on the phone; an offline launch opens from the cache
+
+From the review of PR #1. Signing out without a network used to leave the session cookie (90 days on the server) in the
+phone's cookie store, so the next launch signed the same account back in. `authStore.clear()` now also calls
+`clearSessionCookie()` (React Native's networking module `clearCookies`, which empties the app's whole cookie store; the
+server cookie is the only one; on web the cookie is httpOnly and only the server can end it). The server session itself
+still ends only when it expires or a sign-out reaches the server.
+
+An offline launch used to stop at a retry screen. The session check now waits for the cache to be read back, and the
+last `/api/auth` answer is kept in the query cache under `['auth']`. With no network (`ApiError` code `network`, not a
+server error) the app opens as that account and pages show their cached data; the first server answer settles the
+session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
+so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
+own error offline until they move to the query cache.

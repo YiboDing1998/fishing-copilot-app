@@ -132,7 +132,7 @@ export function CollectionTiles() {
         </View>
         <GearWallView items={gear} mini />
       </Pressable>
-      {error ? <AppText tone="bad">{error.message}</AppText> : null}
+      {error && !collection ? <AppText tone="bad">{error.message}</AppText> : null}
     </View>
   );
 }
