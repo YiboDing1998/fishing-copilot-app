@@ -20,7 +20,7 @@ export function Chip({ label, selected, onPress, icon, count }: Props) {
           backgroundColor: selected ? colors.accentSoft : colors.surfaceRaised,
           borderColor: selected ? colors.accent : colors.border,
         },
-        pressed && { opacity: 0.8 },
+        pressed && styles.pressed,
       ]}
     >
       {icon}
@@ -46,4 +46,5 @@ const styles = StyleSheet.create({
     borderRadius: Radius.full,
     borderWidth: 1,
   },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

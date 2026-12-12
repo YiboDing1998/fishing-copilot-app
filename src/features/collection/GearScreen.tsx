@@ -74,7 +74,7 @@ export function GearScreen() {
       {!wall && !error ? <LoadingView /> : null}
       {wall ? (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips}>
             <Chip label={t('gear.all')} count={gear.length} selected={filter === 'all'} onPress={() => setFilter('all')} />
             {GEAR_KINDS.map((k) => (
               <Chip key={k} label={t(`gear.kind.${k}`)} count={gear.filter((g) => g.kind === k).length} selected={filter === k} onPress={() => setFilter(k)} />
@@ -165,7 +165,9 @@ export function GearScreen() {
 }
 
 const styles = StyleSheet.create({
-  chips: { gap: Spacing.sm },
+  // The chips run to the screen edges and scroll under them instead of being cut at the page margin.
+  bleed: { marginHorizontal: -Spacing.md },
+  chips: { gap: Spacing.sm, paddingHorizontal: Spacing.md },
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
   pick: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4 },
   thumb: { width: 80, height: 64, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },

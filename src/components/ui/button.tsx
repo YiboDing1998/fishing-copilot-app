@@ -29,7 +29,8 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
         styles.base,
         small && styles.small,
         { backgroundColor: bg, borderColor: variant === 'secondary' ? colors.border : 'transparent' },
-        (pressed || off) && { opacity: off ? 0.5 : 0.85 },
+        off && { opacity: 0.5 },
+        pressed && !off && styles.pressed,
         style,
       ]}
     >
@@ -53,5 +54,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Spacing.sm,
   },
-  small: { minHeight: 36, paddingHorizontal: Spacing.sm + 4, borderRadius: Radius.full },
+  small: { minHeight: 36, paddingHorizontal: Spacing.sm + 6, borderRadius: Radius.full, gap: 6 },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.97 }] },
 });

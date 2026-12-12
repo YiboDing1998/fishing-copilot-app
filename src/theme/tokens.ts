@@ -11,7 +11,7 @@ export const Spacing = {
 export const Typography = {
   display: { fontSize: 30, fontWeight: '800' as const, letterSpacing: -1 },
   h1: { fontSize: 24, fontWeight: '700' as const, letterSpacing: -0.5 },
-  h2: { fontSize: 19, fontWeight: '700' as const },
+  h2: { fontSize: 20, fontWeight: '800' as const, letterSpacing: -0.3 },
   h3: { fontSize: 16, fontWeight: '600' as const },
   body: { fontSize: 15, fontWeight: '500' as const },
   bodyRegular: { fontSize: 15, fontWeight: '400' as const },

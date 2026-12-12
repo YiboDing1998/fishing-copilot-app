@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { Check, ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,7 @@ import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
 import { PlanCard } from './PlanCard';
 import { planLinks } from '../plan-links';
+import { EchoAvatar } from '@/features/echo/EchoAvatar';
 
 export function UserBubble({ text }: { text: string }) {
   const { colors } = useTheme();
@@ -25,13 +27,17 @@ export function UserBubble({ text }: { text: string }) {
   );
 }
 
+/** An answer: Echo's mark and name on one line (as on Echo's cards), then the content at full width. */
 export function AssistantBlock({ children, label }: { children: React.ReactNode; label?: string }) {
   const { t } = useTranslation();
   return (
     <View style={styles.assistant}>
-      <AppText variant="kicker" tone="accent">
-        {label ?? t('chat.who')}
-      </AppText>
+      <View style={styles.head}>
+        <EchoAvatar size={22} />
+        <AppText variant="caption" style={styles.who}>
+          {label ?? t('chat.who')}
+        </AppText>
+      </View>
       {children}
     </View>
   );
@@ -241,11 +247,19 @@ export function AnswerView({
 
 /** Something Echo did for the user (echo_tools.py); a plan it started or updated also gets a PlanCard below. */
 function DoneAction({ text, link }: { text: string; link?: string }) {
+  const { colors } = useTheme();
   const to = appRoute(link);
   return (
-    <AppText variant="small" tone="ok" onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}>
-      ✓ {text}
-    </AppText>
+    <Pressable
+      onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}
+      disabled={!to}
+      style={[styles.done, { backgroundColor: colors.accentSoft }]}
+    >
+      <Check size={13} color={colors.ok} strokeWidth={3} />
+      <AppText variant="small" tone="ok" style={styles.doneText}>
+        {text}
+      </AppText>
+    </Pressable>
   );
 }
 
@@ -273,7 +287,10 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
         <AppText variant="small" tone="secondary" style={styles.flex}>
           {label}
         </AppText>
-        {([1, -1] as const).map((v) => (
+        {([1, -1] as const).map((v) => {
+          const Icon = v > 0 ? ThumbsUp : ThumbsDown;
+          const on = rating === v;
+          return (
           <Pressable
             key={v}
             onPress={() => {
@@ -282,12 +299,18 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
             }}
             accessibilityRole="button"
             accessibilityLabel={t(v > 0 ? 'feedback.helpful' : 'feedback.notHelpful')}
-            accessibilityState={{ selected: rating === v }}
-            style={[styles.rate, { borderColor: rating === v ? colors.accent : colors.border }]}
+            accessibilityState={{ selected: on }}
+            hitSlop={6}
+            style={({ pressed }) => [
+              styles.rate,
+              { backgroundColor: on ? colors.accentSoft : 'transparent', borderColor: on ? colors.accent : colors.border },
+              pressed && styles.pressed,
+            ]}
           >
-            <AppText>{v > 0 ? '👍' : '👎'}</AppText>
+            <Icon size={15} color={on ? colors.accentText : colors.textSecondary} strokeWidth={2.2} />
           </Pressable>
-        ))}
+          );
+        })}
       </View>
       {open ? (
         <View style={styles.head}>
@@ -317,5 +340,9 @@ const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   sources: { gap: 6 },
   feedback: { gap: Spacing.sm, marginTop: Spacing.xs },
-  rate: { width: 40, height: 36, borderRadius: Radius.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  rate: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.8, transform: [{ scale: 0.94 }] },
+  who: { fontWeight: '700' },
+  done: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
+  doneText: { fontWeight: '600' },
 });

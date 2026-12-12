@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, RefreshCw, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Card } from '@/services/api/collection';
@@ -74,9 +74,12 @@ export function CardModal({
             )}
           </Pressable>
         ) : null}
-        <AppText variant="small" style={styles.tip}>
-          {t('cards.flip')}
-        </AppText>
+        <View style={styles.tipRow}>
+          <RefreshCw size={12} color="rgba(255,255,255,0.6)" strokeWidth={2.4} />
+          <AppText variant="small" style={styles.tip}>
+            {t('cards.flipHint')}
+          </AppText>
+        </View>
         <View style={styles.nav}>
           <Pressable onPress={() => step(-1)} style={styles.round} accessibilityLabel={t('cards.prev')}>
             <ChevronLeft color="#fff" size={22} />
@@ -96,8 +99,9 @@ export function CardModal({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(3,8,9,0.88)', alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
   banner: { backgroundColor: 'rgba(181,234,121,0.18)', borderColor: '#B5EA79', borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
-  tip: { color: 'rgba(255,255,255,0.65)' },
+  tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tip: { color: 'rgba(255,255,255,0.6)' },
   nav: { flexDirection: 'row', gap: Spacing.lg },
-  round: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
-  close: { backgroundColor: 'rgba(255,255,255,0.12)' },
+  round: { width: 48, height: 48, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  close: { backgroundColor: 'rgba(255,255,255,0.16)' },
 });

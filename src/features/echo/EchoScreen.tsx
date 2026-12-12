@@ -280,7 +280,7 @@ export function EchoScreen() {
         {urgent ? (
           <EchoSaid>
             <EchoCard title={t('echo.urgent', { count: urgent })} text={today.notices.map((n) => n.water).join(' · ')}>
-              <Button small variant="secondary" label={`${t('echo.seeRules')} ›`} onPress={() => router.push('/following')} />
+              <Button small variant="secondary" label={t('echo.seeRules')} onPress={() => router.push('/following')} />
             </EchoCard>
           </EchoSaid>
         ) : null}

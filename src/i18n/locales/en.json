@@ -316,7 +316,8 @@
       "temp": "Water temp",
       "lockedNo": "LOCKED · NO. {{no}}",
       "unlock": "Catch one and log it to unlock this card."
-    }
+    },
+    "flipHint": "Tap the card to flip it"
   },
   "logCatch": {
     "title": "Log a catch",

@@ -26,7 +26,6 @@ export function NavHeader({ title, subtitle, right, onBack }: Props) {
         styles.bar,
         {
           paddingTop: insets.top + 6,
-          borderBottomColor: colors.divider,
           backgroundColor: colors.background,
         },
       ]}
@@ -36,7 +35,7 @@ export function NavHeader({ title, subtitle, right, onBack }: Props) {
       </Pressable>
       {title || subtitle ? (
         <View style={styles.titles}>
-          <AppText variant="h3" numberOfLines={1}>
+          <AppText variant="h3" numberOfLines={1} style={styles.title}>
             {title}
           </AppText>
           {subtitle ? (
@@ -46,7 +45,7 @@ export function NavHeader({ title, subtitle, right, onBack }: Props) {
           ) : null}
         </View>
       ) : null}
-      {title || subtitle ? right : <View style={styles.titles}>{right}</View>}
+      <View style={[styles.right, !(title || subtitle) && styles.titles]}>{right}</View>
     </View>
   );
 }
@@ -57,14 +56,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     paddingHorizontal: Spacing.sm,
-    paddingBottom: Spacing.sm + 2,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingRight: Spacing.md,
+    paddingBottom: Spacing.sm,
   },
   back: {
     width: 40,
     height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
   titles: { flex: 1 },
+  title: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2 },
+  right: { alignItems: 'flex-end', justifyContent: 'center' },
 });

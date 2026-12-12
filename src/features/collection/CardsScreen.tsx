@@ -340,7 +340,7 @@ function TypePill({ label, color, glyph, on, onPress }: { label: string; color: 
           colors={[mix(color, '#ffffff', 0.85), color]}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={[styles.type, { borderColor: 'transparent', shadowColor: color, shadowOpacity: 0.4, shadowRadius: 9, shadowOffset: { width: 0, height: 6 } }]}
+          style={[styles.type, { borderColor: 'transparent' }]}
         >
           {inner}
         </LinearGradient>

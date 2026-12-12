@@ -57,7 +57,9 @@ export function ProfileHead({ p, actions }: { p: Profile; actions?: React.ReactN
 function Count({ n, label, onPress }: { n: number; label: string; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={styles.count} accessibilityRole={onPress ? 'link' : undefined}>
-      <AppText variant="h3">{n}</AppText>
+      <AppText variant="h3" style={styles.countN}>
+        {n}
+      </AppText>
       <AppText variant="small" tone="secondary">
         {label}
       </AppText>
@@ -83,9 +85,13 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={[styles.btn, primary ? { backgroundColor: colors.accent, borderColor: colors.accent } : { borderColor: colors.border }]}
+      style={({ pressed }) => [
+        styles.btn,
+        primary ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surfaceRaised, borderColor: colors.border },
+        pressed && styles.pressed,
+      ]}
     >
-      <AppText variant="caption" tone={primary ? 'onAccent' : 'default'}>
+      <AppText variant="caption" tone={primary ? 'onAccent' : 'default'} style={styles.btnText}>
         {label}
       </AppText>
     </Pressable>
@@ -99,9 +105,12 @@ const styles = StyleSheet.create({
   face: { marginTop: -38, alignSelf: 'flex-start', borderWidth: 3, borderRadius: 40 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   shrink: { flexShrink: 1 },
-  counts: { flexDirection: 'row', gap: Spacing.lg, marginTop: 6 },
+  counts: { flexDirection: 'row', gap: Spacing.lg, marginTop: 8 },
   count: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
+  countN: { fontSize: 17, fontWeight: '800' },
   actions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
   pill: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  btn: { flex: 1, alignItems: 'center', borderWidth: 1, borderRadius: Radius.full, paddingVertical: 8 },
+  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.full },
+  btnText: { fontWeight: '700' },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

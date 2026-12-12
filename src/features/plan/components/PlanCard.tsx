@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { ChevronRight, Scale, TriangleAlert } from 'lucide-react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/i18n';
@@ -237,7 +238,9 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
 
         {warnings.length ? (
           <View style={[styles.alert, { backgroundColor: withAlpha(colors.warn, 0.12), borderColor: withAlpha(colors.warn, 0.3) }]}>
-            <Text style={styles.alertIcon}>⚠️</Text>
+            <View style={[styles.alertIcon, { backgroundColor: withAlpha(colors.warn, 0.18) }]}>
+              <TriangleAlert size={16} color={colors.warn} strokeWidth={2.4} />
+            </View>
             <View style={styles.flex}>
               <Text style={[styles.alertTitle, { color: colors.text }]}>
                 {t('planCard.heads')}
@@ -251,7 +254,9 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
         ) : null}
         {rule ? (
           <View style={[styles.alert, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <Text style={styles.alertIcon}>📘</Text>
+            <View style={[styles.alertIcon, { backgroundColor: colors.accentSoft }]}>
+              <Scale size={16} color={colors.accentText} strokeWidth={2.2} />
+            </View>
             <View style={styles.flex}>
               <Text style={[styles.alertTitle, { color: colors.text }]}>
                 {t('planCard.rules')}
@@ -300,9 +305,10 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
 function OpenButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.open, { opacity: pressed ? 0.85 : 1 }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
       <LinearGradient colors={['#d9f7b4', colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openFill}>
-        <Text style={[styles.openText, { color: colors.onAccent }]}>{label} ›</Text>
+        <Text style={[styles.openText, { color: colors.onAccent }]}>{label}</Text>
+        <ChevronRight size={17} color={colors.onAccent} strokeWidth={2.6} />
       </LinearGradient>
     </Pressable>
   );
@@ -440,8 +446,8 @@ const styles = StyleSheet.create({
   tileName: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, color: '#ffffff' },
   tags: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   tag: { overflow: 'hidden', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, fontSize: 11, fontWeight: '700', color: '#eaf6ee', backgroundColor: 'rgba(6,22,18,0.6)' },
-  alert: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
-  alertIcon: { fontSize: 20, lineHeight: 24 },
+  alert: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 12 },
+  alertIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   alertTitle: { fontSize: 13.5, fontWeight: '800' },
   alertText: { marginTop: 2, fontSize: 12.5, lineHeight: 18 },
   rig: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 12, paddingBottom: 4 },
@@ -454,6 +460,7 @@ const styles = StyleSheet.create({
   rigName: { fontSize: 13.5, fontWeight: '700' },
   rigSpec: { marginTop: 1, fontSize: 12 },
   open: { paddingHorizontal: Spacing.sm, paddingBottom: Spacing.sm },
-  openFill: { borderRadius: 14, paddingVertical: 12, alignItems: 'center' },
+  openFill: { borderRadius: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   openText: { fontSize: 14.5, fontWeight: '800' },
 });

@@ -307,7 +307,8 @@
       "temp": "适宜水温",
       "lockedNo": "未解锁 · NO. {{no}}",
       "unlock": "钓到一条并记下来，这张卡就解锁了。"
-    }
+    },
+    "flipHint": "点卡片翻面"
   },
   "logCatch": {
     "title": "记一条",

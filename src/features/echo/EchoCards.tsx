@@ -33,14 +33,16 @@ export function EchoSaid({ at, children }: { at?: number; children: React.ReactN
     : '';
   return (
     <View style={styles.said}>
-      <EchoAvatar size={28} />
-      <View style={styles.saidBody}>
+      <View style={styles.saidHead}>
+        <EchoAvatar size={22} />
         <AppText variant="caption" style={{ color: colors.textSecondary }}>
-          <AppText variant="caption">Echo</AppText>
-          {time ? ` · ${time}` : ''}
+          <AppText variant="caption" style={styles.saidName}>
+            Echo
+          </AppText>
+          {time ? `  ${time}` : ''}
         </AppText>
-        {children}
       </View>
+      {children}
     </View>
   );
 }
@@ -137,10 +139,11 @@ export function ReminderCard({
 }
 
 const styles = StyleSheet.create({
-  said: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-  saidBody: { flex: 1, gap: 6 },
-  card: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  said: { gap: Spacing.sm },
+  saidHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  saidName: { fontWeight: '700' },
+  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: 4 },
   digestRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm, gap: 4, borderRadius: 6 },
   digestTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   phase: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 2 },
