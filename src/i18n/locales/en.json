@@ -1043,5 +1043,15 @@
     "skunked": "Skunked",
     "approx": "approx.",
     "note": "{{count}} within {{miles}} miles · open the radar"
+  },
+  "push": {
+    "title": "Notifications",
+    "on": "On: you get a notification when a plan is ready",
+    "off": "Get a notification when a plan is ready",
+    "denied": "Notifications were not allowed.",
+    "blocked": "Notifications are blocked for this site; allow them in the browser settings.",
+    "unsupported": "This browser cannot show notifications.",
+    "needsBuild": "Expo Go on Android cannot receive notifications; use a development build.",
+    "needsProject": "Notifications are not set up in this build yet (run eas init first)."
   }
 }

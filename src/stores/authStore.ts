@@ -3,6 +3,7 @@ import { ApiError } from '@/services/api/api-error';
 import { authApi, type AuthState, type User } from '@/services/api/auth';
 import { registerUnauthorizedHandler } from '@/services/api/client';
 import { clearSessionCookie } from '@/services/api/session-cookie';
+import { turnOff as leavePush } from '@/services/push';
 import { clearServerCache, queryClient } from '@/services/query';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
@@ -62,6 +63,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   async signOut() {
+    // This device stops getting the account's notifications (offline: the next account to sign in takes it over).
+    await leavePush().catch(() => undefined);
     try {
       await authApi.signOut();
     } finally {

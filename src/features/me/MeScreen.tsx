@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, Check, CircleX, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
+import { Bell, BookOpen, Check, CircleX, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
@@ -17,6 +17,8 @@ import { memoryApi, type MemoryState } from '@/services/api/memory';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
 import { postsApi } from '@/services/api/posts';
+import { pushApi } from '@/services/api/push';
+import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
@@ -45,6 +47,9 @@ export function MeScreen() {
   const [unread, setUnread] = useState(0);
   const [perms, setPerms] = useState<Permissions | null>(null);
   const [personalize, setPersonalize] = useState<boolean | null>(null);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushNote, setPushNote] = useState<string | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
   const { data: me } = useMyProfile();
   const { data: myPosts } = useMyPosts();
   const publicPosts = (myPosts ?? []).filter((x) => x.visibility === 'public').length;
@@ -60,6 +65,7 @@ export function MeScreen() {
       (e) => setPerms(e.permissions),
       () => undefined,
     );
+    push.isOn().then(setPushOn, () => undefined);
     postsApi.settings().then(
       (r) => setPersonalize(r.personalize),
       () => undefined,
@@ -76,6 +82,24 @@ export function MeScreen() {
       void load();
     }, [load]),
   );
+
+  // Notifications on this device, as in the web app: turning on asks the system, registers, and sends a test.
+  const switchPush = async (on: boolean) => {
+    setPushBusy(true);
+    try {
+      if (on) {
+        await push.turnOn();
+        await pushApi.test(currentLanguage());
+      } else {
+        await push.turnOff();
+      }
+      setPushNote(null);
+    } catch (err) {
+      setPushNote((err as Error).message);
+    }
+    setPushOn(await push.isOn());
+    setPushBusy(false);
+  };
 
   const memoryCall = async (fn: () => Promise<MemoryState>) => {
     try {
@@ -220,6 +244,15 @@ export function MeScreen() {
         </Pressable>
       ) : null}
       <RowGroup>
+        <RowItem
+          icon={<Bell size={18} color={colors.accentText} />}
+          title={t('push.title')}
+          subtitle={t(pushNote ?? push.blocker() ?? (pushOn ? 'push.on' : 'push.off'), { defaultValue: pushNote ?? '' })}
+          value={pushOn}
+          onValueChange={(v) => {
+            if (!pushBusy) void switchPush(v);
+          }}
+        />
         <RowItem
           icon={<ListFilter size={18} color={colors.accentText} />}
           title={t('sources.title')}

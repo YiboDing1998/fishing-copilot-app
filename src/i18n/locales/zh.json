@@ -1024,5 +1024,15 @@
     "skunked": "空军",
     "approx": "大概位置",
     "note": "{{miles}} 英里内 {{count}} 条 · 点开雷达"
+  },
+  "push": {
+    "title": "通知",
+    "on": "已开启：方案做好时会通知你",
+    "off": "方案做好时收到通知",
+    "denied": "没有允许通知。",
+    "blocked": "这个网站的通知被浏览器拦了，请在浏览器设置里允许。",
+    "unsupported": "这个浏览器不支持通知。",
+    "needsBuild": "Android 上的 Expo Go 收不到通知，请用开发版 App。",
+    "needsProject": "这个版本还没配置推送（需要先运行 eas init）。"
   }
 }

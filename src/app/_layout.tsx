@@ -1,7 +1,7 @@
 import '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -11,6 +11,8 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
+import { appRoute } from '@/services/api/echo';
+import * as push from '@/services/push';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -49,6 +51,16 @@ function RootStack() {
   useEffect(() => {
     if (!restoring) void runBoot();
   }, [restoring, runBoot]);
+  // Notifications: this device follows the account signed in now, and a tapped one opens its plan (or Echo).
+  useEffect(() => {
+    if (status !== 'signedIn') return;
+    push.sync().catch(() => undefined); // the switch in Me shows the real state
+    return push.onOpen((link) => {
+      const to = appRoute(link);
+      if (to) router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } });
+      else router.navigate('/');
+    });
+  }, [status]);
   const boot = () => {
     setBootError(null);
     void runBoot();

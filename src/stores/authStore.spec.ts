@@ -1,6 +1,7 @@
 import { ApiError } from '@/services/api/api-error';
 import { authApi } from '@/services/api/auth';
 import { clearSessionCookie } from '@/services/api/session-cookie';
+import { turnOff } from '@/services/push';
 import { clearServerCache, queryClient } from '@/services/query';
 import { useAuthStore } from './authStore';
 
@@ -8,6 +9,7 @@ jest.mock('@/services/query', () => ({
   clearServerCache: jest.fn(() => Promise.resolve()),
   queryClient: { getQueryData: jest.fn(), setQueryData: jest.fn() },
 }));
+jest.mock('@/services/push', () => ({ turnOff: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/services/api/session-cookie', () => ({ clearSessionCookie: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/services/api/auth', () => ({
   authApi: {
@@ -51,6 +53,16 @@ describe('signing out offline does not sign back in on the next launch', () => {
       .signOut()
       .catch(() => undefined);
     expect(clearSessionCookie).toHaveBeenCalled();
+  });
+});
+
+describe('the next account on this phone does not get the last one’s notifications', () => {
+  it('takes this device off the account before signing out, and still signs out offline', async () => {
+    jest.mocked(turnOff).mockRejectedValueOnce(offline);
+    await useAuthStore.getState().signOut();
+    expect(turnOff).toHaveBeenCalled();
+    expect(jest.mocked(turnOff).mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(authApi.signOut).mock.invocationCallOrder[0]);
+    expect(useAuthStore.getState().status).toBe('signedOut');
   });
 });
 

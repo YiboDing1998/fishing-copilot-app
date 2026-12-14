@@ -193,3 +193,8 @@ own error offline until they move to the query cache.
 - React Native's Alert does nothing on the web preview: messages and choices go through `components/ui/dialog.tsx`.
 - Text the server writes in English is shown in Chinese with the web app's own dictionary (`src/i18n/server-zh.ts`,
   generated from web/static/i18n.js).
+- Notifications (2026-12-14): the server sends every push both as Web Push and through Expo's push service
+  (fishing-copilot-v2 `copilot/push_expo.py`). On a phone the app registers its Expo push token; this needs the EAS
+  project id (`eas init` writes `extra.eas.projectId`) and, on Android, a development build (Expo Go on Android has no
+  remote notifications since SDK 53). The web preview uses Web Push with `public/sw.js`. Signing out takes the device
+  off the account. `expo-notifications` is added with its config plugin (notification icon colour).
