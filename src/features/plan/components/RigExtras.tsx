@@ -4,13 +4,12 @@ import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
 import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
 import type { RigState, RigTask } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { Radius, Spacing, useTheme } from '@/theme';
-import { LinkText } from './bits';
+import { IntelCard, LinkText } from './bits';
 
 /** A task older than this is taken as interrupted (the server restarted), as the web app does. */
 const STALE_MS = 20 * 60 * 1000;
@@ -51,7 +50,7 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
   const approved = !!image?.file && image.approved?.file === image.file;
 
   return (
-    <Card title={t('rig.title')}>
+    <IntelCard title={t('rig.title')}>
       <AppText variant="small" tone="secondary">
         {t('rig.lead')}
       </AppText>
@@ -176,7 +175,7 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
           ))}
         </>
       ) : null}
-    </Card>
+    </IntelCard>
   );
 }
 

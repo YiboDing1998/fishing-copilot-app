@@ -232,7 +232,7 @@
   "conditions": {
     "air": "气温",
     "forecastPoint": "预报位置",
-    "noHazards": "没有发现危险",
+    "noHazards": "没有天气或水情方面的风险。",
     "none": "暂无天气水情",
     "notAvailable": "暂无数据",
     "scoutOnly": "这里规定不明确：确认前只建议探钓。",

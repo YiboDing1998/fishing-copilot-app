@@ -56,10 +56,10 @@ function SpotConditions({ spot, state }: { spot: Candidate; state: JobState }) {
     <View style={styles.stack}>
       <View style={styles.spot}>
         <View style={styles.title}>
-          <AppText variant="h2">{spot.name}</AppText>
-          <AppText variant="small" tone="secondary">
-            {t(`wx.waterKind.${plan.kind}`)}
-          </AppText>
+          <AppText style={styles.spotName}>{spot.name}</AppText>
+          <View style={styles.waterTag}>
+            <AppText style={styles.waterTagText}>{t(`wx.waterKind.${plan.kind}`)}</AppText>
+          </View>
           <StatusBadge status={spot.status} />
         </View>
         {spot.status === 'unresolved' ? <AppText tone="warn">{t('conditions.scoutOnly')}</AppText> : null}
@@ -107,4 +107,7 @@ const styles = StyleSheet.create({
   units: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },
   spot: { gap: 6 },
   title: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
+  spotName: { fontSize: 19, fontWeight: '700' },
+  waterTag: { backgroundColor: '#1D3A2C', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 },
+  waterTagText: { fontSize: 11, color: '#CFE9D9' },
 });

@@ -49,7 +49,14 @@ export type Regulation = {
   reasoning?: string;
   issues?: string[];
   in_language?: Partial<Record<'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements' | 'reasoning', string>>;
-  emergency_review?: { state?: string; reason?: string; matches?: { title?: string; url?: string }[] };
+  emergency_review?: { state?: string; reason?: string; url?: string; pages_read?: number; matches?: { title?: string; url?: string; text?: string }[] };
+  spot_in_reach?: string;
+  placement_reasoning?: string;
+  gear_quote?: string;
+  retention_quote?: string;
+  license_quote?: string;
+  /** Where the rule text came from (the regulation knowledge base or the web), and what it cost. */
+  knowledge_base?: { used?: boolean; entries?: string[]; pages_fetched?: number; tokens_in?: number; tokens_out?: number };
 };
 
 export type HourlyWeather = {
@@ -180,6 +187,12 @@ export type CatchReport = {
   quote?: string;
   url?: string;
   category?: string;
+  platform?: string;
+  title?: string;
+  date_confirmed?: boolean;
+  trip_date?: string;
+  species?: string;
+  candidate_id?: string;
 };
 
 export type DigestPost = {
@@ -192,6 +205,8 @@ export type DigestPost = {
   technique?: string;
   url?: string;
   relevant?: boolean;
+  quote?: string;
+  comments_read?: boolean;
 };
 
 export type RigComponent = {
@@ -250,7 +265,11 @@ export type JobState = {
   candidates?: Candidate[];
   recommendation?: Recommendation;
   reports?: CatchReport[];
-  social_digest?: { overall?: string; posts?: DigestPost[] };
+  social_digest?: { overall?: string; posts?: DigestPost[]; skimmed?: number };
+  /** Which community sources were searched and how many posts were read (Reports tab). */
+  social?: Record<string, { status?: string; posts?: number; threads?: number; reason?: string; queries?: string[] }>;
+  monid_spent_usd?: number;
+  setup_notes?: { topic?: string; detail?: string; quote?: string; url?: string }[];
   setup?: Setup;
   rig?: RigState;
   water_quality?: WaterQuality;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverText } from '@/i18n/server-text';
@@ -125,9 +125,9 @@ export function Heading({ children }: { children: string }) {
   return <AppText style={styles.heading}>{children}</AppText>;
 }
 
-export function Muted({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Muted({ children, style }: { children: React.ReactNode; style?: StyleProp<TextStyle> }) {
   return (
-    <AppText tone="secondary" style={[styles.muted, style as object]}>
+    <AppText tone="secondary" style={[styles.muted, style]}>
       {typeof children === 'string' ? serverText(children) : children}
     </AppText>
   );

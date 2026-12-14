@@ -237,7 +237,7 @@
   "conditions": {
     "air": "Air",
     "forecastPoint": "Forecast point",
-    "noHazards": "No hazards found",
+    "noHazards": "No weather or water hazards flagged.",
     "none": "No conditions yet",
     "notAvailable": "Not available",
     "scoutOnly": "Rules here are unclear: scout only until you confirm them.",
