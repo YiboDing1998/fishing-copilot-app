@@ -520,7 +520,10 @@
     "turnOn": "Turn on",
     "myCatch": "My catch",
     "seePost": "See the post",
-    "openPlan": "Open the plan"
+    "openPlan": "Open the plan",
+    "search": "Search a place",
+    "searchPh": "Search a lake, river, town…",
+    "nothingFound": "Nothing found"
   },
   "echo": {
     "subtitle": "Your fishing agent",
@@ -1027,5 +1030,18 @@
     "yourDate": "Your date",
     "spotsChecked": "Spots checked",
     "reopens": "Opens again {{date}} · in {{days}} days"
+  },
+  "radar": {
+    "title": "Catches within {{miles}} miles",
+    "scanning": "Scanning {{miles}} miles around…",
+    "failed": "The scan failed",
+    "count": "{{count}} catches within {{miles}} miles",
+    "none": "No public catches within {{miles}} miles here",
+    "tap": "Tap one to find it; drag the map to scan elsewhere",
+    "drag": "Drag the map to scan somewhere else",
+    "seattle": "No location; showing Seattle",
+    "skunked": "Skunked",
+    "approx": "approx.",
+    "note": "{{count}} within {{miles}} miles · open the radar"
   }
 }

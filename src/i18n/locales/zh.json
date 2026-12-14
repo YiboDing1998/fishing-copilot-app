@@ -507,7 +507,10 @@
     "turnOn": "开启定位",
     "myCatch": "我的渔获",
     "seePost": "查看帖子",
-    "openPlan": "打开方案"
+    "openPlan": "打开方案",
+    "search": "搜索地点",
+    "searchPh": "搜索湖、河、城市…",
+    "nothingFound": "没找到"
   },
   "echo": {
     "subtitle": "你的钓鱼助手",
@@ -1008,5 +1011,18 @@
     "yourDate": "你的日期",
     "spotsChecked": "查过的钓点",
     "reopens": "{{month}}月{{day}}日重新开放 · 还有 {{days}} 天"
+  },
+  "radar": {
+    "title": "附近 {{miles}} 英里的渔获",
+    "scanning": "正在扫描这片 {{miles}} 英里…",
+    "failed": "扫描失败",
+    "count": "这片 {{miles}} 英里内 · {{count}} 条渔获",
+    "none": "这片 {{miles}} 英里内还没有公开的渔获",
+    "tap": "点一条看它在哪儿；拖动地图去别处扫描",
+    "drag": "拖动地图，去别的地方扫描看看",
+    "seattle": "没拿到你的位置，先看西雅图",
+    "skunked": "空军",
+    "approx": "大概位置",
+    "note": "{{miles}} 英里内 {{count}} 条 · 点开雷达"
   }
 }

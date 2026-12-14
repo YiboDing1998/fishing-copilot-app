@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
@@ -18,6 +18,7 @@ import { prefs } from '@/storage';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { dayLabel, postTitle } from '../community/post-text';
 import { MapCanvas } from './MapCanvas';
+import { MapSearch, type Found } from './MapSearch';
 import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
 
 const SAVED = 'map.layers';
@@ -46,6 +47,8 @@ export function MapScreen() {
   const [contours, setContours] = useState<Contour[]>([]);
   const [zoom, setZoom] = useState(zoomOf(SEATTLE.longitudeDelta));
   const [pick, setPick] = useState<Pick | null>(null);
+  const [found, setFound] = useState<Found | null>(null);
+  const [center, setCenter] = useState({ lat: SEATTLE.latitude, lon: SEATTLE.longitude });
   const [noLocation, setNoLocation] = useState(false);
   // Cells already asked for: the server caches them, so each is fetched once per visit.
   const asked = useRef(new Set<string>());
@@ -91,7 +94,13 @@ export function MapScreen() {
   );
   const posts = useMemo(() => (feed.data?.posts ?? NONE).filter((p) => !p.mine), [feed.data]);
   const mine = myPosts.data ?? NONE;
+  // Opened from a post's "See on the map": fly to it (the web app's FishingMap.focus).
+  const focus = useLocalSearchParams<{ lat?: string; lon?: string }>();
   useEffect(() => {
+    if (focus.lat && focus.lon) setTimeout(() => canvas.current?.goTo(Number(focus.lat), Number(focus.lon), 0.08), 300);
+  }, [focus.lat, focus.lon]);
+  useEffect(() => {
+    if (focus.lat) return;
     // Start where the angler is when location is already allowed; ask only from the button or the note.
     Location.getForegroundPermissionsAsync()
       .then((perm) => {
@@ -100,11 +109,13 @@ export function MapScreen() {
       })
       .then((pos) => pos && canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35))
       .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onRegion = useCallback((r: Region) => {
     const z = zoomOf(r.longitudeDelta);
     setZoom(z);
+    setCenter({ lat: r.latitude, lon: r.longitude });
     const b = {
       south: r.latitude - r.latitudeDelta / 2,
       north: r.latitude + r.latitudeDelta / 2,
@@ -151,6 +162,15 @@ export function MapScreen() {
         onRegion={onRegion}
         onPick={setPick}
       />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 12 }}>
+        <MapSearch
+          near={center}
+          onPick={(f) => {
+            canvas.current?.goTo(f.lat, f.lon, 0.12);
+            setFound(f);
+          }}
+        />
+      </View>
       <View style={[styles.tools, { top: insets.top + Spacing.sm }]}>
         <RoundButton label={t('map.layers')} onPress={() => setPanel(true)}>
           <LayersIcon size={20} color={colors.text} />
@@ -182,6 +202,23 @@ export function MapScreen() {
         </View>
       ) : null}
       {pick ? <PickCard pick={pick} onClose={() => setPick(null)} /> : null}
+      {found && !pick ? (
+        <View style={[styles.card, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={styles.flex}>
+            <AppText variant="h3" numberOfLines={1}>
+              {found.name}
+            </AppText>
+            {found.where ? (
+              <AppText variant="small" tone="secondary" numberOfLines={1}>
+                {found.where}
+              </AppText>
+            ) : null}
+          </View>
+          <Pressable onPress={() => setFound(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+            <X size={18} color={colors.textSecondary} />
+          </Pressable>
+        </View>
+      ) : null}
 
       <Sheet visible={panel} title={t('map.title')} onClose={() => setPanel(false)}>
         <AppText variant="h3">{t('map.base')}</AppText>

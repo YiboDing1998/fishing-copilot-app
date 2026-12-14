@@ -70,7 +70,11 @@ export function InboxScreen() {
       </View>
       {error && !threads ? <ErrorView message={error} onRetry={load} /> : null}
       {!threads && !error ? <LoadingView /> : null}
-      {threads && !threads.length ? <AppText tone="secondary" style={styles.empty}>{t('messages.empty')}</AppText> : null}
+      {threads && !threads.length ? (
+        <AppText tone="secondary" style={styles.empty}>
+          {t('messages.empty')}
+        </AppText>
+      ) : null}
       {threads?.map((th) => (
         <Pressable
           key={th.with.handle}
@@ -109,7 +113,15 @@ export function InboxScreen() {
 
 const styles = StyleSheet.create({
   empty: { textAlign: 'center', marginTop: 40, fontSize: 14, paddingHorizontal: 20 },
-  tiles: { flexDirection: 'row', paddingTop: 18, paddingHorizontal: 8, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#29403C', marginHorizontal: -Spacing.md },
+  tiles: {
+    flexDirection: 'row',
+    paddingTop: 18,
+    paddingHorizontal: 8,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#29403C',
+    marginHorizontal: -Spacing.md,
+  },
   tile: { flex: 1, alignItems: 'center', gap: 8 },
   tileIcon: { width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   count: {

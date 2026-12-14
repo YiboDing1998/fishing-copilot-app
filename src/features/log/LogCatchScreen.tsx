@@ -256,7 +256,10 @@ export function LogCatchScreen() {
                 <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? '#2C4423' : '#1B2B29' }]}>
                   <AppText style={[styles.railNum, { color: on ? '#14220F' : done ? '#B5EA79' : colors.textSecondary }]}>{i + 1}</AppText>
                 </View>
-                <AppText numberOfLines={1} style={[styles.railText, { color: on ? colors.text : done ? '#C9DCC0' : colors.textSecondary, fontWeight: on ? '700' : '400' }]}>
+                <AppText
+                  numberOfLines={1}
+                  style={[styles.railText, { color: on ? colors.text : done ? '#C9DCC0' : colors.textSecondary, fontWeight: on ? '700' : '400' }]}
+                >
                   {label}
                 </AppText>
               </View>
@@ -265,7 +268,12 @@ export function LogCatchScreen() {
         })}
       </View>
       {/* The focused field scrolls above the keyboard; the step buttons stay under it while typing. */}
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" bottomOffset={Spacing.lg}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        bottomOffset={Spacing.lg}
+      >
         {step === 0 ? (
           <>
             <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>

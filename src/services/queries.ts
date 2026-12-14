@@ -18,11 +18,13 @@ export function useFeed(scope: FeedScope) {
   return useQuery({
     queryKey: ['posts', 'feed', scope],
     queryFn: async () => {
-      if (scope === 'national') return { posts: await postsApi.feed(scope), noLocation: false };
+      if (scope === 'national') return { posts: await postsApi.feed(scope), noLocation: false, at: null };
       const permission = await Location.requestForegroundPermissionsAsync();
-      if (!permission.granted) return { posts: [], noLocation: true };
+      if (!permission.granted) return { posts: [], noLocation: true, at: null };
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
-      return { posts: await postsApi.feed(scope, { lat: pos.coords.latitude, lon: pos.coords.longitude }), noLocation: false };
+      const at = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      // `at`: where Nearby was measured from (its small map and the radar start there)
+      return { posts: await postsApi.feed(scope, at), noLocation: false, at };
     },
   });
 }

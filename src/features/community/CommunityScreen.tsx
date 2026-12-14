@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
@@ -8,8 +8,10 @@ import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
+import { Image } from 'expo-image';
+import { mapboxToken } from '@/services/api/geo';
 import { messagesApi } from '@/services/api/messages';
-import { LOCAL_MILES, type FeedScope } from '@/services/api/posts';
+import { LOCAL_MILES, type FeedScope, type Post } from '@/services/api/posts';
 import { useFeed, useRefreshOnFocus } from '@/services/queries';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { PostGrid } from './PostGrid';
@@ -72,10 +74,41 @@ export function CommunityScreen() {
             <EmptyView title={t('posts.emptyTitle')} text={t('posts.emptyText')} />
           )
         ) : null}
+        {tab === 'local' && posts?.length && feed.data?.at ? <NearbyMap at={feed.data.at} posts={posts} /> : null}
         {posts?.length ? <PostGrid posts={posts} /> : null}
       </Screen>
       <AddButton />
     </View>
+  );
+}
+
+/** Nearby's small map with the catches on it; tap it to open the catch radar (the web app's posts.js pt-map). */
+function NearbyMap({ at, posts }: { at: { lat: number; lon: number }; posts: Post[] }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    void mapboxToken().then(setKey);
+  }, []);
+  const pins = posts
+    .filter((p) => p.lat != null && p.lon != null)
+    .slice(0, 60)
+    .map((p) => `pin-s+${p.mine ? '3b82f6' : 'ef5b5f'}(${(+(p.lon as number)).toFixed(3)},${(+(p.lat as number)).toFixed(3)})`)
+    .join(',');
+  const pic = key
+    ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/${pins ? `${pins}/` : ''}${at.lon.toFixed(3)},${at.lat.toFixed(3)},8/600x340@2x?access_token=${key}&attribution=false&logo=false`
+    : '';
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/radar', params: { lat: String(at.lat), lon: String(at.lon) } })}
+      accessibilityRole="button"
+      style={[styles.map, { borderColor: colors.border, backgroundColor: colors.surface }]}
+    >
+      {pic ? <Image source={pic} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+      <View style={styles.mapNote}>
+        <AppText style={styles.mapNoteText}>{t('radar.note', { miles: LOCAL_MILES, count: posts.length })}</AppText>
+      </View>
+    </Pressable>
   );
 }
 
@@ -117,6 +150,9 @@ function AddButton() {
 }
 
 const styles = StyleSheet.create({
+  map: { height: 170, borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
+  mapNote: { position: 'absolute', left: 12, top: 12, backgroundColor: 'rgba(11,19,20,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  mapNoteText: { fontSize: 12.5, fontWeight: '600' },
   root: { flex: 1 },
   fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: Spacing.sm },
   plus: {
