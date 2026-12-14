@@ -7,7 +7,7 @@ import { Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { hue, nice, postTitle } from './post-text';
 
@@ -32,7 +32,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
       onPress={() => router.push({ pathname: '/post/[id]', params: { id: post.id } })}
       accessibilityRole="link"
       accessibilityLabel={postTitle(post)}
-      style={[styles.card, { width, backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.card, { width, backgroundColor: colors.surface }]}
     >
       <View style={{ width, height: width * ratio }}>
         {cover ? (
@@ -51,14 +51,14 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
         ) : null}
         {post.mine ? (
           <View style={styles.vis}>
-            <AppText variant="tiny" style={styles.white}>
+            <AppText style={[styles.visText, { color: post.visibility === 'public' ? colors.accent : '#A3ACFF' }]}>
               {t(post.visibility === 'public' ? 'posts.public' : 'posts.private')}
             </AppText>
           </View>
         ) : null}
       </View>
       <View style={styles.body}>
-        <AppText variant="caption" numberOfLines={2}>
+        <AppText numberOfLines={2} style={styles.title}>
           {postTitle(post)}
         </AppText>
         <View style={styles.foot}>
@@ -67,15 +67,17 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
             onPress={post.author_handle ? () => router.push({ pathname: '/user/[id]', params: { id: post.author_handle as string } }) : undefined}
             accessibilityRole="link"
           >
-            <Avatar name={post.author} url={post.author_avatar} size={18} />
-            <AppText variant="tiny" tone="secondary" numberOfLines={1} style={styles.flex}>
+            <Avatar name={post.author} url={post.author_avatar} size={20} />
+            <AppText tone="secondary" numberOfLines={1} style={[styles.flex, styles.footText]}>
               {post.mine ? t('posts.me') : post.author}
             </AppText>
           </Pressable>
           {post.sample ? (
-            <AppText variant="tiny" tone="accent">
-              {t('posts.example')}
-            </AppText>
+            <View style={[styles.sample, { borderColor: colors.border }]}>
+              <AppText tone="secondary" style={styles.sampleText}>
+                {t('posts.example')}
+              </AppText>
+            </View>
           ) : null}
           <Pressable
             onPress={() => void toggle()}
@@ -84,7 +86,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
             accessibilityLabel={t('posts.like')}
             accessibilityState={{ selected: like.liked }}
           >
-            <AppText variant="tiny" style={{ color: like.liked ? colors.bad : colors.textSecondary }}>
+            <AppText style={[styles.like, { color: like.liked ? '#FF6B81' : colors.textSecondary }]}>
               {like.liked ? '♥' : '♡'} {like.likes || ''}
             </AppText>
           </Pressable>
@@ -108,12 +110,18 @@ export function waterfall(posts: Post[]): [Post[], Post[]] {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden', marginBottom: Spacing.sm },
+  card: { borderRadius: 12, overflow: 'hidden', marginBottom: Spacing.sm },
   word: { alignItems: 'center', justifyContent: 'center', padding: Spacing.sm },
   white: { color: '#fff', textAlign: 'center' },
   play: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 12, padding: 5 },
-  vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  body: { padding: Spacing.sm, gap: 6 },
+  vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(11,19,20,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  visText: { fontSize: 11, fontWeight: '700' },
+  body: { paddingTop: 10, paddingHorizontal: 10, paddingBottom: 10 },
+  title: { fontSize: 14.5, fontWeight: '600', lineHeight: 20, marginBottom: 8 },
+  footText: { fontSize: 12 },
+  sample: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 6 },
+  sampleText: { fontSize: 10.5, fontWeight: '700' },
+  like: { fontSize: 14 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   by: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   flex: { flex: 1 },

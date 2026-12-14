@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -10,6 +10,7 @@ import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
+import { mapboxToken } from '@/services/api/geo';
 import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
@@ -181,45 +182,48 @@ export function PostScreen() {
         ) : null}
         <View style={styles.text}>
           {!post.photos.length ? <CatchTag post={post} inline /> : null}
-          <AppText variant="h2">{title}</AppText>
-          {post.note ? <AppText variant="bodyRegular">{post.note}</AppText> : null}
+          <AppText style={styles.title}>{title}</AppText>
+          {post.note ? <AppText style={styles.note}>{post.note}</AppText> : null}
           {post.method || post.rig ? (
-            <View style={[styles.rig, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText variant="tiny" tone="secondary">
+            <View style={[styles.rig, { backgroundColor: colors.surface }]}>
+              <AppText tone="secondary" style={styles.small}>
                 {t('posts.caughtOn')}
               </AppText>
-              {post.method ? <AppText variant="body">{methodLabel(post.method)}</AppText> : null}
-              {post.rig ? (
-                <AppText variant="caption" tone="secondary">
-                  {post.rig}
-                </AppText>
-              ) : null}
+              {post.method ? <AppText style={styles.rigHow}>{methodLabel(post.method)}</AppText> : null}
+              {post.rig ? <AppText style={styles.rigText}>{post.rig}</AppText> : null}
             </View>
           ) : null}
           {nums.length ? (
             <View style={styles.nums}>
               {nums.map(([label, value]) => (
-                <View key={label} style={[styles.num, { backgroundColor: colors.surface }]}>
-                  <AppText variant="tiny" tone="secondary">
+                <View key={label}>
+                  <AppText tone="secondary" style={styles.small}>
                     {label}
                   </AppText>
-                  <AppText variant="caption">{value}</AppText>
+                  <AppText style={styles.numValue}>{value}</AppText>
                 </View>
               ))}
             </View>
           ) : null}
           {tags.length ? (
-            <AppText variant="caption" tone="accent">
-              {tags.join('  ')}
-            </AppText>
+            <View style={styles.tags}>
+              {tags.map((x) => (
+                <AppText key={x} style={styles.hash}>
+                  {x}
+                </AppText>
+              ))}
+            </View>
           ) : null}
-          {sized ? <AppText variant="caption">📏 {sized}</AppText> : null}
-          <AppText variant="small" tone="secondary">
+          {sized ? <AppText style={styles.size}>📏 {sized}</AppText> : null}
+          <AppText tone="secondary" style={styles.meta}>
             {meta}
           </AppText>
+          <PlaceCard post={post} />
         </View>
-        <View style={[styles.comments, { borderTopColor: colors.divider }]}>
-          <AppText variant="h3">{comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}</AppText>
+        <View style={styles.comments}>
+          <AppText tone="secondary" style={styles.count}>
+            {comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}
+          </AppText>
           {comments.map((c) => (
             <View key={c.id} style={styles.comment}>
               <Pressable onPress={() => openPerson(c.author_handle)} accessibilityRole="link" accessibilityLabel={c.author}>
@@ -255,7 +259,7 @@ export function PostScreen() {
             </View>
           ))}
           {!comments.length ? (
-            <AppText variant="caption" tone="secondary">
+            <AppText tone="secondary" style={styles.none}>
               {shareable ? t('posts.commentHint') : t('posts.privateHint')}
             </AppText>
           ) : null}
@@ -310,20 +314,62 @@ export function PostScreen() {
   );
 }
 
+/** Where it was, with a small map, and the way to it on the Map tab (owner 12/11; the web app's map_card.js where()). */
+function PlaceCard({ post }: { post: Post }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [key, setKey] = useState('');
+  useEffect(() => {
+    void mapboxToken().then(setKey);
+  }, []);
+  if (post.lat == null || post.lon == null) return null;
+  const at = `${(+post.lon).toFixed(4)},${(+post.lat).toFixed(4)}`;
+  const marker = post.approximate ? '' : `pin-s+${post.mine ? '3b82f6' : 'ef5b5f'}(${at})/`;
+  const pic = key
+    ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/${marker}${at},${post.approximate ? 10 : 12}/200x140@2x?access_token=${key}&attribution=false&logo=false`
+    : '';
+  return (
+    <Pressable
+      onPress={() => router.push({ pathname: '/map', params: { lat: String(post.lat), lon: String(post.lon), post: post.id } })}
+      accessibilityRole="button"
+      style={[styles.where, { borderColor: colors.border, backgroundColor: colors.surface }]}
+    >
+      <View style={styles.whereMap}>
+        {pic ? <Image source={pic} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+        {post.approximate ? <View style={styles.approx} /> : null}
+      </View>
+      <View style={styles.whereWords}>
+        <AppText numberOfLines={1} style={styles.whereName}>
+          {post.water || t('posts.theSpot')}
+        </AppText>
+        <AppText tone="secondary" style={styles.whereLine}>
+          {[[post.county, post.state].filter(Boolean).join(', '), post.approximate ? t('posts.approximate') : ''].filter(Boolean).join(' · ')}
+        </AppText>
+        <AppText style={[styles.whereGo, { color: colors.accentText }]}>{t('posts.seeOnMap')}</AppText>
+      </View>
+    </Pressable>
+  );
+}
+
+const TAG = '#FF9A3C';
+const TAG_INK = '#2A1606';
+
 /** The catch over the photo: the fish (× count), or "No catch". */
 function CatchTag({ post, inline }: { post: Post; inline?: boolean }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const label = post.count
     ? `${nice(post.species) || t('posts.catch')}${post.count > 1 ? ` × ${post.count}` : ''}`
     : post.species
       ? t('posts.noSpecies', { species: nice(post.species) })
       : t('posts.noCatch');
+  const name = post.count ? nice(post.species) || t('posts.catch') : label;
   return (
-    <View style={[styles.tag, inline ? styles.tagInline : null, { backgroundColor: post.count ? colors.accent : colors.surfaceRaised }]}>
-      <AppText variant="caption" tone={post.count ? 'onAccent' : 'secondary'}>
-        {label}
+    <View style={[styles.tag, inline ? styles.tagInline : null, { backgroundColor: post.count ? TAG : '#D9E2DE' }]}>
+      <View style={styles.tagDot} />
+      <AppText numberOfLines={1} style={[styles.tagName, { color: post.count ? TAG_INK : '#1B2624' }]}>
+        {name}
       </AppText>
+      {post.count > 1 ? <AppText style={[styles.tagCount, { color: TAG_INK }]}>{`× ${post.count}`}</AppText> : null}
     </View>
   );
 }
@@ -332,18 +378,55 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   flexShrink: { flexShrink: 1 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
   playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 30, padding: 14 },
   dots: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  tag: {
+    position: 'absolute',
+    left: 14,
+    bottom: 26,
+    maxWidth: '90%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 999,
+    paddingVertical: 8,
+    paddingLeft: 12,
+    paddingRight: 14,
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+  },
   tagInline: { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
-  text: { padding: Spacing.md, gap: Spacing.sm },
-  rig: { borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.sm, gap: 2 },
-  nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  num: { borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, gap: 2 },
-  comments: { borderTopWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.md },
+  tagDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(42,22,6,0.85)' },
+  tagName: { fontSize: 18, fontWeight: '800', letterSpacing: -0.2, flexShrink: 1 },
+  tagCount: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
+  text: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 12 },
+  title: { fontSize: 19, fontWeight: '700', lineHeight: 26 },
+  note: { fontSize: 15.5, lineHeight: 26 },
+  small: { fontSize: 11.5 },
+  rig: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
+  rigHow: { fontSize: 15, fontWeight: '700', color: TAG },
+  rigText: { fontSize: 14, lineHeight: 21 },
+  nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 18 },
+  numValue: { fontSize: 15, fontWeight: '600' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  hash: { color: '#8FC7FF', fontSize: 14 },
+  size: { fontSize: 14, fontWeight: '600' },
+  meta: { fontSize: 12.5 },
+  where: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 2, padding: 8, borderWidth: 1, borderRadius: 14 },
+  whereMap: { width: 100, height: 70, borderRadius: 10, backgroundColor: '#CFE3EE', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  approx: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: '#EF5B5F' },
+  whereWords: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 3 },
+  whereName: { fontSize: 15, fontWeight: '700' },
+  whereLine: { fontSize: 12.5 },
+  whereGo: { fontSize: 13, fontWeight: '600' },
+  comments: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 24, borderTopWidth: 8, borderTopColor: '#0F1A19', marginTop: 10, gap: 16 },
+  count: { fontSize: 14, fontWeight: '600', marginTop: 6 },
+  none: { fontSize: 14 },
   comment: { flexDirection: 'row', gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   op: { borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },

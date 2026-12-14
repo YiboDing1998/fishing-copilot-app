@@ -607,7 +607,9 @@
     "tide": "潮汐",
     "tideRising": "涨潮",
     "tideFalling": "落潮",
-    "moon": "月相"
+    "moon": "月相",
+    "seeOnMap": "在地图上看 ›",
+    "theSpot": "钓点"
   },
   "people": {
     "follow": "关注",
@@ -655,16 +657,17 @@
       "likes": "还没有人赞你的帖子",
       "followers": "还没有新的关注",
       "comments": "还没有评论"
-    }
+    },
+    "empty": "还没有私信。在钓友的主页点「私信」就能聊。"
   },
   "log": {
     "title": "记一条渔获",
     "editTitle": "编辑渔获",
     "short": "记一条",
-    "stepOf": "第 {{n}}/{{total}} 步",
-    "stepPhoto": "照片和鱼",
-    "stepWhere": "时间和地点",
-    "stepCatch": "渔获详情",
+    "stepOf": "第 {{n}} 步，共 {{total}} 步",
+    "stepPhoto": "照片",
+    "stepWhere": "时间地点",
+    "stepCatch": "渔获",
     "stepReview": "确认",
     "noLocation": "定位没开，请自己在地图上放图钉。",
     "noCamera": "相机权限没开，请到设置里打开。",

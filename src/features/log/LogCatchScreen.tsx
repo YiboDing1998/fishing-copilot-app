@@ -5,7 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { Camera, Check, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lucide-react-native';
+import { Camera, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { queryClient } from '@/services/query';
@@ -244,23 +244,25 @@ export function LogCatchScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <NavHeader title={editing ? t('log.editTitle') : t('log.title')} subtitle={t('log.stepOf', { n: step + 1, total: STEPS.length })} />
+      {/* The steps as the web app's .ps-rail: a bar over each, the number and the name; done steps can be reopened. */}
       <View style={styles.rail}>
-        {STEPS.map((label, i) => (
-          <Pressable key={label} onPress={i < step ? () => go(i) : undefined} disabled={i >= step} style={styles.railItem} accessibilityRole="button">
-            <View style={[styles.railDot, { backgroundColor: i <= step ? colors.accent : colors.surfaceRaised }]}>
-              {i < step ? (
-                <Check size={12} color={colors.onAccent} />
-              ) : (
-                <AppText variant="tiny" tone={i === step ? 'onAccent' : 'secondary'}>
-                  {i + 1}
+        {STEPS.map((label, i) => {
+          const on = i === step;
+          const done = i < step;
+          return (
+            <Pressable key={label} onPress={done ? () => go(i) : undefined} disabled={!done} style={styles.railItem} accessibilityRole="button">
+              <View style={[styles.railBar, { backgroundColor: on ? colors.accent : done ? '#6F9A4C' : '#233633' }]} />
+              <View style={styles.railRow}>
+                <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? '#2C4423' : '#1B2B29' }]}>
+                  <AppText style={[styles.railNum, { color: on ? '#14220F' : done ? '#B5EA79' : colors.textSecondary }]}>{i + 1}</AppText>
+                </View>
+                <AppText numberOfLines={1} style={[styles.railText, { color: on ? colors.text : done ? '#C9DCC0' : colors.textSecondary, fontWeight: on ? '700' : '400' }]}>
+                  {label}
                 </AppText>
-              )}
-            </View>
-            <AppText variant="tiny" tone={i === step ? 'default' : 'secondary'}>
-              {label}
-            </AppText>
-          </Pressable>
-        ))}
+              </View>
+            </Pressable>
+          );
+        })}
       </View>
       {/* The focused field scrolls above the keyboard; the step buttons stay under it while typing. */}
       <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" bottomOffset={Spacing.lg}>
@@ -666,9 +668,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   white: { color: '#fff' },
   center: { textAlign: 'center' },
-  rail: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: Spacing.sm },
-  railItem: { alignItems: 'center', gap: 4 },
-  railDot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  rail: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 18 },
+  railItem: { flex: 1, minWidth: 0 },
+  railBar: { height: 4, borderRadius: 4, marginBottom: 8 },
+  railRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  railDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  railNum: { fontSize: 11, fontWeight: '700' },
+  railText: { fontSize: 12.5, flexShrink: 1 },
   body: { padding: Spacing.md, gap: Spacing.sm, paddingBottom: Spacing.xl },
   stage: { height: 300, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.lg },

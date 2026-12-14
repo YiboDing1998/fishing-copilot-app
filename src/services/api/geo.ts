@@ -7,7 +7,7 @@ const WATER =
 
 let token: Promise<string> | null = null;
 /** The server's Mapbox token (public, read-only); '' when it has none. Asked once per app run. */
-function mapboxToken(): Promise<string> {
+export function mapboxToken(): Promise<string> {
   token ??= request<{ token?: string }>('/api/config/map').then(
     (r) => r.token ?? '',
     () => {

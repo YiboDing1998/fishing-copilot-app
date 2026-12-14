@@ -622,7 +622,9 @@
     "tide": "Tide",
     "tideRising": "Rising",
     "tideFalling": "Falling",
-    "moon": "Moon"
+    "moon": "Moon",
+    "seeOnMap": "See on the map ›",
+    "theSpot": "The spot"
   },
   "people": {
     "follow": "Follow",
@@ -671,16 +673,17 @@
       "likes": "No likes yet",
       "followers": "No followers yet",
       "comments": "No comments yet"
-    }
+    },
+    "empty": "No messages yet. Tap Message on an angler’s page to start one."
   },
   "log": {
     "title": "Log a catch",
     "editTitle": "Edit catch",
     "short": "Log",
     "stepOf": "Step {{n}} of {{total}}",
-    "stepPhoto": "Photo & fish",
+    "stepPhoto": "Photo",
     "stepWhere": "When & where",
-    "stepCatch": "Catch details",
+    "stepCatch": "Catch",
     "stepReview": "Review",
     "noLocation": "Location is off, so drop the pin yourself.",
     "noCamera": "Camera access is off. Turn it on in Settings.",

@@ -2,22 +2,22 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Heart, MessageSquare, UserPlus } from 'lucide-react-native';
+import { Heart, MessageCircle, User } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
-import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
+import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { ACTIVITY_KINDS, messagesApi, type ActivityKind } from '@/services/api/messages';
 import { useRefreshOnFocus } from '@/services/queries';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Spacing, useTheme, withAlpha } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
 const TILE: Record<ActivityKind, { icon: typeof Heart; color: string }> = {
   likes: { icon: Heart, color: '#EF5B5F' },
-  followers: { icon: UserPlus, color: '#4A90E2' },
-  comments: { icon: MessageSquare, color: '#3FB27F' },
+  followers: { icon: User, color: '#4A90E2' },
+  comments: { icon: MessageCircle, color: '#3FB27F' },
 };
 
 /** Messages: Likes / New followers / Comments, then the conversations. */
@@ -53,8 +53,8 @@ export function InboxScreen() {
               accessibilityRole="link"
               accessibilityLabel={t(`messages.${k}`)}
             >
-              <View style={[styles.tileIcon, { backgroundColor: TILE[k].color }]}>
-                <Icon size={24} color="#fff" />
+              <View style={[styles.tileIcon, { backgroundColor: withAlpha(TILE[k].color, 0.15) }]}>
+                <Icon size={26} color={TILE[k].color} />
                 {news[k] ? (
                   <View style={[styles.count, { backgroundColor: colors.bad, borderColor: colors.background }]}>
                     <AppText variant="tiny" style={styles.white}>
@@ -70,7 +70,7 @@ export function InboxScreen() {
       </View>
       {error && !threads ? <ErrorView message={error} onRetry={load} /> : null}
       {!threads && !error ? <LoadingView /> : null}
-      {threads && !threads.length ? <EmptyView title={t('messages.emptyTitle')} text={t('messages.emptyText')} /> : null}
+      {threads && !threads.length ? <AppText tone="secondary" style={styles.empty}>{t('messages.empty')}</AppText> : null}
       {threads?.map((th) => (
         <Pressable
           key={th.with.handle}
@@ -108,9 +108,10 @@ export function InboxScreen() {
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: Spacing.sm },
-  tile: { alignItems: 'center', gap: 6 },
-  tileIcon: { width: 54, height: 54, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
+  empty: { textAlign: 'center', marginTop: 40, fontSize: 14, paddingHorizontal: 20 },
+  tiles: { flexDirection: 'row', paddingTop: 18, paddingHorizontal: 8, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: '#29403C', marginHorizontal: -Spacing.md },
+  tile: { flex: 1, alignItems: 'center', gap: 8 },
+  tileIcon: { width: 54, height: 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   count: {
     position: 'absolute',
     top: -6,
