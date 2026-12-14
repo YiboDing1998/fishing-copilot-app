@@ -51,15 +51,7 @@ type Look = {
 };
 
 const RAINBOW = {
-  colors: [
-    'transparent',
-    'rgba(255,80,200,0.55)',
-    'rgba(80,200,255,0.55)',
-    'rgba(120,255,170,0.5)',
-    'rgba(255,230,90,0.5)',
-    'rgba(190,120,255,0.55)',
-    'transparent',
-  ],
+  colors: ['transparent', 'rgba(255,80,200,0.55)', 'rgba(80,200,255,0.55)', 'rgba(120,255,170,0.5)', 'rgba(255,230,90,0.5)', 'rgba(190,120,255,0.55)', 'transparent'],
   at: [0.15, 0.28, 0.4, 0.52, 0.64, 0.76, 0.88],
 };
 const NAVY: [string, number][] = [
@@ -197,7 +189,10 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
       { shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 3 * u, shadowOffset: { width: 0, height: 3.5 * u } },
       { shadowColor: tc, shadowOpacity: 0.6, shadowRadius: 2.5 * u, shadowOffset: { width: 0, height: 0 } },
     ],
-    default: [{ filter: `drop-shadow(0px ${3.5 * u}px ${3 * u}px rgba(0,0,0,0.6)) drop-shadow(0px 0px ${2.5 * u}px ${tc})` }, {}],
+    default: [
+      { filter: `drop-shadow(0px ${3.5 * u}px ${3 * u}px rgba(0,0,0,0.6)) drop-shadow(0px 0px ${2.5 * u}px ${tc})` },
+      {},
+    ],
   });
   const ghostSize = names ? Math.min(21, 170 / names.en.length) * u : 0;
   const nameFont = nameSize(s.name, compact ? 10 : 10.5, 88) * u;
@@ -274,7 +269,12 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
           {photo ? (
             <View style={[fishShade[0], { transform: [{ rotate: '-4deg' }] }]}>
               <View style={fishShade[1]}>
-                <Image source={photo.source} style={{ width: fishW, height: fishH }} contentFit="contain" accessibilityIgnoresInvertColors />
+                <Image
+                  source={photo.source}
+                  style={{ width: fishW, height: fishH }}
+                  contentFit="contain"
+                  accessibilityIgnoresInvertColors
+                />
               </View>
             </View>
           ) : (

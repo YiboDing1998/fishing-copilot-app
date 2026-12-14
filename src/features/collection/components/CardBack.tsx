@@ -62,25 +62,11 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
     <>
       <View
         pointerEvents="none"
-        style={[
-          styles.line,
-          { left: 3.6 * u, right: 3.6 * u, top: 3.6 * u, bottom: 8.4 * u, borderRadius: 3.2 * u, borderWidth: Math.max(1, 0.4 * u), borderColor: tier.line },
-        ]}
+        style={[styles.line, { left: 3.6 * u, right: 3.6 * u, top: 3.6 * u, bottom: 8.4 * u, borderRadius: 3.2 * u, borderWidth: Math.max(1, 0.4 * u), borderColor: tier.line }]}
       />
       <View
         pointerEvents="none"
-        style={[
-          styles.gem,
-          {
-            width: 3 * u,
-            height: 3 * u,
-            left: 50 * u - 1.5 * u,
-            top: height - 8.4 * u - 1.5 * u,
-            backgroundColor: tc,
-            borderWidth: Math.max(1, 0.35 * u),
-            borderColor: tier.line,
-          },
-        ]}
+        style={[styles.gem, { width: 3 * u, height: 3 * u, left: 50 * u - 1.5 * u, top: height - 8.4 * u - 1.5 * u, backgroundColor: tc, borderWidth: Math.max(1, 0.35 * u), borderColor: tier.line }]}
       />
       <View style={[styles.foot, { left: 5.6 * u, right: 5.6 * u, bottom: 2.3 * u }]}>
         <Text style={{ fontSize: 2.3 * u, fontWeight: '700', letterSpacing: 0.2 * u, color: 'rgba(255,255,255,0.78)' }}>
@@ -151,10 +137,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
   const heaviest = Math.max(0, ...card.latest.map((c) => c.weight_g ?? 0));
 
   const when = post
-    ? [
-        post.caught_at ? day(post.caught_at, post.caught_at.includes('T')) : day(`${post.fished_on}T12:00`, false),
-        [post.county, post.state].filter(Boolean).join(', '),
-      ]
+    ? [post.caught_at ? day(post.caught_at, post.caught_at.includes('T')) : day(`${post.fished_on}T12:00`, false), [post.county, post.state].filter(Boolean).join(', ')]
     : [latest ? day(latest.caught_at, true) : '', card.first_caught_at ? t('cards.back.firstAt', { date: day(card.first_caught_at, false) }) : ''];
   const stats = post
     ? [
@@ -169,12 +152,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
         [`×${card.catches_count}`, t('cards.back.times')],
         [`LV.${card.level ?? 1}`, t('cards.back.level')],
       ];
-  const tags = post
-    ? [post.water, s.family.name]
-        .filter(Boolean)
-        .map((x) => `#${x!.replace(/\s+/g, '')}`)
-        .join('  ')
-    : '';
+  const tags = post ? [post.water, s.family.name].filter(Boolean).map((x) => `#${x!.replace(/\s+/g, '')}`).join('  ') : '';
   const button = post
     ? { label: t('cards.back.view'), href: { pathname: '/post/[id]', params: { id: post.id } } as Href }
     : { label: t('cards.back.share'), href: { pathname: '/log', params: { species: names?.en ?? s.name } } as Href };
@@ -183,14 +161,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
     <View style={[styles.box, { width, height, borderRadius: 4.5 * u, backgroundColor: bg(1) }]}>
       <View style={[styles.photo, { height: height * 0.56 }]}>
         {photo ? (
-          <Image
-            source={photoUrl(photo, !!photo.video)}
-            style={StyleSheet.absoluteFill}
-            contentFit="cover"
-            cachePolicy="memory-disk"
-            transition={150}
-            accessibilityIgnoresInvertColors
-          />
+          <Image source={photoUrl(photo, !!photo.video)} style={StyleSheet.absoluteFill} contentFit="cover" cachePolicy="memory-disk" transition={150} accessibilityIgnoresInvertColors />
         ) : (
           <Scene code={s.code} tc={tc} u={u} />
         )}
@@ -221,20 +192,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
         </View>
       ) : null}
       {post && post.photos.length > 1 ? (
-        <View
-          style={[
-            styles.row,
-            styles.dots,
-            {
-              top: height * 0.56 - 7 * u,
-              left: 50 * u - post.photos.length * 1.3 * u - 1.6 * u,
-              paddingHorizontal: 1.6 * u,
-              height: 3.6 * u,
-              gap: 1 * u,
-              borderRadius: 2 * u,
-            },
-          ]}
-        >
+        <View style={[styles.row, styles.dots, { top: height * 0.56 - 7 * u, left: 50 * u - post.photos.length * 1.3 * u - 1.6 * u, paddingHorizontal: 1.6 * u, height: 3.6 * u, gap: 1 * u, borderRadius: 2 * u }]}>
           {post.photos.slice(0, 6).map((p, i) => (
             <View key={p.id} style={{ width: 1.4 * u, height: 1.4 * u, borderRadius: 0.7 * u, backgroundColor: i ? 'rgba(255,255,255,0.45)' : '#fff' }} />
           ))}
@@ -270,7 +228,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
             {tags ? <Text style={{ marginTop: -0.6 * u, fontSize: 2.8 * u, fontWeight: '700', color: mix(tc, '#ffffff', 0.45) }}>{tags}</Text> : null}
             {post.rig ? (
               <Text style={{ fontSize: 2.7 * u, lineHeight: 4.1 * u, color: 'rgba(255,255,255,0.66)' }} numberOfLines={2}>
-                <Text style={{ fontWeight: '800', color: '#fff' }}>{t('cards.back.rig')} </Text>
+                <Text style={{ fontWeight: '800', color: '#fff' }}>{t('cards.back.rig')}  </Text>
                 {post.rig}
               </Text>
             ) : null}
@@ -281,10 +239,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
               {t('cards.back.recent').toUpperCase()}
             </Text>
             {card.latest.slice(0, 3).map((c) => (
-              <View
-                key={c.id}
-                style={[styles.row, styles.logRow, { paddingVertical: 1.3 * u, gap: 2 * u, borderBottomWidth: Math.max(StyleSheet.hairlineWidth, 0.2 * u) }]}
-              >
+              <View key={c.id} style={[styles.row, styles.logRow, { paddingVertical: 1.3 * u, gap: 2 * u, borderBottomWidth: Math.max(StyleSheet.hairlineWidth, 0.2 * u) }]}>
                 <Text style={{ flex: 1, fontSize: 2.8 * u, fontWeight: '600', color: 'rgba(255,255,255,0.88)' }} numberOfLines={1}>
                   {day(c.caught_at, false)}
                   {c.water ? `  ·  ${c.water}` : ''}
@@ -305,9 +260,7 @@ export function CardBack({ card, width, post, me, onOpen }: Props) {
               </Text>
             </View>
           ) : (
-            <Text style={{ flex: 1, fontSize: 2.4 * u, lineHeight: 3.5 * u, fontStyle: 'italic', color: 'rgba(255,255,255,0.6)' }}>
-              {t('cards.back.noPost')}
-            </Text>
+            <Text style={{ flex: 1, fontSize: 2.4 * u, lineHeight: 3.5 * u, fontStyle: 'italic', color: 'rgba(255,255,255,0.6)' }}>{t('cards.back.noPost')}</Text>
           )}
           <Pressable
             onPress={() => onOpen(button.href)}
@@ -334,15 +287,7 @@ function Scene({ code, tc, u }: { code: string; tc: string; u: number }) {
         <Polygon points={`${58 * u},0 ${66 * u},0 ${54 * u},${200 * u} ${40 * u},${200 * u}`} fill="rgba(255,255,255,0.04)" />
       </Svg>
       {photo ? (
-        <View
-          style={[
-            styles.fishShade,
-            { transform: [{ rotate: '-4deg' }] },
-            Platform.OS === 'web'
-              ? { filter: `drop-shadow(0px ${3 * u}px ${3 * u}px rgba(0,0,0,0.55))` }
-              : { shadowRadius: 3 * u, shadowOffset: { width: 0, height: 3 * u } },
-          ]}
-        >
+        <View style={[styles.fishShade, { transform: [{ rotate: '-4deg' }] }, Platform.OS === 'web' ? { filter: `drop-shadow(0px ${3 * u}px ${3 * u}px rgba(0,0,0,0.55))` } : { shadowRadius: 3 * u, shadowOffset: { width: 0, height: 3 * u } }]}>
           <Image source={photo.source} style={{ width: fishW, height: fishW / photo.aspect }} contentFit="contain" accessibilityIgnoresInvertColors />
         </View>
       ) : (

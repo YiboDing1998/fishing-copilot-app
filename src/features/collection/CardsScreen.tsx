@@ -148,14 +148,7 @@ export function CardsScreen() {
                     {t(`cards.own.${k}`)}
                     <Text style={styles.tabCount}> {k === 'all' ? cards.length : k === 'have' ? owned : cards.length - owned}</Text>
                   </Text>
-                  {on ? (
-                    <LinearGradient
-                      colors={[colors.accent, mix(colors.accent, '#ffffff', 0.6)]}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
-                      style={styles.tabLine}
-                    />
-                  ) : null}
+                  {on ? <LinearGradient colors={[colors.accent, mix(colors.accent, '#ffffff', 0.6)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tabLine} /> : null}
                 </Pressable>
               );
             })}
@@ -285,7 +278,10 @@ function Hero({ collection, owned }: { collection: Collection; owned: number }) 
           {COLLECTOR_TITLES.map((tl, k) => {
             const now = k === title.level - 1;
             return (
-              <View key={k} style={[styles.titleCell, { opacity: now ? 1 : k < title.level ? 0.85 : 0.5 }, now && styles.titleNow]}>
+              <View
+                key={k}
+                style={[styles.titleCell, { opacity: now ? 1 : k < title.level ? 0.85 : 0.5 }, now && styles.titleNow]}
+              >
                 <Text style={styles.titleLv}>LV.{k + 1}</Text>
                 <Text style={styles.titleName} numberOfLines={1}>
                   {bi(tl.name)}
@@ -430,16 +426,7 @@ const styles = StyleSheet.create({
   modeOff: { paddingHorizontal: 14, paddingVertical: 7 },
   modeText: { fontSize: 13, fontWeight: '700' },
 
-  hero: {
-    borderRadius: 26,
-    padding: 18,
-    paddingBottom: 16,
-    overflow: 'hidden',
-    shadowColor: '#03100c',
-    shadowOpacity: 0.35,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 12 },
-  },
+  hero: { borderRadius: 26, padding: 18, paddingBottom: 16, overflow: 'hidden', shadowColor: '#03100c', shadowOpacity: 0.35, shadowRadius: 20, shadowOffset: { width: 0, height: 12 } },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heroKicker: { fontSize: 10.5, fontWeight: '800', fontStyle: 'italic', letterSpacing: 1, color: '#a9d79a' },
   heroName: { marginTop: 6, fontSize: 24, fontWeight: '900', color: '#ffffff', transform: [{ skewX: '-6deg' }] },
@@ -456,16 +443,7 @@ const styles = StyleSheet.create({
   heroBold: { color: '#ffffff', fontWeight: '800' },
   more: { fontSize: 12, fontWeight: '800', color: '#c8f59a' },
   allTitles: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
-  titleCell: {
-    width: '48.5%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-  },
+  titleCell: { width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   titleNow: { backgroundColor: 'rgba(181,234,121,0.16)', borderWidth: 1, borderColor: 'rgba(200,245,154,0.5)' },
   titleLv: { fontSize: 10, fontWeight: '900', fontStyle: 'italic', color: '#c8f59a' },
   titleName: { flex: 1, fontSize: 12.5, fontWeight: '800', color: '#ffffff' },
@@ -487,34 +465,14 @@ const styles = StyleSheet.create({
   bleed: { marginHorizontal: -Spacing.md, marginTop: -4 },
   types: { gap: 7, paddingHorizontal: Spacing.md, paddingVertical: 2 },
   type: { flexDirection: 'row', alignItems: 'center', gap: 7, borderWidth: 1, borderRadius: Radius.full, paddingLeft: 6, paddingRight: 13, paddingVertical: 6 },
-  typeIcon: {
-    width: 26,
-    height: 26,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowOpacity: 0.35,
-    shadowRadius: 5,
-    shadowOffset: { width: 0, height: 3 },
-  },
+  typeIcon: { width: 26, height: 26, borderRadius: 10, alignItems: 'center', justifyContent: 'center', shadowOpacity: 0.35, shadowRadius: 5, shadowOffset: { width: 0, height: 3 } },
   typeText: { fontSize: 12.5, fontWeight: '800' },
 
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -2 },
   res: { flex: 1, fontSize: 12, fontWeight: '800', fontStyle: 'italic', letterSpacing: 0.5 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: Radius.full, paddingLeft: 10, paddingRight: 8, paddingVertical: 7 },
   pillText: { fontSize: 12.5, fontWeight: '700' },
-  menu: {
-    position: 'absolute',
-    minWidth: 170,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    paddingVertical: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 12,
-  },
+  menu: { position: 'absolute', minWidth: 170, borderRadius: Radius.lg, borderWidth: 1, paddingVertical: 6, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 12 },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 14, paddingVertical: 10 },
   menuText: { fontSize: 14, fontWeight: '600' },
 

@@ -55,7 +55,11 @@ export function CardModal({
         ) : null}
         {card ? (
           <Pressable onPress={() => setBack((b) => !b)} accessibilityRole="button" accessibilityLabel={t('cards.flip')}>
-            {back ? <CardBack card={card} width={cardWidth} post={postFor(card, posts)} me={me} onOpen={leave} /> : <FishCard card={card} width={cardWidth} />}
+            {back ? (
+              <CardBack card={card} width={cardWidth} post={postFor(card, posts)} me={me} onOpen={leave} />
+            ) : (
+              <FishCard card={card} width={cardWidth} />
+            )}
           </Pressable>
         ) : null}
         <View style={styles.tipRow}>
@@ -86,15 +90,6 @@ const styles = StyleSheet.create({
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tip: { color: 'rgba(255,255,255,0.6)' },
   nav: { flexDirection: 'row', gap: Spacing.lg },
-  round: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.3)',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  round: { width: 48, height: 48, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
   close: { backgroundColor: 'rgba(255,255,255,0.16)' },
 });
