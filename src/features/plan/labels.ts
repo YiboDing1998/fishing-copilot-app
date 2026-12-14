@@ -1,5 +1,6 @@
-import type { Tone } from '@/components/ui/badge';
 import type { VerdictKind } from '@/services/api/plan-types';
+
+type Tone = 'go' | 'ok' | 'warn' | 'bad' | 'muted';
 
 /** Spot status → i18n key and tone (same meanings as the web dashboard). */
 export const STATUS: Record<string, { key: string; tone: Tone }> = {
@@ -10,6 +11,7 @@ export const STATUS: Record<string, { key: string; tone: Tone }> = {
   unresolved: { key: 'status.unresolved', tone: 'warn' },
   conditions_ok: { key: 'status.conditionsOk', tone: 'ok' },
   conditions_risk: { key: 'status.conditionsRisk', tone: 'bad' },
+  infeasible: { key: 'status.infeasible', tone: 'bad' },
   not_checked: { key: 'status.notChecked', tone: 'muted' },
   recommended: { key: 'status.recommended', tone: 'go' },
 };

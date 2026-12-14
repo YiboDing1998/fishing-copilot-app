@@ -1,14 +1,13 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { logFromPlan } from '../log/from-plan';
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
-import { currentLanguage } from '@/i18n';
+import { currentLanguage, currentLocale } from '@/i18n';
 import type { PendingAction, Reminder } from '@/services/api/echo';
 import type { DigestSpot, Job, SeasonPhase } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { useTheme } from '@/theme';
 import { EchoAvatar } from './EchoAvatar';
 
 export const PHASE_COLOR: Record<SeasonPhase, string> = {
@@ -20,77 +19,92 @@ export const PHASE_COLOR: Record<SeasonPhase, string> = {
   unknown: '#5f7a72',
 };
 
-/** One message from Echo: its mark, name and time, then the content. */
+/** "12:54", or "12/13 12:54" on another day (echo.js when()). */
+export function echoTime(at: number): string {
+  const d = new Date(at * 1000);
+  const time = d.toLocaleTimeString(currentLocale(), { hour: 'numeric', minute: '2-digit' });
+  if (d.toDateString() === new Date().toDateString()) return time;
+  return `${d.toLocaleDateString(currentLocale(), { month: 'numeric', day: 'numeric' })} ${time}`;
+}
+
+/** One message from Echo (echo.js said()): its small mark on the left, then "Echo · time" and the content. */
 export function EchoSaid({ at, children }: { at?: number; children: React.ReactNode }) {
-  const { colors } = useTheme();
-  const time = at
-    ? new Date(at * 1000).toLocaleString(currentLanguage() === 'zh' ? 'zh-CN' : 'en-US', {
-        month: 'numeric',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      })
-    : '';
   return (
-    <View style={styles.said}>
-      <View style={styles.saidHead}>
-        <EchoAvatar size={22} />
-        <AppText variant="caption" style={{ color: colors.textSecondary }}>
-          <AppText variant="caption" style={styles.saidName}>
-            Echo
-          </AppText>
-          {time ? `  ${time}` : ''}
+    <View style={styles.msg}>
+      <EchoAvatar size={24} />
+      <View style={styles.msgBody}>
+        <AppText tone="secondary" style={styles.meta}>
+          <AppText style={styles.metaName}>Echo</AppText>
+          {at ? ` · ${echoTime(at)}` : ''}
         </AppText>
+        {children}
       </View>
-      {children}
     </View>
   );
 }
 
-export function EchoCard({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
+/** A button on Echo's cards (.ec-btn): outlined pill; 'primary' filled with the accent; 'ghost' text only. */
+export function EcButton({ label, onPress, kind }: { label: string; onPress: () => void; kind?: 'primary' | 'ghost' }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <AppText variant="h3">{title}</AppText>
-      {text ? <AppText tone="secondary">{text}</AppText> : null}
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [
+        styles.btn,
+        kind === 'primary' && { backgroundColor: colors.accent, borderColor: colors.accent },
+        kind === 'ghost' && styles.ghost,
+        pressed && { opacity: 0.8 },
+      ]}
+    >
+      <AppText style={[styles.btnText, kind === 'primary' && { color: '#142012' }, kind === 'ghost' && { color: colors.textSecondary }]}>{label}</AppText>
+    </Pressable>
+  );
+}
+
+/** A card in Echo's thread (.ec-card): a title, a line, then its buttons. `ask` is the waiting-for-your-OK look. */
+export function EchoCard({ title, text, ask, children }: { title: string; text?: string; ask?: boolean; children?: React.ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.card, ask && styles.ask]}>
+      <AppText style={[styles.cardTitle, ask && { color: colors.accentText }]}>{title}</AppText>
+      {text ? <AppText style={styles.cardText}>{text}</AppText> : null}
       {children ? <View style={styles.actions}>{children}</View> : null}
     </View>
   );
 }
 
-/** The daily briefing: a headline, then one row per followed spot with its season stage. */
-export function DigestView({ job }: { job: Job }) {
+/** The daily briefing (jobs.js digestView): a kicker with the date, the headline, one row per followed spot. */
+export function DigestView({ job, followed }: { job: Job; followed?: Set<string> }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const zh = ((job.state as { language?: string }).language ?? currentLanguage()) === 'zh';
   const d = job.state.digest ?? {};
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <AppText variant="tiny" tone="accent">
-        {t('echo.briefing', { date: d.date ?? '' })}
-      </AppText>
-      {d.headline ? <AppText variant="h3">{d.headline}</AppText> : null}
+    <View style={styles.digest}>
+      <AppText style={styles.kicker}>{`${zh ? '今日简报 · ' : "Today's briefing · "}${d.date ?? ''}`}</AppText>
+      {d.headline ? <AppText style={styles.headline}>{d.headline}</AppText> : null}
       {(d.spots ?? []).map((r: DigestSpot) => {
-        const color = PHASE_COLOR[r.phase ?? 'unknown'];
+        const color = r.phase && r.phase !== 'unknown' ? PHASE_COLOR[r.phase] : null;
+        // Old briefings keep a spot that was unfollowed since: it is marked and dimmed (echo.js).
+        const gone = followed && !followed.has(r.conversation_id);
         return (
-          <View
-            key={r.conversation_id + r.species}
-            style={[styles.digestRow, { borderTopColor: colors.divider }, r.news && { backgroundColor: withAlpha(colors.accent, 0.06) }]}
-          >
-            <View style={styles.digestTop}>
-              <AppText variant="body" style={styles.flex}>
-                {r.water} · {r.species}
-              </AppText>
-              {r.phase && r.phase !== 'unknown' ? (
+          <View key={r.conversation_id + r.species} style={[styles.row, r.news && styles.news, gone && styles.gone]}>
+            <View style={styles.top}>
+              <AppText style={styles.name}>{`${r.water} · ${r.species}`}</AppText>
+              {color ? (
                 <View style={[styles.phase, { borderColor: color }]}>
-                  <AppText variant="tiny" style={{ color }}>
-                    {(r.phase_changed ? t('echo.now') : '') + t(`echo.phase.${r.phase}`)}
-                  </AppText>
+                  <AppText style={[styles.phaseText, { color }]}>{(r.phase_changed ? (zh ? '进入' : 'Now ') : '') + t(`echo.phase.${r.phase}`)}</AppText>
+                </View>
+              ) : null}
+              {gone ? (
+                <View style={styles.goneTag}>
+                  <AppText style={styles.goneText}>{t('echo.unfollowed')}</AppText>
                 </View>
               ) : null}
             </View>
-            {r.line ? <AppText tone="secondary">{r.line}</AppText> : null}
-            <AppText variant="caption" tone="accent" onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
-              {t('echo.openPlan')} ›
+            {r.line ? <AppText style={styles.line}>{r.line}</AppText> : null}
+            <AppText style={styles.go} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
+              {zh ? '回到这个钓点的方案 ›' : 'Open this spot’s plan ›'}
             </AppText>
           </View>
         );
@@ -102,14 +116,18 @@ export function DigestView({ job }: { job: Job }) {
 export function PendingCard({ action, onApprove, onDismiss }: { action: PendingAction; onApprove: () => void; onDismiss: () => void }) {
   const { t } = useTranslation();
   return (
-    <EchoCard title={t('echo.waiting')} text={action.label || action.tool}>
-      <Button small label={t('echo.approve')} onPress={onApprove} />
-      <Button small variant="secondary" label={t('echo.dismiss')} onPress={onDismiss} />
+    <EchoCard ask title={t('echo.waiting')} text={action.label || action.tool}>
+      <EcButton kind="primary" label={t('echo.approve')} onPress={onApprove} />
+      <EcButton kind="ghost" label={t('echo.dismiss')} onPress={onDismiss} />
     </EchoCard>
   );
 }
 
-/** A reminder: license dates, the night before a trip, after it (then: go over the day). */
+/**
+ * A reminder (echo.js reminder()): license dates, the night before a trip, after it. After a trip (owner 12/11: Echo
+ * owns it) the card offers Log the catch and Go over the trip, named by the day: today, yesterday, two days ago
+ * (key ...:d0|d1|d2:after, owner 12/13).
+ */
 export function ReminderCard({
   item,
   onDone,
@@ -118,34 +136,51 @@ export function ReminderCard({
 }: {
   item: Reminder;
   onDone: () => void;
-  onLookBack: (cid: string) => void;
+  onLookBack: (cid: string, when: string) => void;
   onOpenLink: (url: string) => void;
 }) {
   const { t } = useTranslation();
   const words = item.text[currentLanguage()] ?? item.text.en ?? item.text.zh ?? {};
   const cid = (item.url ?? '').match(/^\/#\/(?:c|post|today)\/(.+)$/)?.[1] ?? '';
   const after = /:after$/.test(item.key ?? '');
+  const ago = Math.min(Number((item.key ?? '').match(/:d(\d):after$/)?.[1] ?? 0), 2);
+  const when = t(`echo.when.${ago}`);
   return (
     <EchoCard title={words.title ?? ''} text={words.body}>
-      {after && cid ? <Button small label={t('echo.logCatch')} onPress={() => void logFromPlan(cid)} /> : null}
-      {after && cid ? <Button small variant="secondary" label={t('echo.lookBack')} onPress={() => onLookBack(cid)} /> : null}
-      {!after && cid ? (
-        <Button small variant="secondary" label={t('echo.openConversation')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: cid } })} />
-      ) : null}
-      {/^https?:/.test(item.url ?? '') ? <Button small label={t('echo.openLink')} onPress={() => onOpenLink(item.url as string)} /> : null}
-      <Button small variant="secondary" label={t('echo.gotIt')} onPress={onDone} />
+      {after && cid ? <EcButton kind="primary" label={t('echo.logCatch')} onPress={() => void logFromPlan(cid)} /> : null}
+      {after && cid ? <EcButton label={t('echo.lookBack', { when })} onPress={() => onLookBack(cid, when)} /> : null}
+      {!after && cid ? <EcButton label={t('echo.openConversation')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: cid } })} /> : null}
+      {/^https?:/.test(item.url ?? '') ? <EcButton kind="primary" label={t('echo.openLink')} onPress={() => onOpenLink(item.url as string)} /> : null}
+      <EcButton kind="ghost" label={t('echo.gotIt')} onPress={onDone} />
     </EchoCard>
   );
 }
 
 const styles = StyleSheet.create({
-  said: { gap: Spacing.sm },
-  saidHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  saidName: { fontWeight: '700' },
-  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: 4 },
-  digestRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm, gap: 4, borderRadius: 6 },
-  digestTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  phase: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 2 },
-  flex: { flex: 1 },
+  msg: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  msgBody: { flex: 1, minWidth: 0 },
+  meta: { fontSize: 12, marginBottom: 6 },
+  metaName: { fontSize: 12, fontWeight: '600' },
+  btn: { minHeight: 32, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: '#2C4440', alignItems: 'center', justifyContent: 'center' },
+  ghost: { borderColor: 'transparent', paddingHorizontal: 8 },
+  btnText: { fontSize: 13, fontWeight: '600' },
+  card: { backgroundColor: '#152321', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  ask: { borderWidth: 1, borderColor: '#3B5A2C', backgroundColor: '#141F15' },
+  cardTitle: { fontWeight: '600', fontSize: 15 },
+  cardText: { fontSize: 14, color: '#C3D3CC', marginTop: 4 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  digest: { gap: 10 },
+  kicker: { fontSize: 12, letterSpacing: 1, color: '#B5EA79', fontWeight: '700' },
+  headline: { fontSize: 18, fontWeight: '700', lineHeight: 24 },
+  row: { padding: 12, borderRadius: 14, backgroundColor: '#14231F', borderWidth: 1, borderColor: '#243A33' },
+  news: { borderColor: '#4B7A3A' },
+  gone: { opacity: 0.5 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  name: { fontWeight: '600', fontSize: 14, flexShrink: 1 },
+  phase: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  phaseText: { fontSize: 12 },
+  goneTag: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, marginLeft: 'auto' },
+  goneText: { fontSize: 11 },
+  line: { fontSize: 14, color: '#CFDCD6', marginTop: 6, lineHeight: 20 },
+  go: { marginTop: 8, fontSize: 13, color: '#B5EA79' },
 });

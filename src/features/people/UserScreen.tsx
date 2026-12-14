@@ -1,24 +1,26 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Share, StyleSheet } from 'react-native';
-import { Share2 } from 'lucide-react-native';
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ChevronLeft, Share2 } from 'lucide-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { NavHeader } from '@/components/ui/nav-header';
-import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { postsApi } from '@/services/api/posts';
-import { useTheme } from '@/theme';
+import { useTheme, withAlpha } from '@/theme';
 import { PostGrid } from '../community/PostGrid';
 import { FollowButton } from './FollowButton';
-import { ProfileButton, ProfileHead } from './ProfileHead';
+import { CoverFill, ProfileButton, ProfileHead } from './ProfileHead';
 
-/** An angler's page: who they are, Follow / Message (or Edit for me), their public posts. */
+/** An angler's page as in the web app: full-width cover with Back and Share, who they are, their public posts. */
 export function UserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [p, setP] = useState<Profile | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,50 +42,96 @@ export function UserScreen() {
   );
 
   const share = () => p && void Share.share({ message: `${p.name}\n${serverUrl(`/#/u/${p.handle}`)}` });
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/community'));
 
   return (
-    <Screen header={<NavHeader title={p?.name ?? ''} right={p ? <ProfileShare onPress={share} /> : undefined} />} onRefresh={() => void load()}>
-      {!p && error ? <ErrorView message={error} onRetry={() => void load()} /> : null}
-      {!p && !error ? <LoadingView /> : null}
-      {p ? (
-        <>
-          <ProfileHead
-            p={p}
-            actions={
-              p.me ? (
-                <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
-              ) : (
-                <>
-                  <FollowButton wide handle={p.handle} followed={p.followed} onChange={(r) => setP({ ...p, followed: r.following, followers: r.followers })} />
-                  {!p.official ? (
-                    <ProfileButton label={t('people.message')} onPress={() => router.push({ pathname: '/messages/[id]', params: { id: p.handle } })} />
-                  ) : null}
-                </>
-              )
-            }
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.accent} />}
+      >
+        <View style={[styles.cover, { height: 190 + insets.top }]}>
+          {p ? <CoverFill p={p} /> : null}
+          <LinearGradient
+            colors={['rgba(0,0,0,0.35)', withAlpha(colors.background, 0), withAlpha(colors.background, 0.9)]}
+            locations={[0, 0.4, 1]}
+            style={StyleSheet.absoluteFill}
           />
-          <AppText variant="h3">{t('people.posts', { count: p.posts.length })}</AppText>
-          {p.posts.length ? (
-            <PostGrid posts={p.posts} />
-          ) : (
-            <AppText variant="caption" tone="secondary">
-              {t('people.noPosts')}
-            </AppText>
-          )}
-        </>
-      ) : null}
-    </Screen>
+          <View style={[styles.top, { top: insets.top + 10 }]}>
+            <Round label={t('common.back')} onPress={back}>
+              <ChevronLeft size={22} color="#fff" />
+            </Round>
+            {p ? (
+              <Round label={t('people.share')} onPress={share}>
+                <Share2 size={18} color="#fff" />
+              </Round>
+            ) : null}
+          </View>
+        </View>
+        {!p && error ? <ErrorView message={error} onRetry={() => void load()} /> : null}
+        {!p && !error ? <LoadingView /> : null}
+        {p ? (
+          <>
+            <ProfileHead
+              variant="page"
+              p={p}
+              actions={
+                p.me ? (
+                  <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
+                ) : (
+                  <>
+                    <FollowButton
+                      wide
+                      handle={p.handle}
+                      followed={p.followed}
+                      onChange={(r) => setP({ ...p, followed: r.following, followers: r.followers })}
+                    />
+                    {!p.official ? (
+                      <ProfileButton label={t('people.message')} onPress={() => router.push({ pathname: '/messages/[id]', params: { id: p.handle } })} />
+                    ) : null}
+                  </>
+                )
+              }
+            />
+            <View style={[styles.tabs, { borderBottomColor: colors.border }]}>
+              <View style={styles.tab}>
+                <AppText style={styles.tabText}>{t('people.postsTab')}</AppText>
+                <View style={[styles.underline, { backgroundColor: colors.accent }]} />
+              </View>
+            </View>
+            <View style={styles.posts}>
+              {p.posts.length ? (
+                <PostGrid posts={p.posts} />
+              ) : (
+                <AppText tone="secondary" style={styles.empty}>
+                  {t('people.noPosts')}
+                </AppText>
+              )}
+            </View>
+          </>
+        ) : null}
+      </ScrollView>
+    </View>
   );
 }
 
-function ProfileShare({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
+function Round({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('posts.share')} style={styles.share}>
-      <Share2 size={20} color={colors.text} />
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.round}>
+      {children}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({ share: { padding: 8 } });
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  cover: { position: 'relative' },
+  top: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' },
+  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  tabs: { marginHorizontal: 16, marginTop: 22, borderBottomWidth: 1 },
+  tab: { alignSelf: 'flex-start', gap: 8, paddingTop: 2 },
+  tabText: { fontSize: 15, fontWeight: '700' },
+  underline: { height: 3, width: 24, borderRadius: 2, marginLeft: 2, marginBottom: -1 },
+  posts: { padding: 16 },
+  empty: { textAlign: 'center', marginTop: 40, paddingHorizontal: 20, fontSize: 14, lineHeight: 22 },
+});

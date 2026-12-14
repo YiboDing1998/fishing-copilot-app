@@ -14,7 +14,8 @@ export type CandidateStatus =
   | 'conditions_ok'
   | 'conditions_risk'
   | 'not_checked'
-  | 'recommended';
+  | 'recommended'
+  | 'infeasible';
 
 export type VerdictKind = 'fishing' | 'scouting' | 'none' | 'species_absent';
 
@@ -47,7 +48,7 @@ export type Regulation = {
   emergency_url?: string;
   reasoning?: string;
   issues?: string[];
-  in_language?: Partial<Record<'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements', string>>;
+  in_language?: Partial<Record<'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements' | 'reasoning', string>>;
   emergency_review?: { state?: string; reason?: string; matches?: { title?: string; url?: string }[] };
 };
 
@@ -131,7 +132,26 @@ export type Candidate = {
   water_type?: string;
   regulation?: Regulation;
   conditions?: Conditions;
+  /** What the place is for the way of fishing (server 12/11): a spot, an access onto the ice, a launch, a charter. */
+  place_kind?: 'spot' | 'access_point' | 'launch' | 'charter' | string;
+  /** A charter operator's own website, phone and harbor, read on its page. */
+  contact?: { website?: string; phone?: string; departs_from?: string };
+  /** Can this way of fishing be done here on the trip date (copilot/pipeline/feasibility.py). */
+  feasibility?: Feasibility;
 };
+
+export type Requirement = {
+  need: string;
+  verdict: 'met' | 'not_met' | 'unverified';
+  critical?: boolean;
+  reason?: string;
+  quote?: string;
+  evidence_date?: string;
+};
+export type Feasibility = { verdict: 'feasible' | 'unverified' | 'infeasible' | 'unchecked'; requirements: Requirement[] };
+
+/** A next request the plan offers when no spot qualifies: its button label and the request it sends. */
+export type PlanOption = { label: string; request: string };
 
 export type Recommendation = {
   kind?: VerdictKind;
@@ -140,10 +160,16 @@ export type Recommendation = {
   window?: { start: string; end: string; reason?: string };
   why?: string[];
   tips?: string[];
-  options?: string[];
+  /** Servers before 12/8 sent plain strings; src/services/api/plans.ts turns both into PlanOption. */
+  options?: PlanOption[];
   alternative_notes?: Record<string, string>;
   next_questions?: string[];
   evidence?: Quote;
+  /** No spot qualifies (noplan.js): why, the open season and when it opens again, the spots checked. */
+  case?: 'all_closed' | 'hazardous' | 'unresolved' | 'no_spots' | 'infeasible' | string;
+  open_ranges?: { start: string; end: string }[];
+  reopens?: string;
+  spots?: { id: string; name?: string }[];
 };
 
 export type CatchReport = {
@@ -231,7 +257,14 @@ export type JobState = {
   gaps?: string[];
   changes?: string[];
   refresh?: { date?: string; from_date?: string };
-  run_phase?: { phase?: string; reasoning?: string; fish_now_at?: string[] };
+  run_phase?: {
+    phase?: string;
+    reasoning?: string;
+    fish_now_at?: string[];
+    no_fresh_catches?: boolean;
+    evidence?: { date?: string; location?: string; quote?: string; url?: string }[];
+  };
+  species_presence?: { species_here?: string[] };
   searches?: { query?: string; sources?: number }[];
   // Chat answers
   answer?: string;

@@ -29,18 +29,12 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
       {header}
       {/* With the keyboard up, the focused field scrolls above it (in step with the keyboard); drag down to close it. */}
       <KeyboardAwareScrollView
-        contentContainerStyle={[
-          styles.content,
-          { paddingBottom: tabBarSpace ? tabSpace : Spacing.xl + insets.bottom },
-          contentStyle,
-        ]}
+        contentContainerStyle={[styles.content, { paddingBottom: tabBarSpace ? tabSpace : Spacing.xl + insets.bottom }, contentStyle]}
         scrollEnabled={scrollEnabled}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         bottomOffset={Spacing.lg}
-        refreshControl={
-          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
-        }
+        refreshControl={onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined}
       >
         {children}
       </KeyboardAwareScrollView>

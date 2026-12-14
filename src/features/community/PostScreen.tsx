@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
@@ -17,6 +17,7 @@ import { FollowButton } from '../people/FollowButton';
 import { methodLabel } from '../log/methods';
 import { postMenu } from './PostMenu';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
+import { dialog } from '@/components/ui/dialog';
 
 const openPerson = (handle?: string) => handle && router.push({ pathname: '/user/[id]', params: { id: handle } });
 
@@ -76,7 +77,7 @@ export function PostScreen() {
       setComments(await postsApi.comment(post.id, body));
       setWords('');
     } catch (err) {
-      Alert.alert(t('common.error'), (err as Error).message);
+      dialog(t('common.error'), (err as Error).message);
     } finally {
       setSending(false);
     }
@@ -84,7 +85,7 @@ export function PostScreen() {
   const removeComment = (c: Comment) =>
     postsApi.deleteComment(c.id).then(
       () => setComments((all) => all.filter((x) => x.id !== c.id)),
-      (err: Error) => Alert.alert(t('common.error'), err.message),
+      (err: Error) => dialog(t('common.error'), err.message),
     );
   const shareable = post.visibility === 'public' || post.sample;
   const nums = postNumbers(post);
@@ -261,7 +262,10 @@ export function PostScreen() {
         </View>
       </KeyboardChatScrollView>
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <KeyboardStickyView
+        offset={{ opened: insets.bottom }}
+        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}
+      >
         <TextInput
           value={words}
           onChangeText={setWords}

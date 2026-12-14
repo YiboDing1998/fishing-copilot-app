@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Alert, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { peopleApi } from '@/services/api/people';
 import { Radius, useTheme } from '@/theme';
+import { dialog } from '@/components/ui/dialog';
 
 /** Follow / Following, on posts, profiles and lists. */
 export function FollowButton({
@@ -29,7 +30,7 @@ export function FollowButton({
       setOn(r.following);
       onChange?.(r);
     } catch (err) {
-      Alert.alert(t('common.error'), (err as Error).message);
+      dialog(t('common.error'), (err as Error).message);
     } finally {
       setBusy(false);
     }

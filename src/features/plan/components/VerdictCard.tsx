@@ -1,123 +1,235 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { currentLocale } from '@/i18n';
 import type { Job } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { SOURCES, useResearchPrefs } from '@/stores/researchPrefsStore';
 import { addDays, dayLabel, isoDate } from '@/utils/dates';
-import { verdictOf } from '../labels';
+import { openLink } from '../Markdown';
 import { Bullets } from './bits';
 
 type Props = {
   job: Job;
-  /** "Get the latest intel" for a date; omitted when the plan cannot be updated. */
-  onUpdate?: (date: string) => Promise<void>;
+  /** "Get the latest intel" for a date with the community sources to read again; omitted when it cannot update. */
+  onUpdate?: (date: string, social: string[]) => Promise<void>;
 };
 
-/** The verdict at the top of a spot page, with the quick update for the plan's day or another one. */
+const VERDICT: Record<string, { key: string; tone: 'go' | 'scout' | 'no' }> = {
+  fishing: { key: 'verdict.go', tone: 'go' },
+  scouting: { key: 'verdict.scouting', tone: 'scout' },
+  none: { key: 'verdict.none', tone: 'no' },
+  species_absent: { key: 'verdict.absent', tone: 'no' },
+};
+const DOT = { go: '#B5EA79', scout: '#E3C27A', no: '#E98C7D' };
+const STAGE: Record<string, string> = { early: 'verdict.stage.early', peak: 'verdict.stage.peak', late: 'verdict.stage.late', over: 'verdict.stage.over' };
+
+/**
+ * The verdict at the top of a spot page (the web app's pages.js verdictCard): the day, the verdict, the summary, the
+ * season stage, the best time, what changed since the last plan, then "Get the latest intel" / "Pick another day" with
+ * the community sources to read again.
+ */
 export function VerdictCard({ job, onUpdate }: Props) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const s = job.state;
   const rec = s.recommendation ?? {};
-  const v = verdictOf(rec.kind);
-  const tone = { go: colors.go, ok: colors.ok, warn: colors.warn, bad: colors.bad, muted: colors.muted }[v.tone];
-  const canUpdate = !!onUpdate && (rec.kind === 'fishing' || rec.kind === 'scouting');
-  const today = isoDate(new Date());
-  const past = !s.trip?.date || s.trip.date < today;
-  const [picking, setPicking] = useState(past);
-  const [picked, setPicked] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const days = Array.from({ length: 7 }, (_, i) => isoDate(addDays(new Date(), i))).filter((d) => d !== s.trip?.date);
-
-  const run = async (date: string) => {
-    if (!onUpdate || busy) return;
-    setBusy(true);
-    try {
-      await onUpdate(date);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  const trip = s.trip ?? {};
+  const v = VERDICT[rec.kind ?? ''] ?? { key: 'verdict.unknown', tone: 'no' as const };
+  // Owner 12/10: a day that is unsafe or closed can be checked again or for another day too, when the plan found spots.
+  const updatable = rec.kind === 'fishing' || rec.kind === 'scouting' || (rec.kind === 'none' && (s.candidates ?? []).length > 0);
+  const phase = s.run_phase;
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: withAlpha(tone, 0.5) }]}>
+    <View style={[styles.card, v.tone === 'go' && styles.goCard]}>
       <View style={styles.top}>
-        <AppText variant="small" tone="secondary">
-          {s.trip?.date ? dayLabel(s.trip.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
+        <AppText tone="secondary" style={styles.date}>
+          {trip.date ? dayLabel(trip.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
         </AppText>
-        {s.refresh ? (
-          <AppText variant="small" tone="accent">
-            {t('verdict.quickUpdate')}
-          </AppText>
-        ) : null}
+        {s.refresh ? <AppText style={styles.age}>{t('verdict.quickUpdate')}</AppText> : null}
       </View>
       <View style={styles.big}>
-        <View style={[styles.dot, { backgroundColor: tone }]} />
-        <AppText variant="h1">{t(v.key)}</AppText>
+        <View style={[styles.dot, { backgroundColor: DOT[v.tone] }]} />
+        <AppText style={styles.bigText}>{t(v.key)}</AppText>
       </View>
-      {rec.summary ? <AppText>{rec.summary}</AppText> : null}
+      {rec.summary ? <AppText style={styles.summary}>{rec.summary}</AppText> : null}
+      {phase?.phase && STAGE[phase.phase] ? <SeasonStage phase={phase} /> : null}
       {rec.window ? (
-        <View style={styles.kv}>
-          <AppText variant="small" tone="secondary">
-            {t('plan.bestWindow')}
+        <View style={styles.window}>
+          <AppText tone="secondary" style={styles.k}>
+            {t('verdict.bestTime')}
           </AppText>
-          <AppText variant="body" tone="accent">
-            {rec.window.start}–{rec.window.end}
-          </AppText>
+          <AppText style={styles.v}>{`${rec.window.start}–${rec.window.end}`}</AppText>
         </View>
       ) : null}
       {s.changes?.length ? (
-        <View style={[styles.changes, { backgroundColor: colors.surfaceRaised }]}>
-          <AppText variant="caption">{t('verdict.since', { date: s.refresh?.from_date ?? '' })}</AppText>
+        <View style={styles.changes}>
+          <AppText style={styles.changesTitle}>{t('verdict.since', { date: s.refresh?.from_date ?? '' })}</AppText>
           <Bullets items={s.changes} />
         </View>
       ) : null}
-      {canUpdate ? (
-        <View style={styles.update}>
-          {!past ? (
-            <View style={styles.row}>
-              <Button small label={t('verdict.latest')} loading={busy && !picked} onPress={() => run(s.trip?.date ?? today)} />
-              <Button small variant="secondary" label={t('verdict.otherDay')} onPress={() => setPicking((p) => !p)} />
-            </View>
-          ) : (
-            <AppText variant="small" tone="secondary">
-              {t('verdict.dayPassed')}
+      {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} /> : null}
+    </View>
+  );
+}
+
+/** Where the run stands on the trip date, with the posts that show it (run_phase.py); tap for why. */
+function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const color = phase.phase === 'peak' ? '#B5EA79' : phase.phase === 'late' || phase.phase === 'over' ? '#F3D89A' : '#E7EEEA';
+  return (
+    <View style={styles.season}>
+      <Pressable onPress={() => setOpen(!open)} style={styles.seasonHead} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+        <AppText tone="secondary" style={styles.k}>
+          {t('verdict.season')}
+        </AppText>
+        <AppText style={[styles.seasonName, { color }]}>{t(STAGE[phase.phase ?? ''])}</AppText>
+        {phase.fish_now_at?.length ? <AppText style={styles.where}>{t('verdict.fishNow', { where: phase.fish_now_at.join(', ') })}</AppText> : null}
+      </Pressable>
+      {open ? (
+        <>
+          {phase.reasoning ? <AppText style={styles.why}>{phase.reasoning}</AppText> : null}
+          {(phase.evidence ?? []).map((e, i) => (
+            <AppText key={i} tone="secondary" style={styles.quote}>
+              {`${[e.date, e.location].filter(Boolean).join(' · ')} — `}
+              <AppText style={styles.link} onPress={() => e.url && openLink(e.url)}>{`“${e.quote ?? ''}”`}</AppText>
             </AppText>
-          )}
-          {picking ? (
-            <>
-              <View style={styles.row}>
-                {days.map((d) => (
-                  <Chip
-                    key={d}
-                    label={d === today ? t('common.today') : dayLabel(d, { weekday: 'short', day: 'numeric' })}
-                    selected={picked === d}
-                    onPress={() => setPicked(d)}
-                  />
-                ))}
-              </View>
-              <Button small label={t('verdict.updateDay')} disabled={!picked} loading={busy && !!picked} onPress={() => picked && run(picked)} />
-            </>
-          ) : null}
-          <AppText variant="small" tone="secondary">
-            {t('verdict.updateNote')}
-          </AppText>
-        </View>
+          ))}
+        </>
       ) : null}
     </View>
   );
 }
 
+/** "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
+function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date: string, social: string[]) => Promise<void> }) {
+  const { t } = useTranslation();
+  const enabled = useResearchPrefs((s) => s.enabled);
+  const community = SOURCES.filter((src) => 'social' in src);
+  const [picks, setPicks] = useState(() => community.filter((c) => enabled.includes(c.key)).map((c) => c.social as string));
+  const past = !planDate || planDate < isoDate(new Date());
+  const [days, setDays] = useState(past);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const run = async (which: string, date: string) => {
+    if (busy) return;
+    setBusy(which);
+    try {
+      await onUpdate(date, picks);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const choices = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i)).filter((d) => isoDate(d) !== planDate);
+  return (
+    <View style={styles.update}>
+      {!past ? (
+        <View style={styles.actions}>
+          <Pressable onPress={() => planDate && void run('latest', planDate)} disabled={!!busy} style={[styles.go, busy && styles.off]}>
+            <AppText style={styles.goText}>{t('verdict.latest')}</AppText>
+          </Pressable>
+          <Pressable onPress={() => setDays(!days)} accessibilityState={{ expanded: days }} style={[styles.other, days && styles.otherOn]}>
+            <AppText style={[styles.otherText, days && { color: '#B5EA79' }]}>{t('verdict.otherDay')}</AppText>
+          </Pressable>
+        </View>
+      ) : (
+        <AppText style={styles.title}>{t('verdict.dayPassed')}</AppText>
+      )}
+      {days ? (
+        <View style={styles.days}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayChips}>
+            {choices.map((d, i) => {
+              const iso = isoDate(d);
+              const on = picked === iso;
+              return (
+                <Pressable key={iso} onPress={() => setPicked(iso)} style={[styles.day, on && styles.dayOn]}>
+                  <AppText style={[styles.dayName, on && { color: '#B5EA79' }]}>
+                    {i === 0 && iso === isoDate(new Date()) ? t('common.today') : d.toLocaleDateString(currentLocale(), { weekday: 'short' })}
+                  </AppText>
+                  <AppText tone="secondary" style={styles.dayDate}>
+                    {d.toLocaleDateString(currentLocale(), { month: 'numeric', day: 'numeric' })}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <Pressable
+            onPress={() => picked && void run('day', picked)}
+            disabled={!picked || !!busy}
+            style={[styles.go, styles.goDay, (!picked || busy) && styles.off]}
+          >
+            <AppText style={styles.goText}>{t('verdict.updateDay')}</AppText>
+          </Pressable>
+        </View>
+      ) : null}
+      <View style={styles.sources}>
+        <AppText tone="secondary" style={styles.sourcesLabel}>
+          {t('verdict.readFrom')}
+        </AppText>
+        {community.map((c) => {
+          const on = picks.includes(c.social as string);
+          return (
+            <Pressable
+              key={c.key}
+              onPress={() => setPicks(on ? picks.filter((x) => x !== c.social) : [...picks, c.social as string])}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              style={[styles.source, on && styles.sourceOn]}
+            >
+              <AppText style={[styles.sourceText, on ? { color: '#B5EA79' } : styles.struck]}>{`${on ? '✓ ' : ''}${t(`sources.short.${c.key}`)}`}</AppText>
+            </Pressable>
+          );
+        })}
+      </View>
+      <AppText tone="secondary" style={styles.note}>
+        {t('verdict.updateNote')}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.xl, borderWidth: 1, padding: Spacing.md, gap: Spacing.sm + 2 },
-  top: { flexDirection: 'row', justifyContent: 'space-between' },
-  big: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  card: { padding: 16, borderWidth: 1, borderColor: '#2A423B', borderRadius: 16, backgroundColor: '#132220' },
+  goCard: { borderColor: '#3F6A3A' },
+  top: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
+  date: { fontSize: 13 },
+  age: { fontSize: 13, color: '#B5EA79' },
+  big: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: 4 },
   dot: { width: 12, height: 12, borderRadius: 6 },
-  kv: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.sm },
-  changes: { borderRadius: Radius.md, padding: Spacing.sm + 2, gap: 6 },
-  update: { gap: Spacing.sm, marginTop: Spacing.xs },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  bigText: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
+  summary: { marginTop: 6, marginBottom: 10, color: '#C8D6CF', lineHeight: 23, fontSize: 15 },
+  window: { flexDirection: 'row', gap: 10, alignItems: 'baseline' },
+  k: { fontSize: 14 },
+  v: { fontSize: 14, fontWeight: '700', color: '#B5EA79' },
+  changes: { marginTop: 14, gap: 6 },
+  changesTitle: { fontSize: 13, fontWeight: '600' },
+  season: { marginTop: 4, marginBottom: 10 },
+  seasonHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },
+  seasonName: { fontWeight: '700', fontSize: 14 },
+  where: { color: '#C8D6CF', fontSize: 13 },
+  why: { marginTop: 8, marginBottom: 4, color: '#C8D6CF', lineHeight: 21 },
+  quote: { fontSize: 13, marginTop: 4 },
+  link: { color: '#B5EA79', fontSize: 13 },
+  update: { marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#243A34' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
+  go: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#B5EA79', alignSelf: 'flex-start' },
+  goDay: { marginTop: 10 },
+  off: { opacity: 0.45 },
+  goText: { color: '#182515', fontWeight: '700', fontSize: 15 },
+  other: { paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: '#30473E', borderRadius: 10 },
+  otherOn: { borderColor: '#B5EA79' },
+  otherText: { fontSize: 14 },
+  title: { fontSize: 13, fontWeight: '600' },
+  days: { marginTop: 12 },
+  dayChips: { gap: 6, paddingBottom: 4 },
+  day: { alignItems: 'center', minWidth: 56, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 1, borderColor: '#30473E', borderRadius: 10 },
+  dayOn: { borderColor: '#B5EA79', backgroundColor: '#21361F' },
+  dayName: { fontSize: 13 },
+  dayDate: { fontSize: 11 },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12 },
+  sourcesLabel: { fontSize: 12, marginRight: 2 },
+  source: { paddingVertical: 5, paddingHorizontal: 11, borderWidth: 1, borderColor: '#30473E', borderRadius: 99 },
+  sourceOn: { borderColor: '#5D8A46', backgroundColor: '#1A2E1F' },
+  sourceText: { fontSize: 12, color: '#97AAA4' },
+  struck: { textDecorationLine: 'line-through' },
+  note: { marginTop: 6, fontSize: 12 },
 });

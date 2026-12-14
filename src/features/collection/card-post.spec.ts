@@ -3,7 +3,8 @@ import type { Post } from '@/services/api/posts';
 import { postFor } from './card-post';
 
 const card = { species: { code: 'rbt', card_no: 27, name: '虹鳟', family: { code: 'trout', name: '鳟鲑', color: '#5AA6FF' }, rarity: 'SR' } } as Card;
-const post = (id: string, species: string | null, photos = 0) => ({ id, species, photos: Array.from({ length: photos }, (_, i) => ({ id: `${id}${i}`, width: 1, height: 1 })) }) as Post;
+const post = (id: string, species: string | null, photos = 0) =>
+  ({ id, species, photos: Array.from({ length: photos }, (_, i) => ({ id: `${id}${i}`, width: 1, height: 1 })) }) as Post;
 
 describe('postFor (the card back shows the angler’s own post of that fish)', () => {
   it('never shows a post of another fish', () => {

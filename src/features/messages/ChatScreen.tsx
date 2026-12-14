@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
@@ -13,6 +13,7 @@ import type { PersonCard } from '@/services/api/people';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
+import { dialog } from '@/components/ui/dialog';
 
 /** How often an open conversation looks for new messages (the web app's pace). */
 const EVERY_MS = 8000;
@@ -59,7 +60,7 @@ export function ChatScreen() {
       setItems(await messagesApi.send(id, body));
     } catch (err) {
       setWords(body);
-      Alert.alert(t('common.error'), (err as Error).message);
+      dialog(t('common.error'), (err as Error).message);
     }
   };
 
@@ -114,7 +115,10 @@ export function ChatScreen() {
         </KeyboardChatScrollView>
       )}
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <KeyboardStickyView
+        offset={{ opened: insets.bottom }}
+        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}
+      >
         <TextInput
           value={words}
           onChangeText={setWords}

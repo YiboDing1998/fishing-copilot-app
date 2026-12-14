@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { Radius, Spacing, Typography, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { AppText } from './app-text';
 
 type Props = TextInputProps & { label?: string; error?: string };
@@ -10,11 +10,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
   const [focused, setFocused] = React.useState(false);
   return (
     <View style={styles.wrap}>
-      {label ? (
-        <AppText variant="caption" tone="secondary">
-          {label}
-        </AppText>
-      ) : null}
+      {label ? <AppText style={styles.label}>{label}</AppText> : null}
       <TextInput
         placeholderTextColor={colors.muted}
         {...rest}
@@ -28,11 +24,10 @@ export function TextField({ label, error, style, ...rest }: Props) {
         }}
         style={[
           styles.input,
-          Typography.bodyRegular,
           {
             color: colors.text,
-            backgroundColor: colors.surfaceRaised,
-            borderColor: error ? colors.bad : focused ? colors.accent : colors.border,
+            backgroundColor: colors.fieldBg,
+            borderColor: error ? colors.bad : focused ? colors.accent : colors.fieldBorder,
           },
           style,
         ]}
@@ -47,6 +42,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6, flex: 1 },
-  input: { minHeight: 48, borderRadius: Radius.md, borderWidth: 1, paddingHorizontal: Spacing.sm + 6, paddingVertical: 12 },
+  wrap: { gap: 7, flex: 1 },
+  label: { fontSize: 12, fontWeight: '600', color: '#C9D7D1' },
+  input: { borderRadius: 9, borderWidth: 1, padding: 11, fontSize: 16 },
 });

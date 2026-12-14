@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
-import { Check, ThumbsDown, ThumbsUp } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
-import { TextField } from '@/components/ui/text-field';
 import { appRoute } from '@/services/api/echo';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
@@ -264,13 +263,13 @@ function DoneAction({ text, link }: { text: string; link?: string }) {
 }
 
 /** Was this helpful? 👍 / 👎 and an optional note (read by the team on the admin page). plan: asks about the plan. */
-export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
+/** "Was this helpful?" with 👍 / 👎 and a note (the web app's jobs.js feedbackBar). */
+export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [rating, setRating] = useState<0 | 1 | -1>(job.feedback?.rating ?? 0);
   const [note, setNote] = useState(job.feedback?.comment ?? '');
   const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState(job.feedback ? t('feedback.thanks') : t(plan ? 'feedback.askPlan' : 'feedback.ask'));
+  const [label, setLabel] = useState(job.feedback ? t('feedback.thanks') : t('feedback.ask'));
 
   const save = async (value: 1 | -1, comment: string) => {
     setRating(value);
@@ -282,15 +281,13 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
     }
   };
   return (
-    <View style={styles.feedback}>
-      <View style={styles.head}>
-        <AppText variant="small" tone="secondary" style={styles.flex}>
-          {label}
-        </AppText>
-        {([1, -1] as const).map((v) => {
-          const Icon = v > 0 ? ThumbsUp : ThumbsDown;
-          const on = rating === v;
-          return (
+    <View style={styles.rateBar}>
+      <AppText tone="secondary" style={styles.rateLabel}>
+        {label}
+      </AppText>
+      {([1, -1] as const).map((v) => {
+        const on = rating === v;
+        return (
           <Pressable
             key={v}
             onPress={() => {
@@ -300,29 +297,32 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
             accessibilityRole="button"
             accessibilityLabel={t(v > 0 ? 'feedback.helpful' : 'feedback.notHelpful')}
             accessibilityState={{ selected: on }}
-            hitSlop={6}
-            style={({ pressed }) => [
-              styles.rate,
-              { backgroundColor: on ? colors.accentSoft : 'transparent', borderColor: on ? colors.accent : colors.border },
-              pressed && styles.pressed,
-            ]}
+            style={[styles.rateBtn, on && styles.rateOn]}
           >
-            <Icon size={15} color={on ? colors.accentText : colors.textSecondary} strokeWidth={2.2} />
+            <AppText style={styles.rateEmoji}>{v > 0 ? '👍' : '👎'}</AppText>
           </Pressable>
-          );
-        })}
-      </View>
+        );
+      })}
       {open ? (
-        <View style={styles.head}>
-          <TextField value={note} onChangeText={setNote} placeholder={t(rating < 0 ? 'feedback.whatWrong' : 'feedback.whatGood')} maxLength={2000} />
-          <Button
-            small
-            label={t('common.send')}
+        <View style={styles.rateNote}>
+          <TextInput
+            value={note}
+            onChangeText={setNote}
+            placeholder={t(rating < 0 ? 'feedback.whatWrong' : 'feedback.whatGood')}
+            placeholderTextColor="#7F948D"
+            maxLength={2000}
+            multiline
+            style={styles.rateInput}
+          />
+          <Pressable
             onPress={() => {
               if (rating) void save(rating, note.trim());
               setOpen(false);
             }}
-          />
+            style={styles.rateSend}
+          >
+            <AppText style={styles.rateSendText}>{t('common.send')}</AppText>
+          </Pressable>
         </View>
       ) : null}
     </View>
@@ -330,6 +330,25 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 14 },
+  rateLabel: { fontSize: 13 },
+  rateBtn: { borderWidth: 1, borderColor: '#29403C', borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },
+  rateOn: { backgroundColor: '#24402F', borderColor: '#B5EA79' },
+  rateEmoji: { fontSize: 15, lineHeight: 20 },
+  rateNote: { flexDirection: 'row', gap: 8, width: '100%', alignItems: 'flex-end' },
+  rateInput: {
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: '#172624',
+    borderWidth: 1,
+    borderColor: '#365048',
+    borderRadius: 10,
+    color: '#E7EEEA',
+    fontSize: 13,
+    padding: 9,
+  },
+  rateSend: { backgroundColor: '#B5EA79', borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
+  rateSendText: { fontWeight: '700', color: '#183018' },
   user: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   assistant: { gap: Spacing.sm },
   panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },

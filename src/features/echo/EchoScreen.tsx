@@ -1,22 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-  type TextInputInstance,
-} from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, MapPin, Menu, Mic, Plus } from 'lucide-react-native';
+import { ArrowUp, Menu, Plus } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
@@ -26,14 +15,13 @@ import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
+import { Spacing, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
 import { useJobPolling } from '../plan/useJobPolling';
-import { DigestView, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
+import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
-import { EchoDrawer } from './EchoDrawer';
 import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
@@ -41,10 +29,10 @@ type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messag
 type Row = { at: number; key: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home (laid out like a chat with one companion): round buttons for the side drawer
- * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and name in the
- * middle, then one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
- * user's questions, with the composer above the floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
+ * Echo, the app's agent and home, laid out as the web app's echo.js: the top bar (Plans drawer, Echo, New plan), the
+ * followed spots as chips (the last opens the Following sheet), one thread of what Echo did (daily briefings,
+ * reminders, answers, actions waiting for an OK) and the user's questions, then the composer above the tab bar.
+ * Plans open as their own pages (a plan Echo offers starts its own conversation).
  */
 export function EchoScreen() {
   const { t } = useTranslation();
@@ -63,7 +51,6 @@ export function EchoScreen() {
   const [sendError, setSendError] = useState<string | null>(null);
 
   const [intro, setIntro] = useState(false);
-  const [drawer, setDrawer] = useState(false);
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
@@ -126,10 +113,10 @@ export function EchoScreen() {
   };
 
   // After a trip: go over the day in the spot's own conversation, where the plan is.
-  const lookBack = async (cid: string) => {
+  const lookBack = async (cid: string, when: string) => {
     try {
       const { sources, social } = chosen();
-      await plansApi.start({ message: t('echo.lookBackAsk'), conversationId: cid, sources, social, language: currentLanguage() });
+      await plansApi.start({ message: t('echo.lookBackAsk', { when }), conversationId: cid, sources, social, language: currentLanguage() });
     } catch {
       // The spot page shows the conversation either way.
     }
@@ -176,7 +163,7 @@ export function EchoScreen() {
         key,
         node: (
           <EchoSaid at={m.created}>
-            <DigestView job={job} />
+            <DigestView job={job} followed={new Set(data.echo.tracking.map((x) => x.conversation_id))} />
           </EchoSaid>
         ),
       });
@@ -227,51 +214,60 @@ export function EchoScreen() {
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
-      {drawer ? <EchoDrawer urgent={urgent} onClose={() => setDrawer(false)} /> : null}
-      <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
+      {/* The top bar (echo.js agentHead): Plans (the history drawer), Echo, New plan */}
+      <View style={[styles.top, { paddingTop: insets.top + 12, borderBottomColor: LINE }]}>
+        <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel={t('history.title')} style={styles.iconBtn}>
           <Menu size={22} color={colors.text} />
-        </RoundButton>
-        <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo">
-          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
-            <EchoAvatar size={44} />
-          </View>
-          <View style={[styles.name, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <AppText variant="h3" style={styles.nameText}>
-              Echo
-            </AppText>
+        </Pressable>
+        <View style={styles.who} accessibilityRole="header">
+          <EchoAvatar size={30} />
+          <View style={styles.name}>
+            <AppText style={styles.title}>Echo</AppText>
+            {!echo.tracking.length ? (
+              <AppText tone="secondary" numberOfLines={1} style={styles.status}>
+                {t('echo.status')}
+              </AppText>
+            ) : null}
           </View>
         </View>
-        <RoundButton label={t('following.title')} onPress={() => router.push('/following')}>
-          <MapPin size={21} color={colors.text} />
-          {urgent ? (
-            <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
-              <AppText variant="tiny" style={{ color: colors.onAccent }}>
-                {urgent > 9 ? '9+' : urgent}
-              </AppText>
-            </View>
-          ) : null}
-        </RoundButton>
-        {/* The thread fades out under the header instead of being cut off at its edge. */}
-        <LinearGradient colors={[colors.background, withAlpha(colors.background, 0)]} style={styles.fade} pointerEvents="none" />
+        <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.newBtn, { backgroundColor: colors.accent }]}>
+          <Plus size={16} color="#142012" strokeWidth={2.4} />
+          <AppText style={styles.newText}>{t('echo.newPlan')}</AppText>
+        </Pressable>
       </View>
+      {/* The followed spots as chips; the last chip opens the Following sheet (echo.js following()) */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.stripBox, { borderBottomColor: LINE }]} contentContainerStyle={styles.strip}>
+        {echo.tracking.map((x) => (
+          <Pressable key={x.id} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: x.conversation_id } })} style={styles.chip}>
+            <View style={[styles.dot, { backgroundColor: PHASE_COLOR[x.phase] ?? '#5f7a72' }]} />
+            <AppText style={styles.chipText}>{x.water}</AppText>
+            {x.trip_date ? <AppText style={styles.chipDate}>{x.trip_date.slice(5).replace('-', '/')}</AppText> : null}
+          </Pressable>
+        ))}
+        <Pressable onPress={() => router.push('/following')} style={[styles.chip, styles.manage]}>
+          <AppText tone="secondary" style={styles.chipText}>
+            {echo.tracking.length ? t('echo.manage') : t('echo.followedSpots')}
+          </AppText>
+          <AppText tone="secondary" style={styles.chev}>
+            ›
+          </AppText>
+          {urgent ? <View style={[styles.urgent, { backgroundColor: colors.warn }]} /> : null}
+        </Pressable>
+      </ScrollView>
 
-      {/* The thread and the composer move with the keyboard frame by frame. The composer rests above the floating tab
-          bar and, with the keyboard up, right on the keyboard: both rise by the keyboard minus the tab bar's room. */}
+      {/* The thread and the composer move with the keyboard frame by frame. */}
       <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
         <EchoSaid>
-          <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
+          <AppText style={styles.text}>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
         </EchoSaid>
         {!echo.tracking.length ? (
-          <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <HeroArt />
-            <AppText variant="h3" style={styles.center}>
-              {t('echo.emptyTitle')}
-            </AppText>
-            <AppText tone="secondary" style={styles.center}>
-              {t('echo.emptyText')}
-            </AppText>
-            <Button label={t('echo.newPlan')} onPress={() => router.push('/new')} />
+          <View style={styles.hero}>
+            <HeroArt width={180} />
+            <AppText style={styles.heroTitle}>{t('echo.emptyTitle')}</AppText>
+            <AppText style={styles.heroText}>{t('echo.emptyText')}</AppText>
+            <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.heroGo, { backgroundColor: colors.accent }]}>
+              <AppText style={styles.heroGoText}>{t('echo.emptyGo')}</AppText>
+            </Pressable>
           </View>
         ) : null}
         {rows.map((r) => (
@@ -280,7 +276,7 @@ export function EchoScreen() {
         {urgent ? (
           <EchoSaid>
             <EchoCard title={t('echo.urgent', { count: urgent })} text={today.notices.map((n) => n.water).join(' · ')}>
-              <Button small variant="secondary" label={t('echo.seeRules')} onPress={() => router.push('/following')} />
+              <EcButton label={t('echo.seeRules')} onPress={() => router.push('/following')} />
             </EchoCard>
           </EchoSaid>
         ) : null}
@@ -294,21 +290,31 @@ export function EchoScreen() {
           </EchoSaid>
         ))}
         {pending ? <UserBubble text={pending} /> : null}
-        {live ? <ProgressView job={live} started={started} /> : null}
+        {live ? (
+          <EchoSaid>
+            <ProgressView job={live} started={started} />
+          </EchoSaid>
+        ) : null}
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
       </KeyboardChatScrollView>
 
-      <KeyboardStickyView offset={{ opened: lift }} style={styles.dock}>
-        {!runningId && !rows.length ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints}>
-            {hints.map((q) => (
-              <Chip key={q} label={q} onPress={() => void ask(q)} />
-            ))}
-          </ScrollView>
-        ) : null}
-        <View style={[styles.inputRow, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-          <Pressable onPress={() => router.push('/new')} accessibilityRole="button" accessibilityLabel={t('echo.newPlan')} hitSlop={6} style={styles.side}>
-            <Plus size={22} color={colors.text} />
+      {/* The composer (echo.js): a few things to ask, then ＋ (new plan), the box and Send */}
+      <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: colors.background }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints} keyboardShouldPersistTaps="handled">
+          {hints.map((q) => (
+            <Pressable key={q} onPress={() => void ask(q)} style={styles.hint}>
+              <AppText style={styles.hintText}>{q}</AppText>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <View style={styles.composer}>
+          <Pressable
+            onPress={() => router.push('/new')}
+            accessibilityRole="button"
+            accessibilityLabel={t('echo.newPlan')}
+            style={[styles.sq, { backgroundColor: '#1C2E2B' }]}
+          >
+            <Plus size={20} color={colors.text} strokeWidth={2.2} />
           </Pressable>
           <TextInput
             ref={input}
@@ -317,25 +323,25 @@ export function EchoScreen() {
             placeholder={t('echo.askPh')}
             placeholderTextColor={colors.muted}
             multiline
-            style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
+            onKeyPress={(e) => {
+              // The web preview: Enter sends, Shift+Enter makes a new line (as the web app).
+              const k = e.nativeEvent as { key: string; shiftKey?: boolean };
+              if (k.key === 'Enter' && !k.shiftKey && Platform.OS === 'web') {
+                e.preventDefault();
+                void ask(draft);
+              }
+            }}
+            style={[styles.input, { color: colors.text }]}
           />
-          {draft.trim() ? (
-            <Pressable
-              onPress={() => void ask(draft)}
-              disabled={!canSend}
-              accessibilityRole="button"
-              accessibilityLabel={t('common.send')}
-              style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
-            >
-              <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
-            </Pressable>
-          ) : (
-            // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
-            // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
-            <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
-              <Mic size={22} color={colors.text} />
-            </Pressable>
-          )}
+          <Pressable
+            onPress={() => void ask(draft)}
+            disabled={!canSend}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.send')}
+            style={[styles.sq, { backgroundColor: colors.accent }]}
+          >
+            <ArrowUp size={18} color="#142012" strokeWidth={2.2} />
+          </Pressable>
         </View>
       </KeyboardStickyView>
       <View style={{ height: tabSpace }} />
@@ -343,58 +349,58 @@ export function EchoScreen() {
   );
 }
 
-/** A round button of the Echo header. */
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.round, { backgroundColor: colors.surfaceRaised, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-    >
-      {children}
-    </Pressable>
-  );
-}
+const LINE = '#1A2B28';
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { zIndex: 1, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: Spacing.xs },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -20, height: 20 },
-  round: { width: 46, height: 46, borderRadius: 23, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  badge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 2,
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  iconBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  name: { minWidth: 0 },
+  title: { fontSize: 17, fontWeight: '700' },
+  status: { fontSize: 12, marginTop: 2 },
+  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999 },
+  newText: { fontSize: 13.5, fontWeight: '700', color: '#142012' },
+  stripBox: { flexGrow: 0, borderBottomWidth: 1 },
+  strip: { gap: 8, paddingVertical: 10, paddingHorizontal: 16 },
+  chip: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3,
+    gap: 7,
+    height: 34,
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#233936',
+    backgroundColor: '#121F1D',
   },
-  who: { alignItems: 'center' },
-  portrait: { width: 72, height: 72, borderRadius: 36, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  name: { marginTop: -10, borderRadius: Radius.full, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 6 },
-  nameText: { fontSize: 17, fontWeight: '700' },
-  thread: { padding: Spacing.md, gap: Spacing.md },
-  hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
-  center: { textAlign: 'center' },
-  dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
-  hints: { gap: Spacing.sm },
-  inputRow: {
+  manage: { backgroundColor: 'transparent' },
+  chipText: { fontSize: 13, fontWeight: '600' },
+  chipDate: { fontSize: 11.5, color: '#97AAA4', fontWeight: '500' },
+  chev: { fontSize: 15 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  urgent: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4 },
+  thread: { paddingVertical: 18, paddingHorizontal: 16, gap: 20 },
+  text: { lineHeight: 24, fontSize: 15 },
+  hero: { marginLeft: 34, alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
+  heroTitle: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
+  heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: '#B9C9C2', textAlign: 'center' },
+  heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
+  heroGoText: { fontSize: 15, fontWeight: '700', color: '#182515' },
+  dock: { paddingTop: 6, paddingHorizontal: 12, paddingBottom: 12, borderTopWidth: 1 },
+  hints: { gap: 6, paddingHorizontal: 2, paddingTop: 2, paddingBottom: 8 },
+  hint: { borderWidth: 1, borderColor: '#233936', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 11 },
+  hintText: { fontSize: 12.5, color: '#C3D3CC' },
+  composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    minHeight: 48,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 24,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    gap: 4,
+    gap: 8,
+    padding: 5,
+    borderRadius: 16,
+    backgroundColor: '#152321',
+    borderWidth: 1,
+    borderColor: '#223633',
   },
-  side: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, maxHeight: 120, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 10 },
-  send: { width: 36, height: 36, margin: 2, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  sq: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, maxHeight: 120, fontSize: 16, lineHeight: 22, paddingVertical: 8, paddingHorizontal: 4 },
 });

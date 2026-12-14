@@ -21,7 +21,6 @@ export function Sheet({ visible, title, onClose, children, footer }: Props) {
         <Pressable style={[styles.fill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityLabel={t('common.close')} />
         <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.head}>
-            <AppText variant="h2">{title}</AppText>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
@@ -30,6 +29,7 @@ export function Sheet({ visible, title, onClose, children, footer }: Props) {
             >
               <X size={18} color={colors.text} />
             </Pressable>
+            <AppText style={styles.title}>{title}</AppText>
           </View>
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             {children}
@@ -50,8 +50,9 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     paddingTop: Spacing.md,
   },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md },
-  close: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md },
+  title: { fontSize: 17, fontWeight: '700' },
+  close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   body: { padding: Spacing.md, gap: Spacing.md },
   footer: { paddingHorizontal: Spacing.md },
 });

@@ -1,8 +1,9 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, Fish, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, UserX, Wand2, X } from 'lucide-react-native';
+import { BookOpen, Check, CircleX, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { RowGroup, RowItem } from '@/components/ui/row-item';
@@ -22,6 +23,7 @@ import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
+import { dialog } from '@/components/ui/dialog';
 
 const THEMES: ThemeMode[] = ['system', 'dark', 'light'];
 
@@ -29,6 +31,7 @@ export function MeScreen() {
   const { t } = useTranslation();
   const { colors, themeMode, setThemeMode } = useTheme();
   const signOut = useAuthStore((s) => s.signOut);
+  const user = useAuthStore((s) => s.user);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const queryClient = useQueryClient();
   const sourcesOn = useResearchPrefs((s) => s.enabled.length);
@@ -84,7 +87,7 @@ export function MeScreen() {
   };
 
   const confirmForget = () =>
-    Alert.alert(t('me.forgetTitle'), t('me.forgetText'), [
+    dialog(t('me.forgetTitle'), t('me.forgetText'), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('me.forget'), style: 'destructive', onPress: () => void memoryCall(memoryApi.forgetAll) },
     ]);
@@ -103,7 +106,7 @@ export function MeScreen() {
   };
 
   return (
-    <Screen tabBarSpace onRefresh={load}>
+    <Screen tabBarSpace onRefresh={load} header={<TopBar />}>
       {me ? (
         <ProfileHead
           p={me}
@@ -200,19 +203,23 @@ export function MeScreen() {
       ) : null}
 
       <SectionTitle title={t('me.settings')} />
+      {personalize != null ? (
+        <Pressable
+          onPress={() => {
+            setPersonalize(!personalize);
+            postsApi.setPersonalize(!personalize).catch(() => setPersonalize(personalize));
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: personalize }}
+          style={styles.check}
+        >
+          <View style={[styles.box, personalize ? { backgroundColor: colors.accent, borderColor: colors.accent } : { borderColor: colors.border }]}>
+            {personalize ? <Check size={14} color={colors.onAccent} strokeWidth={3} /> : null}
+          </View>
+          <AppText style={styles.flex}>{t('me.personalize')}</AppText>
+        </Pressable>
+      ) : null}
       <RowGroup>
-        {personalize != null ? (
-          <RowItem
-            icon={<Fish size={18} color={colors.accentText} />}
-            title={t('me.personalize')}
-            subtitle={t('me.personalizeSub')}
-            value={personalize}
-            onValueChange={(v) => {
-              setPersonalize(v);
-              postsApi.setPersonalize(v).catch(() => setPersonalize(!v));
-            }}
-          />
-        ) : null}
         <RowItem
           icon={<ListFilter size={18} color={colors.accentText} />}
           title={t('sources.title')}
@@ -234,11 +241,16 @@ export function MeScreen() {
       </RowGroup>
 
       <SectionTitle title={t('me.account')} />
+      {user?.email ? (
+        <AppText tone="secondary" style={styles.note}>
+          {user.email}
+        </AppText>
+      ) : null}
       <RowGroup>
-        <RowItem icon={<LogOut size={18} color={colors.text} />} title={t('me.signOut')} onPress={() => void signOut()} />
+        <RowItem icon={<LogOut size={18} color={colors.accentText} />} title={t('me.signOut')} onPress={() => void signOut()} />
         <RowItem icon={<Trash2 size={18} color={colors.warn} />} tone="warn" title={t('me.forget')} subtitle={t('me.forgetSub')} onPress={confirmForget} />
         <RowItem
-          icon={<UserX size={18} color={colors.bad} />}
+          icon={<CircleX size={18} color={colors.bad} />}
           tone="bad"
           title={t('me.delete')}
           subtitle={t('me.deleteSub')}
@@ -276,6 +288,9 @@ export function MeScreen() {
 const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
   flex: { flex: 1 },
+  note: { fontSize: 13, marginBottom: -4 },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
+  box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   fact: {
     flexDirection: 'row',
     alignItems: 'center',

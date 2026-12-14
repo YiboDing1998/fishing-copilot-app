@@ -18,7 +18,8 @@
     "today": "Today",
     "yesterday": "Yesterday",
     "save": "Save",
-    "locale": "en-US"
+    "locale": "en-US",
+    "tomorrow": "Tomorrow"
   },
   "auth": {
     "betaNote": "Beta: your questions and results are saved to improve the app.",
@@ -35,14 +36,15 @@
     "lead": "Tell me the water and the fish. I check the rules, conditions and fresh reports, then give you a plan.",
     "state": "State",
     "where": "Where",
-    "wherePh": "River, lake or area",
+    "wherePh": "e.g. {{place}}",
     "fish": "Fish",
-    "fishPh": "e.g. coho, trout, bass",
+    "fishPh": "e.g. {{fish}}",
     "when": "When",
     "research": "Research this trip",
     "required": "Required",
-    "needState": "Pick a state first.",
-    "planTrip": "Plan a trip"
+    "needState": "Choose the state you will fish in first.",
+    "planTrip": "Plan a trip",
+    "weekend": "weekend"
   },
   "today": {
     "bestWindow": "Best {{start}}–{{end}}",
@@ -52,15 +54,34 @@
   "following": {
     "title": "Followed spots",
     "lead": "Updated every morning with conditions and rule changes.",
-    "empty": "Open a plan and tap Follow to add a spot.",
+    "empty": "Nothing followed yet. Open a finished plan and tap ☆ Follow at the top right.",
     "emptyTitle": "No followed spots yet",
-    "unfollow": "Unfollow"
+    "unfollow": "Unfollow",
+    "sheetTitle": "Following",
+    "paused": "Trip date passed · daily briefing paused · plan a new date to restart",
+    "stopped": "Trip done · daily briefing stopped · log your catch",
+    "rules": "Rules",
+    "noticeTitle": "{{water}}: {{count}} emergency rule(s) name this water",
+    "noticeSub": "Update the plan before you go to check them",
+    "stateCount": "{{count}} emergency rules in effect in {{state}}",
+    "stateRules": "{{state}} current emergency rules",
+    "agencyPage": "{{agency}} official page",
+    "rulesEmpty": "Follow a spot to see the emergency rules of its state here."
   },
   "history": {
-    "title": "History",
-    "search": "Search your plans",
-    "empty": "No plans yet",
-    "noMatch": "No plans match"
+    "title": "Plans",
+    "search": "Search by spot, fish or title",
+    "empty": "No plans yet.",
+    "noMatch": "Nothing matches \"{{q}}\".",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "week": "Previous 7 days",
+    "earlier": "Earlier",
+    "deleteAsk": "Delete this conversation?",
+    "delete": "Delete",
+    "rename": "Rename",
+    "renameTitle": "Rename conversation",
+    "save": "Save"
   },
   "sources": {
     "title": "Sources",
@@ -90,22 +111,28 @@
     "facebook": {
       "title": "Facebook",
       "sub": "Public fishing groups (slower)"
+    },
+    "short": {
+      "reddit": "Reddit",
+      "youtube": "YouTube",
+      "facebook": "Facebook"
     }
   },
   "spot": {
     "ask": "Ask a follow-up…",
     "earlier_one": "{{count}} earlier message",
     "earlier_other": "{{count}} earlier messages",
-    "eg": "e.g. what if it rains?",
+    "eg": "e.g.",
     "plan": "Plan",
     "planFor": "Plan for {{date}}",
     "questions": "Questions",
-    "follow": "Follow",
-    "following": "Following"
+    "follow": "☆ Follow",
+    "following": "★ Following",
+    "send": "Send ↗"
   },
   "chat": {
     "who": "Fishing Copilot",
-    "disclaimer": "Check the official rules before you fish. Conditions change.",
+    "disclaimer": "Fishing Copilot is AI and can make mistakes. Check the official state rules and in-season changes for your exact spot and date, and judge water and weather on site before you fish.",
     "elapsed": "{{time}} elapsed · {{reports}} reports read",
     "failed": "Research failed: {{error}}",
     "leaveNote": "You can leave this page. Research keeps going.",
@@ -124,11 +151,11 @@
     "ask": "Was this helpful?",
     "askPlan": "Was this plan helpful?",
     "failed": "Could not send: {{message}}",
-    "thanks": "Thanks for the feedback!",
+    "thanks": "Thanks for the feedback",
     "helpful": "Helpful",
     "notHelpful": "Not helpful",
-    "whatGood": "What worked? (optional)",
-    "whatWrong": "What was wrong? (optional)"
+    "whatGood": "Anything that was especially useful? (optional)",
+    "whatWrong": "What was wrong or missing? (e.g. wrong spot, rule looks wrong, too slow)"
   },
   "stage": {
     "intake": "Understand request",
@@ -142,53 +169,70 @@
   "status": {
     "discovered": "Not yet checked",
     "checking": "Checking rules",
-    "legalOpen": "Open",
+    "legalOpen": "Legal · conditions pending",
     "closed": "Closed",
-    "unresolved": "Rules unclear",
-    "conditionsOk": "Conditions OK",
-    "conditionsRisk": "Risky conditions",
+    "unresolved": "Legality unresolved",
+    "conditionsOk": "Legal · conditions OK",
+    "conditionsRisk": "Unsafe conditions",
     "notChecked": "Not checked",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "infeasible": "Not possible this way"
   },
   "verdict": {
-    "go": "Go fishing",
-    "scouting": "Scout first",
-    "absent": "Fish not there",
-    "none": "No legal spot",
-    "unknown": "Not decided",
-    "dayPassed": "This day has passed.",
-    "latest": "Get the latest",
-    "otherDay": "Another day",
+    "go": "Can go",
+    "scouting": "Scouting only",
+    "absent": "Species not found here",
+    "none": "No confirmed spot",
+    "unknown": "Not checked yet",
+    "dayPassed": "This plan's day has passed. Update for a new date:",
+    "latest": "⟳ Get the latest intel",
+    "otherDay": "Pick another day",
     "quickUpdate": "Quick update",
-    "since": "Updated since {{date}}",
-    "updateDay": "Update for a new day",
-    "updateNote": "Rechecks weather, rules and fresh reports. Takes about a minute."
+    "since": "Since the plan for {{date}}",
+    "updateDay": "Update for this day",
+    "updateNote": "About a minute. Only what changes: rules, emergency rules, weather, new reports.",
+    "bestTime": "Best time",
+    "readFrom": "Read new posts from",
+    "season": "Season",
+    "fishNow": "Fish now: {{where}}",
+    "stage": {
+      "early": "Early in the run",
+      "peak": "Peak of the run",
+      "late": "Late in the run",
+      "over": "Run is over"
+    }
   },
   "plan": {
     "tab": {
       "overview": "Overview",
       "conditions": "Conditions",
       "reports": "Reports",
-      "regulations": "Rules",
+      "regulations": "Regulations",
       "setup": "Setup"
     },
-    "absentTitle": "Why not here",
-    "alternatives": "Backup spots",
-    "bestWindow": "Best window",
+    "absentTitle": "Target species not found in this water",
+    "alternatives": "Alternative locations",
+    "bestWindow": "Best fishing window",
     "checkedSpots": "Spots checked",
-    "findWater": "Find it on the map",
-    "gaps": "What I could not confirm",
-    "gear": "Gear rules",
+    "findWater": "Find this water in Google Maps",
+    "gaps": "What could not be verified",
+    "gear": "Gear",
     "license": "License",
-    "noWindow": "No good window found",
-    "openMaps": "Open in Maps",
+    "noWindow": "Not established",
+    "openMaps": "Open in Google Maps",
     "rules": "Rules",
     "tips": "Tips",
-    "waterOnly": "Only the water is known, not an exact spot.",
-    "whatNext": "What next",
+    "waterOnly": "This point is only the general location of the whole water, not a fishing spot. Choose a public access point on it (a park, ramp or bridge) before you go.",
+    "whatNext": "What next?",
     "whyHere": "Why here",
-    "primarySpot": "Where to fish",
-    "scoutingSpot": "Where to scout"
+    "primarySpot": "Primary recommended location",
+    "scoutingSpot": "Scouting candidate — legality not confirmed",
+    "scoutingLate": "Scouting candidate — legal, but no fresh catches this late in the run",
+    "scoutingWay": "Scouting candidate — this way of fishing is not confirmed",
+    "noWindowWhy": "The hourly data did not support a specific window.",
+    "researchPath": "Research path",
+    "researchLead": "Candidates in priority order and what each check found.",
+    "foundInstead": "Found here instead"
   },
   "conditions": {
     "air": "Air",
@@ -419,12 +463,12 @@
     },
     "account": "Account",
     "signOut": "Sign out",
-    "forget": "Forget everything",
-    "forgetSub": "Deletes everything remembered about you",
+    "forget": "Forget everything about me",
+    "forgetSub": "Your conversations are kept",
     "forgetTitle": "Forget everything?",
     "forgetText": "Everything Fishing Copilot remembered about you is deleted. Your plans stay.",
     "delete": "Delete account",
-    "deleteSub": "Deletes your account, plans and memory",
+    "deleteSub": "Deletes your account, conversations and everything learned",
     "deleteText": "This cannot be undone. Enter your password to confirm.",
     "deleteConfirm": "Delete my account",
     "myPage": "My page",
@@ -440,7 +484,7 @@
       "spend": "Start or update plans"
     },
     "permSub": "On: Echo does it; off: it asks first",
-    "personalize": "Tailor plans with my fishing log",
+    "personalize": "Use my catch log to personalize my plans (only for you)",
     "personalizeSub": "For you only"
   },
   "map": {
@@ -484,8 +528,8 @@
     "manage": "Manage",
     "hello": "I'm Echo. Every morning at 7 I brief you on the spots you follow: latest reports, water and season stage. I also remind you of license dates, the night before a trip and after it. Ask me anything.",
     "helloNew": "I'm Echo, your fishing agent. Tell me where and what you want to fish and I'll plan it; follow a spot and I'll brief you every morning at 7 and check in around your trips. I can look back at your past plans and your fishing log.",
-    "emptyTitle": "Start with a plan",
-    "emptyText": "Pick a water and a fish. Follow the plan and your morning briefing starts here.",
+    "emptyTitle": "No followed spots yet",
+    "emptyText": "Make a plan, and follow it if you like it. Rule changes and the latest intel before you go will show up here.",
     "urgent_one": "{{count}} emergency rule mentions a water you follow",
     "urgent_other": "{{count}} emergency rules mention waters you follow",
     "seeRules": "See the rules ›",
@@ -508,21 +552,30 @@
     "waiting": "Waiting for your OK",
     "approve": "Approve",
     "dismiss": "Dismiss",
-    "lookBack": "Go over today",
-    "lookBackAsk": "Go over today's trip with me: using the water, weather, rig and timing, why did I catch or not, and what should I change next time?",
+    "lookBack": "Go over the trip",
+    "lookBackAsk": "Go over my trip {{when}} with me: with the water, weather, rig and timing, why it worked or not, and what to change next time.",
     "openConversation": "Open the conversation ›",
     "openLink": "Open ›",
     "gotIt": "Got it",
-    "logCatch": "Log a catch",
+    "logCatch": "Log the catch",
     "voice": "Speak (uses the keyboard's mic)",
     "recent": "RECENT CHATS",
-    "allHistory": "All history"
+    "allHistory": "All history",
+    "when": {
+      "0": "today",
+      "1": "yesterday",
+      "2": "two days ago"
+    },
+    "unfollowed": "Unfollowed",
+    "status": "Your fishing agent",
+    "followedSpots": "Followed spots",
+    "emptyGo": "+ Make a fishing plan"
   },
   "posts": {
     "nearby": "Nearby · {{miles}} mi",
     "everyone": "Everyone",
-    "needLocation": "Turn on location for Nearby",
-    "needLocationText": "Nearby shows public posts within 50 miles of you. Everyone works without it.",
+    "needLocation": "Your location is needed",
+    "needLocationText": "Allow location to see catches within 50 miles, or see Everyone.",
     "emptyTitle": "No posts here yet",
     "emptyText": "Public catches from anglers show up here.",
     "titleCatch": "{{species}} at {{water}}",
@@ -585,7 +638,7 @@
     "message": "Message",
     "posts_one": "{{count}} post",
     "posts_other": "{{count}} posts",
-    "noPosts": "No public posts yet.",
+    "noPosts": "No public posts yet. Choose Public when you log a catch and it shows here.",
     "nobody": "Nobody here yet",
     "name": "Name",
     "nameNote": "Shown on your posts and comments.",
@@ -593,7 +646,11 @@
     "bioPh": "Where you fish, what you like to catch",
     "changeAvatar": "Change picture",
     "changeCover": "Change cover",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "viewPhoto": "View profile photo",
+    "noBioMine": "No bio yet; add one in Edit profile.",
+    "postsTab": "Posts",
+    "share": "Share profile"
   },
   "messages": {
     "title": "Messages",
@@ -936,5 +993,36 @@
     "rig": "Rig",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items"
+  },
+  "app": {
+    "brand": "Fishing Copilot"
+  },
+  "states": {
+    "Washington": "Washington",
+    "Oregon": "Oregon",
+    "California": "California",
+    "Texas": "Texas",
+    "Florida": "Florida"
+  },
+  "fishNames": {
+    "coho": "Coho",
+    "steelhead": "Steelhead",
+    "trout": "Trout",
+    "bass": "Bass",
+    "stripedBass": "Striped bass",
+    "largemouth": "Largemouth bass",
+    "speckledTrout": "Speckled trout",
+    "redfish": "Redfish",
+    "snapper": "Snapper"
+  },
+  "noPlan": {
+    "all_closed": "Closed on this day",
+    "hazardous": "Unsafe conditions on this day",
+    "unresolved": "Not confirmed yet",
+    "no_spots": "No spot found",
+    "openSeason": "Open season",
+    "yourDate": "Your date",
+    "spotsChecked": "Spots checked",
+    "reopens": "Opens again {{date}} · in {{days}} days"
   }
 }

@@ -18,12 +18,19 @@ export type Watch = {
   emergency: { title: string; url: string }[];
   /** [lat, lon] of the water when the plan found one (the Map tab's gold stars). */
   point: [number, number] | null;
+  /** Where the trip stands (server copilot/trip_cycle.py, 12/13): daily research runs only 'before' the trip. */
+  stage: 'before' | 'after' | 'past' | 'undated';
 };
+
+/** A followed state's emergency rules page, and how many are in effect when the server could count them. */
+export type StateRules = { state: string; agency: string; url: string; count: number | null };
 
 export type TodayData = {
   watches: Watch[];
   notices: { water: string; count: number; conversation_id: string }[];
   statewide: { count: number; url: string } | null;
+  /** The followed spots' states only (Echo's Rules, in the Following sheet). */
+  rules: StateRules[];
 };
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
@@ -44,6 +51,8 @@ function toWatch(raw: Partial<Watch>): Watch {
     changes: arr(raw.changes),
     emergency: arr(raw.emergency),
     point: Array.isArray(raw.point) && raw.point.length === 2 ? raw.point : null,
+    // Servers before 12/13 send no stage: treat as before the trip (briefings running).
+    stage: raw.stage ?? 'before',
   };
 }
 
@@ -58,8 +67,15 @@ export const watchesApi = {
     return arr<Partial<Watch>>(data.watches).map(toWatch);
   },
   async today(): Promise<TodayData> {
-    const data = await request<{ watches?: Partial<Watch>[]; notices?: TodayData['notices']; statewide?: TodayData['statewide'] }>('/api/today');
-    return { watches: arr<Partial<Watch>>(data.watches).map(toWatch), notices: arr(data.notices), statewide: data.statewide ?? null };
+    const data = await request<{ watches?: Partial<Watch>[]; notices?: TodayData['notices']; statewide?: TodayData['statewide']; rules?: StateRules[] }>(
+      '/api/today',
+    );
+    return {
+      watches: arr<Partial<Watch>>(data.watches).map(toWatch),
+      notices: arr(data.notices),
+      statewide: data.statewide ?? null,
+      rules: arr(data.rules),
+    };
   },
   follow(jobId: string): Promise<{ id: string }> {
     return request('/api/watches', { method: 'POST', body: { job_id: jobId } });

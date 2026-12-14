@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
-import { Alert } from 'react-native';
 import { router } from 'expo-router';
+import { dialog } from '@/components/ui/dialog';
 import i18n, { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
@@ -15,10 +15,12 @@ export function useStartPlan() {
       try {
         const { sources, social } = chosen();
         const res = await plansApi.start({ message, sources, social, language: currentLanguage(), ...extra });
+        // From the New plan sheet the plan replaces the sheet, so Back goes to Echo (as the web app).
+        if (router.canDismiss()) router.dismiss();
         router.push({ pathname: '/spot/[id]', params: { id: res.conversation_id } });
       } catch (err) {
         const text = (err as Error).message;
-        Alert.alert(i18n.t('common.error'), i18n.t(text, { defaultValue: text }));
+        dialog(i18n.t('common.error'), i18n.t(text, { defaultValue: text }));
       }
     },
     [chosen],

@@ -263,7 +263,12 @@ export function LogCatchScreen() {
         ))}
       </View>
       {/* The focused field scrolls above the keyboard; the step buttons stay under it while typing. */}
-      <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" bottomOffset={Spacing.lg}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        bottomOffset={Spacing.lg}
+      >
         {step === 0 ? (
           <>
             <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>

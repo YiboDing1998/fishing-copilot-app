@@ -1,11 +1,11 @@
 import React from 'react';
-import { Text, type TextProps, type TextStyle } from 'react-native';
+import { Text, type StyleProp, type TextProps, type TextStyle } from 'react-native';
 import { Typography, useTheme } from '@/theme';
 
 type Variant = keyof typeof Typography;
 type Tone = 'default' | 'secondary' | 'accent' | 'bad' | 'warn' | 'ok' | 'onAccent';
 
-type Props = TextProps & { variant?: Variant; tone?: Tone; style?: TextStyle | TextStyle[] };
+type Props = TextProps & { variant?: Variant; tone?: Tone; style?: StyleProp<TextStyle> };
 
 /** Text in the theme's type scale and colors. */
 export function AppText({ variant = 'bodyRegular', tone = 'default', style, ...rest }: Props) {
@@ -19,5 +19,5 @@ export function AppText({ variant = 'bodyRegular', tone = 'default', style, ...r
     ok: colors.ok,
     onAccent: colors.onAccent,
   }[tone];
-  return <Text {...rest} style={[Typography[variant], { color }, style as TextStyle]} />;
+  return <Text {...rest} style={[Typography[variant], { color }, style]} />;
 }

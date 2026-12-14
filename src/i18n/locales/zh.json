@@ -17,7 +17,8 @@
     "today": "今天",
     "yesterday": "昨天",
     "save": "保存",
-    "locale": "zh-CN"
+    "locale": "zh-CN",
+    "tomorrow": "明天"
   },
   "auth": {
     "betaNote": "测试版：你的提问和结果会被保存，用于改进应用。",
@@ -33,15 +34,16 @@
     "title": "下一次去哪钓？",
     "lead": "告诉我水域和目标鱼，我来查规定、天气水情和最新鱼讯，给你一份出钓计划。",
     "state": "州",
-    "where": "去哪",
-    "wherePh": "河流、湖泊或区域",
-    "fish": "目标鱼",
-    "fishPh": "如 银鲑、鳟鱼、鲈鱼",
-    "when": "哪天",
-    "research": "研究这次出钓",
+    "where": "地点",
+    "wherePh": "例如 {{place}}",
+    "fish": "鱼种",
+    "fishPh": "例如 {{fish}} {{en}}",
+    "when": "日期",
+    "research": "开始调研",
     "required": "必填",
-    "needState": "请先选择州。",
-    "planTrip": "规划出钓"
+    "needState": "请先选择要去钓鱼的州。",
+    "planTrip": "规划出钓",
+    "weekend": "周末"
   },
   "today": {
     "bestWindow": "最佳 {{start}}–{{end}}",
@@ -50,15 +52,34 @@
   "following": {
     "title": "关注的钓点",
     "lead": "每天早上更新天气水情和规定变化。",
-    "empty": "打开计划，点“关注”添加钓点。",
+    "empty": "还没有关注的钓点。打开一份做好的方案，点右上角的“☆ 关注”。",
     "emptyTitle": "还没有关注的钓点",
-    "unfollow": "取消关注"
+    "unfollow": "取消关注",
+    "sheetTitle": "关注",
+    "paused": "出钓日已过 · 每日简报已暂停 · 定新日期后重新开始",
+    "stopped": "已出钓 · 每日简报已停 · 记录渔获",
+    "rules": "法规提醒",
+    "noticeTitle": "{{water}}：{{count}} 条紧急规定提到这片水域",
+    "noticeSub": "出发前在方案里更新一下再核对",
+    "stateCount": "{{state}} 目前有 {{count}} 条紧急规定生效",
+    "stateRules": "{{state}} 当前的紧急规定",
+    "agencyPage": "{{agency}} 官网",
+    "rulesEmpty": "关注钓点后，这里会显示所在州的紧急法规。"
   },
   "history": {
-    "title": "历史",
-    "search": "搜索你的计划",
-    "empty": "还没有计划",
-    "noMatch": "没有匹配的计划"
+    "title": "历史方案",
+    "search": "按钓点、鱼种或标题搜索",
+    "empty": "还没有方案。",
+    "noMatch": "没有和“{{q}}”匹配的方案。",
+    "today": "今天",
+    "yesterday": "昨天",
+    "week": "前 7 天",
+    "earlier": "更早",
+    "deleteAsk": "删除这个对话？",
+    "delete": "删除",
+    "rename": "重命名",
+    "renameTitle": "重命名对话",
+    "save": "保存"
   },
   "sources": {
     "title": "信息来源",
@@ -87,21 +108,27 @@
     "facebook": {
       "title": "Facebook",
       "sub": "公开钓鱼小组（较慢）"
+    },
+    "short": {
+      "reddit": "Reddit",
+      "youtube": "YouTube",
+      "facebook": "Facebook"
     }
   },
   "spot": {
     "ask": "继续提问…",
     "earlier_other": "更早的 {{count}} 条消息",
-    "eg": "比如：下雨怎么办？",
+    "eg": "例如：",
     "plan": "计划",
     "planFor": "{{date}}的计划",
     "questions": "提问",
-    "follow": "关注",
-    "following": "已关注"
+    "follow": "☆ 关注",
+    "following": "★ 已关注",
+    "send": "发送 ↗"
   },
   "chat": {
     "who": "钓鱼助手",
-    "disclaimer": "出钓前请核对官方规定，现场情况会变化。",
+    "disclaimer": "钓鱼助手由 AI 生成，可能出错。出钓前请核对你所在钓点和日期的州官方法规及临时变更，并在现场判断水情和天气。",
     "elapsed": "已用 {{time}} · 已读 {{reports}} 条鱼讯",
     "failed": "研究失败：{{error}}",
     "leaveNote": "可以先离开这个页面，研究会继续进行。",
@@ -116,14 +143,14 @@
     "thinking": "思考中…"
   },
   "feedback": {
-    "ask": "这个回答有帮助吗？",
+    "ask": "这个结果有帮助吗？",
     "askPlan": "这份计划有帮助吗？",
     "failed": "发送失败：{{message}}",
-    "thanks": "谢谢反馈！",
+    "thanks": "谢谢你的反馈",
     "helpful": "有帮助",
     "notHelpful": "没帮助",
-    "whatGood": "哪里有用？（选填）",
-    "whatWrong": "哪里不对？（选填）"
+    "whatGood": "有特别有用的地方吗？（可选）",
+    "whatWrong": "哪里不对或缺了什么？（例如钓点不对、法规看起来不对、太慢）"
   },
   "stage": {
     "intake": "理解需求",
@@ -135,55 +162,72 @@
     "recommend": "撰写计划"
   },
   "status": {
-    "discovered": "尚未核查",
-    "checking": "核查规定中",
-    "legalOpen": "开放",
-    "closed": "关闭",
-    "unresolved": "规定不明确",
-    "conditionsOk": "条件良好",
-    "conditionsRisk": "条件有风险",
-    "notChecked": "未核查",
-    "recommended": "推荐"
+    "discovered": "尚未检查",
+    "checking": "正在核对法规",
+    "legalOpen": "合法 · 待查水情",
+    "closed": "禁钓",
+    "unresolved": "法规无法确定",
+    "conditionsOk": "合法 · 水情良好",
+    "conditionsRisk": "水情不安全",
+    "notChecked": "未检查",
+    "recommended": "推荐",
+    "infeasible": "这种钓法不可行"
   },
   "verdict": {
-    "go": "可以去钓",
-    "scouting": "先去探钓",
+    "go": "可以去",
+    "scouting": "仅供踩点",
     "absent": "这里没有这种鱼",
-    "none": "没有合规钓点",
-    "unknown": "未定",
-    "dayPassed": "这一天已经过去了。",
-    "latest": "获取最新信息",
+    "none": "没有确认的钓点",
+    "unknown": "还没核对",
+    "dayPassed": "这份方案的日期已经过了，选一个新日期更新：",
+    "latest": "⟳ 查最新情报",
     "otherDay": "换一天",
     "quickUpdate": "快速更新",
-    "since": "自 {{date}} 起已更新",
-    "updateDay": "更新到新的日期",
-    "updateNote": "重新查天气、规定和最新鱼讯，约需一分钟。"
+    "since": "和 {{date}} 的方案相比",
+    "updateDay": "按这天更新",
+    "updateNote": "大约一分钟。只查会变的：法规、紧急规定、天气、新鱼讯。",
+    "bestTime": "最佳时段",
+    "readFrom": "读取新帖：",
+    "season": "鱼汛阶段",
+    "fishNow": "鱼现在在：{{where}}",
+    "stage": {
+      "early": "初期",
+      "peak": "高峰",
+      "late": "尾声",
+      "over": "已结束"
+    }
   },
   "plan": {
     "tab": {
       "overview": "概览",
-      "conditions": "天气水情",
+      "conditions": "水情天气",
       "reports": "鱼讯",
-      "regulations": "规定",
+      "regulations": "法规",
       "setup": "钓组"
     },
-    "absentTitle": "为什么不在这里",
+    "absentTitle": "这片水域没有目标鱼种",
     "alternatives": "备选钓点",
-    "bestWindow": "最佳时段",
+    "bestWindow": "最佳钓鱼时段",
     "checkedSpots": "核查过的钓点",
-    "findWater": "在地图上找",
-    "gaps": "未能确认的内容",
-    "gear": "钓具规定",
-    "license": "钓鱼证",
-    "noWindow": "没有找到合适的时段",
-    "openMaps": "在地图中打开",
+    "findWater": "在 Google 地图中查看这片水域",
+    "gaps": "无法核实的内容",
+    "gear": "渔具",
+    "license": "执照",
+    "noWindow": "无法确定",
+    "openMaps": "在 Google 地图中打开",
     "rules": "规定",
-    "tips": "小贴士",
-    "waterOnly": "只确定了水域，没有具体钓位。",
-    "whatNext": "下一步",
+    "tips": "建议",
+    "waterOnly": "这个点只是整片水域的大致位置，不是具体下竿点。出发前请先选定水域上的公共下水点或岸钓点（公园、船坡或桥边）。",
+    "whatNext": "接下来？",
     "whyHere": "为什么选这里",
-    "primarySpot": "钓点",
-    "scoutingSpot": "探钓地点"
+    "primarySpot": "首选推荐钓点",
+    "scoutingSpot": "踩点候选 —— 合法性未确认",
+    "scoutingLate": "踩点候选 — 可以合法钓，但鱼汛尾声，近期没有新鲜渔获报告",
+    "scoutingWay": "踩点候选 —— 这种钓法能否进行未确认",
+    "noWindowWhy": "逐小时数据不足以给出具体时段。",
+    "researchPath": "调研过程",
+    "researchLead": "按优先级排列的候选钓点及每一步的检查结果。",
+    "foundInstead": "这里有的鱼"
   },
   "conditions": {
     "air": "气温",
@@ -407,12 +451,12 @@
     },
     "account": "账户",
     "signOut": "退出登录",
-    "forget": "清除全部记忆",
-    "forgetSub": "删除记下的所有关于你的内容",
+    "forget": "忘掉关于我的一切",
+    "forgetSub": "对话记录会保留",
     "forgetTitle": "清除全部记忆？",
     "forgetText": "钓鱼助手记下的关于你的内容会全部删除，计划会保留。",
     "delete": "删除账户",
-    "deleteSub": "删除你的账户、计划和记忆",
+    "deleteSub": "删除账户、所有对话和记下的内容",
     "deleteText": "此操作无法撤销。请输入密码确认。",
     "deleteConfirm": "删除我的账户",
     "myPage": "我的主页",
@@ -427,7 +471,7 @@
       "spend": "开始新方案、更新方案"
     },
     "permSub": "开：Echo 直接帮你做；关：先问你",
-    "personalize": "用我的渔获记录个性化出钓方案",
+    "personalize": "用我的渔获记录个性化出钓方案（只给你自己用）",
     "personalizeSub": "只给你自己用"
   },
   "map": {
@@ -471,8 +515,8 @@
     "manage": "管理",
     "hello": "我是 Echo。每天早上 7 点，我把你关注的钓点的最新鱼讯、水情和鱼季变化整理成简报；证件到期、出发前一晚、出钓后也会提醒你。有问题直接问我。",
     "helloNew": "我是 Echo，你的钓鱼助手。告诉我想去哪钓、钓什么，我来做方案；关注钓点后，我每天早上 7 点给你发简报，出发前后也会提醒你。你以前的方案和渔获记录我都能查。",
-    "emptyTitle": "先做一个出钓方案",
-    "emptyText": "选好水域和目标鱼。关注这个方案后，每天的简报就会出现在这里。",
+    "emptyTitle": "还没有关注的钓点",
+    "emptyText": "先做一份出钓方案，觉得合适就点关注。法规变化和出发前的最新情报都会出现在这里。",
     "urgent_other": "{{count}} 条紧急规定提到你关注的水域",
     "seeRules": "查看法规提醒 ›",
     "ask1": "我关注的钓点这周怎么样？",
@@ -494,21 +538,30 @@
     "waiting": "需要你确认",
     "approve": "同意",
     "dismiss": "不用了",
-    "lookBack": "复盘今天",
-    "lookBackAsk": "帮我复盘一下今天这次出钓：结合当时的水情、天气、钓组和时间，分析为什么钓到或没钓到，下次怎么调整。",
+    "lookBack": "复盘{{when}}的出钓",
+    "lookBackAsk": "帮我复盘一下{{when}}的出钓：结合当时的水情、天气、钓组和时间，分析为什么钓到或没钓到，下次怎么调整。",
     "openConversation": "回到对话 ›",
     "openLink": "去办理 ›",
     "gotIt": "知道了",
-    "logCatch": "记一条渔获",
+    "logCatch": "记录渔获",
     "voice": "语音输入（用键盘上的麦克风）",
     "recent": "最近的对话",
-    "allHistory": "全部历史"
+    "allHistory": "全部历史",
+    "when": {
+      "0": "今天",
+      "1": "昨天",
+      "2": "前天"
+    },
+    "unfollowed": "已取消关注",
+    "status": "你的钓鱼助手",
+    "followedSpots": "关注的钓点",
+    "emptyGo": "+ 做一份出钓方案"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",
     "everyone": "全国",
-    "needLocation": "打开定位看附近",
-    "needLocationText": "「附近」显示你周围 50 英里内的公开帖子；「全国」不需要定位。",
+    "needLocation": "需要你的位置",
+    "needLocationText": "允许定位后能看到 50 英里内的渔获，或者先看「全国」。",
     "emptyTitle": "这里还没有帖子",
     "emptyText": "钓友公开的渔获会出现在这里。",
     "titleCatch": "{{water}} 上鱼：{{species}}",
@@ -569,7 +622,7 @@
     "editProfile": "编辑资料",
     "message": "私信",
     "posts_other": "帖子 {{count}}",
-    "noPosts": "还没有公开的帖子。",
+    "noPosts": "还没有公开的帖子。记录渔获时选「公开」，就会出现在这里。",
     "nobody": "这里还没有人",
     "name": "名字",
     "nameNote": "显示在你的帖子和评论上。",
@@ -577,7 +630,11 @@
     "bioPh": "常去哪钓、喜欢钓什么",
     "changeAvatar": "更换头像",
     "changeCover": "更换背景",
-    "uploading": "上传中…"
+    "uploading": "上传中…",
+    "viewPhoto": "查看头像",
+    "noBioMine": "还没有简介，点「编辑资料」写一句。",
+    "postsTab": "帖子",
+    "share": "分享主页"
   },
   "messages": {
     "title": "私信",
@@ -917,5 +974,36 @@
     "rules": "法规",
     "rig": "钓组",
     "items_other": "{{count}} 件"
+  },
+  "app": {
+    "brand": "钓鱼助手 Fishing Copilot"
+  },
+  "states": {
+    "Washington": "华盛顿州",
+    "Oregon": "俄勒冈州",
+    "California": "加州",
+    "Texas": "得州",
+    "Florida": "佛州"
+  },
+  "fishNames": {
+    "coho": "银鲑",
+    "steelhead": "硬头鳟",
+    "trout": "鳟鱼",
+    "bass": "鲈鱼",
+    "stripedBass": "条纹鲈",
+    "largemouth": "大口黑鲈",
+    "speckledTrout": "斑点海鳟",
+    "redfish": "红鼓鱼",
+    "snapper": "鲷鱼"
+  },
+  "noPlan": {
+    "all_closed": "这一天不能钓",
+    "hazardous": "这一天条件危险",
+    "unresolved": "还不能确认能不能钓",
+    "no_spots": "没找到钓点",
+    "openSeason": "开放季",
+    "yourDate": "你的日期",
+    "spotsChecked": "查过的钓点",
+    "reopens": "{{month}}月{{day}}日重新开放 · 还有 {{days}} 天"
   }
 }

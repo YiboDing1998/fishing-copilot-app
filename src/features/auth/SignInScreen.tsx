@@ -45,7 +45,11 @@ export function SignInScreen() {
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
-      <KeyboardAwareScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]} keyboardShouldPersistTaps="handled" bottomOffset={Spacing.lg}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={Spacing.lg}
+      >
         <View style={styles.top}>
           <LanguageSwitch />
         </View>

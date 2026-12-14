@@ -93,12 +93,7 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
   };
 
   return (
-    <Sheet
-      visible={visible}
-      title={t('gear.add')}
-      onClose={onClose}
-      footer={<Button label={t('gear.hang')} onPress={save} loading={busy} disabled={!ready} />}
-    >
+    <Sheet visible={visible} title={t('gear.add')} onClose={onClose} footer={<Button label={t('gear.hang')} onPress={save} loading={busy} disabled={!ready} />}>
       <AppText variant="caption" tone="secondary">
         {t('gear.kindLabel')}
       </AppText>
@@ -236,7 +231,11 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
 /** A brand's name as a text wordmark in its color (no logos). */
 function Wordmark({ brand, size }: { brand: GearBrand; size: number }) {
   return (
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: brand.color, fontSize: size, fontWeight: '900', fontStyle: brand.italic ? 'italic' : 'normal' }}>
+    <Text
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      style={{ color: brand.color, fontSize: size, fontWeight: '900', fontStyle: brand.italic ? 'italic' : 'normal' }}
+    >
       {brand.name.toUpperCase()}
     </Text>
   );
@@ -264,5 +263,12 @@ const styles = StyleSheet.create({
   otherText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   list: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
-  hit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.md, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  hit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

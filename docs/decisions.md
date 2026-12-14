@@ -182,3 +182,14 @@ server error) the app opens as that account and pages show their cached data; th
 session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
 so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
 own error offline until they move to the query cache.
+
+## 2026-12-14 — The app follows the web app's design and features (owner)
+
+- Owner: development continues in this repo; every screen the web app (fishing-copilot-v2 PWA) has must look and work
+  the same here. The fish cards, gear wall and pond (this app's own) keep their design.
+- Dark is the default look (the web app is dark only); light stays as a choice in Profile.
+- Tabs, top bar, rows, switches, sheets (New plan, Following from the bottom; Plans from the left), Echo, the spot page
+  and its Dashboard follow the web app's CSS values (shell.css, dashboard.css, style.css).
+- React Native's Alert does nothing on the web preview: messages and choices go through `components/ui/dialog.tsx`.
+- Text the server writes in English is shown in Chinese with the web app's own dictionary (`src/i18n/server-zh.ts`,
+  generated from web/static/i18n.js).

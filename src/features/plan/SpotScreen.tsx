@@ -2,10 +2,10 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Send, Star } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
+import Constants from 'expo-constants';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
@@ -14,7 +14,7 @@ import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, Typography, useTheme } from '@/theme';
+import { Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
 import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, ProgressView, UserBubble } from './components/JobViews';
@@ -101,12 +101,12 @@ export function SpotScreen() {
   );
 
   const update = useCallback(
-    async (date: string) => {
+    async (date: string, social: string[]) => {
       const latest = arranged?.latest;
       if (!latest) return;
       try {
-        // An update re-reads only the community sources still ticked; other sources are not searched again.
-        await plansApi.refresh(latest.id, date, chosen(), currentLanguage());
+        // An update re-reads only the community sources still ticked on the card; other sources are not searched again.
+        await plansApi.refresh(latest.id, date, { sources: chosen().sources, social }, currentLanguage());
         await load();
       } catch (err) {
         setSendError((err as Error).message);
@@ -146,7 +146,8 @@ export function SpotScreen() {
   const trip = latest?.state.trip ?? {};
   const rec = latest?.state.recommendation ?? {};
   const primary = latest?.state.candidates?.find((c) => c.id === rec.primary_id);
-  const canFollow = latest?.status === 'done' && !!trip.species && (rec.kind === 'fishing' || rec.kind === 'scouting');
+  // A plan with no spot open today can be followed too (owner 12/9): Echo keeps an eye on it until it is fishable.
+  const canFollow = latest?.status === 'done' && !!trip.species && (rec.kind === 'fishing' || rec.kind === 'scouting' || rec.kind === 'none');
   const renderJob = (job: Job) => {
     if (job.status === 'clarify') return <ClarifyCard job={job} onSend={send} />;
     if (job.status === 'answered') return <AnswerView job={job} onSend={send} />;
@@ -176,12 +177,9 @@ export function SpotScreen() {
               onPress={toggleFollow}
               accessibilityRole="button"
               accessibilityState={{ selected: !!following }}
-              style={[styles.follow, { borderColor: following ? colors.accent : colors.border }]}
+              style={[styles.follow, following && { backgroundColor: '#253A30' }]}
             >
-              <Star size={16} color={colors.accentText} fill={following ? colors.accent : 'transparent'} />
-              <AppText variant="caption" tone="accent">
-                {t(following ? 'spot.following' : 'spot.follow')}
-              </AppText>
+              <AppText style={styles.followText}>{t(following ? 'spot.following' : 'spot.follow')}</AppText>
             </Pressable>
           ) : undefined
         }
@@ -228,36 +226,43 @@ export function SpotScreen() {
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
       </KeyboardChatScrollView>
 
-      {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.composer, { borderTopColor: colors.divider, paddingBottom: insets.bottom + Spacing.sm, backgroundColor: colors.background }]}>
+      {/* The composer (spot page): questions to ask, the box with Send, the AI note. Moves with the keyboard. */}
+      <KeyboardStickyView
+        offset={{ opened: insets.bottom }}
+        style={[styles.composer, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}
+      >
         {arranged.nextQuestions.length && !runningId ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest} keyboardShouldPersistTaps="handled">
             {arranged.nextQuestions.map((q) => (
-              <Chip key={q} label={q} onPress={() => send(q)} />
+              <Pressable key={q} onPress={() => send(q)} style={styles.chip}>
+                <AppText numberOfLines={1} style={styles.chipText}>
+                  {q}
+                </AppText>
+              </Pressable>
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.inputRow, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+        <View style={styles.form}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
             placeholder={arranged.nextQuestions[0] ? `${t('spot.eg')} ${arranged.nextQuestions[0]}` : t('spot.ask')}
-            placeholderTextColor={colors.muted}
+            placeholderTextColor="#7F948D"
             multiline
-            style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
+            style={[styles.input, { color: colors.text }]}
           />
           <Pressable
             onPress={() => send(draft)}
             disabled={!draft.trim() || !!runningId}
             accessibilityRole="button"
-            accessibilityLabel={t('common.send')}
-            style={[styles.send, { backgroundColor: colors.accent, opacity: !draft.trim() || runningId ? 0.4 : 1 }]}
+            style={[styles.send, { opacity: runningId ? 0.4 : 1 }]}
           >
-            <Send size={18} color={colors.onAccent} />
+            <AppText style={styles.sendText}>{t('spot.send')}</AppText>
           </Pressable>
         </View>
-        <AppText variant="tiny" tone="secondary" style={styles.note}>
+        <AppText style={styles.note}>
           {t('chat.disclaimer')}
+          {Constants.expoConfig?.version ? <AppText style={[styles.note, styles.build]}>{`  v${Constants.expoConfig.version}`}</AppText> : null}
         </AppText>
       </KeyboardStickyView>
     </View>
@@ -267,13 +272,27 @@ export function SpotScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { padding: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xl },
-  follow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 6 },
+  follow: { borderWidth: 1, borderColor: '#66864E', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 9 },
+  followText: { color: '#B5EA79', fontWeight: '700', fontSize: 14 },
   older: { gap: Spacing.sm },
   olderBody: { marginTop: Spacing.sm },
-  composer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.sm },
-  suggest: { gap: Spacing.sm },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', borderWidth: 1, borderRadius: Radius.lg, padding: 6, gap: 6 },
-  input: { flex: 1, maxHeight: 120, paddingHorizontal: 8, paddingVertical: 8 },
-  send: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  note: { textAlign: 'center' },
+  composer: { borderTopWidth: 1, borderTopColor: '#233935', paddingHorizontal: 10, paddingTop: 8 },
+  suggest: { gap: 6, paddingBottom: 8 },
+  chip: { paddingVertical: 7, paddingHorizontal: 12, borderWidth: 1, borderColor: '#30473E', borderRadius: 99, maxWidth: 320 },
+  chipText: { fontSize: 13 },
+  form: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: 8,
+    padding: 6,
+    borderWidth: 1,
+    borderColor: '#365048',
+    borderRadius: 14,
+    backgroundColor: '#172624',
+  },
+  input: { flex: 1, minHeight: 44, maxHeight: 160, fontSize: 16, lineHeight: 22, paddingVertical: 9, paddingHorizontal: 8 },
+  send: { backgroundColor: '#B5EA79', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16 },
+  sendText: { color: '#183018', fontWeight: '700', fontSize: 15 },
+  note: { textAlign: 'center', fontSize: 10, lineHeight: 15, color: '#71867F', marginTop: 6 },
+  build: { opacity: 0.7 },
 });

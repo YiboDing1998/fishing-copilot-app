@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -18,6 +18,7 @@ import { AddGearSheet } from './components/AddGearSheet';
 import { GearArt } from './components/GearArt';
 import { GearWallView } from './components/GearWallView';
 import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
+import { dialog } from '@/components/ui/dialog';
 
 export function GearScreen() {
   const { t } = useTranslation();
@@ -46,7 +47,7 @@ export function GearScreen() {
     }
   };
   const remove = (g: GearItem) =>
-    Alert.alert(t('gear.removeTitle', { name: g.name }), t('gear.removeText'), [
+    dialog(t('gear.removeTitle', { name: g.name }), t('gear.removeText'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('gear.remove'),

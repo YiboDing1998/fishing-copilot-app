@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -16,6 +16,7 @@ import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
 import { Radius, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
+import { dialog } from '@/components/ui/dialog';
 
 const NAME_MAX = 24;
 const BIO_MAX = 200;
@@ -56,7 +57,7 @@ export function EditProfileScreen() {
     try {
       setP(await peopleApi.photo(kind, { uri: a.uri, name: a.fileName ?? `${kind}.jpg`, type: a.mimeType ?? 'image/jpeg' }));
     } catch (err) {
-      Alert.alert(t('common.error'), (err as Error).message);
+      dialog(t('common.error'), (err as Error).message);
     } finally {
       setBusy(null);
     }
@@ -68,7 +69,7 @@ export function EditProfileScreen() {
       void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
       router.back();
     } catch (err) {
-      Alert.alert(t('common.error'), (err as Error).message);
+      dialog(t('common.error'), (err as Error).message);
     } finally {
       setBusy(null);
     }

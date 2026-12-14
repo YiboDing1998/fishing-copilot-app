@@ -15,13 +15,14 @@ export function LanguageSwitch() {
       onPress={() => setLanguage(zh ? 'en' : 'zh')}
       accessibilityRole="button"
       accessibilityLabel="Language / 语言"
-      style={[styles.pill, { borderColor: colors.border, backgroundColor: colors.surfaceRaised }]}
+      style={[styles.pill, { borderColor: colors.border }]}
     >
-      <AppText variant="caption">{zh ? 'EN' : '中文'}</AppText>
+      <AppText style={styles.text}>{zh ? 'EN' : '中文'}</AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.full, borderWidth: 1 },
+  pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 1 },
+  text: { fontSize: 13 },
 });

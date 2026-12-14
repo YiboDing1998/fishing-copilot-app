@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
@@ -38,22 +39,29 @@ export function CommunityScreen() {
 
   return (
     <View style={styles.root}>
-      <Screen tabBarSpace onRefresh={load}>
+      <Screen tabBarSpace onRefresh={load} header={<TopBar />}>
         <View style={styles.head}>
+          <Pressable
+            onPress={() => router.push('/messages')}
+            accessibilityRole="button"
+            accessibilityLabel={t('messages.title')}
+            hitSlop={8}
+            style={styles.inbox}
+          >
+            <MessageCircle size={22} color={colors.text} />
+            {unread ? <View style={[styles.badge, { backgroundColor: colors.bad }]} /> : null}
+          </Pressable>
           <View style={styles.tabs}>
             {TABS.map((k) => (
               <Pressable key={k} onPress={() => pick(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={styles.tab}>
-                <AppText variant={tab === k ? 'h2' : 'body'} tone={tab === k ? 'default' : 'secondary'}>
+                <AppText style={styles.tabText} tone={tab === k ? 'default' : 'secondary'}>
                   {k === 'local' ? t('posts.nearby', { miles: LOCAL_MILES }) : t('posts.everyone')}
                 </AppText>
                 <View style={[styles.underline, { backgroundColor: tab === k ? colors.accent : 'transparent' }]} />
               </Pressable>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/messages')} accessibilityRole="button" accessibilityLabel={t('messages.title')} hitSlop={8}>
-            <MessageCircle size={24} color={colors.text} />
-            {unread ? <View style={[styles.badge, { backgroundColor: colors.bad }]} /> : null}
-          </Pressable>
+          <View style={styles.inbox} />
         </View>
         {error && !posts ? <ErrorView message={error} onRetry={load} /> : null}
         {!posts && !error ? <LoadingView /> : null}
@@ -82,7 +90,7 @@ function AddButton() {
     router.push(path);
   };
   return (
-    <View style={[styles.fab, { bottom }]} pointerEvents="box-none">
+    <View style={[styles.fab, { bottom: bottom + 18 }]} pointerEvents="box-none">
       {open ? (
         <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <Pressable onPress={() => go('/log')} style={styles.menuItem} accessibilityRole="menuitem">
@@ -125,9 +133,11 @@ const styles = StyleSheet.create({
   },
   menu: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 4 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingVertical: 12 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tabs: { flexDirection: 'row', gap: Spacing.lg },
-  tab: { alignItems: 'center', gap: 4 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: Spacing.sm },
+  inbox: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', gap: 28 },
+  tab: { alignItems: 'center', gap: 6 },
+  tabText: { fontSize: 16, fontWeight: '700' },
   underline: { height: 3, width: 22, borderRadius: 2 },
-  badge: { position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 5 },
+  badge: { position: 'absolute', top: 6, right: 6, width: 9, height: 9, borderRadius: 5 },
 });

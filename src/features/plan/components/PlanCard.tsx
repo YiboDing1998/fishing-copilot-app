@@ -96,7 +96,10 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
           {trip.species ? <Text style={styles.line}>{trip.species}</Text> : null}
           <View style={styles.steps}>
             {STAGES.map((k) => (
-              <View key={k} style={[styles.stepBar, { backgroundColor: done.has(k) ? '#b5ea79' : k === current && making ? '#ffffff' : 'rgba(255,255,255,0.14)' }]} />
+              <View
+                key={k}
+                style={[styles.stepBar, { backgroundColor: done.has(k) ? '#b5ea79' : k === current && making ? '#ffffff' : 'rgba(255,255,255,0.14)' }]}
+              />
             ))}
           </View>
           {making ? (
@@ -137,9 +140,7 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
     ? [
         { value: `${fmt(kit.tv(near.temp_f))}°`, label: t('planCard.air') },
         { value: `${bearing(near.wind_dir)} ${fmt(near.wind_mph)}`.trim(), label: t('planCard.wind') },
-        num(water)
-          ? { value: `${fmt(kit.tv(water))}°`, label: t('planCard.water') }
-          : { value: `${fmt(near.rain_chance)}%`, label: t('planCard.rain') },
+        num(water) ? { value: `${fmt(kit.tv(water))}°`, label: t('planCard.water') } : { value: `${fmt(near.rain_chance)}%`, label: t('planCard.rain') },
         { value: c.weather?.sun?.sunrise ? kit.time(c.weather.sun.sunrise) : '—', label: t('planCard.sunrise') },
       ]
     : [];
@@ -168,9 +169,7 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
                 <View style={[styles.dot, { backgroundColor: tone }]} />
                 <Text style={styles.big}>{t(v.key)}</Text>
               </View>
-              <Text style={styles.line}>
-                {rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}
-              </Text>
+              <Text style={styles.line}>{rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}</Text>
             </View>
             {near ? <SkyIcon kind={skyOf(near, c.weather?.sun).kind} size={44} /> : null}
           </View>
@@ -228,7 +227,9 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
                 width={tileW}
                 tags={[
                   t(STATUS[sp.status ?? '']?.key ?? 'status.notChecked'),
-                  sp === primary && rec.window ? `${rec.window.start}–${rec.window.end}` : t(`wx.waterKind.${sp.water_type ?? 'unknown'}`, { defaultValue: '' }),
+                  sp === primary && rec.window
+                    ? `${rec.window.start}–${rec.window.end}`
+                    : t(`wx.waterKind.${sp.water_type ?? 'unknown'}`, { defaultValue: '' }),
                 ].filter(Boolean)}
                 onPress={onOpen}
               />
@@ -426,7 +427,15 @@ const styles = StyleSheet.create({
   big: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5, color: '#ffffff' },
   dot: { width: 10, height: 10, borderRadius: 5 },
   line: { fontSize: 12.5, fontWeight: '600', color: '#d3e6d8' },
-  stats: { flexDirection: 'row', marginTop: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 16, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  stats: {
+    flexDirection: 'row',
+    marginTop: 12,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 16,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
   statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.08)' },
   statValue: { fontSize: 14, fontWeight: '800', color: '#ffffff' },
@@ -445,8 +454,25 @@ const styles = StyleSheet.create({
   tileText: { position: 'absolute', left: 12, right: 12, top: 12 },
   tileName: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, color: '#ffffff' },
   tags: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  tag: { overflow: 'hidden', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, fontSize: 11, fontWeight: '700', color: '#eaf6ee', backgroundColor: 'rgba(6,22,18,0.6)' },
-  alert: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 12 },
+  tag: {
+    overflow: 'hidden',
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#eaf6ee',
+    backgroundColor: 'rgba(6,22,18,0.6)',
+  },
+  alert: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+    borderRadius: 16,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+  },
   alertIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   alertTitle: { fontSize: 13.5, fontWeight: '800' },
   alertText: { marginTop: 2, fontSize: 12.5, lineHeight: 18 },

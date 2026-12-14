@@ -1,5 +1,5 @@
 import { request } from './client';
-import type { RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
+import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
@@ -16,6 +16,11 @@ export function toJob(raw: unknown): Job {
   state.changes = arr(state.changes);
   state.done_stages = arr(state.done_stages);
   state.searches = arr(state.searches);
+  if (state.recommendation) {
+    // Options were plain strings before 12/8 and are {label, request} since (remove the string case a month after).
+    const options = arr<string | PlanOption>(state.recommendation.options).map((o) => (typeof o === 'string' ? { label: o, request: o } : o));
+    state.recommendation = { ...state.recommendation, options: options.filter((o) => o && o.request) };
+  }
   return {
     id: String(job.id ?? ''),
     status: job.status ?? 'failed',
@@ -58,6 +63,10 @@ export const plansApi = {
       conversation: { ...data.conversation, messages: arr<Message>(data.conversation?.messages) },
       jobs,
     };
+  },
+
+  rename(id: string, title: string): Promise<{ ok: boolean }> {
+    return request(`/api/conversations/${encodeURIComponent(id)}`, { method: 'PATCH', body: { title } });
   },
 
   remove(id: string): Promise<{ ok: boolean }> {

@@ -28,7 +28,10 @@ beforeEach(() => {
 describe('the phone never shows one account’s cached data to another', () => {
   it('empties the cache on sign-out, even when the server cannot be reached', async () => {
     jest.mocked(authApi.signOut).mockRejectedValueOnce(offline);
-    await useAuthStore.getState().signOut().catch(() => undefined);
+    await useAuthStore
+      .getState()
+      .signOut()
+      .catch(() => undefined);
     expect(clearServerCache).toHaveBeenCalled();
     expect(useAuthStore.getState().status).toBe('signedOut');
   });
@@ -43,7 +46,10 @@ describe('the phone never shows one account’s cached data to another', () => {
 describe('signing out offline does not sign back in on the next launch', () => {
   it('forgets the session cookie on the phone when the server cannot be reached', async () => {
     jest.mocked(authApi.signOut).mockRejectedValueOnce(offline);
-    await useAuthStore.getState().signOut().catch(() => undefined);
+    await useAuthStore
+      .getState()
+      .signOut()
+      .catch(() => undefined);
     expect(clearSessionCookie).toHaveBeenCalled();
   });
 });

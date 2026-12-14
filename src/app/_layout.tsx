@@ -14,6 +14,7 @@ import { ErrorView } from '@/components/ui/state-views';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
+import { DialogHost } from '@/components/ui/dialog';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -71,9 +72,21 @@ function RootStack() {
               brings that page forward instead of stacking a copy (Jimmy, 2026-12-12: double taps opened the collection twice). */}
           <Stack.Screen name="(tabs)" />
           <Stack.Screen dangerouslySingular name="spot/[id]" />
-          <Stack.Screen dangerouslySingular name="new" />
-          <Stack.Screen dangerouslySingular name="following" />
-          <Stack.Screen dangerouslySingular name="history" />
+          <Stack.Screen
+            dangerouslySingular
+            name="new"
+            options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+          />
+          <Stack.Screen
+            dangerouslySingular
+            name="following"
+            options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+          />
+          <Stack.Screen
+            dangerouslySingular
+            name="history"
+            options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
+          />
           <Stack.Screen dangerouslySingular name="post/[id]" />
           <Stack.Screen dangerouslySingular name="sources" />
           <Stack.Screen dangerouslySingular name="me/cards" />
@@ -93,6 +106,7 @@ function RootStack() {
           <Stack.Screen name="sign-in" />
         </Stack.Protected>
       </Stack>
+      <DialogHost />
     </NavigationThemeProvider>
   );
 }

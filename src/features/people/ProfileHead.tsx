@@ -1,84 +1,136 @@
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
+import { X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverUrl } from '@/services/api/client';
 import type { Profile } from '@/services/api/people';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { hue } from '../community/post-text';
 import { Avatar } from './Avatar';
 
-/** The top of a profile: cover, avatar, name, ID, badges, bio, counts, then the buttons passed in. */
-export function ProfileHead({ p, actions }: { p: Profile; actions?: React.ReactNode }) {
+/** The cover when there is no picture: the web app's two-tone gradient from the name. */
+export function CoverFill({ p }: { p: Profile }) {
+  if (p.cover) return <Image source={serverUrl(p.cover)} style={StyleSheet.absoluteFill} contentFit="cover" />;
+  const h = hue(p.name);
+  return (
+    <LinearGradient
+      colors={[`hsl(${h}, 40%, 24%)`, `hsl(${(h + 50) % 360}, 35%, 12%)`]}
+      start={{ x: 0.2, y: 0 }}
+      end={{ x: 0.8, y: 1 }}
+      style={StyleSheet.absoluteFill}
+    />
+  );
+}
+
+/**
+ * Who someone is, as in the web app (people.js): picture with name and ID beside it, badges, bio, counts, then the
+ * buttons passed in. `card` is the Profile tab's card; `page` sits under the full-width cover of an angler's page,
+ * where tapping the picture shows it large (owner 12/11).
+ */
+export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; actions?: React.ReactNode; variant?: 'card' | 'page' }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const h = hue(p.handle || p.name);
+  const [viewing, setViewing] = useState(false);
+  const page = variant === 'page';
   const list = (side: 'followers' | 'following') => router.push({ pathname: '/user/[id]/[side]', params: { id: p.handle, side } });
+  const face = (
+    <Pressable
+      onPress={() => (page ? setViewing(true) : router.push({ pathname: '/user/[id]', params: { id: p.handle } }))}
+      accessibilityRole="button"
+      accessibilityLabel={page ? t('people.viewPhoto') : p.name}
+      style={[styles.face, { borderColor: page ? colors.background : colors.surface }]}
+    >
+      <Avatar name={p.name} url={p.avatar} size={page ? 84 : 72} />
+    </Pressable>
+  );
+  const body = (
+    <>
+      <View style={[styles.who, { marginTop: page ? -46 : -34 }]}>
+        {face}
+        <View style={styles.names}>
+          <AppText numberOfLines={1} style={styles.name}>
+            {p.name}
+          </AppText>
+          <AppText tone="secondary" style={styles.id}>
+            ID {p.handle}
+          </AppText>
+          {p.official ? <Badge label={t('people.official')} /> : null}
+          {p.follows_me && !p.me ? <Badge label={t('people.followsYou')} /> : null}
+        </View>
+      </View>
+      {p.bio || !page || p.me ? (
+        <AppText tone={p.bio ? 'default' : 'secondary'} style={styles.bio}>
+          {p.bio || (page ? t('people.noBioMine') : t('people.noBio'))}
+        </AppText>
+      ) : null}
+      <View style={styles.counts}>
+        <Count n={p.following} label={t('people.followingCount')} onPress={() => list('following')} />
+        <Count n={p.followers} label={t('people.followers')} onPress={() => list('followers')} />
+        <Count n={p.likes} label={t('people.likes')} />
+      </View>
+      {actions ? <View style={styles.actions}>{actions}</View> : null}
+      <PhotoViewer visible={viewing} name={p.name} url={p.avatar} onClose={() => setViewing(false)} />
+    </>
+  );
+  if (page) return <View style={styles.pageBody}>{body}</View>;
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       <View style={styles.cover}>
-        {p.cover ? (
-          <Image source={serverUrl(p.cover)} style={StyleSheet.absoluteFill} contentFit="cover" />
-        ) : (
-          <LinearGradient colors={[`hsl(${h}, 30%, 28%)`, `hsl(${(h + 50) % 360}, 30%, 14%)`]} style={StyleSheet.absoluteFill} />
-        )}
+        <CoverFill p={p} />
       </View>
-      <View style={styles.body}>
-        <View style={[styles.face, { borderColor: colors.surface }]}>
-          <Avatar name={p.name} url={p.avatar} size={68} />
-        </View>
-        <View style={styles.nameRow}>
-          <AppText variant="h2" numberOfLines={1} style={styles.shrink}>
-            {p.name}
-          </AppText>
-          {p.official ? <Pill label={t('people.official')} accent /> : null}
-          {p.follows_me && !p.me ? <Pill label={t('people.followsYou')} /> : null}
-        </View>
-        <AppText variant="small" tone="secondary">
-          {t('people.id', { handle: p.handle })}
-        </AppText>
-        <AppText variant="caption" tone={p.bio ? 'default' : 'secondary'}>
-          {p.bio || t('people.noBio')}
-        </AppText>
-        <View style={styles.counts}>
-          <Count n={p.following} label={t('people.followingCount')} onPress={() => list('following')} />
-          <Count n={p.followers} label={t('people.followers')} onPress={() => list('followers')} />
-          <Count n={p.likes} label={t('people.likes')} />
-        </View>
-        {actions ? <View style={styles.actions}>{actions}</View> : null}
-      </View>
+      <View style={styles.cardBody}>{body}</View>
     </View>
+  );
+}
+
+/** The picture large on black, the name under it; tap anywhere or × to close (people.js photo()). */
+function PhotoViewer({ visible, name, url, onClose }: { visible: boolean; name: string; url?: string | null; onClose: () => void }) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <Pressable style={styles.viewer} onPress={onClose} accessibilityLabel={t('common.close')}>
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.close')}
+          style={[styles.round, styles.shut, { top: insets.top + 14 }]}
+        >
+          <X size={22} color="#fff" />
+        </Pressable>
+        {url ? <Image source={serverUrl(url)} style={styles.big} contentFit="cover" /> : <Avatar name={name} size={220} />}
+        <AppText style={styles.viewerName}>{name}</AppText>
+      </Pressable>
+    </Modal>
   );
 }
 
 function Count({ n, label, onPress }: { n: number; label: string; onPress?: () => void }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={styles.count} accessibilityRole={onPress ? 'link' : undefined}>
-      <AppText variant="h3" style={styles.countN}>
-        {n}
-      </AppText>
-      <AppText variant="small" tone="secondary">
+      <AppText style={styles.countN}>{n}</AppText>
+      <AppText tone="secondary" style={styles.countLabel}>
         {label}
       </AppText>
     </Pressable>
   );
 }
 
-function Pill({ label, accent }: { label: string; accent?: boolean }) {
+function Badge({ label }: { label: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: accent ? colors.accentSoft : colors.surfaceRaised }]}>
-      <AppText variant="tiny" tone={accent ? 'accent' : 'secondary'}>
-        {label}
-      </AppText>
+    <View style={[styles.badge, { borderColor: colors.accent }]}>
+      <AppText style={[styles.badgeText, { color: colors.accentText }]}>{label}</AppText>
     </View>
   );
 }
 
-/** A full-width-ish button on a profile: Edit profile, My page, Message. */
+/** A button on a profile: Edit profile, My page, Message (.pf-btn). */
 export function ProfileButton({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) {
   const { colors } = useTheme();
   return (
@@ -91,7 +143,7 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
         pressed && styles.pressed,
       ]}
     >
-      <AppText variant="caption" tone={primary ? 'onAccent' : 'default'} style={styles.btnText}>
+      <AppText tone={primary ? 'onAccent' : 'default'} style={styles.btnText}>
         {label}
       </AppText>
     </Pressable>
@@ -99,18 +151,29 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  cover: { height: 96 },
-  body: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.md, gap: 4 },
-  face: { marginTop: -38, alignSelf: 'flex-start', borderWidth: 3, borderRadius: 40 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  shrink: { flexShrink: 1 },
-  counts: { flexDirection: 'row', gap: Spacing.lg, marginTop: 8 },
-  count: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  countN: { fontSize: 17, fontWeight: '800' },
-  actions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  pill: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.full },
-  btnText: { fontWeight: '700' },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
+  card: { borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
+  cover: { height: 110 },
+  cardBody: { paddingHorizontal: 16, paddingBottom: 16 },
+  pageBody: { paddingHorizontal: 16 },
+  who: { flexDirection: 'row', alignItems: 'flex-end', gap: 14 },
+  face: { borderWidth: 3, borderRadius: 999 },
+  names: { flex: 1, minWidth: 0, gap: 2, paddingBottom: 6 },
+  name: { fontSize: 22, lineHeight: 26, fontWeight: '700' },
+  id: { fontSize: 12 },
+  bio: { fontSize: 14.5, lineHeight: 23, marginTop: 14 },
+  counts: { flexDirection: 'row', gap: 22, marginTop: 16 },
+  count: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
+  countN: { fontSize: 17, fontWeight: '700' },
+  countLabel: { fontSize: 13.5 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 16, marginBottom: 4 },
+  badge: { alignSelf: 'flex-start', marginTop: 3, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 },
+  badgeText: { fontSize: 11 },
+  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderWidth: 1, borderRadius: 999 },
+  btnText: { fontSize: 15, fontWeight: '600' },
+  pressed: { opacity: 0.85 },
+  viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
+  big: { width: 320, height: 320, maxWidth: '86%', aspectRatio: 1, borderRadius: 999 },
+  viewerName: { color: '#E7EEEA', fontSize: 16, fontWeight: '600' },
+  round: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
+  shut: { position: 'absolute', right: 14 },
 });

@@ -8,7 +8,7 @@ const STORAGE_KEY = 'theme-mode';
 
 function readStoredMode(): ThemeMode {
   const stored = prefs.get(STORAGE_KEY);
-  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'dark';
 }
 
 const ThemeContext = createContext<ThemeContextValue>({

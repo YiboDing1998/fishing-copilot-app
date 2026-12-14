@@ -29,6 +29,19 @@ export interface ThemeColors {
   userBubble: string;
   overlay: string;
   tabBar: string;
+  /** Icon tiles on rows, and their warn / danger versions (the web app's .row-icon). */
+  iconTile: string;
+  warnSoft: string;
+  badSoft: string;
+  /** A danger row's title. */
+  badText: string;
+  /** Sheets and drawers over a page (New plan, Following, Plans). */
+  sheet: string;
+  /** Text fields (the web app's inputs). */
+  fieldBg: string;
+  fieldBorder: string;
+  /** A switch that is off. */
+  switchOff: string;
   statusBarStyle: 'light' | 'dark';
 }
 
