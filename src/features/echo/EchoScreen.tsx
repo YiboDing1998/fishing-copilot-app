@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   status: { fontSize: 12, marginTop: 2 },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999 },
   newText: { fontSize: 13.5, fontWeight: '700', color: '#142012' },
-  stripBox: { flexGrow: 0, borderBottomWidth: 1 },
+  stripBox: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
   strip: { gap: 8, paddingVertical: 10, paddingHorizontal: 16 },
   chip: {
     flexDirection: 'row',

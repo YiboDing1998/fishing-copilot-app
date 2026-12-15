@@ -485,7 +485,10 @@
     },
     "permSub": "On: Echo does it; off: it asks first",
     "personalize": "Use my catch log to personalize my plans (only for you)",
-    "personalizeSub": "For you only"
+    "personalizeSub": "For you only",
+    "admin": "Admin",
+    "adminPage": "Admin page",
+    "adminSub": "Every user's sign-ins, requests, results and feedback"
   },
   "map": {
     "title": "Map",
@@ -1052,6 +1055,9 @@
     "blocked": "Notifications are blocked for this site; allow them in the browser settings.",
     "unsupported": "This browser cannot show notifications.",
     "needsBuild": "Expo Go on Android cannot receive notifications; use a development build.",
-    "needsProject": "Notifications are not set up in this build yet (run eas init first)."
+    "needsProject": "Notifications are not set up in this build yet (run eas init first).",
+    "offer": "🔔 Notify me when it is ready",
+    "offerSub": "You can leave this page; a full plan takes about 5 minutes.",
+    "willNotify": "✓ You will get a notification when it is ready"
   }
 }

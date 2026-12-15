@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Bell, BookOpen, Check, CircleX, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Bell, BookOpen, Check, CircleX, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
@@ -17,6 +18,7 @@ import { memoryApi, type MemoryState } from '@/services/api/memory';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
 import { postsApi } from '@/services/api/posts';
+import { serverUrl } from '@/services/api/client';
 import { pushApi } from '@/services/api/push';
 import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
@@ -34,6 +36,7 @@ export function MeScreen() {
   const { colors, themeMode, setThemeMode } = useTheme();
   const signOut = useAuthStore((s) => s.signOut);
   const user = useAuthStore((s) => s.user);
+  const admin = useAuthStore((s) => s.admin);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const queryClient = useQueryClient();
   const sourcesOn = useResearchPrefs((s) => s.enabled.length);
@@ -272,6 +275,21 @@ export function MeScreen() {
           onPress={() => setThemeMode(THEMES[(THEMES.indexOf(themeMode) + 1) % THEMES.length])}
         />
       </RowGroup>
+
+      {/* The admin page and test center stay on the web (owner 12/14): opened in the browser, not rebuilt here. */}
+      {admin ? (
+        <>
+          <SectionTitle title={t('me.admin')} />
+          <RowGroup>
+            <RowItem
+              icon={<Shield size={18} color={colors.accentText} />}
+              title={t('me.adminPage')}
+              subtitle={t('me.adminSub')}
+              onPress={() => void WebBrowser.openBrowserAsync(serverUrl('/admin') ?? '')}
+            />
+          </RowGroup>
+        </>
+      ) : null}
 
       <SectionTitle title={t('me.account')} />
       {user?.email ? (

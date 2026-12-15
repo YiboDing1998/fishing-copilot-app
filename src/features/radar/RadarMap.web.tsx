@@ -102,6 +102,9 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
           dragRotate: false,
         });
         m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
+        // A tile that fails to load is not an app error: without a listener Mapbox GL prints it with console.error, which
+        // the development build shows as a full-screen error.
+        m.on('error', () => undefined);
         map.current = m;
         m.on('style.load', draw);
         const r = ring(center);

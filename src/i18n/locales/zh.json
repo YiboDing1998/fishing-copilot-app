@@ -472,7 +472,10 @@
     },
     "permSub": "开：Echo 直接帮你做；关：先问你",
     "personalize": "用我的渔获记录个性化出钓方案（只给你自己用）",
-    "personalizeSub": "只给你自己用"
+    "personalizeSub": "只给你自己用",
+    "admin": "管理",
+    "adminPage": "管理后台",
+    "adminSub": "所有用户的登录、提问、结果和反馈"
   },
   "map": {
     "title": "地图",
@@ -1033,6 +1036,9 @@
     "blocked": "这个网站的通知被浏览器拦了，请在浏览器设置里允许。",
     "unsupported": "这个浏览器不支持通知。",
     "needsBuild": "Android 上的 Expo Go 收不到通知，请用开发版 App。",
-    "needsProject": "这个版本还没配置推送（需要先运行 eas init）。"
+    "needsProject": "这个版本还没配置推送（需要先运行 eas init）。",
+    "offer": "🔔 做好了通知我",
+    "offerSub": "可以离开这个页面，完整方案大约 5 分钟。",
+    "willNotify": "✓ 做好了会通知你"
   }
 }

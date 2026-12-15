@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { appRoute } from '@/services/api/echo';
+import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
 import { Radius, Spacing, useTheme } from '@/theme';
@@ -150,7 +151,34 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
           {t('chat.leaveNote')}
         </AppText>
       </View>
+      {s.trip || s.refresh ? <NotifyOffer /> : null}
     </AssistantBlock>
+  );
+}
+
+/** While a plan is made: one small button, shown only when notifications are off but could be on (push.js offerButton). */
+function NotifyOffer() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const [state, setState] = useState<'hidden' | 'offer' | 'done' | string>('hidden');
+  useEffect(() => {
+    if (push.blocker()) return;
+    void push.isOn().then((on) => setState(on ? 'hidden' : 'offer'), () => undefined);
+  }, []);
+  if (state === 'hidden') return null;
+  if (state === 'done') return <AppText style={[styles.notifyDone, { color: colors.accentText }]}>{t('push.willNotify')}</AppText>;
+  if (state !== 'offer') return <AppText style={[styles.notifySub, { color: colors.muted }]}>{t(state, { defaultValue: state })}</AppText>;
+  return (
+    <View style={styles.notify}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => push.turnOn().then(() => setState('done'), (err: Error) => setState(err.message))}
+        style={[styles.notifyBtn, { borderColor: '#3e5d52', backgroundColor: '#132220' }]}
+      >
+        <AppText style={styles.notifyText}>{t('push.offer')}</AppText>
+      </Pressable>
+      <AppText style={[styles.notifySub, { color: colors.muted }]}>{t('push.offerSub')}</AppText>
+    </View>
   );
 }
 
@@ -330,6 +358,12 @@ export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done
+  notify: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 },
+  notifyBtn: { paddingVertical: 9, paddingHorizontal: 14, borderWidth: 1, borderRadius: 99 },
+  notifyText: { fontSize: 13 },
+  notifySub: { fontSize: 12, marginTop: 10 },
+  notifyDone: { fontSize: 13, marginTop: 10 },
   rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 14 },
   rateLabel: { fontSize: 13 },
   rateBtn: { borderWidth: 1, borderColor: '#29403C', borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },

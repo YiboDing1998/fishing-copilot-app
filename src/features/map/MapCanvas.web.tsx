@@ -95,6 +95,9 @@ export const MapCanvas = forwardRef<CanvasHandle, CanvasProps>(function MapCanva
           pitchWithRotate: false,
         });
         m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
+        // A tile that fails to load is not an app error: without a listener Mapbox GL prints it with console.error, which
+        // the development build shows as a full-screen error.
+        m.on('error', () => undefined);
         map.current = m;
         (m as unknown as { fcKey: string }).fcKey = key;
         const region = (): Region => {
