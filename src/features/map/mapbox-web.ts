@@ -31,6 +31,7 @@ export type GLMap = {
   easeTo: (o: Record<string, unknown>) => void;
   setFilter: (id: string, f: unknown) => void;
   getZoom: () => number;
+  project: (p: [number, number]) => { x: number; y: number };
 };
 
 let loading: Promise<GL> | null = null;

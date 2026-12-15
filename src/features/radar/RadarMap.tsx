@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import MapView, { Circle, Marker, Polygon } from 'react-native-maps';
 import { MILES, ring } from './radar';
@@ -7,7 +7,7 @@ import type { RadarMapHandle, RadarMapProps } from './radar-types';
 const STILL_MS = 1000;
 
 /** The radar on the phone: the 50-mile circle, its middle, the pins (others coral, mine blue, a hidden spot as a ring). */
-export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap({ center, posts, chosen, bottom, onPost, onSettled }, ref) {
+export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function RadarMap({ center, posts, chosen, bottom, onPost, onSettled, onCircle }, ref) {
   const map = useRef<MapView>(null);
   const touched = useRef(false);
   const still = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -17,6 +17,16 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
       map.current?.animateToRegion({ latitude: p.lat, longitude: p.lon, latitudeDelta: delta, longitudeDelta: delta }, 700);
     },
   }));
+  // The circle on the screen, for the sweep: it was drawn at a fixed spot and turned outside the circle.
+  const place = () => {
+    const m = map.current;
+    if (!m) return;
+    Promise.all([
+      m.pointForCoordinate({ latitude: center.lat, longitude: center.lon }),
+      m.pointForCoordinate({ latitude: center.lat + MILES / 69.17, longitude: center.lon }),
+    ]).then(([mid, top]) => onCircle({ x: mid.x, y: mid.y, r: Math.hypot(mid.x - top.x, mid.y - top.y) }), () => undefined);
+  };
+  useEffect(place);
   const span = ((MILES / 69.17) * 2.4) as number;
   return (
     <MapView
@@ -24,6 +34,8 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
       style={StyleSheet.absoluteFill}
       initialRegion={{ latitude: center.lat - span * 0.22, longitude: center.lon, latitudeDelta: span * 1.6, longitudeDelta: span }}
       mapPadding={{ top: 60, bottom, left: 0, right: 0 }}
+      onMapReady={place}
+      onRegionChange={place}
       onPanDrag={() => {
         touched.current = true;
         if (still.current) clearTimeout(still.current);

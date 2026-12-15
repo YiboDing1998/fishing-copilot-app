@@ -11,5 +11,8 @@ export type RadarMapProps = {
   onPost: (p: Post) => void;
   /** The map was moved by the angler and has been still for a second: its middle. */
   onSettled: (middle: At) => void;
+  /** Where the circle is on the screen now (its middle and radius in points), so the sweep turns over it. */
+  onCircle: (c: Circle) => void;
 };
+export type Circle = { x: number; y: number; r: number };
 export type RadarMapHandle = { flyTo: (p: At, zoom: number) => void };

@@ -14,7 +14,7 @@ import { useTheme } from '@/theme';
 import { dayLabel, nice } from '../community/post-text';
 import { miles, MILES, SEATTLE, type At } from './radar';
 import { RadarMap } from './RadarMap';
-import type { RadarMapHandle } from './radar-types';
+import type { Circle, RadarMapHandle } from './radar-types';
 
 /* The catch radar (owner 12/11, the web app's radar.js): the nearby catches as an exploration. It opens on the
    angler's spot with the 50-mile circle; a sweep turns while the public posts in the circle are fetched; then the
@@ -50,6 +50,7 @@ export function RadarScreen() {
   const [error, setError] = useState('');
   const [noLocation, setNoLocation] = useState(false);
   const [snap, setSnap] = useState(-1);
+  const [circle, setCircle] = useState<Circle | null>(null);
   const token = useRef(0);
   const turn = useSharedValue(0);
   const sheetY = useSharedValue(height);
@@ -150,7 +151,6 @@ export function RadarScreen() {
   };
   const see = (p: Post) => router.push({ pathname: '/post/[id]', params: { id: p.id } });
   const visible = snap < 0 ? 0 : SNAPS[snap];
-  const r = Math.min(170, Math.max(60, (height * 0.5 - 80) / 2));
   const n = posts.length;
 
   return (
@@ -166,15 +166,18 @@ export function RadarScreen() {
             pick(p, false);
             see(p);
           }}
+          onCircle={(c) =>
+            setCircle((was) => (was && Math.abs(was.x - c.x) < 0.5 && Math.abs(was.y - c.y) < 0.5 && Math.abs(was.r - c.r) < 0.5 ? was : c))
+          }
           onSettled={(mid) => {
             if (!scanned || miles(scanned, mid) > MOVED_MILES) void scan(mid);
           }}
         />
       ) : null}
-      {scanning ? (
+      {scanning && circle ? (
         <View
           pointerEvents="none"
-          style={[styles.sweepBox, { top: insets.top + 60 + (height * 0.5 - 80) / 2 - r, left: '50%', marginLeft: -r, width: r * 2, height: r * 2 }]}
+          style={[styles.sweepBox, { top: circle.y - circle.r, left: circle.x - circle.r, width: circle.r * 2, height: circle.r * 2 }]}
         >
           <Animated.View style={[StyleSheet.absoluteFill, sweepStyle]}>
             <Svg width="100%" height="100%" viewBox="0 0 100 100">

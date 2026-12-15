@@ -493,7 +493,7 @@
       "contours": "水底等深线",
       "launches": "下水点",
       "spots": "钓点与钓鱼码头",
-      "chart": "NOAA 航海图",
+      "chart": "NOAA 航海图（航道、浮标、水深点）",
       "mine": "我关注的钓点",
       "mycatches": "我的渔获",
       "catches": "钓友渔获"
@@ -515,7 +515,9 @@
     "nothingFound": "没找到",
     "locationRefused": "定位被关了。在手机「设置」里给 Fishing Copilot（网页预览是浏览器）打开定位，地图就会从你身边开始。",
     "turnOnLocation": "开启定位",
-    "noToken": "地图需要 Mapbox 密钥。本地后端的 .env 里还没有 MAPBOX_TOKEN（或这个密钥不允许在 localhost 用）。加上后重启后端。"
+    "noToken": "地图需要 Mapbox 密钥。本地后端的 .env 里还没有 MAPBOX_TOKEN（或这个密钥不允许在 localhost 用）。加上后重启后端。",
+    "zoomIn": "放大",
+    "zoomOut": "缩小"
   },
   "echo": {
     "subtitle": "你的钓鱼助手",

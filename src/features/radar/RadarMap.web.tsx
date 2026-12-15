@@ -2,7 +2,7 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react
 import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { mapboxToken } from '@/services/api/geo';
 import { gl, onTokenRefused, styleOf, type GLMap } from '../map/mapbox-web';
-import { ring } from './radar';
+import { MILES, ring } from './radar';
 import type { RadarMapHandle, RadarMapProps } from './radar-types';
 
 const STILL_MS = 1000;
@@ -105,6 +105,16 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         onTokenRefused(m, () => undefined);
         map.current = m;
         m.on('style.load', draw);
+        // The circle on the screen, for the sweep (radar.js place())
+        const place = () => {
+          const c = latest.current.center;
+          const mid = m.project([c.lon, c.lat]);
+          const top = m.project([c.lon, c.lat + MILES / 69.17]);
+          latest.current.onCircle({ x: mid.x, y: mid.y, r: Math.hypot(mid.x - top.x, mid.y - top.y) });
+        };
+        placeNow.current = place;
+        m.on('move', place);
+        m.on('load', place);
         const r = ring(center);
         const lons = r.map((x) => x[0]);
         const lats = r.map((x) => x[1]);
@@ -148,8 +158,10 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     };
   }, []);
 
+  const placeNow = useRef<(() => void) | null>(null);
   useEffect(() => {
     draw();
+    placeNow.current?.(); // a new scan's middle moves the circle without moving the map
   });
   useEffect(() => {
     map.current?.easeTo({ padding: { top: 60, bottom: props.bottom, left: 0, right: 0 }, duration: 280 });

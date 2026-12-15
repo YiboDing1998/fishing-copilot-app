@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { Layers as LayersIcon, LocateFixed, X } from 'lucide-react-native';
+import { Layers as LayersIcon, LocateFixed, Minus, Plus, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Sheet } from '@/components/ui/sheet';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { CONTOUR_CELL, CONTOURS_ZOOM, cellsIn, mapApi, PLACE_CELL, PLACES_ZOOM, zoomOf, type Contour, type Place } from '@/services/api/map';
 import { photoUrl } from '@/services/api/posts';
@@ -18,8 +17,9 @@ import { prefs } from '@/storage';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { dayLabel, postTitle } from '../community/post-text';
 import { MapCanvas } from './MapCanvas';
+import { LayerPanel } from './LayerPanel';
 import { MapSearch, type Found } from './MapSearch';
-import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
+import { BASES, DEFAULT_LAYERS, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
 
 const SAVED = 'map.layers';
 // One empty list for hidden layers, so the memoized map canvas sees the same props and keeps its markers.
@@ -175,16 +175,26 @@ export function MapScreen() {
         />
       </View>
       <View style={[styles.tools, { top: insets.top + Spacing.sm }]}>
-        <RoundButton label={t('map.layers')} onPress={() => setPanel(true)}>
-          <LayersIcon size={20} color={colors.text} />
+        <RoundButton label={t('map.layers')} on={panel} onPress={() => setPanel(!panel)}>
+          <LayersIcon size={22} color={panel ? '#10201c' : '#fff'} />
         </RoundButton>
       </View>
       {/* On the web Mapbox's own find-me and zoom buttons sit bottom right (MapCanvas.web.tsx), as in the web app. */}
       {Platform.OS !== 'web' ? (
-        <View style={[styles.tools, { bottom: tabSpace + Spacing.md }]}>
-          <RoundButton label={t('map.locate')} onPress={() => void locate()}>
-            <LocateFixed size={20} color={colors.text} />
-          </RoundButton>
+        // The phone: the same zoom and find-me group (Mapbox's .mapboxgl-ctrl-group look in shell.css)
+        <View style={[styles.ctrls, { bottom: tabSpace + 14 }]}>
+          <View style={styles.ctrlGroup}>
+            <Pressable onPress={() => canvas.current?.goTo(center.lat, center.lon, 360 / 2 ** (zoom + 1))} style={styles.ctrl} accessibilityRole="button" accessibilityLabel={t('map.zoomIn')}>
+              <Plus size={18} color="#fff" strokeWidth={2.4} />
+            </Pressable>
+            <View style={styles.ctrlLine} />
+            <Pressable onPress={() => canvas.current?.goTo(center.lat, center.lon, 360 / 2 ** (zoom - 1))} style={styles.ctrl} accessibilityRole="button" accessibilityLabel={t('map.zoomOut')}>
+              <Minus size={18} color="#fff" strokeWidth={2.4} />
+            </Pressable>
+          </View>
+          <Pressable onPress={() => void locate()} style={[styles.ctrlGroup, styles.ctrl]} accessibilityRole="button" accessibilityLabel={t('map.locate')}>
+            <LocateFixed size={18} color="#fff" />
+          </Pressable>
         </View>
       ) : null}
       {hint ? (
@@ -230,62 +240,16 @@ export function MapScreen() {
         </View>
       ) : null}
 
-      <Sheet visible={panel} title={t('map.title')} onClose={() => setPanel(false)}>
-        <AppText variant="h3">{t('map.base')}</AppText>
-        <View style={styles.bases}>
-          {BASES.map((k) => (
-            <Pressable
-              key={k}
-              onPress={() => save({ base: k, layers })}
-              style={[styles.base, { borderColor: base === k ? colors.accent : colors.border, backgroundColor: colors.surface }]}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: base === k }}
-            >
-              <AppText variant="caption" tone={base === k ? 'accent' : 'default'}>
-                {t(`map.bases.${k}`)}
-              </AppText>
-            </Pressable>
-          ))}
-        </View>
-        <AppText variant="h3">{t('map.layerList')}</AppText>
-        {LAYERS.map((k) => (
-          <View key={k} style={styles.layer}>
-            <View style={[styles.swatch, { backgroundColor: SWATCH[k] }]} />
-            <AppText variant="body" style={styles.flex}>
-              {t(`map.layer.${k}`)}
-            </AppText>
-            <Switch
-              value={layers[k]}
-              onValueChange={(v) => save({ base, layers: { ...layers, [k]: v } })}
-              trackColor={{ true: colors.accent, false: colors.border }}
-              accessibilityLabel={t(`map.layer.${k}`)}
-            />
-          </View>
-        ))}
-      </Sheet>
+      {panel ? <LayerPanel base={base} layers={layers} at={center} zoom={zoom} onChange={save} onClose={() => setPanel(false)} /> : null}
     </View>
   );
 }
 
-const SWATCH: Record<keyof Layers, string> = {
-  contours: PIN.contour,
-  launches: PIN.launch,
-  spots: PIN.spot,
-  chart: '#7A6440',
-  mine: PIN.mine,
-  mycatches: PIN.mycatch,
-  catches: PIN.catch,
-};
 
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  const { colors } = useTheme();
+/** shell.css .map-layers-btn: a dark round button, white while its panel is open. */
+function RoundButton({ label, on, onPress, children }: { label: string; on?: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.round, { backgroundColor: on ? '#fff' : 'rgba(16,28,27,.9)' }]}>
       {children}
     </Pressable>
   );
@@ -357,7 +321,11 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   white: { color: '#fff' },
   tools: { position: 'absolute', right: Spacing.md, gap: Spacing.sm },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  round: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 14px rgba(0,0,0,.35)' },
+  ctrls: { position: 'absolute', right: 10, gap: 10 },
+  ctrlGroup: { borderRadius: 12, backgroundColor: 'rgba(16,28,27,.9)', overflow: 'hidden' },
+  ctrl: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  ctrlLine: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,.25)' },
   hint: { position: 'absolute', alignSelf: 'center', borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
   card: {
     position: 'absolute',
