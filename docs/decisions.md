@@ -198,3 +198,7 @@ own error offline until they move to the query cache.
   project id (`eas init` writes `extra.eas.projectId`) and, on Android, a development build (Expo Go on Android has no
   remote notifications since SDK 53). The web preview uses Web Push with `public/sw.js`. Signing out takes the device
   off the account. `expo-notifications` is added with its config plugin (notification icon colour).
+- One catch flow (2026-12-14, owner): Fish cards' "Log a catch" opens the app's Log a catch (/log, a Log Catch post);
+  the server counts those posts on the cards (copilot/collection.py). The cards page's own catch sheet is removed.
+  Photos are sent as JPEGs of at most 1600 px (`services/upload-file.ts`), as the web app does: full-size phone
+  photos went over the server's 8 MB request limit.

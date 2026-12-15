@@ -12,7 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { postsApi, type FishGuess } from '@/services/api/posts';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { nice } from '../community/post-text';
-import { asUpload } from './picked';
+import { uploadFile } from '@/services/upload-file';
 
 /** Identify a fish: one photo, what it most likely is and what else it could be; nothing is kept (copilot/fish_id.py). */
 export function FishIdScreen() {
@@ -32,7 +32,7 @@ export function FishIdScreen() {
     setGuess(null);
     setError('');
     try {
-      setGuess(await postsApi.identify(asUpload(a)));
+      setGuess(await postsApi.identify(await uploadFile(a)));
     } catch (err) {
       setError((err as Error).message);
     }

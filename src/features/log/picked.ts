@@ -1,5 +1,3 @@
-import type { ImagePickerAsset } from 'expo-image-picker';
-import type { PickedFile } from '@/services/api/posts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -27,10 +25,4 @@ export function exifPoint(exif: Exif | null | undefined): { lat: number; lon: nu
   const south = String(gps.LatitudeRef ?? gps.GPSLatitudeRef ?? 'N').toUpperCase() === 'S';
   const west = String(gps.LongitudeRef ?? gps.GPSLongitudeRef ?? 'E').toUpperCase() === 'W';
   return { lat: south ? -Math.abs(lat) : lat, lon: west ? -Math.abs(lon) : lon };
-}
-
-/** A picked photo or video as an upload. */
-export function asUpload(a: ImagePickerAsset): PickedFile {
-  const video = a.type === 'video';
-  return { uri: a.uri, name: a.fileName ?? (video ? 'video.mov' : 'fish.jpg'), type: a.mimeType ?? (video ? 'video/quicktime' : 'image/jpeg') };
 }

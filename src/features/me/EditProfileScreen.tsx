@@ -12,6 +12,7 @@ import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
+import { uploadFile } from '@/services/upload-file';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
 import { Radius, useTheme } from '@/theme';
@@ -55,7 +56,7 @@ export function EditProfileScreen() {
     if (!a) return;
     setBusy(kind);
     try {
-      setP(await peopleApi.photo(kind, { uri: a.uri, name: a.fileName ?? `${kind}.jpg`, type: a.mimeType ?? 'image/jpeg' }));
+      setP(await peopleApi.photo(kind, await uploadFile(a)));
     } catch (err) {
       dialog(t('common.error'), (err as Error).message);
     } finally {

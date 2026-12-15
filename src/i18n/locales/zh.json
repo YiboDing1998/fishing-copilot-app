@@ -355,25 +355,7 @@
     "flipHint": "点卡片翻面"
   },
   "logCatch": {
-    "title": "记一条",
-    "species": "鱼种",
-    "searchSpecies": "搜索鱼种",
-    "length": "长度（英寸）",
-    "weight": "重量（磅）",
-    "water": "水域",
-    "bait": "饵",
-    "when": "时间",
-    "notes": "备注",
-    "notesPh": "想记下的事",
-    "kept": "带走",
-    "released": "放流",
-    "save": "保存",
-    "xpNote": "每条渔获都会给这种鱼的卡片加经验。",
-    "errSpecies": "请选择鱼种。",
-    "errLength": "长度需要是大于 0 的数字。",
-    "errWeight": "重量需要是大于 0 的数字。",
-    "errTooLong": "这个长度好像太大了。",
-    "errDate": "日期不能是未来。"
+    "title": "记一条"
   },
   "gear": {
     "title": "我的装备",

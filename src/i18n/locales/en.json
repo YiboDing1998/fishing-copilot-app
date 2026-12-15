@@ -364,25 +364,7 @@
     "flipHint": "Tap the card to flip it"
   },
   "logCatch": {
-    "title": "Log a catch",
-    "species": "Species",
-    "searchSpecies": "Search species",
-    "length": "Length (in)",
-    "weight": "Weight (lb)",
-    "water": "Water",
-    "bait": "Bait",
-    "when": "When",
-    "notes": "Notes",
-    "notesPh": "Anything to remember",
-    "kept": "Kept",
-    "released": "Released",
-    "save": "Save",
-    "xpNote": "Each catch adds XP to that fish's card.",
-    "errSpecies": "Pick a species.",
-    "errLength": "Length must be a number above 0.",
-    "errWeight": "Weight must be a number above 0.",
-    "errTooLong": "That length looks too big.",
-    "errDate": "The date cannot be in the future."
+    "title": "Log a catch"
   },
   "gear": {
     "title": "My gear",

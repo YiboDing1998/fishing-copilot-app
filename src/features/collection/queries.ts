@@ -16,12 +16,6 @@ export function useCollection() {
   return useQuery({ queryKey: ['collection', language], queryFn: collectionApi.collection });
 }
 
-/** The species catalog for the Log Catch form; it changes only with a server release. */
-export function useSpecies() {
-  const language = useLanguage();
-  return useQuery({ queryKey: ['species', language], queryFn: collectionApi.species, staleTime: 24 * 60 * 60 * 1000 });
-}
-
 /** The gear wall: items in wall order and the wall's level. */
 export function useGear() {
   return useQuery({ queryKey: ['gear'], queryFn: gearApi.list });

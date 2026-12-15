@@ -20,7 +20,8 @@ import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDr
 import { Radius, Spacing, useTheme } from '@/theme';
 import { momentNumbers, nice } from '../community/post-text';
 import { guessMethod, methodLabel, METHODS } from './methods';
-import { asUpload, exifPoint, exifTime, localNow } from './picked';
+import { uploadFile } from '@/services/upload-file';
+import { exifPoint, exifTime, localNow } from './picked';
 import { PinMap, type PinMapHandle } from './PinMap';
 import { TimeField } from './TimeField';
 
@@ -146,7 +147,8 @@ export function LogCatchScreen() {
     setMsg('');
     setBusy(video ? t('log.uploadingVideo') : t('log.looking'));
     try {
-      const up = video ? await postsApi.uploadVideo(asUpload(a), params.species ?? '') : await postsApi.uploadPhoto(asUpload(a), params.species ?? '');
+      const file = await uploadFile(a);
+      const up = video ? await postsApi.uploadVideo(file, params.species ?? '') : await postsApi.uploadPhoto(file, params.species ?? '');
       const first = !shots.length && !editing;
       const uri = video ? (photoUrl({ id: up.id, width: 1, height: 1, video: true }, true) ?? a.uri) : a.uri;
       setShots((all) => [...all, { id: up.id, uri, video, duration: up.duration }]);

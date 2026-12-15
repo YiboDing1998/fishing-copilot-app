@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ArrowDownUp, Check, ChevronDown, LayoutGrid, Plus, Star } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop, SvgXml, Text as SvgText } from 'react-native-svg';
@@ -10,13 +10,12 @@ import { Button } from '@/components/ui/button';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import type { Card, CardEvent, Collection } from '@/services/api/collection';
+import type { Card, Collection } from '@/services/api/collection';
 import { Rarity, Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { bi } from './bi';
-import { useCollection, useSpecies } from './queries';
+import { useCollection } from './queries';
 import { CardModal } from './components/CardModal';
 import { FishCard, mix } from './components/FishCard';
-import { LogCatchSheet } from './components/LogCatchSheet';
 import { FAMILY_GLYPHS } from './data/art.generated';
 import { COLLECTOR_TITLES, PHOTO_CREDITS } from './data/species-art';
 import { collectorTitle } from './titles';
@@ -56,13 +55,13 @@ export function CardsScreen() {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { data: collection, error, refetch } = useCollection();
-  const { data: species = [] } = useSpecies();
   const [own, setOwn] = useState<Own>('all');
   const [family, setFamily] = useState('all');
   const [stars, setStars] = useState<Stars>('all');
   const [sort, setSort] = useState<Sort>('no');
   const [open, setOpen] = useState<number | null>(null);
-  const [logging, setLogging] = useState(false);
+  // The cards when Log a catch was opened: on coming back, the card that changed is shown (new species, level, XP).
+  const before = useRef<Card[] | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const [shown, setShown] = useState(FIRST_CARDS);
 
@@ -86,23 +85,38 @@ export function CardsScreen() {
     return () => cancelIdleCallback(id);
   }, [shown, visible.length]);
 
-  const saved = async (code: string, event: CardEvent) => {
-    setLogging(false);
-    const all = (await refetch()).data?.cards ?? [];
-    const at = all.findIndex((c) => c.species.code === code);
-    const name = all[at]?.species.name ?? '';
-    setBanner(
-      event.unlocked
-        ? t('cards.unlocked', { name, xp: event.xp_delta })
-        : event.level_after > event.level_before
-          ? t('cards.levelUp', { name, level: event.level_after, xp: event.xp_delta })
-          : t('cards.xpGained', { name, xp: event.xp_delta }),
-    );
-    setOwn('all');
-    setFamily('all');
-    setStars('all');
-    if (at >= 0) setOpen(at);
+  // Log a catch is the app's one catch flow (/log, a Log Catch post): the server counts those posts on the cards.
+  const logCatch = () => {
+    before.current = cards;
+    router.push('/log');
   };
+  useFocusEffect(
+    React.useCallback(() => {
+      const was = before.current;
+      if (!was) return;
+      before.current = null;
+      void refetch().then(({ data }) => {
+        const all = data?.cards ?? [];
+        const at = all.findIndex((c, k) => (c.xp ?? 0) > (was[k]?.xp ?? 0) || (c.owned && !was[k]?.owned));
+        if (at < 0) return;
+        const card = all[at];
+        const old = was[at];
+        const xp = (card.xp ?? 0) - (old?.xp ?? 0);
+        const name = card.species.name;
+        setBanner(
+          !old?.owned
+            ? t('cards.unlocked', { name, xp })
+            : (card.level ?? 0) > (old.level ?? 0)
+              ? t('cards.levelUp', { name, level: card.level, xp })
+              : t('cards.xpGained', { name, xp }),
+        );
+        setOwn('all');
+        setFamily('all');
+        setStars('all');
+        setOpen(at);
+      });
+    }, [refetch, t]),
+  );
 
   return (
     <Screen
@@ -111,7 +125,7 @@ export function CardsScreen() {
           title=""
           right={
             <View style={styles.end}>
-              <Button small label={t('logCatch.title')} icon={<Plus size={16} color={colors.onAccent} />} onPress={() => setLogging(true)} />
+              <Button small label={t('logCatch.title')} icon={<Plus size={16} color={colors.onAccent} />} onPress={logCatch} />
             </View>
           }
         />
@@ -202,7 +216,6 @@ export function CardsScreen() {
         </>
       ) : null}
       <CardModal cards={cards} index={open} onIndex={setOpen} onClose={() => setOpen(null)} banner={banner} />
-      <LogCatchSheet visible={logging} species={species} onClose={() => setLogging(false)} onSaved={saved} />
     </Screen>
   );
 }

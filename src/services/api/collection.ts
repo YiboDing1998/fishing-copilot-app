@@ -49,31 +49,9 @@ export type Collection = {
   cards: Card[];
 };
 
-export type CardEvent = {
-  unlocked: boolean;
-  xp_delta: number;
-  level_before: number;
-  level_after: number;
-  breakdown: { rule: string; xp: number; label: string }[];
-};
-
-export type NewCatch = {
-  species_code: string;
-  caught_at: string;
-  length_cm?: number | null;
-  weight_g?: number | null;
-  water?: string | null;
-  bait?: string | null;
-  notes?: string | null;
-  released?: boolean | null;
-};
-
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
 export const collectionApi = {
-  async species(): Promise<Species[]> {
-    return arr<Species>((await request<{ items?: Species[] }>('/api/v1/species')).items);
-  },
   async collection(): Promise<Collection> {
     const data = await request<Partial<Collection>>('/api/v1/collection');
     return {
@@ -84,9 +62,6 @@ export const collectionApi = {
       },
       cards: arr<Card>(data.cards).map((c) => ({ ...c, latest: arr(c.latest) })),
     };
-  },
-  logCatch(body: NewCatch): Promise<{ catch: Catch; card_event: CardEvent }> {
-    return request('/api/v1/catches', { method: 'POST', body });
   },
   async myCatches(species?: string): Promise<Catch[]> {
     const q = species ? `?species=${encodeURIComponent(species)}` : '';
