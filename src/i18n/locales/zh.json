@@ -506,14 +506,16 @@
     },
     "zoomPlaces": "放大可看到下水点和钓点",
     "zoomContours": "放大可看到水底等深线",
-    "locationNote": "打开定位，地图会从你身边开始。",
-    "turnOn": "开启定位",
+    "locationNote": "打开定位，地图会从你身边开始，附近的钓点和渔获一目了然。",
     "myCatch": "我的渔获",
     "seePost": "查看帖子",
     "openPlan": "打开方案",
     "search": "搜索地点",
     "searchPh": "搜索湖、河、城市…",
-    "nothingFound": "没找到"
+    "nothingFound": "没找到",
+    "locationRefused": "定位被关了。在手机「设置」里给 Fishing Copilot（网页预览是浏览器）打开定位，地图就会从你身边开始。",
+    "turnOnLocation": "开启定位",
+    "noToken": "地图需要 Mapbox 密钥。本地后端的 .env 里还没有 MAPBOX_TOKEN（或这个密钥不允许在 localhost 用）。加上后重启后端。"
   },
   "echo": {
     "subtitle": "你的钓鱼助手",

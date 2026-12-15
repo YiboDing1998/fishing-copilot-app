@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
@@ -49,7 +49,7 @@ export function MapScreen() {
   const [pick, setPick] = useState<Pick | null>(null);
   const [found, setFound] = useState<Found | null>(null);
   const [center, setCenter] = useState({ lat: SEATTLE.latitude, lon: SEATTLE.longitude });
-  const [noLocation, setNoLocation] = useState(false);
+  const [noLocation, setNoLocation] = useState<'ask' | 'refused' | null>(null);
   // Cells already asked for: the server caches them, so each is fetched once per visit.
   const asked = useRef(new Set<string>());
 
@@ -61,10 +61,10 @@ export function MapScreen() {
   const locate = useCallback(async () => {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (!perm.granted) {
-      setNoLocation(true);
+      setNoLocation('refused');
       return;
     }
-    setNoLocation(false);
+    setNoLocation(null);
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
     canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35);
   }, []);
@@ -104,7 +104,7 @@ export function MapScreen() {
     // Start where the angler is when location is already allowed; ask only from the button or the note.
     Location.getForegroundPermissionsAsync()
       .then((perm) => {
-        setNoLocation(!perm.granted);
+        setNoLocation(perm.granted ? null : perm.canAskAgain ? 'ask' : 'refused');
         return perm.granted ? Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }) : null;
       })
       .then((pos) => pos && canvas.current?.goTo(pos.coords.latitude, pos.coords.longitude, 0.35))
@@ -149,19 +149,22 @@ export function MapScreen() {
 
   return (
     <View style={styles.root}>
-      <MapCanvas
-        ref={canvas}
-        initial={SEATTLE}
-        base={base}
-        layers={layers}
-        places={zoom >= PLACES_ZOOM ? places : NONE}
-        contours={zoom >= CONTOURS_ZOOM ? contours : NONE}
-        spots={spots}
-        posts={posts}
-        mine={mine}
-        onRegion={onRegion}
-        onPick={setPick}
-      />
+      {/* The map ends at the tab bar, as in the web app (its zoom and find-me buttons stay visible above it) */}
+      <View style={[styles.mapBox, { bottom: tabSpace }]}>
+        <MapCanvas
+          ref={canvas}
+          initial={SEATTLE}
+          base={base}
+          layers={layers}
+          places={zoom >= PLACES_ZOOM ? places : NONE}
+          contours={zoom >= CONTOURS_ZOOM ? contours : NONE}
+          spots={spots}
+          posts={posts}
+          mine={mine}
+          onRegion={onRegion}
+          onPick={setPick}
+        />
+      </View>
       <View style={{ position: 'absolute', left: 0, right: 0, top: insets.top + 12 }}>
         <MapSearch
           near={center}
@@ -175,10 +178,15 @@ export function MapScreen() {
         <RoundButton label={t('map.layers')} onPress={() => setPanel(true)}>
           <LayersIcon size={20} color={colors.text} />
         </RoundButton>
-        <RoundButton label={t('map.locate')} onPress={() => void locate()}>
-          <LocateFixed size={20} color={colors.text} />
-        </RoundButton>
       </View>
+      {/* On the web Mapbox's own find-me and zoom buttons sit bottom right (MapCanvas.web.tsx), as in the web app. */}
+      {Platform.OS !== 'web' ? (
+        <View style={[styles.tools, { bottom: tabSpace + Spacing.md }]}>
+          <RoundButton label={t('map.locate')} onPress={() => void locate()}>
+            <LocateFixed size={20} color={colors.text} />
+          </RoundButton>
+        </View>
+      ) : null}
       {hint ? (
         <View style={[styles.hint, { top: insets.top + Spacing.sm, backgroundColor: colors.overlay }]}>
           <AppText variant="small" style={styles.white}>
@@ -186,19 +194,21 @@ export function MapScreen() {
           </AppText>
         </View>
       ) : null}
+      {/* Location off: a note under the search bar (map.js locationNote, shell.css .map-locnote) */}
       {noLocation && !pick ? (
-        <View style={[styles.card, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <AppText variant="caption" style={styles.flex}>
-            {t('map.locationNote')}
-          </AppText>
-          <Pressable onPress={() => void locate()} style={[styles.go, { backgroundColor: colors.accent }]} accessibilityRole="button">
-            <AppText variant="caption" tone="onAccent">
-              {t('map.turnOn')}
-            </AppText>
-          </Pressable>
-          <Pressable onPress={() => setNoLocation(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-            <X size={16} color={colors.textSecondary} />
-          </Pressable>
+        <View style={[styles.locNote, { top: insets.top + 66, borderColor: '#2a403c' }]}>
+          <View style={styles.locRow}>
+            <LocateFixed size={20} color={colors.accent} />
+            <AppText style={styles.locText}>{t(noLocation === 'refused' ? 'map.locationRefused' : 'map.locationNote')}</AppText>
+          </View>
+          <View style={[styles.locRow, styles.locActions]}>
+            <Pressable onPress={() => void locate()} style={[styles.locGo, { backgroundColor: colors.accent }]} accessibilityRole="button">
+              <AppText style={styles.locGoText}>{t('map.turnOnLocation')}</AppText>
+            </Pressable>
+            <Pressable onPress={() => setNoLocation(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+              <X size={16} color={colors.muted} />
+            </Pressable>
+          </View>
         </View>
       ) : null}
       {pick ? <PickCard pick={pick} onClose={() => setPick(null)} /> : null}
@@ -343,6 +353,7 @@ function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  mapBox: { position: 'absolute', top: 0, left: 0, right: 0 },
   flex: { flex: 1, gap: 2 },
   white: { color: '#fff' },
   tools: { position: 'absolute', right: Spacing.md, gap: Spacing.sm },
@@ -359,6 +370,25 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
   },
+  locNote: {
+    position: 'absolute',
+    left: 12,
+    right: 12,
+    maxWidth: 460,
+    alignSelf: 'center',
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    borderWidth: 1,
+    backgroundColor: 'rgba(15,25,24,.96)',
+    boxShadow: '0 10px 30px rgba(0,0,0,.4)',
+  },
+  locRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  locText: { flex: 1, fontSize: 13, lineHeight: 19 },
+  locActions: { paddingLeft: 30, justifyContent: 'space-between' },
+  locGo: { borderRadius: 10, paddingVertical: 7, paddingHorizontal: 14 },
+  locGoText: { fontSize: 13.5, fontWeight: '700', color: '#14220f' },
   pick: { alignItems: 'flex-start' },
   photo: { width: 72, height: 72, borderRadius: Radius.md },
   action: { marginTop: 4 },

@@ -6,7 +6,7 @@ import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 /** Echo's mark as in the web app (.ec-avatar): a lime-to-teal core and two rings that ping outwards in turn. */
 export function EchoAvatar({ size = 24 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size }} accessibilityElementsHidden>
+    <View style={{ width: size, height: size }} aria-hidden>
       <Ring size={size} delay={0} />
       <Ring size={size} delay={1400} />
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>

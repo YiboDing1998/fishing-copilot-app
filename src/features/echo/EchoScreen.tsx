@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { ArrowUp, Menu, Plus } from 'lucide-react-native';
+import { ArrowUp, Plus } from 'lucide-react-native';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
@@ -46,6 +47,7 @@ export function EchoScreen() {
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [inputHeight, setInputHeight] = useState(38);
   const [pending, setPending] = useState<string | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
@@ -215,9 +217,12 @@ export function EchoScreen() {
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
       {/* The top bar (echo.js agentHead): Plans (the history drawer), Echo, New plan */}
-      <View style={[styles.top, { paddingTop: insets.top + 12, borderBottomColor: LINE }]}>
+      <View style={[styles.top, { paddingTop: insets.top + 8, borderBottomColor: LINE }]}>
         <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel={t('history.title')} style={styles.iconBtn}>
-          <Menu size={22} color={colors.text} />
+          {/* echo.js agentHead: two long lines and a short one */}
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d="M4 7h16M4 12h16M4 17h10" stroke={colors.text} strokeWidth={1.8} strokeLinecap="round" fill="none" />
+          </Svg>
         </Pressable>
         <View style={styles.who} accessibilityRole="header">
           <EchoAvatar size={30} />
@@ -323,6 +328,10 @@ export function EchoScreen() {
             placeholder={t('echo.askPh')}
             placeholderTextColor={colors.muted}
             multiline
+            // The web draws a multiline box as a <textarea>, two rows tall and not growing: one row, grown to its text
+            // up to maxHeight (the web app's .ec-input), so it lines up with ＋ and Send.
+            rows={1}
+            onContentSizeChange={(e) => Platform.OS === 'web' && setInputHeight(e.nativeEvent.contentSize.height)}
             onKeyPress={(e) => {
               // The web preview: Enter sends, Shift+Enter makes a new line (as the web app).
               const k = e.nativeEvent as { key: string; shiftKey?: boolean };
@@ -331,7 +340,7 @@ export function EchoScreen() {
                 void ask(draft);
               }
             }}
-            style={[styles.input, { color: colors.text }]}
+            style={[styles.input, { color: colors.text }, Platform.OS === 'web' && { height: inputHeight }]}
           />
           <Pressable
             onPress={() => void ask(draft)}
@@ -353,7 +362,8 @@ const LINE = '#1A2B28';
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: 1 },
+  // The web app's phone sizes (shell.css @media (max-width: 750px))
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },
   iconBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { minWidth: 0 },
@@ -362,7 +372,7 @@ const styles = StyleSheet.create({
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999 },
   newText: { fontSize: 13.5, fontWeight: '700', color: '#142012' },
   stripBox: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
-  strip: { gap: 8, paddingVertical: 10, paddingHorizontal: 16 },
+  strip: { gap: 8, paddingVertical: 8, paddingHorizontal: 12 },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -380,14 +390,14 @@ const styles = StyleSheet.create({
   chev: { fontSize: 15 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   urgent: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4 },
-  thread: { paddingVertical: 18, paddingHorizontal: 16, gap: 20 },
+  thread: { paddingVertical: 14, paddingHorizontal: 12, gap: 20 },
   text: { lineHeight: 24, fontSize: 15 },
-  hero: { marginLeft: 34, alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
+  hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
   heroTitle: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
   heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: '#B9C9C2', textAlign: 'center' },
   heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
   heroGoText: { fontSize: 15, fontWeight: '700', color: '#182515' },
-  dock: { paddingTop: 6, paddingHorizontal: 12, paddingBottom: 12, borderTopWidth: 1 },
+  dock: { paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, borderTopWidth: 1 },
   hints: { gap: 6, paddingHorizontal: 2, paddingTop: 2, paddingBottom: 8 },
   hint: { borderWidth: 1, borderColor: '#233936', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 11 },
   hintText: { fontSize: 12.5, color: '#C3D3CC' },

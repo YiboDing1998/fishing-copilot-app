@@ -1,9 +1,11 @@
-import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, View, type ViewInstance } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { AppText } from '@/components/ui/app-text';
 import { mapboxToken } from '@/services/api/geo';
 import { NOAA_CHART } from '@/services/api/map';
 import type { Post } from '@/services/api/posts';
-import { BASE, gl, styleOf, type GLMap } from './mapbox-web';
+import { BASE, gl, onTokenRefused, styleOf, type GLMap } from './mapbox-web';
 import { PIN, type BaseMap, type CanvasHandle, type CanvasProps, type Pick, type Region } from './map-types';
 
 /* The web preview's map: the same Mapbox GL JS and base maps as the web app (map.js), loaded from the server's own
@@ -22,6 +24,8 @@ export const MapCanvas = forwardRef<CanvasHandle, CanvasProps>(function MapCanva
   const latest = useRef(props);
   latest.current = props;
   const baseNow = useRef<BaseMap>(props.base);
+  const { t } = useTranslation();
+  const [refused, setRefused] = useState(false);
 
   useImperativeHandle(ref, () => ({
     goTo: (lat, lon, delta = 0.3) => map.current?.flyTo({ center: [lon, lat], zoom: Math.log2(360 / Math.max(delta, 1e-6)), duration: 600 }),
@@ -83,6 +87,7 @@ export const MapCanvas = forwardRef<CanvasHandle, CanvasProps>(function MapCanva
       .then(([mapboxgl, key]) => {
         const el = box.current as unknown as HTMLElement | null;
         if (gone || !el) return;
+        el.classList.add('fc-map-tab');
         if (key) mapboxgl.accessToken = key;
         const p = latest.current;
         const m = new mapboxgl.Map({
@@ -95,9 +100,10 @@ export const MapCanvas = forwardRef<CanvasHandle, CanvasProps>(function MapCanva
           pitchWithRotate: false,
         });
         m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
-        // A tile that fails to load is not an app error: without a listener Mapbox GL prints it with console.error, which
-        // the development build shows as a full-screen error.
-        m.on('error', () => undefined);
+        // As in the web app (map_layers.js): find me and zoom, bottom right
+        m.addControl(new mapboxgl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, showUserHeading: true }), 'bottom-right');
+        m.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+        onTokenRefused(m, () => setRefused(true));
         map.current = m;
         (m as unknown as { fcKey: string }).fcKey = key;
         const region = (): Region => {
@@ -162,5 +168,26 @@ export const MapCanvas = forwardRef<CanvasHandle, CanvasProps>(function MapCanva
     } else draw();
   });
 
-  return <View ref={box} style={StyleSheet.absoluteFill} />;
+  return (
+    <>
+      {/* Mapbox gives its container position: relative (mapbox-gl.css), which undid absoluteFill and left the map 0 px
+          tall: the container fills a positioned wrapper instead. */}
+      <View style={StyleSheet.absoluteFill}>
+        <View ref={box} style={styles.fill} />
+      </View>
+      {refused ? (
+        <View style={styles.refused}>
+          <AppText tone="secondary" style={styles.center}>
+            {t('map.noToken')}
+          </AppText>
+        </View>
+      ) : null}
+    </>
+  );
+});
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  refused: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', padding: 32 },
+  center: { textAlign: 'center', lineHeight: 22 },
 });

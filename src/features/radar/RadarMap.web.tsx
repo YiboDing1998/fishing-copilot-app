@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { mapboxToken } from '@/services/api/geo';
-import { gl, styleOf, type GLMap } from '../map/mapbox-web';
+import { gl, onTokenRefused, styleOf, type GLMap } from '../map/mapbox-web';
 import { ring } from './radar';
 import type { RadarMapHandle, RadarMapProps } from './radar-types';
 
@@ -102,9 +102,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
           dragRotate: false,
         });
         m.addControl(new mapboxgl.AttributionControl({ compact: true }), 'bottom-right');
-        // A tile that fails to load is not an app error: without a listener Mapbox GL prints it with console.error, which
-        // the development build shows as a full-screen error.
-        m.on('error', () => undefined);
+        onTokenRefused(m, () => undefined);
         map.current = m;
         m.on('style.load', draw);
         const r = ring(center);
@@ -157,5 +155,12 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
     map.current?.easeTo({ padding: { top: 60, bottom: props.bottom, left: 0, right: 0 }, duration: 280 });
   }, [props.bottom]);
 
-  return <View ref={box} style={StyleSheet.absoluteFill} />;
+  // The container fills a positioned wrapper: Mapbox's own position: relative undid absoluteFill (a 0 px tall map).
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      <View ref={box} style={styles.fill} />
+    </View>
+  );
 });
+
+const styles = StyleSheet.create({ fill: { flex: 1 } });

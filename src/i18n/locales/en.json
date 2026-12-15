@@ -519,14 +519,16 @@
     },
     "zoomPlaces": "Zoom in to see launches and spots",
     "zoomContours": "Zoom in for depth contours",
-    "locationNote": "Turn on location and the map starts where you are.",
-    "turnOn": "Turn on",
+    "locationNote": "Turn on location and the map starts where you are, with the spots and catches around you.",
     "myCatch": "My catch",
     "seePost": "See the post",
     "openPlan": "Open the plan",
     "search": "Search a place",
     "searchPh": "Search a lake, river, town…",
-    "nothingFound": "Nothing found"
+    "nothingFound": "Nothing found",
+    "locationRefused": "Location is off. Turn it on for Fishing Copilot (the browser, in the web preview) in Settings, and the map starts where you are.",
+    "turnOnLocation": "Turn on location",
+    "noToken": "The map needs a Mapbox token. The local server's .env has no MAPBOX_TOKEN yet (or the token is not allowed on localhost). Add it and restart the server."
   },
   "echo": {
     "subtitle": "Your fishing agent",

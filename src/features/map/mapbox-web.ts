@@ -7,6 +7,8 @@ export type GL = {
   accessToken: string;
   Map: new (o: Record<string, unknown>) => GLMap;
   AttributionControl: new (o: Record<string, unknown>) => unknown;
+  NavigationControl: new (o: Record<string, unknown>) => unknown;
+  GeolocateControl: new (o: Record<string, unknown>) => unknown;
 };
 export type GLMap = {
   on: (e: string, a: unknown, b?: unknown) => void;
@@ -41,6 +43,12 @@ export function gl(): Promise<GL> {
     css.rel = 'stylesheet';
     css.href = serverUrl('/static/vendor/mapbox-gl/mapbox-gl.css') ?? '';
     w.document.head.append(css);
+    // The web app's look for the map's own controls (shell.css): dark rounded group, light icons, small attribution
+    const look = w.document.createElement('style');
+    look.textContent =
+      '.mapboxgl-ctrl-attrib{font-size:9.5px}.mapboxgl-ctrl-group{background:rgba(16,28,27,.9)!important;border-radius:12px!important}' +
+      '.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:invert(1)}.fc-map-tab .mapboxgl-ctrl-bottom-right{margin-bottom:76px}';
+    w.document.head.append(look);
     const js = w.document.createElement('script');
     js.src = serverUrl('/static/vendor/mapbox-gl/mapbox-gl.js') ?? '';
     js.onload = () => (w.mapboxgl ? resolve(w.mapboxgl) : reject(new Error('no map')));
@@ -51,6 +59,14 @@ export function gl(): Promise<GL> {
     w.document.head.append(js);
   });
   return loading;
+}
+
+/** Mapbox GL JS draws nothing at all without a token it accepts (not even the Esri tiles): `then` runs when that happens. */
+export function onTokenRefused(m: GLMap, then: () => void) {
+  // The listener also keeps Mapbox from printing tile errors with console.error (a full-screen error in development).
+  m.on('error', (e: { error?: { message?: string } }) => {
+    if (/access token/i.test(e.error?.message ?? '')) then();
+  });
 }
 
 // [Mapbox style, Standard settings, the Esri tiles used when the server has no Mapbox token] (map.js BASES)

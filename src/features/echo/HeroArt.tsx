@@ -10,8 +10,8 @@ export function HeroArt({ width = 220 }: { width?: number }) {
   const height = (width * 120) / 220;
   const edge = [colors.background, withAlpha(colors.background, 0)] as const;
   return (
-    <View style={{ width, height }}>
-      <Svg width={width} height={height} viewBox="0 0 220 120" accessibilityElementsHidden>
+    <View style={{ width, height }} aria-hidden>
+      <Svg width={width} height={height} viewBox="0 0 220 120">
         <Circle cx={160} cy={34} r={16} fill="#E9C46A" opacity={0.85} />
         <Path d="M0 78c18-8 36-8 55 0s37 8 55 0 37-8 55 0 37 8 55 0v42H0z" fill="#1D3B33" />
         <Path d="M0 92c18-8 36-8 55 0s37 8 55 0 37-8 55 0 37 8 55 0v28H0z" fill="#21483D" />

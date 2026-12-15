@@ -6,18 +6,10 @@ const WATER =
   /lake|river|creek|bay|sound|reservoir|pond|canal|slough|inlet|harbor|harbour|lagoon|ocean|sea|channel|strait|fork|stream|marina|pier|jetty|beach/i;
 
 let token: Promise<string> | null = null;
-/** Whether Mapbox accepts the token from here: a token limited to the site's address (the Render URL) is refused on
- * the localhost preview, and every map then stayed blank behind "A valid Mapbox access token is required". */
-async function accepted(key: string): Promise<boolean> {
-  const r = await fetch(`https://api.mapbox.com/styles/v1/mapbox/streets-v12?access_token=${key}`).catch(() => null);
-  return !r || r.ok; // offline: keep the token, the maps load nothing either way
-}
-
-/** The server's Mapbox token (public, read-only); '' when it has none or Mapbox refuses it here, so maps use the Esri
- * tiles instead. Asked once per app run. */
+/** The server's Mapbox token (public, read-only); '' when it has none. Asked once per app run. */
 export function mapboxToken(): Promise<string> {
   token ??= request<{ token?: string }>('/api/config/map').then(
-    async (r) => (r.token && (await accepted(r.token)) ? r.token : ''),
+    (r) => r.token ?? '',
     () => {
       token = null;
       return '';
