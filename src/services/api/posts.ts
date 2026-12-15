@@ -71,7 +71,8 @@ export type Upload = {
   meta?: { time?: string; lat?: number; lon?: number };
 };
 /** A file picked on the phone, as React Native's FormData takes it. */
-export type PickedFile = { uri: string; name: string; type: string };
+/** A photo or video to send: a Blob with its file name (services/upload-file.ts makes one from a picked file). */
+export type PickedFile = Blob;
 
 /** The fields of a new or edited post (copilot/posts_routes.py post_create / post_edit). */
 export type PostDraft = {
@@ -163,14 +164,14 @@ export const postsApi = {
   /** Uploads one photo; the server keeps it unattached until a post takes it, and says what fish it sees. */
   uploadPhoto(file: PickedFile, hint: string): Promise<Upload> {
     const form = new FormData();
-    form.append('photo', file as unknown as Blob);
+    form.append('photo', file);
     form.append('hint', hint);
     return request<Upload>('/api/posts/photo', { method: 'POST', form, timeoutMs: 120_000 });
   },
   /** One video per post, up to the server's limit; the answer has its poster frame's size and the file's time and place. */
   uploadVideo(file: PickedFile, hint: string): Promise<Upload> {
     const form = new FormData();
-    form.append('video', file as unknown as Blob);
+    form.append('video', file);
     form.append('hint', hint);
     return request<Upload>('/api/posts/video', { method: 'POST', form, timeoutMs: 15 * 60_000 });
   },
@@ -190,7 +191,7 @@ export const postsApi = {
   /** Identify a fish without keeping the photo or making a post (copilot/fish_id.py). */
   identify(file: PickedFile): Promise<FishGuess> {
     const form = new FormData();
-    form.append('photo', file as unknown as Blob);
+    form.append('photo', file);
     return request<FishGuess>('/api/fish/identify', { method: 'POST', form, timeoutMs: 120_000 });
   },
   remove(id: string) {

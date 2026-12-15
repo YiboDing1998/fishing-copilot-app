@@ -1,19 +1,12 @@
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { File } from 'expo-file-system';
 import type { ImagePickerAsset } from 'expo-image-picker';
-import type { PickedFile } from '@/services/api/posts';
-
-const MAX_SIDE = 1600;
+import { shrunkUri } from './upload-file-shrink';
 
 /**
- * A picked photo or video as an upload. A photo is sent as a JPEG of at most 1600 px, as the web app does
- * (catches.js shrink()): a phone's full-size photo is often over the server's 8 MB request limit, and the server
- * dropped the upload with "Could not reach the server" (12/14, Log a catch from the album). The time and place were
- * read from the picker's EXIF before this, so dropping them from the file loses nothing.
+ * A picked photo (shrunk) or video as a file to upload. Expo's fetch sends only real files in a form, not React
+ * Native's { uri, name, type } (12/14: "Unsupported FormDataPart implementation"), so the phone's file is an
+ * expo-file-system File; it is read into memory to be sent (a long video is the largest, under the server's limit).
  */
-export async function uploadFile(a: ImagePickerAsset): Promise<PickedFile> {
-  if (a.type === 'video') return { uri: a.uri, name: a.fileName ?? 'video.mov', type: a.mimeType ?? 'video/quicktime' };
-  const ctx = ImageManipulator.manipulate(a.uri);
-  if (Math.max(a.width, a.height) > MAX_SIDE) ctx.resize(a.width >= a.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
-  const shrunk = await (await ctx.renderAsync()).saveAsync({ compress: 0.85, format: SaveFormat.JPEG });
-  return { uri: shrunk.uri, name: 'photo.jpg', type: 'image/jpeg' };
+export async function uploadFile(a: ImagePickerAsset): Promise<Blob> {
+  return new File(a.type === 'video' ? a.uri : await shrunkUri(a)) as unknown as Blob;
 }

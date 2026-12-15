@@ -49,9 +49,9 @@ export const peopleApi = {
   async edit(body: { name?: string; bio?: string }): Promise<Profile> {
     return toProfile(await request('/api/people/me', { method: 'PATCH', body }));
   },
-  async photo(kind: 'avatar' | 'cover', file: { uri: string; name: string; type: string }): Promise<Profile> {
+  async photo(kind: 'avatar' | 'cover', file: Blob): Promise<Profile> {
     const form = new FormData();
-    form.append('photo', file as unknown as Blob);
+    form.append('photo', file);
     return toProfile(await request(`/api/people/me/photo?kind=${kind}`, { method: 'POST', form }));
   },
   follow(handle: string) {
