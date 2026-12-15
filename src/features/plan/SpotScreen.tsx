@@ -209,10 +209,12 @@ export function SpotScreen() {
           </View>
         ) : null}
 
+        {/* shell.css .spot-thread: a line between the plan and the chat under it */}
+        {arranged.thread.length || pending || live ? <View style={[styles.threadLine, { backgroundColor: colors.border }]} /> : null}
         {arranged.thread.length && latest ? <AppText variant="h2">{t('spot.questions')}</AppText> : null}
         {arranged.thread.map((item) =>
           item.kind === 'user' ? (
-            <UserBubble key={item.key} text={item.text} />
+            <UserBubble key={item.key} text={item.text} at={item.at} />
           ) : item.kind === 'job' ? (
             <View key={item.key}>{renderJob(item.job)}</View>
           ) : (
@@ -270,6 +272,7 @@ export function SpotScreen() {
 }
 
 const styles = StyleSheet.create({
+  threadLine: { height: 1, marginTop: 10, marginBottom: 4 },
   fill: { flex: 1 },
   content: { padding: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xl },
   follow: { borderWidth: 1, borderColor: '#66864E', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 9 },

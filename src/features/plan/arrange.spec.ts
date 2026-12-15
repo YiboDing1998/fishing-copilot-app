@@ -25,6 +25,6 @@ describe('arrangeConversation', () => {
     const jobs = { a: job('a', 'running') };
     const res = arrangeConversation([msg('user', 'coho tomorrow?', 'a')], jobs);
     expect(res.running).toBe('a');
-    expect(res.thread).toEqual([{ kind: 'user', key: '0', text: 'coho tomorrow?' }]);
+    expect(res.thread).toEqual([{ kind: 'user', key: '0', text: 'coho tomorrow?', at: 0 }]);
   });
 });

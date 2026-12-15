@@ -119,7 +119,7 @@
     }
   },
   "spot": {
-    "ask": "Ask a follow-up…",
+    "ask": "Ask anything about this spot or trip",
     "earlier_one": "{{count}} earlier message",
     "earlier_other": "{{count}} earlier messages",
     "eg": "e.g.",
@@ -133,12 +133,11 @@
   "chat": {
     "who": "Fishing Copilot",
     "disclaimer": "Fishing Copilot is AI and can make mistakes. Check the official state rules and in-season changes for your exact spot and date, and judge water and weather on site before you fish.",
-    "elapsed": "{{time}} elapsed · {{reports}} reports read",
+    "elapsed": "Elapsed {{time}} · reports {{reports}} · sources read {{read}}",
     "failed": "Research failed: {{error}}",
-    "leaveNote": "You can leave this page. Research keeps going.",
     "makePlan": "Plan: {{label}}",
-    "quickQuestion": "Quick question",
-    "researching": "Researching…",
+    "quickQuestion": "A quick question",
+    "researching": "Researching your trip",
     "searched": "Searched: {{query}}",
     "sources_one": "{{count}} source",
     "sources_other": "{{count}} sources",
@@ -161,10 +160,10 @@
     "intake": "Understand request",
     "discovery": "Discover spots, reports & setups",
     "rank": "Rank candidate spots",
-    "regulation": "Check regulations",
+    "regulation": "Verify regulations per spot",
     "conditions": "Check weather & water",
-    "setup": "Pick rigs & baits",
-    "recommend": "Write the plan"
+    "setup": "Design the setup",
+    "recommend": "Final recommendation"
   },
   "status": {
     "discovered": "Not yet checked",

@@ -18,7 +18,7 @@ import { prefs } from '@/storage';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Spacing, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
-import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } from '../plan/components/JobViews';
+import { AnswerView, AssistantBlock, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
@@ -261,47 +261,49 @@ export function EchoScreen() {
       </ScrollView>
 
       {/* The thread and the composer move with the keyboard frame by frame. */}
-      <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
-        <EchoSaid>
-          <AppText style={styles.text}>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
-        </EchoSaid>
-        {!echo.tracking.length ? (
-          <View style={styles.hero}>
-            <HeroArt width={180} />
-            <AppText style={styles.heroTitle}>{t('echo.emptyTitle')}</AppText>
-            <AppText style={styles.heroText}>{t('echo.emptyText')}</AppText>
-            <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.heroGo, { backgroundColor: colors.accent }]}>
-              <AppText style={styles.heroGoText}>{t('echo.emptyGo')}</AppText>
-            </Pressable>
-          </View>
-        ) : null}
-        {rows.map((r) => (
-          <View key={r.key}>{r.node}</View>
-        ))}
-        {urgent ? (
+      <InEcho.Provider value>
+        <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
           <EchoSaid>
-            <EchoCard title={t('echo.urgent', { count: urgent })} text={today.notices.map((n) => n.water).join(' · ')}>
-              <EcButton label={t('echo.seeRules')} onPress={() => router.push('/following')} />
-            </EchoCard>
+            <AppText style={styles.text}>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
           </EchoSaid>
-        ) : null}
-        {echo.pending.map((p) => (
-          <EchoSaid key={p.id} at={p.at}>
-            <PendingCard
-              action={p}
-              onApprove={() => void act(() => echoApi.approve(p.id, currentLanguage()))}
-              onDismiss={() => void act(() => echoApi.dismiss(p.id))}
-            />
-          </EchoSaid>
-        ))}
-        {pending ? <UserBubble text={pending} /> : null}
-        {live ? (
-          <EchoSaid>
-            <ProgressView job={live} started={started} />
-          </EchoSaid>
-        ) : null}
-        {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
-      </KeyboardChatScrollView>
+          {!echo.tracking.length ? (
+            <View style={styles.hero}>
+              <HeroArt width={180} />
+              <AppText style={styles.heroTitle}>{t('echo.emptyTitle')}</AppText>
+              <AppText style={styles.heroText}>{t('echo.emptyText')}</AppText>
+              <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.heroGo, { backgroundColor: colors.accent }]}>
+                <AppText style={styles.heroGoText}>{t('echo.emptyGo')}</AppText>
+              </Pressable>
+            </View>
+          ) : null}
+          {rows.map((r) => (
+            <View key={r.key}>{r.node}</View>
+          ))}
+          {urgent ? (
+            <EchoSaid>
+              <EchoCard title={t('echo.urgent', { count: urgent })} text={today.notices.map((n) => n.water).join(' · ')}>
+                <EcButton label={t('echo.seeRules')} onPress={() => router.push('/following')} />
+              </EchoCard>
+            </EchoSaid>
+          ) : null}
+          {echo.pending.map((p) => (
+            <EchoSaid key={p.id} at={p.at}>
+              <PendingCard
+                action={p}
+                onApprove={() => void act(() => echoApi.approve(p.id, currentLanguage()))}
+                onDismiss={() => void act(() => echoApi.dismiss(p.id))}
+              />
+            </EchoSaid>
+          ))}
+          {pending ? <UserBubble text={pending} /> : null}
+          {live ? (
+            <EchoSaid>
+              <ProgressView job={live} started={started} />
+            </EchoSaid>
+          ) : null}
+          {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
+        </KeyboardChatScrollView>
+      </InEcho.Provider>
 
       {/* The composer (echo.js): a few things to ask, then ＋ (new plan), the box and Send */}
       <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: colors.background }]}>

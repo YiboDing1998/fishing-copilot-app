@@ -116,7 +116,7 @@
     }
   },
   "spot": {
-    "ask": "继续提问…",
+    "ask": "问问这个钓点或这次出钓的任何问题",
     "earlier_other": "更早的 {{count}} 条消息",
     "eg": "例如：",
     "plan": "计划",
@@ -129,12 +129,11 @@
   "chat": {
     "who": "钓鱼助手",
     "disclaimer": "钓鱼助手由 AI 生成，可能出错。出钓前请核对你所在钓点和日期的州官方法规及临时变更，并在现场判断水情和天气。",
-    "elapsed": "已用 {{time}} · 已读 {{reports}} 条鱼讯",
+    "elapsed": "已用时 {{time}} · 鱼讯 {{reports}} · 已读来源 {{read}}",
     "failed": "研究失败：{{error}}",
-    "leaveNote": "可以先离开这个页面，研究会继续进行。",
     "makePlan": "做计划：{{label}}",
-    "quickQuestion": "快速问答",
-    "researching": "研究中…",
+    "quickQuestion": "想先确认一下",
+    "researching": "正在调研你的行程",
     "searched": "搜索了：{{query}}",
     "sources_other": "{{count}} 个来源",
     "stop": "停止",
@@ -156,10 +155,10 @@
     "intake": "理解需求",
     "discovery": "寻找钓点、鱼讯和钓组",
     "rank": "候选钓点排序",
-    "regulation": "核查规定",
+    "regulation": "逐个核对钓点法规",
     "conditions": "查看天气和水情",
-    "setup": "挑选钓组和饵",
-    "recommend": "撰写计划"
+    "setup": "设计钓组",
+    "recommend": "最终推荐"
   },
   "status": {
     "discovered": "尚未检查",

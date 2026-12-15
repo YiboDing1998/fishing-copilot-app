@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
+import { currentLanguage } from '@/i18n';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
@@ -18,26 +19,61 @@ import { PlanCard } from './PlanCard';
 import { planLinks } from '../plan-links';
 import { EchoAvatar } from '@/features/echo/EchoAvatar';
 
-export function UserBubble({ text }: { text: string }) {
+/** Inside Echo's thread (Echo's own mark and name) rather than a spot page's chat (bubbles). */
+export const InEcho = createContext(false);
+
+const WEEK_ZH = '日一二三四五六';
+/** A day as the web app writes it (jobs.js dayWords): 12月15日 周二 / Tue, Dec 15. */
+function dayWords(d: Date) {
+  return currentLanguage() === 'zh'
+    ? `${d.getMonth() + 1}月${d.getDate()}日 周${WEEK_ZH[d.getDay()]}`
+    : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+}
+/** Dates in a message read as days (jobs.js niceDates): "2026-12-15" → 12月15日 周二. */
+export function niceDates(text: string) {
+  return text.replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g, (_, y, m, d) => dayWords(new Date(+y, +m - 1, +d)));
+}
+/** A message's time (jobs.js stamp): 今天 17:49, 昨天 09:12, 12月9日 周三 18:40. */
+function stamp(t: number) {
+  const zh = currentLanguage() === 'zh';
+  const d = new Date(t * 1000);
+  const clock = d.toLocaleTimeString(zh ? 'zh-CN' : 'en-US', { hour: 'numeric', minute: '2-digit', hour12: !zh });
+  const days = Math.round((new Date(new Date().toDateString()).getTime() - new Date(d.toDateString()).getTime()) / 86_400_000);
+  return `${days === 0 ? (zh ? '今天' : 'Today') : days === 1 ? (zh ? '昨天' : 'Yesterday') : dayWords(d)} ${clock}`;
+}
+
+/** The angler's message on the right (shell.css .spot-thread .msg.user), its time above the text on a spot page. */
+export function UserBubble({ text, at }: { text: string; at?: number }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
-      <AppText>{text}</AppText>
+      {at ? <AppText style={styles.userTime}>{stamp(at)}</AppText> : null}
+      <AppText style={styles.userText}>{niceDates(text)}</AppText>
     </View>
   );
 }
 
-/** An answer: Echo's mark and name on one line (as on Echo's cards), then the content at full width. */
+/** An answer. On a spot page a bubble on the left with FISHING COPILOT over it (shell.css .spot-thread .msg.assistant);
+ *  in Echo, Echo's mark and name on one line, then the content at full width. */
 export function AssistantBlock({ children, label }: { children: React.ReactNode; label?: string }) {
   const { t } = useTranslation();
-  return (
-    <View style={styles.assistant}>
-      <View style={styles.head}>
-        <EchoAvatar size={22} />
-        <AppText variant="caption" style={styles.who}>
-          {label ?? t('chat.who')}
-        </AppText>
+  const { colors } = useTheme();
+  if (useContext(InEcho)) {
+    return (
+      <View style={styles.assistant}>
+        <View style={styles.head}>
+          <EchoAvatar size={22} />
+          <AppText variant="caption" style={styles.who}>
+            {label ?? t('chat.who')}
+          </AppText>
+        </View>
+        {children}
       </View>
+    );
+  }
+  return (
+    <View style={[styles.bubble, { borderColor: colors.border }]}>
+      <AppText style={[styles.bubbleWho, { color: colors.accent }]}>{label ?? 'FISHING COPILOT'}</AppText>
       {children}
     </View>
   );
@@ -52,21 +88,22 @@ function useElapsed(started: number) {
   return Math.max(0, Math.round((now - started) / 1000));
 }
 
-function StopButton({ jobId }: { jobId: string }) {
+/** Stop: the plan's progress box has the web app's warm outlined button (.research-stop), a chat answer the light one. */
+function StopButton({ jobId, plan }: { jobId: string; plan?: boolean }) {
   const { t } = useTranslation();
   const [stopping, setStopping] = useState(false);
-  return (
-    <Button
-      small
-      variant="secondary"
-      label={stopping ? t('chat.stopping') : t('chat.stop')}
-      disabled={stopping}
-      onPress={() => {
-        setStopping(true);
-        plansApi.stop(jobId).catch(() => setStopping(false));
-      }}
-    />
-  );
+  const press = () => {
+    setStopping(true);
+    plansApi.stop(jobId).catch(() => setStopping(false));
+  };
+  if (plan) {
+    return (
+      <Pressable onPress={press} disabled={stopping} accessibilityRole="button" style={styles.stopPlan}>
+        <AppText style={styles.stopPlanText}>{stopping ? t('chat.stopping') : t('chat.stop')}</AppText>
+      </Pressable>
+    );
+  }
+  return <Button small variant="secondary" label={stopping ? t('chat.stopping') : t('chat.stop')} disabled={stopping} onPress={press} />;
 }
 
 /** While a job runs: a light "Thinking" view for chat answers, the step list for a trip plan. */
@@ -102,35 +139,40 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   }
   const done = new Set(s.done_stages ?? []);
   const current = s.phase === 'intake' ? 'intake' : s.stage;
-  const lastEvents = job.events.slice(-3);
+  // Long links shortened to the site and the page's last part, so a line never runs off (jobs.js progressView)
+  const short = (text: string) =>
+    text.replace(/https?:\/\/(?:www\.)?([^/\s]+)(\/[^\s]*)?/g, (_, host: string, path?: string) => {
+      const last = (path ?? '').split('/').filter(Boolean).pop() ?? '';
+      return last ? `${host} › ${decodeURIComponent(last).replace(/[_-]+/g, ' ').slice(0, 48)}` : host;
+    });
+  const read = Object.values(s.sources ?? {}).filter((x) => (x as { state?: string }).state === 'read').length;
   return (
     <AssistantBlock>
-      <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      {/* dashboard.css .research-progress */}
+      <LinearGradient colors={['#192e28', '#101e1b']} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.progress}>
         <View style={styles.head}>
-          <AppText variant="h3" style={styles.flex}>
-            {t('chat.researching')}
-          </AppText>
-          <StopButton jobId={job.id} />
+          <AppText style={styles.progressTitle}>{t('chat.researching')}</AppText>
+          <StopButton jobId={job.id} plan />
         </View>
-        {STAGES.map((key) => {
-          const isDone = done.has(key);
-          const active = key === current;
-          return (
-            <View key={key} style={styles.stage}>
-              <AppText variant="body" style={{ color: isDone ? colors.ok : active ? colors.accentText : colors.muted, width: 18 }}>
-                {isDone ? '✓' : active ? '●' : '○'}
-              </AppText>
-              <AppText style={{ color: isDone || active ? colors.text : colors.textSecondary }}>{t(`stage.${key}`)}</AppText>
-            </View>
-          );
-        })}
+        <View style={styles.tasks}>
+          {STAGES.map((key) => {
+            const isDone = done.has(key);
+            const on = isDone || key === current;
+            return (
+              <View key={key} style={styles.stage}>
+                <AppText style={[styles.marker, { color: on ? colors.accent : '#91a69a' }]}>{isDone ? '✓' : key === current ? '●' : '○'}</AppText>
+                <AppText style={[styles.task, { color: on ? '#dce9de' : '#91a69a' }]}>{t(`stage.${key}`)}</AppText>
+              </View>
+            );
+          })}
+        </View>
         {(s.candidates ?? []).length ? (
           <View style={styles.cands}>
             {[...(s.candidates ?? [])]
               .sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
               .map((c) => (
                 <View key={c.id} style={styles.head}>
-                  <AppText variant="small" style={styles.flex}>
+                  <AppText style={[styles.flex, styles.task]}>
                     {c.rank ? `#${c.rank} ` : ''}
                     {c.name}
                   </AppText>
@@ -139,18 +181,17 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
               ))}
           </View>
         ) : null}
-        {lastEvents.map((e, i) => (
-          <AppText key={i} variant="small" tone="secondary" numberOfLines={1}>
-            {e.message}
-          </AppText>
-        ))}
-        <AppText variant="small" tone="secondary">
-          {t('chat.elapsed', { time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, reports: (s.reports ?? []).length })}
+        <View style={styles.log}>
+          {job.events.slice(-6).map((e, i) => (
+            <AppText key={i} style={styles.logLine}>
+              {short(e.message)}
+            </AppText>
+          ))}
+        </View>
+        <AppText style={styles.elapsed}>
+          {t('chat.elapsed', { time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, reports: (s.reports ?? []).length, read })}
         </AppText>
-        <AppText variant="small" tone="secondary">
-          {t('chat.leaveNote')}
-        </AppText>
-      </View>
+      </LinearGradient>
       {s.trip || s.refresh ? <NotifyOffer /> : null}
     </AssistantBlock>
   );
@@ -163,7 +204,10 @@ function NotifyOffer() {
   const [state, setState] = useState<'hidden' | 'offer' | 'done' | string>('hidden');
   useEffect(() => {
     if (push.blocker()) return;
-    void push.isOn().then((on) => setState(on ? 'hidden' : 'offer'), () => undefined);
+    void push.isOn().then(
+      (on) => setState(on ? 'hidden' : 'offer'),
+      () => undefined,
+    );
   }, []);
   if (state === 'hidden') return null;
   if (state === 'done') return <AppText style={[styles.notifyDone, { color: colors.accentText }]}>{t('push.willNotify')}</AppText>;
@@ -172,7 +216,12 @@ function NotifyOffer() {
     <View style={styles.notify}>
       <Pressable
         accessibilityRole="button"
-        onPress={() => push.turnOn().then(() => setState('done'), (err: Error) => setState(err.message))}
+        onPress={() =>
+          push.turnOn().then(
+            () => setState('done'),
+            (err: Error) => setState(err.message),
+          )
+        }
         style={[styles.notifyBtn, { borderColor: '#3e5d52', backgroundColor: '#132220' }]}
       >
         <AppText style={styles.notifyText}>{t('push.offer')}</AppText>
@@ -182,28 +231,37 @@ function NotifyOffer() {
   );
 }
 
+/** A question before the work starts (jobs.js clarification): each answer a row with a round mark; the pick is ticked
+ *  and the others fade. */
 export function ClarifyCard({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const [chosen, setChosen] = useState<string | null>(null);
   return (
     <AssistantBlock label={t('chat.quickQuestion')}>
-      <AppText variant="body">{job.state.question}</AppText>
+      <AppText style={styles.question}>{niceDates(job.state.question ?? '')}</AppText>
       <View style={styles.options}>
-        {(job.state.options ?? []).map((o) => (
-          <Chip
-            key={o}
-            label={o}
-            selected={chosen === o}
-            onPress={
-              chosen
-                ? undefined
-                : () => {
-                    setChosen(o);
-                    onSend(o);
-                  }
-            }
-          />
-        ))}
+        {(job.state.options ?? []).map((o) => {
+          const on = chosen === o;
+          return (
+            <Pressable
+              key={o}
+              disabled={!!chosen}
+              onPress={() => {
+                setChosen(o);
+                onSend(o);
+              }}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: on }}
+              style={[styles.option, on && { backgroundColor: '#1f3127', borderColor: 'rgba(181,234,121,.6)' }, chosen && !on && styles.notChosen]}
+            >
+              <View style={[styles.radio, on ? { borderColor: colors.accent, backgroundColor: 'transparent' } : { borderColor: colors.muted }]}>
+                {on ? <AppText style={[styles.tick, { color: colors.accent }]}>✓</AppText> : null}
+              </View>
+              <AppText style={styles.optionText}>{niceDates(o)}</AppText>
+            </Pressable>
+          );
+        })}
       </View>
     </AssistantBlock>
   );
@@ -383,14 +441,44 @@ const styles = StyleSheet.create({
   },
   rateSend: { backgroundColor: '#B5EA79', borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
   rateSendText: { fontWeight: '700', color: '#183018' },
-  user: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: 'rgba(231,238,234,.5)', marginBottom: 3 },
+  userText: { fontSize: 15, lineHeight: 23 },
+  bubble: {
+    alignSelf: 'flex-start',
+    maxWidth: '88%',
+    borderWidth: 1,
+    borderRadius: 18,
+    borderBottomLeftRadius: 4,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    backgroundColor: '#111e1e',
+    gap: 6,
+  },
+  bubbleWho: { fontSize: 11, letterSpacing: 1.2, fontWeight: '700', textTransform: 'uppercase' },
+  stopPlan: { borderWidth: 1, borderColor: '#987367', borderRadius: 8, backgroundColor: '#2a2822', paddingVertical: 8, paddingHorizontal: 13 },
+  stopPlanText: { color: '#f4d0bf', fontSize: 12 },
+  progress: { borderWidth: 1, borderColor: '#385347', borderRadius: 15, padding: 23 },
+  progressTitle: { flex: 1, color: '#e9f7e9', fontSize: 17, fontWeight: '800' },
+  tasks: { gap: 8, marginVertical: 16 },
+  marker: { width: 15, textAlign: 'center', fontSize: 13 },
+  task: { fontSize: 13 },
+  log: { gap: 3 },
+  logLine: { fontSize: 12, lineHeight: 17, color: '#a9c1b3' },
+  elapsed: { borderTopWidth: 1, borderTopColor: '#30473c', paddingTop: 12, marginTop: 12, color: '#a4b7ac', fontSize: 11 },
+  question: { fontSize: 15, lineHeight: 24, marginBottom: 6 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: 7, padding: 8, borderWidth: 1.5, borderColor: 'transparent' },
+  notChosen: { opacity: 0.45 },
+  radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, backgroundColor: '#172625', alignItems: 'center', justifyContent: 'center' },
+  tick: { fontSize: 11, fontWeight: '700', lineHeight: 13 },
+  optionText: { flex: 1, fontSize: 14.5, lineHeight: 22 },
   assistant: { gap: Spacing.sm },
   panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
-  stage: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  stage: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   cands: { gap: 6, marginTop: 4 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  options: { gap: 2 },
   sources: { gap: 6 },
   feedback: { gap: Spacing.sm, marginTop: Spacing.xs },
   rate: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
