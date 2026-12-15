@@ -3,6 +3,7 @@ import { authApi } from '@/services/api/auth';
 import { clearSessionCookie } from '@/services/api/session-cookie';
 import { turnOff } from '@/services/push';
 import { clearServerCache, queryClient } from '@/services/query';
+import { currentLanguage, setLanguage } from '@/i18n';
 import { useAuthStore } from './authStore';
 
 jest.mock('@/services/query', () => ({
@@ -15,6 +16,7 @@ jest.mock('@/services/api/auth', () => ({
   authApi: {
     signIn: jest.fn(() => Promise.resolve()),
     signOut: jest.fn(() => Promise.resolve()),
+    setLanguage: jest.fn(() => Promise.resolve()),
     status: jest.fn(() => Promise.resolve({ signed_in: true, user: { email: 'b@example.com' }, admin: false, signup_code_required: false })),
   },
 }));
@@ -63,6 +65,24 @@ describe('the next account on this phone does not get the last one’s notificat
     expect(turnOff).toHaveBeenCalled();
     expect(jest.mocked(turnOff).mock.invocationCallOrder[0]).toBeLessThan(jest.mocked(authApi.signOut).mock.invocationCallOrder[0]);
     expect(useAuthStore.getState().status).toBe('signedOut');
+  });
+});
+
+describe('notifications and the daily briefing come in the angler’s language', () => {
+  it('opens a new phone in the account’s language, and gives a new account the phone’s', async () => {
+    setLanguage('en');
+    jest.mocked(authApi.status).mockResolvedValueOnce({ ...lastAccount, language: 'zh' });
+    await useAuthStore.getState().bootstrap();
+    expect(currentLanguage()).toBe('zh');
+    jest.mocked(authApi.status).mockResolvedValueOnce({ ...lastAccount, language: null });
+    await useAuthStore.getState().bootstrap();
+    expect(authApi.setLanguage).toHaveBeenLastCalledWith('zh');
+  });
+
+  it('keeps the account’s language when it is switched on the phone', () => {
+    useAuthStore.setState({ status: 'signedIn' });
+    setLanguage('en');
+    expect(authApi.setLanguage).toHaveBeenLastCalledWith('en');
   });
 });
 

@@ -1,4 +1,6 @@
+import i18next from 'i18next';
 import { create } from 'zustand';
+import { currentLanguage, setLanguage } from '@/i18n';
 import { ApiError } from '@/services/api/api-error';
 import { authApi, type AuthState, type User } from '@/services/api/auth';
 import { registerUnauthorizedHandler } from '@/services/api/client';
@@ -42,6 +44,9 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!(err instanceof ApiError && err.code === 'network') || !cached) throw err;
       auth = cached;
     }
+    // The account's language wins over this phone's (a returning angler on a new phone); a new account takes the phone's.
+    if (auth.signed_in && auth.language && auth.language !== currentLanguage()) setLanguage(auth.language);
+    else if (auth.signed_in && !auth.language) authApi.setLanguage(currentLanguage()).catch(() => undefined);
     set({
       status: auth.signed_in && auth.user ? 'signedIn' : 'signedOut',
       user: auth.user,
@@ -86,5 +91,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     set({ status: 'signedOut', user: null, admin: false });
   },
 }));
+
+// A language switched on this phone becomes the account's, so notifications and the daily briefing come in it too.
+i18next.on('languageChanged', (lang: string) => {
+  if (useAuthStore.getState().status === 'signedIn') authApi.setLanguage(lang === 'zh' ? 'zh' : 'en').catch(() => undefined);
+});
 
 registerUnauthorizedHandler(() => useAuthStore.getState().clear());
