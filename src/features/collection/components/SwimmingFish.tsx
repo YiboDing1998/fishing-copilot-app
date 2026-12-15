@@ -57,7 +57,8 @@ export function SwimmingFish({ card, lane, seed, feedX, onPress }: Props) {
     };
   }, [feedX, lane.left, span, seed, duration, width, x, bob]);
 
-  const prev = useSharedValue(x.value);
+  // The same start as x: reading x.value here ran on every render (a Reanimated warning per fish, per frame).
+  const prev = useSharedValue(lane.left + ((seed * 97) % span));
   const style = useAnimatedStyle(() => {
     if (Math.abs(x.value - prev.value) > 0.15) dir.value = x.value > prev.value ? 1 : -1;
     prev.value = x.value;
