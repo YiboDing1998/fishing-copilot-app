@@ -58,9 +58,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       body: options.form ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
       signal: controller.signal,
     });
-  } catch {
+  } catch (err) {
+    const timedOut = controller.signal.aborted && !options.signal?.aborted;
     throw new ApiError(
-      options.signal?.aborted ? 'Cancelled.' : 'Could not reach the server. Check your connection and try again.',
+      options.signal?.aborted
+        ? 'Cancelled.'
+        : // In development the phone's own reason is added (12/14: an upload failed with only this line to go on).
+          `Could not reach the server. Check your connection and try again.${__DEV__ ? ` [${timedOut ? 'timeout' : String(err)} ${options.method ?? 'GET'} ${path}]` : ''}`,
       0,
       options.signal?.aborted ? 'cancelled' : 'network',
     );
