@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react-native';
+import { ArrowDown, ArrowUp, ChevronLeft, Sailboat } from 'lucide-react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,19 +11,15 @@ import { ErrorView } from '@/components/ui/state-views';
 import { useCollection } from './queries';
 import { CardModal } from './components/CardModal';
 import { SwimmingFish } from './components/SwimmingFish';
+import { SHORE, type Box } from './data/scenes';
+import { useFreeRotation } from './use-free-rotation';
 
-const ABOVE = require('../../../assets/pond/above.webp');
-const UNDER = require('../../../assets/pond/under.webp');
-/** The Blender plates are 900 x 1948; the pond water on the shore plate, as fractions of the plate. */
-const PLATE = { w: 900, h: 1948 };
-const POND = { x0: 0.2, x1: 0.68, y0: 0.4, y1: 0.5 };
-
-/** Where a plate point lands on screen with contentFit "cover". */
-function coverMap(sw: number, sh: number) {
-  const scale = Math.max(sw / PLATE.w, sh / PLATE.h);
-  const ox = (sw - PLATE.w * scale) / 2;
-  const oy = (sh - PLATE.h * scale) / 2;
-  return (fx: number, fy: number) => ({ x: ox + fx * PLATE.w * scale, y: oy + fy * PLATE.h * scale });
+/** Where a point of a plate (as fractions) lands on screen with contentFit "cover". */
+function coverMap(sw: number, sh: number, plate: { w: number; h: number }) {
+  const scale = Math.max(sw / plate.w, sh / plate.h);
+  const ox = (sw - plate.w * scale) / 2;
+  const oy = (sh - plate.h * scale) / 2;
+  return ([x0, y0, x1, y1]: Box) => ({ x: ox + x0 * plate.w * scale, y: oy + y0 * plate.h * scale, w: (x1 - x0) * plate.w * scale, h: (y1 - y0) * plate.h * scale });
 }
 
 function Shadow({ i, area }: { i: number; area: { x: number; y: number; w: number; h: number } }) {
@@ -42,10 +38,12 @@ function Shadow({ i, area }: { i: number; area: { x: number; y: number; w: numbe
 }
 
 /**
- * My pond: the Blender-rendered shore. Tap the water (or ↓) to dive: caught fish swim under water,
- * the rest are faint shadows. Tap a fish for its card, tap the water to feed.
+ * My pond: the Blender-rendered lake, upright or with the phone on its side. Tap the water (or ↓) to dive: caught
+ * fish swim under water, the rest are faint shadows. Tap a fish for its card, tap the water to feed. The garage on
+ * the shore opens My gear.
  */
 export function PondScreen() {
+  useFreeRotation();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -67,10 +65,10 @@ export function PondScreen() {
   const owned = cards.filter((c) => c.owned);
   // All caught fish swim; a few shadows hint at what is still out there.
   const swimmers = useMemo(() => [...owned, ...cards.filter((c) => !c.owned).slice(0, 4)], [owned, cards]);
-  const map = coverMap(width, height);
-  const a = map(POND.x0, POND.y0);
-  const b = map(POND.x1, POND.y1);
-  const pond = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+  const scene = width > height ? SHORE.landscape : SHORE.portrait;
+  const map = coverMap(width, height, scene);
+  const pond = map(scene.water);
+  const garage = map(scene.garage);
 
   const aboveStyle = useAnimatedStyle(() => ({ opacity: 1 - dive.value, transform: [{ scale: 1 + dive.value * 0.6 }] }));
   const underStyle = useAnimatedStyle(() => ({ opacity: dive.value, transform: [{ scale: 1.15 - dive.value * 0.15 }] }));
@@ -82,7 +80,7 @@ export function PondScreen() {
   return (
     <View style={styles.root}>
       <Animated.View style={[StyleSheet.absoluteFill, aboveStyle]} pointerEvents={under ? 'none' : 'auto'}>
-        <Image source={ABOVE} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Image source={scene.shore} style={StyleSheet.absoluteFill} contentFit="cover" />
         {owned.slice(0, 6).map((c, i) => (
           <Shadow key={c.species.code} i={i} area={pond} />
         ))}
@@ -92,11 +90,24 @@ export function PondScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('pond.dive')}
         />
+        <Pressable
+          style={[styles.pondHit, styles.garage, { left: garage.x, top: garage.y, width: garage.w, height: garage.h }]}
+          onPress={() => router.push('/me/gear')}
+          accessibilityRole="button"
+          accessibilityLabel={t('garage.title')}
+        >
+          <View style={styles.tag}>
+            <Sailboat color="#fff" size={14} />
+            <AppText variant="small" style={styles.white}>
+              {t('garage.title')}
+            </AppText>
+          </View>
+        </Pressable>
       </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, underStyle]} pointerEvents={under ? 'auto' : 'none'}>
         <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
-          <Image source={UNDER} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image source={scene.under} style={StyleSheet.absoluteFill} contentFit="cover" />
         </Pressable>
         {under
           ? swimmers.map((c, i) => (
@@ -112,7 +123,7 @@ export function PondScreen() {
           : null}
       </Animated.View>
 
-      <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}>
         <Pressable onPress={() => router.back()} style={styles.round} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <ChevronLeft color="#fff" size={24} />
         </Pressable>
@@ -151,8 +162,10 @@ export function PondScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b1314' },
   pondHit: { position: 'absolute' },
+  garage: { alignItems: 'center' },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -14, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   shadow: { position: 'absolute', left: 0, top: 0, width: 34, height: 11, borderRadius: 8, backgroundColor: 'rgba(8,30,28,0.45)' },
-  bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 10 },
+  bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
   white: { color: '#fff' },

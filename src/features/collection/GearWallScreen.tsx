@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -14,13 +15,17 @@ import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearItem, type GearKind } from '@
 import { Radius, Spacing, useTheme } from '@/theme';
 import { bi } from './bi';
 import { useGear, useReorderGear } from './queries';
+import { WALLS } from './wall-order';
 import { AddGearSheet } from './components/AddGearSheet';
 import { GearArt } from './components/GearArt';
 import { GearWallView } from './components/GearWallView';
 import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
 
-export function GearScreen() {
+/** One gear wall of the garage, close up: arrange what hangs on it, and the list of all gear under it. */
+export function GearWallScreen() {
   const { t } = useTranslation();
+  const params = useLocalSearchParams<{ wall?: string }>();
+  const [wallNo, setWallNo] = useState(() => Math.min(WALLS - 1, Math.max(0, Number(params.wall) || 0)));
   const { colors } = useTheme();
   const { data, error, refetch } = useGear();
   const reorder = useReorderGear();
@@ -63,7 +68,7 @@ export function GearScreen() {
     <Screen
       header={
         <NavHeader
-          title={t('gear.title')}
+          title={t('gear.wallTitle', { n: wallNo + 1 })}
           right={wall ? <Badge label={`LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])}`} tone="go" /> : undefined}
         />
       }
@@ -80,8 +85,14 @@ export function GearScreen() {
               <Chip key={k} label={t(`gear.kind.${k}`)} count={gear.filter((g) => g.kind === k).length} selected={filter === k} onPress={() => setFilter(k)} />
             ))}
           </ScrollView>
+          <View style={styles.chipsWrap}>
+            {Array.from({ length: WALLS }, (_, n) => (
+              <Chip key={n} label={t('gear.wallTitle', { n: n + 1 })} selected={wallNo === n} onPress={() => setWallNo(n)} />
+            ))}
+          </View>
           <GearWallView
             items={gear}
+            wall={wallNo}
             filter={filter}
             selected={selected}
             onSelect={setSelected}
@@ -95,7 +106,7 @@ export function GearScreen() {
           {pick ? (
             <Card>
               <View style={styles.pick}>
-                <View style={[styles.thumb, { backgroundColor: '#262b33' }]}>
+                <View style={[styles.thumb, { backgroundColor: '#4a3524' }]}>
                   <GearArt kind={pick.kind} id={pick.id} width={64} height={pick.kind === 'rod' ? 14 : 48} />
                 </View>
                 <View style={styles.flex}>
@@ -137,7 +148,7 @@ export function GearScreen() {
           {list.map((g) => (
             <Card key={g.id} onPress={() => setSelected(g.id)} accessibilityLabel={g.name}>
               <View style={styles.pick}>
-                <View style={[styles.thumbSmall, { backgroundColor: '#262b33' }]}>
+                <View style={[styles.thumbSmall, { backgroundColor: '#4a3524' }]}>
                   <GearArt kind={g.kind} id={g.id} width={44} height={g.kind === 'rod' ? 10 : 34} />
                 </View>
                 <View style={styles.flex}>

@@ -4,7 +4,7 @@
     "slug": "fishing-copilot",
     "scheme": "fishingcopilot",
     "version": "0.1.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0B1314",
@@ -31,6 +31,12 @@
       "expo-localization",
       "expo-image",
       "expo-font",
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
       [
         "expo-splash-screen",
         {

@@ -383,6 +383,30 @@
       "line": "e.g. 10 lb braid",
       "lure": "e.g. Rooster Tail",
       "acc": "e.g. Landing net"
+    },
+    "wallTitle": "Gear wall {{n}}"
+  },
+  "garage": {
+    "title": "My garage",
+    "count": "{{gear}} gear · {{boats}} boats",
+    "hint": "Tap a wall to arrange gear, tap a slot to change the boat.",
+    "hintSwipe": "Swipe to look along the garage. Tap a wall to arrange gear, tap a slot to change the boat.",
+    "emptySlot": "Park a boat",
+    "slotTitle": "Boat slot {{n}}",
+    "yourBoats": "Your boats",
+    "here": "Parked here",
+    "swap": "Move here",
+    "park": "Park here",
+    "addBoat": "Add a boat",
+    "namePh": "Name your boat (optional)",
+    "parkNew": "Park it in this slot",
+    "removeText": "This boat will be removed from your garage.",
+    "boat": {
+      "rowboat": "Rowboat",
+      "canoe": "Canoe",
+      "kayak": "Fishing kayak",
+      "jon": "Jon boat",
+      "bass": "Bass boat"
     }
   },
   "pond": {
@@ -392,7 +416,7 @@
     "dive": "Dive in",
     "surface": "Back to shore",
     "feed": "Feed",
-    "hintShore": "Tap the water to dive in.",
+    "hintShore": "Tap the water to dive. Tap the garage on the shore for your gear and boats.",
     "hintUnder": "Tap a fish to see its card. Tap the water to feed.",
     "emptyUnder": "No fish yet. Log a catch and it swims here."
   },

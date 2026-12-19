@@ -20,27 +20,36 @@ export function wallSlots(w: number, height: number, mini?: boolean): Slot[] {
   ];
 }
 
-/** Each group's first items, in the saved order, fill its slots; the rest are in the list under the wall. */
-export function hangOnWall(items: GearItem[], slots: Slot[]): { item: GearItem; slot: Slot }[] {
+/** How many items of each group one wall holds. */
+const WALL_SIZE: Record<WallGroup, number> = { rod: 3, mid: 4, lure: 5, acc: 4 };
+/** The garage has three pegboards. Gear past the third wall is only in the list under the wall. */
+export const WALLS = 3;
+
+/** Each group's items, in the saved order, fill wall 0, then wall 1, and so on; `wall` picks which one to hang. */
+export function hangOnWall(items: GearItem[], slots: Slot[], wall = 0): { item: GearItem; slot: Slot }[] {
   const out: { item: GearItem; slot: Slot }[] = [];
   (['rod', 'mid', 'lure', 'acc'] as const).forEach((group) => {
     const free = slots.filter((s) => s.group === group);
-    items.filter((g) => groupOf(g.kind) === group).forEach((item, i) => free[i] && out.push({ item, slot: free[i] }));
+    const first = wall * WALL_SIZE[group];
+    items
+      .filter((g) => groupOf(g.kind) === group)
+      .slice(first, first + WALL_SIZE[group])
+      .forEach((item, i) => free[i] && out.push({ item, slot: free[i] }));
   });
   return out;
 }
 
 /**
- * The gear order after dropping `id` on slot `index` of its group: onto another item, the two swap places; onto an
- * empty slot, it moves behind the group's last item. Returns all ids, for PUT /api/v1/me/gear/order.
+ * The gear order after dropping `id` on slot `index` of its group on wall `wall`: onto another item, the two swap
+ * places; onto an empty slot, it moves behind the group's last item. Returns all ids, for PUT /api/v1/me/gear/order.
  */
-export function dropOnWall(items: GearItem[], id: string, index: number): string[] {
+export function dropOnWall(items: GearItem[], id: string, index: number, wall = 0): string[] {
   const ids = items.map((g) => g.id);
   const from = ids.indexOf(id);
   if (from < 0) return ids;
   const group = groupOf(items[from].kind);
   const mates = items.filter((g) => groupOf(g.kind) === group).map((g) => g.id);
-  const target = mates[index];
+  const target = mates[wall * WALL_SIZE[group] + index];
   if (target === id) return ids;
   if (target) {
     const to = ids.indexOf(target);

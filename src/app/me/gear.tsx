@@ -1,1 +1,1 @@
-export { GearScreen as default } from '@/features/collection/GearScreen';
+export { GarageScreen as default } from '@/features/collection/GarageScreen';
