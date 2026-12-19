@@ -20,30 +20,32 @@ type Props = {
   onDragging?: (dragging: boolean) => void;
   /** Rods row only (the Me page tile). */
   mini?: boolean;
+  /** Which of the garage's walls this is (0 = the first); each wall shows the next items of every kind. */
+  wall?: number;
 };
 
 type Point = { x: number; y: number };
 
 /**
- * The gear wall: a lit pegboard with rods on hooks, reels and line on pegs, lures, and a wooden shelf for
+ * One gear wall of the garage: a lit pegboard with rods on hooks, reels and line on pegs, lures, and a wooden shelf for
  * accessories. Shows the first items of each kind that fit; the full list is under the wall. Long-press an item to
  * lift it, drag it onto another slot in its row to swap the two (or onto an empty slot), and the order is saved.
  */
-export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd, onReorder, onDragging, mini }: Props) {
+export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd, onReorder, onDragging, mini, wall = 0 }: Props) {
   const [w, setW] = useState(0);
   const [drag, setDrag] = useState<{ id: string; at: Point } | null>(null);
   const height = mini ? 150 : 430;
   const slots = w > 0 ? wallSlots(w, height, mini) : [];
-  const hung = hangOnWall(items, slots);
+  const hung = hangOnWall(items, slots, wall);
   const lures = hung.filter((h) => h.slot.group === 'lure').length;
   const dragged = drag ? items.find((g) => g.id === drag.id) : undefined;
   const targets = dragged ? slots.filter((s) => s.group === groupOf(dragged.kind)) : [];
   const over = drag ? targets.find((s) => inside(s, drag.at)) : undefined;
 
   // The drag callbacks stay the same across renders (the items' touch handlers keep them); they read the latest props.
-  const live = useRef({ items, slots, onSelect, onReorder, onDragging });
+  const live = useRef({ items, slots, wall, onSelect, onReorder, onDragging });
   useEffect(() => {
-    live.current = { items, slots, onSelect, onReorder, onDragging };
+    live.current = { items, slots, wall, onSelect, onReorder, onDragging };
   });
   const tap = useCallback((id: string) => live.current.onSelect?.(id), []);
   const start = useCallback((id: string, at: Point) => {
@@ -53,12 +55,12 @@ export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd,
   const move = useCallback((id: string, at: Point) => setDrag({ id, at }), []);
   const end = useCallback((id: string, at: Point) => {
     setDrag(null);
-    const { items: all, slots: free, onReorder: save, onDragging: busy } = live.current;
+    const { items: all, slots: free, wall: page, onReorder: save, onDragging: busy } = live.current;
     busy?.(false);
     const item = all.find((g) => g.id === id);
     const slot = item && free.find((s) => s.group === groupOf(item.kind) && inside(s, at));
     if (!slot || !save) return;
-    const ids = dropOnWall(all, id, slot.index);
+    const ids = dropOnWall(all, id, slot.index, page);
     if (ids.some((x, i) => x !== all[i].id)) save(ids);
   }, []);
   const dragApi = useMemo(() => ({ start, move, end }), [start, move, end]);
@@ -223,7 +225,8 @@ function wallResponder({
 }
 
 const styles = StyleSheet.create({
-  wall: { backgroundColor: '#262b33', borderRadius: 18, overflow: 'hidden', borderWidth: 3, borderColor: '#3a404a' },
+  // The colours of the pegboards in the garage render (assets/garage/garage.webp).
+  wall: { backgroundColor: '#4a3524', borderRadius: 10, overflow: 'hidden', borderWidth: 4, borderColor: '#24170e' },
   light: { position: 'absolute', left: 0, right: 0, top: 0, height: 120 },
   item: { position: 'absolute', alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
   selected: { backgroundColor: 'rgba(181,234,121,0.18)', borderWidth: 1.5, borderColor: '#B5EA79' },

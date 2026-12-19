@@ -27,7 +27,10 @@ export function useGear() {
   return useQuery({ queryKey: ['gear'], queryFn: gearApi.list });
 }
 
-/** Shows the new wall order at once, then saves it; a failed save puts the old order back. */
+/**
+ * Shows a new order at once, then saves it; a failed save puts the old order back. `ids` are all wall gear in wall
+ * order, or all boats in parking order.
+ */
 export function useReorderGear() {
   const client = useQueryClient();
   return useMutation({
@@ -37,7 +40,9 @@ export function useReorderGear() {
       const before = client.getQueryData<GearList>(['gear']);
       if (before) {
         const at = new Map(ids.map((id, i) => [id, i]));
-        client.setQueryData<GearList>(['gear'], { ...before, items: [...before.items].sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0)) });
+        const sorted = <T extends { id: string }>(list: T[]) =>
+          list.every((x) => at.has(x.id)) ? [...list].sort((a, b) => (at.get(a.id) ?? 0) - (at.get(b.id) ?? 0)) : list;
+        client.setQueryData<GearList>(['gear'], { ...before, items: sorted(before.items), boats: sorted(before.boats) });
       }
       return { before };
     },

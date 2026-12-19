@@ -1,0 +1,15 @@
+import { gearApi } from './gear';
+
+const item = (id: string, kind: string, spec: string | null = null) => ({ id, kind, name: id, brand: null, model: null, spec, tier: 'new', created_at: 1 });
+
+describe('the garage list', () => {
+  it('keeps boats off the gear walls and parks them by their type', async () => {
+    const items = [item('b1', 'boat', 'bass'), item('rod1', 'rod', '7ft ML'), item('b2', 'boat', 'hovercraft'), item('b3', 'boat')];
+    const body = { items, wall: { count: 4, level: 1, next_level_at: 8 } };
+    globalThis.fetch = jest.fn().mockResolvedValue({ status: 200, ok: true, json: () => Promise.resolve(body) }) as unknown as typeof fetch;
+    const got = await gearApi.list();
+    expect(got.items.map((g) => g.id)).toEqual(['rod1']);
+    expect(got.boats.map((b) => `${b.id}:${b.type}`)).toEqual(['b1:bass', 'b2:rowboat', 'b3:rowboat']);
+    expect(got.wall.count).toBe(4);
+  });
+});

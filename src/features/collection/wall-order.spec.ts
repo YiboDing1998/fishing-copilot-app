@@ -19,4 +19,12 @@ describe('dragging gear on the wall', () => {
     const hung = hangOnWall(items, wallSlots(300, 430));
     expect(hung.map((h) => `${h.item.id}@${h.slot.group}${h.slot.index}`)).toEqual(['rod1@rod0', 'rod2@rod1', 'reel1@mid0', 'line1@mid1', 'lure1@lure0']);
   });
+
+  it('hangs the fourth rod on the second wall, and a swap there moves the rods on that wall', () => {
+    const rods = ['a', 'b', 'c', 'd', 'e'].map((id) => gear(id, 'rod'));
+    const slots = wallSlots(300, 430);
+    expect(hangOnWall(rods, slots, 0).map((h) => h.item.id)).toEqual(['a', 'b', 'c']);
+    expect(hangOnWall(rods, slots, 1).map((h) => `${h.item.id}@${h.slot.index}`)).toEqual(['d@0', 'e@1']);
+    expect(dropOnWall(rods, 'd', 1, 1)).toEqual(['a', 'b', 'c', 'e', 'd']);
+  });
 });

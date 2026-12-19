@@ -182,3 +182,33 @@ server error) the app opens as that account and pages show their cached data; th
 session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
 so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
 own error offline until they move to the query cache.
+
+## Decision (2026-12-19): the pond is a rendered lake, My gear is the garage on its shore
+
+Jimmy asked for both pages to be redone. Both are Blender renders (Cycles), not drawn in the app: the scene scripts and
+`make_assets.py` live in the project files (`fish-pond/blender/lake/`), and `make_assets.py` writes the pictures under
+`assets/pond` and `assets/garage` and the numbers the app needs into `src/features/collection/data/scenes.ts` (which
+area of a picture is water, where the garage stands, where each pegboard and boat goes). `scenes.ts` is generated; to
+change it, render again.
+
+- **Pond**: one lake seen from the shore, in an upright and a sideways picture from the same camera, and the same two
+  for under water. Tapping the garage on the shore opens My gear.
+- **Garage** (`GarageScreen`, the route is still `/me/gear`): the garage seen from its doorway, as a person standing
+  there sees it (Jimmy rejected a flat front view of one wall). Three boat slots, a gear wall behind each. Upright the
+  phone shows part of it and swipes sideways; on its side it shows all of it. A wall opens `GearWallScreen`
+  (`/me/gear-wall?wall=n`), the old gear page with a wall picker.
+- **Boats** are gear of kind `boat` on the server with the type (rowboat, canoe, kayak, jon, bass) in `spec`
+  (LuyangG42/fishing-copilot-v2 PR 167). `src/services/api/gear.ts` splits the server's one list into wall gear and
+  boats. The first three boats in the saved order are parked, in the slots middle, left, right; choosing a boat for a
+  slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids only). A parked boat is a cut-out
+  picture rendered by the same camera with its floor shadow, laid over the empty garage, so there is one picture per
+  boat type and slot (15).
+- **Limits on purpose**: three slots and three walls (a wall holds 3 rods, 4 reels and lines, 5 lures, 4 accessories;
+  wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list. A
+  second garage room is the next step when someone owns more.
+- **Rotation**: `app.json` allows every orientation and the `expo-screen-orientation` config plugin starts the app
+  upright; the root layout locks upright, and only the pond and the garage unlock while they are open
+  (`useFreeRotation`). Other pages are not laid out for a sideways phone.
+- The persisted query cache's `buster` went to `'2'`, because the cached gear answer changed shape (`boats`).
+- Later, not built: the same lake by season, weather and time of day (Jimmy, 2026-12-19). The scene scripts keep the
+  camera fixed so those are extra renders the app switches between.
