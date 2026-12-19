@@ -11,16 +11,9 @@ import { ErrorView } from '@/components/ui/state-views';
 import { useCollection } from './queries';
 import { CardModal } from './components/CardModal';
 import { SwimmingFish } from './components/SwimmingFish';
-import { SHORE, type Box } from './data/scenes';
+import { coverMap } from './cover-map';
+import { SHORE } from './data/scenes';
 import { useFreeRotation } from './use-free-rotation';
-
-/** Where a point of a plate (as fractions) lands on screen with contentFit "cover". */
-function coverMap(sw: number, sh: number, plate: { w: number; h: number }) {
-  const scale = Math.max(sw / plate.w, sh / plate.h);
-  const ox = (sw - plate.w * scale) / 2;
-  const oy = (sh - plate.h * scale) / 2;
-  return ([x0, y0, x1, y1]: Box) => ({ x: ox + x0 * plate.w * scale, y: oy + y0 * plate.h * scale, w: (x1 - x0) * plate.w * scale, h: (y1 - y0) * plate.h * scale });
-}
 
 function Shadow({ i, area }: { i: number; area: { x: number; y: number; w: number; h: number } }) {
   const t = useSharedValue(0);

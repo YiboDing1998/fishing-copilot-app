@@ -390,7 +390,6 @@
     "title": "My garage",
     "count": "{{gear}} gear · {{boats}} boats",
     "hint": "Tap a wall to arrange gear, tap a slot to change the boat.",
-    "hintSwipe": "Swipe to look along the garage. Tap a wall to arrange gear, tap a slot to change the boat.",
     "emptySlot": "Park a boat",
     "slotTitle": "Boat slot {{n}}",
     "yourBoats": "Your boats",

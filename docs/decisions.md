@@ -193,19 +193,21 @@ change it, render again.
 
 - **Pond**: one lake seen from the shore, in an upright and a sideways picture from the same camera, and the same two
   for under water. Tapping the garage on the shore opens My gear.
-- **Garage** (`GarageScreen`, the route is still `/me/gear`): the garage seen from its doorway, as a person standing
-  there sees it (Jimmy rejected a flat front view of one wall). Three boat slots, a gear wall behind each. Upright the
-  phone shows part of it and swipes sideways; on its side it shows all of it. A wall opens `GearWallScreen`
+- **Garage** (`GarageScreen`, the route is still `/me/gear`): the whole garage on one screen, with no sideways swipe
+  (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
+  time). Three gear walls across the back, two boat slots on the floor, one by the door and one behind it. Like the
+  pond it has an upright and a sideways picture of the same room: upright from a step up by the door so both boats
+  fit a tall screen, sideways from eye height. Both cameras look level with the lens shifted, so the pegboards stay
+  rectangles and the wall previews are laid over them without a perspective transform. A wall opens `GearWallScreen`
   (`/me/gear-wall?wall=n`), the old gear page with a wall picker.
 - **Boats** are gear of kind `boat` on the server with the type (rowboat, canoe, kayak, jon, bass) in `spec`
   (LuyangG42/fishing-copilot-v2 PR 167). `src/services/api/gear.ts` splits the server's one list into wall gear and
-  boats. The first three boats in the saved order are parked, in the slots middle, left, right; choosing a boat for a
-  slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids only). A parked boat is a cut-out
-  picture rendered by the same camera with its floor shadow, laid over the empty garage, so there is one picture per
-  boat type and slot (15).
-- **Limits on purpose**: three slots and three walls (a wall holds 3 rods, 4 reels and lines, 5 lures, 4 accessories;
-  wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list. A
-  second garage room is the next step when someone owns more.
+  boats. The first two boats in the saved order are parked (Jimmy, 2026-12-19: at most two), by the door and then in
+  the back; choosing a boat for a slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids
+  only). A parked boat is a cut-out picture rendered by the same camera with its floor shadow, laid over the empty
+  garage, so there is one picture per boat type, slot and orientation (20). The back slot is drawn first.
+- **Limits on purpose**: two slots and three walls (a wall holds 3 rods, 4 reels and lines, 5 lures, 4 accessories;
+  wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list.
 - **Rotation**: `app.json` allows every orientation and the `expo-screen-orientation` config plugin starts the app
   upright; the root layout locks upright, and only the pond and the garage unlock while they are open
   (`useFreeRotation`). Other pages are not laid out for a sideways phone.

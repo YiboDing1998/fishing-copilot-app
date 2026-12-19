@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { ChevronLeft, Plus } from 'lucide-react-native';
@@ -12,6 +12,7 @@ import { bi } from './bi';
 import { AddGearSheet } from './components/AddGearSheet';
 import { BoatSheet } from './components/BoatSheet';
 import { GearArt } from './components/GearArt';
+import { coverMap } from './cover-map';
 import { GARAGE, type Box } from './data/scenes';
 import { WALL_LEVELS } from './data/species-art';
 import { useGear } from './queries';
@@ -39,10 +40,10 @@ function WallPreview({ items, wall, width, height }: { items: GearItem[]; wall: 
 }
 
 /**
- * My gear: the garage by the pond, seen from its doorway. Three boat slots with a gear wall behind each. Tap a wall to
- * arrange its gear, tap a slot to choose the boat parked there. Upright, swipe sideways to look along the garage;
- * turned on its side the phone shows it all.
- * Intended limit: three slots and three walls. More boats stay owned but unparked, more gear is in the wall page's list.
+ * My gear: the garage by the pond, all of it on one screen. Three gear walls across the back, two boat slots on the
+ * floor, one by the door and one behind it. Tap a wall to arrange its gear, tap a slot to choose the boat parked there.
+ * Upright and on its side the phone shows its own picture of the same room.
+ * Intended limit: two slots and three walls. More boats stay owned but unparked, more gear is in the wall page's list.
  */
 export function GarageScreen() {
   useFreeRotation();
@@ -56,59 +57,58 @@ export function GarageScreen() {
   const boats = data?.boats ?? [];
   const level = data?.wall.level ?? 1;
 
-  // The render fills the screen's height and scrolls sideways; on a wider screen it fills the width, cut round the boats.
-  const scale = Math.max(height / GARAGE.h, width / GARAGE.w);
-  const pw = GARAGE.w * scale;
-  const ph = GARAGE.h * scale;
-  const at = (b: Box) => ({ left: b[0] * pw, top: b[1] * ph, width: (b[2] - b[0]) * pw, height: (b[3] - b[1]) * ph });
+  const scene = width > height ? GARAGE.landscape : GARAGE.portrait;
+  const map = coverMap(width, height, scene);
+  const at = (b: Box) => {
+    const r = map(b);
+    return { left: r.x, top: r.y, width: r.w, height: r.h };
+  };
 
   return (
     <View style={styles.root}>
-      <ScrollView horizontal bounces={false} showsHorizontalScrollIndicator={false} contentOffset={{ x: (pw - width) / 2, y: 0 }}>
-        <View style={{ width: pw, height, overflow: 'hidden' }}>
-          <View style={{ width: pw, height: ph, marginTop: (height - ph) * GARAGE.focusY }}>
-            <Image source={GARAGE.source} style={StyleSheet.absoluteFill} contentFit="fill" />
-            {GARAGE.walls.map((box, n) => {
-              const frame = at(box);
-              return (
-                <Pressable
-                  key={n}
-                  onPress={() => router.push({ pathname: '/me/gear-wall', params: { wall: String(n) } })}
-                  accessibilityRole="button"
-                  accessibilityLabel={t('gear.wallTitle', { n: n + 1 })}
-                  style={[styles.abs, frame]}
-                >
-                  <WallPreview items={gear} wall={n} width={frame.width} height={frame.height} />
-                </Pressable>
-              );
-            })}
-            {GARAGE.slots.map((s, order) => {
-              const boat = boats[order];
-              const frame = at(s.box);
-              return (
-                <React.Fragment key={order}>
-                  {boat ? <Image source={s.boats[boat.type].source} style={[styles.abs, at(s.boats[boat.type].box)]} contentFit="fill" /> : null}
-                  <Pressable
-                    onPress={() => setSlot(order)}
-                    accessibilityRole="button"
-                    accessibilityLabel={boat ? boat.name : t('garage.emptySlot')}
-                    style={[styles.abs, styles.center, frame]}
-                  >
-                    {boat ? null : (
-                      <View style={styles.empty}>
-                        <Plus color="#fff" size={18} />
-                        <AppText variant="small" style={styles.white}>
-                          {t('garage.emptySlot')}
-                        </AppText>
-                      </View>
-                    )}
-                  </Pressable>
-                </React.Fragment>
-              );
-            })}
-          </View>
-        </View>
-      </ScrollView>
+      <Image source={scene.source} style={StyleSheet.absoluteFill} contentFit="cover" />
+      {scene.walls.map((box, n) => {
+        const frame = at(box);
+        return (
+          <Pressable
+            key={n}
+            onPress={() => router.push({ pathname: '/me/gear-wall', params: { wall: String(n) } })}
+            accessibilityRole="button"
+            accessibilityLabel={t('gear.wallTitle', { n: n + 1 })}
+            style={[styles.abs, frame]}
+          >
+            <WallPreview items={gear} wall={n} width={frame.width} height={frame.height} />
+          </Pressable>
+        );
+      })}
+      {/* The back boat first, so the boat by the door is drawn over it where they overlap. */}
+      {scene.slots
+        .map((s, order) => {
+          const boat = boats[order];
+          return boat ? <Image key={order} source={s.boats[boat.type].source} style={[styles.abs, at(s.boats[boat.type].box)]} contentFit="fill" /> : null;
+        })
+        .reverse()}
+      {scene.slots.map((s, order) => {
+        const boat = boats[order];
+        return (
+          <Pressable
+            key={order}
+            onPress={() => setSlot(order)}
+            accessibilityRole="button"
+            accessibilityLabel={boat ? boat.name : t('garage.emptySlot')}
+            style={[styles.abs, styles.center, at(s.box)]}
+          >
+            {boat ? null : (
+              <View style={styles.empty}>
+                <Plus color="#fff" size={18} />
+                <AppText variant="small" style={styles.white}>
+                  {t('garage.emptySlot')}
+                </AppText>
+              </View>
+            )}
+          </Pressable>
+        );
+      })}
 
       <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]} pointerEvents="box-none">
         <Pressable onPress={() => router.back()} style={styles.round} accessibilityRole="button" accessibilityLabel={t('common.back')}>
@@ -130,7 +130,7 @@ export function GarageScreen() {
       <View style={[styles.foot, { bottom: insets.bottom + 20 }]} pointerEvents="none">
         <View style={styles.hint}>
           <AppText variant="small" style={styles.white}>
-            {error && !data ? '' : t(pw > width + 1 ? 'garage.hintSwipe' : 'garage.hint')}
+            {error && !data ? '' : t('garage.hint')}
           </AppText>
         </View>
       </View>

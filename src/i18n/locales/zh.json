@@ -380,7 +380,6 @@
     "title": "我的车库",
     "count": "{{gear}} 件装备 · {{boats}} 条船",
     "hint": "点装备墙整理装备，点船位换船。",
-    "hintSwipe": "左右滑动看整个车库。点装备墙整理装备，点船位换船。",
     "emptySlot": "停一条船",
     "slotTitle": "{{n}} 号船位",
     "yourBoats": "我的船",
