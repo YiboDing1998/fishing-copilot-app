@@ -379,7 +379,9 @@
   "garage": {
     "title": "我的车库",
     "count": "{{gear}} 件装备 · {{boats}} 条船",
-    "hint": "点装备墙整理装备，点船位换船。",
+    "hint": "点装备墙走近看，点船位换船。",
+    "hintNear": "点墙面整理这面墙上的装备。",
+    "wallsTitle": "装备墙",
     "emptySlot": "停一条船",
     "slotTitle": "{{n}} 号船位",
     "yourBoats": "我的船",
@@ -387,7 +389,9 @@
     "swap": "换到这里",
     "park": "停进来",
     "addBoat": "添一条船",
-    "namePh": "给船起个名字（可不填）",
+    "brandLabel": "品牌",
+    "modelLabel": "型号",
+    "otherBoat": "其他",
     "parkNew": "停进这个船位",
     "removeText": "这条船会从你的车库里移除。",
     "boat": {
@@ -406,7 +410,7 @@
     "dive": "潜入水下",
     "surface": "回到岸上",
     "feed": "投喂",
-    "hintShore": "点水面潜入水下，点岸边的车库看装备和船。",
+    "hintShore": "拖动看两岸，双指放大。点水面潜入水下，点车库看装备和船。",
     "hintUnder": "点鱼看卡片，点水面投喂。",
     "emptyUnder": "还没有鱼。记一条渔获，它就会游进来。"
   },

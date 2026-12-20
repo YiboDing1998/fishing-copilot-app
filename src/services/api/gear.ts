@@ -19,7 +19,8 @@ export type GearItem = {
   tier: GearTier;
   created_at: number;
 };
-export type Boat = { id: string; name: string; type: BoatType; created_at: number };
+/** A boat picked from the catalog has its maker and model; one added as "other" has neither and is shown as its type. */
+export type Boat = { id: string; type: BoatType; brand: string | null; model: string | null; created_at: number };
 
 /** Wall level 1-4 from 0, 8, 20, 40 items on the walls; boats do not count (copilot/gear.py). */
 export type GearWall = { count: number; level: number; next_level_at: number | null };
@@ -40,7 +41,7 @@ function garage(data: { items?: ServerItem[]; wall?: GearWall }): Garage {
   const items = all.filter((g): g is GearItem => g.kind !== 'boat');
   const boats = all
     .filter((g) => g.kind === 'boat')
-    .map((g): Boat => ({ id: g.id, name: g.name, type: isBoatType(g.spec) ? g.spec : 'rowboat', created_at: g.created_at }));
+    .map((g): Boat => ({ id: g.id, type: isBoatType(g.spec) ? g.spec : 'rowboat', brand: g.brand, model: g.model, created_at: g.created_at }));
   return { items, boats, wall: data.wall ?? { count: items.length, level: 1, next_level_at: 8 } };
 }
 
@@ -51,8 +52,10 @@ export const gearApi = {
   add(body: GearInput): Promise<GearItem> {
     return request('/api/v1/me/gear', { method: 'POST', body });
   },
-  addBoat(body: { name: string; type: BoatType }): Promise<{ id: string }> {
-    return request('/api/v1/me/gear', { method: 'POST', body: { kind: 'boat', name: body.name, spec: body.type } });
+  /** The server wants a name for every item: a boat's is its maker and model, or its type when it is not from the catalog. */
+  addBoat(body: { type: BoatType; brand: string | null; model: string | null }): Promise<{ id: string }> {
+    const name = body.brand && body.model ? `${body.brand} ${body.model}` : body.type;
+    return request('/api/v1/me/gear', { method: 'POST', body: { kind: 'boat', name, brand: body.brand, model: body.model, spec: body.type } });
   },
   update(id: string, body: Partial<GearInput>): Promise<GearItem> {
     return request(`/api/v1/me/gear/${encodeURIComponent(id)}`, { method: 'PATCH', body });

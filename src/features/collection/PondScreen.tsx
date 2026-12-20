@@ -9,28 +9,36 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView } from '@/components/ui/state-views';
 import { useCollection, useSky } from './queries';
+import { Birds } from './components/Birds';
 import { CardModal } from './components/CardModal';
 import { Falling } from './components/Falling';
 import { SurfaceFish } from './components/SurfaceFish';
 import { SwimmingFish } from './components/SwimmingFish';
 import { TurnButton } from './components/TurnButton';
-import { coverMap } from './cover-map';
-import { SHORE, type FishRoute } from './data/scenes';
+import { SHORE, type Box, type FishRoute } from './data/scenes';
 import { lookAt, type Phase } from './sky';
 import { useFreeRotation } from './use-free-rotation';
+import { usePanZoom } from './use-pan-zoom';
 
 // One picture under water for every hour (deliberately simple: it is not rendered again per time of day); this much
 // dark water over it stands for the light that is missing.
 const DIM: Record<Phase, number> = { dawn: 0.22, day: 0, dusk: 0.25, night: 0.58 };
 // How well the light lets the fish under the surface be seen from the shore.
 const SEEN: Record<Phase, number> = { dawn: 0.5, day: 0.6, dusk: 0.5, night: 0.3 };
+// How strongly the moving ripples, and the birds, show in that light.
+const RIPPLES: Record<Phase, number> = { dawn: 0.7, day: 1, dusk: 0.7, night: 0.3 };
+const BIRDS: Record<Phase, number> = { dawn: 0.75, day: 0.85, dusk: 0.7, night: 0 };
 const FADE = { duration: 1500, effect: 'cross-dissolve' } as const;
+// Where the picture sits before it is moved: centred left to right; top to bottom a little above the middle, so a
+// phone on its side shows the peaks and still the garage.
+const REST = { x: 0.5, y: 0.35 };
 
 /**
- * My pond: the Blender-rendered lake, upright or with the phone on its side, at the angler's own time of day and under
- * their own weather (`lookAt`). The caught fish show under the surface (`SurfaceFish`). Tap the water (or ↓) to
- * dive: caught fish swim under water, the rest are faint shadows. Tap a fish for its card, tap the water to feed.
- * The garage on the shore opens My gear.
+ * My pond: the Blender-rendered lake at the angler's own time of day and under their own weather (`lookAt`). One wide
+ * picture, larger than the screen: drag to look along the shores, pinch to zoom in (`usePanZoom`); a phone on its side
+ * takes in its whole width. The waterfall runs, ripples cross the water, birds fly over, and the caught fish show
+ * under the surface (`SurfaceFish`). Tap the water (or ↓) to dive: caught fish swim under water, the rest are faint
+ * shadows. Tap a fish for its card, tap the water to feed. The garage on the shore opens My gear.
  */
 export function PondScreen() {
   const turn = useFreeRotation();
@@ -61,13 +69,19 @@ export function PondScreen() {
   const owned = cards.filter((c) => c.owned);
   // All caught fish swim; a few shadows hint at what is still out there.
   const swimmers = useMemo(() => [...owned, ...cards.filter((c) => !c.owned).slice(0, 4)], [owned, cards]);
-  const scene = width > height ? SHORE.landscape : SHORE.portrait;
-  const map = coverMap(width, height, scene);
-  const pond = map(scene.water);
-  const garage = map(scene.garage);
+  // The picture at zoom 1: as small as still covers the screen.
+  const fit = Math.max(width / SHORE.w, height / SHORE.h);
+  const plate = useMemo(() => ({ w: SHORE.w * fit, h: SHORE.h * fit }), [fit]);
+  const screen = useMemo(() => ({ w: width, h: height }), [width, height]);
+  const view = usePanZoom(screen, plate, REST);
+  const map = ([x0, y0, x1, y1]: Box) => ({ x: x0 * plate.w, y: y0 * plate.h, w: (x1 - x0) * plate.w, h: (y1 - y0) * plate.h });
+  const at = (box: Box) => {
+    const r = map(box);
+    return { position: 'absolute' as const, left: r.x, top: r.y, width: r.w, height: r.h };
+  };
   const { look, phase, falling } = lookAt(now, sky);
-  const picture = scene.looks[look];
-  const falls = map(picture.falls.box);
+  const picture = SHORE.looks[look];
+  const overcast = look.endsWith('overcast');
   const ovalOf = ([cx, cy, rx, ry, length]: FishRoute) => {
     const box = map([cx - rx, cy - ry, cx + rx, cy + ry]);
     return { cx: box.x + box.w / 2, cy: box.y + box.h / 2, rx: box.w / 2, ry: box.h / 2, length: map([0, 0, length, 0]).w };
@@ -75,6 +89,8 @@ export function PondScreen() {
 
   const aboveStyle = useAnimatedStyle(() => ({ opacity: 1 - dive.value, transform: [{ scale: 1 + dive.value * 0.6 }] }));
   const underStyle = useAnimatedStyle(() => ({ opacity: dive.value, transform: [{ scale: 1.15 - dive.value * 0.15 }] }));
+  // The garage's label stays the size of a label however far the picture is zoomed in.
+  const tagStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 / view.zoom.get() }] }));
 
   const tapUnder = (e: GestureResponderEvent) => setFeedX(e.nativeEvent.locationX);
   const top = height * 0.28;
@@ -83,35 +99,29 @@ export function PondScreen() {
   return (
     <View style={styles.root}>
       <Animated.View style={[StyleSheet.absoluteFill, aboveStyle]} pointerEvents={under ? 'none' : 'auto'}>
-        <Image source={picture.shore} style={StyleSheet.absoluteFill} contentFit="cover" transition={FADE} />
-        {/* The waterfall's water runs: one rendered loop, played over the still picture. The lake itself stays still. */}
-        <Image source={picture.falls.source} style={{ position: 'absolute', left: falls.x, top: falls.y, width: falls.w, height: falls.h }} contentFit="fill" pointerEvents="none" transition={FADE} />
-        <SurfaceFish cards={owned} routes={scene.fish} schools={scene.schools} ovalOf={ovalOf} dim={SEEN[phase]} />
-        <Pressable
-          style={[styles.pondHit, { left: pond.x, top: pond.y, width: pond.w, height: pond.h }]}
-          onPress={() => setUnder(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('pond.dive')}
-        />
-        <Pressable
-          style={[styles.pondHit, styles.garage, { left: garage.x, top: garage.y, width: garage.w, height: garage.h }]}
-          onPress={() => router.push('/me/gear')}
-          accessibilityRole="button"
-          accessibilityLabel={t('garage.title')}
-        >
-          <View style={styles.tag}>
-            <Sailboat color="#fff" size={14} />
-            <AppText variant="small" style={styles.white}>
-              {t('garage.title')}
-            </AppText>
-          </View>
-        </Pressable>
+        <Animated.View style={[styles.plate, { width: plate.w, height: plate.h }, view.style]} {...view.handlers}>
+          <Image source={picture.shore} style={StyleSheet.absoluteFill} contentFit="fill" transition={FADE} />
+          {/* What moves in the picture: the waterfall's own rendered loop, and ripples the wind pushes over the lake. */}
+          <Image source={picture.falls.source} style={at(picture.falls.box)} contentFit="fill" pointerEvents="none" transition={FADE} />
+          <Image source={SHORE.ripples.source} style={[at(SHORE.ripples.box), { opacity: RIPPLES[phase] * (overcast ? 0.7 : 1) }]} contentFit="fill" pointerEvents="none" />
+          <SurfaceFish cards={owned} routes={SHORE.fish} schools={SHORE.schools} ovalOf={ovalOf} dim={SEEN[phase]} />
+          <Pressable style={at(SHORE.water)} onPress={() => setUnder(true)} accessibilityRole="button" accessibilityLabel={t('pond.dive')} />
+          <Pressable style={[at(SHORE.garage), styles.garage]} onPress={() => router.push('/me/gear')} accessibilityRole="button" accessibilityLabel={t('garage.title')}>
+            <Animated.View style={[styles.tag, tagStyle]}>
+              <Sailboat color="#fff" size={14} />
+              <AppText variant="small" style={styles.white}>
+                {t('garage.title')}
+              </AppText>
+            </Animated.View>
+          </Pressable>
+          {falling || BIRDS[phase] === 0 ? null : <Birds width={plate.w} height={plate.h} dim={BIRDS[phase]} />}
+        </Animated.View>
         {falling ? <Falling kind={falling} width={width} height={height} /> : null}
       </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, underStyle]} pointerEvents={under ? 'auto' : 'none'}>
         <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
-          <Image source={scene.under} style={StyleSheet.absoluteFill} contentFit="cover" />
+          <Image source={width > height ? SHORE.under.landscape : SHORE.under.portrait} style={StyleSheet.absoluteFill} contentFit="cover" />
         </Pressable>
         {under
           ? swimmers.map((c, i) => (
@@ -125,7 +135,7 @@ export function PondScreen() {
               />
             ))
           : null}
-        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.deep, { opacity: DIM[phase] + (look.endsWith('overcast') ? 0.1 : 0) }]} />
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.deep, { opacity: DIM[phase] + (overcast ? 0.1 : 0) }]} />
       </Animated.View>
 
       <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}>
@@ -167,7 +177,7 @@ export function PondScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b1314' },
-  pondHit: { position: 'absolute' },
+  plate: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
   deep: { backgroundColor: '#04101c' },
   garage: { alignItems: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -14, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },

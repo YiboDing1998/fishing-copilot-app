@@ -7,14 +7,16 @@ import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
-import { TextField } from '@/components/ui/text-field';
+import { Chip } from '@/components/ui/chip';
 import { BOAT_TYPES, gearApi, type Boat, type BoatType } from '@/services/api/gear';
 import { Radius, Spacing, useTheme } from '@/theme';
+import { BOAT_BRANDS } from '../data/boat-catalog';
 import { BOAT_THUMBS, PARKED } from '../data/scenes';
 import { useReorderGear } from '../queries';
 
 /**
- * One boat slot of the garage: which boat is parked in it, swap in another boat you own, remove a boat, or add one.
+ * One boat slot of the garage: which boat is parked in it, swap in another boat you own, remove a boat, or add one by
+ * picking its type, then its maker, then the model ("other" for a boat that is not listed; boats have no names).
  * `index` is the slot's place in the parking order (the first PARKED boats are in the garage).
  */
 export function BoatSheet({ index, boats, onClose }: { index: number | null; boats: Boat[]; onClose: () => void }) {
@@ -23,9 +25,18 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
   const client = useQueryClient();
   const reorder = useReorderGear();
   const [type, setType] = useState<BoatType>('rowboat');
-  const [name, setName] = useState('');
+  /** null = still choosing; 'other' = a boat that is not in the list. */
+  const [brand, setBrand] = useState<string | null>(null);
+  const [model, setModel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const here = index === null ? undefined : boats[index];
+  const listed = BOAT_BRANDS[type].find((b) => b.name === brand);
+  const ready = brand === 'other' || (!!listed && !!model);
+  const label = (boat: Boat) => (boat.brand && boat.model ? `${boat.brand} ${boat.model}` : t(`garage.boat.${boat.type}`));
+  const pickBrand = (next: string | null) => {
+    setBrand(next);
+    setModel(null);
+  };
 
   const save = (ids: string[]) => {
     setError(null);
@@ -43,7 +54,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
   const add = useMutation({
     // A new boat goes into the slot that was tapped; the boat that was there moves down the order.
     mutationFn: async (slot: number) => {
-      const made = await gearApi.addBoat({ name: name.trim() || t(`garage.boat.${type}`), type });
+      const made = await gearApi.addBoat({ type, brand: listed ? listed.name : null, model: listed ? model : null });
       const ids = boats.map((b) => b.id);
       ids.splice(Math.min(slot, ids.length), 0, made.id);
       return gearApi.order(ids);
@@ -51,7 +62,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
     onMutate: () => setError(null),
     onError: (err) => setError(err.message),
     onSuccess: () => {
-      setName('');
+      pickBrand(null);
       onClose();
     },
     onSettled: () => client.invalidateQueries({ queryKey: ['gear'] }),
@@ -64,7 +75,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
     onSettled: () => client.invalidateQueries({ queryKey: ['gear'] }),
   });
   const remove = (boat: Boat) =>
-    Alert.alert(t('gear.removeTitle', { name: boat.name }), t('garage.removeText'), [
+    Alert.alert(t('gear.removeTitle', { name: label(boat) }), t('garage.removeText'), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('gear.remove'), style: 'destructive', onPress: () => removal.mutate(boat.id) },
     ]);
@@ -80,7 +91,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
         <View key={boat.id} style={[styles.row, { borderColor: boat === here ? colors.accent : colors.border }]}>
           <Image source={BOAT_THUMBS[boat.type]} style={styles.thumb} contentFit="contain" />
           <View style={styles.flex}>
-            <AppText variant="body">{boat.name}</AppText>
+            <AppText variant="body">{label(boat)}</AppText>
             <AppText variant="small" tone="secondary">
               {t(`garage.boat.${boat.type}`)}
             </AppText>
@@ -100,7 +111,10 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
         {BOAT_TYPES.map((k) => (
           <Pressable
             key={k}
-            onPress={() => setType(k)}
+            onPress={() => {
+              setType(k);
+              pickBrand(null);
+            }}
             accessibilityRole="button"
             accessibilityState={{ selected: type === k }}
             accessibilityLabel={t(`garage.boat.${k}`)}
@@ -111,9 +125,29 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
           </Pressable>
         ))}
       </View>
-      <TextField value={name} onChangeText={setName} placeholder={t('garage.namePh')} maxLength={80} />
+      <AppText variant="caption" tone="secondary">
+        {t('garage.brandLabel')}
+      </AppText>
+      <View style={styles.types}>
+        {BOAT_BRANDS[type].map((b) => (
+          <Chip key={b.name} label={b.name} selected={brand === b.name} onPress={() => pickBrand(b.name)} />
+        ))}
+        <Chip label={t('garage.otherBoat')} selected={brand === 'other'} onPress={() => pickBrand('other')} />
+      </View>
+      {listed ? (
+        <>
+          <AppText variant="caption" tone="secondary">
+            {t('garage.modelLabel')}
+          </AppText>
+          <View style={styles.types}>
+            {listed.models.map((m) => (
+              <Chip key={m} label={m} selected={model === m} onPress={() => setModel(m)} />
+            ))}
+          </View>
+        </>
+      ) : null}
       {error ? <AppText tone="bad">{error}</AppText> : null}
-      <Button label={t('garage.parkNew')} onPress={() => index !== null && add.mutate(index)} loading={add.isPending} />
+      <Button label={t('garage.parkNew')} onPress={() => index !== null && add.mutate(index)} loading={add.isPending} disabled={!ready} />
     </Sheet>
   );
 }

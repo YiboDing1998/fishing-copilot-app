@@ -10,20 +10,20 @@ export const groupOf = (kind: GearKind): WallGroup => (kind === 'reel' || kind =
 export function wallSlots(w: number, height: number, mini?: boolean): Slot[] {
   const row = (group: WallGroup, n: number, at: (i: number) => Omit<Slot, 'group' | 'index'>) =>
     Array.from({ length: n }, (_, i) => ({ group, index: i, ...at(i) }));
-  const rods = row('rod', 3, (i) => ({ x: w * 0.04, y: 24 + i * 40, w: w * 0.92, h: 26 }));
+  const rods = row('rod', WALL_SIZE.rod, (i) => ({ x: w * 0.04, y: 18 + i * 33, w: w * 0.92, h: 24 }));
   if (mini) return rods;
   return [
     ...rods,
-    ...row('mid', 4, (i) => ({ x: w * (0.05 + i * 0.235), y: 160, w: w * 0.2, h: 70 })),
-    ...row('lure', 5, (i) => ({ x: w * (0.06 + i * 0.13), y: 256, w: w * 0.09, h: 74 })),
-    ...row('acc', 4, (i) => ({ x: w * (0.05 + i * 0.235), y: height - 32 - 72, w: w * 0.19, h: 72 })),
+    ...row('mid', WALL_SIZE.mid, (i) => ({ x: w * (0.04 + i * 0.158), y: 160, w: w * 0.135, h: 70 })),
+    ...row('lure', WALL_SIZE.lure, (i) => ({ x: w * (0.045 + i * 0.116), y: 256, w: w * 0.085, h: 74 })),
+    ...row('acc', WALL_SIZE.acc, (i) => ({ x: w * (0.04 + i * 0.158), y: height - 32 - 72, w: w * 0.135, h: 72 })),
   ];
 }
 
 /** How many items of each group one wall holds. */
-const WALL_SIZE: Record<WallGroup, number> = { rod: 3, mid: 4, lure: 5, acc: 4 };
-/** The garage has three pegboards. Gear past the third wall is only in the list under the wall. */
-export const WALLS = 3;
+export const WALL_SIZE: Record<WallGroup, number> = { rod: 4, mid: 6, lure: 8, acc: 6 };
+/** The garage has two gear walls, one behind each boat bay. Gear past the second wall is only in the list under the wall. */
+export const WALLS = 2;
 
 /** Each group's items, in the saved order, fill wall 0, then wall 1, and so on; `wall` picks which one to hang. */
 export function hangOnWall(items: GearItem[], slots: Slot[], wall = 0): { item: GearItem; slot: Slot }[] {

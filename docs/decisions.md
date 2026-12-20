@@ -191,27 +191,28 @@ Jimmy asked for both pages to be redone. Both are Blender renders (Cycles), not 
 area of a picture is water, where the garage stands, where each pegboard and boat goes). `scenes.ts` is generated; to
 change it, render again.
 
-- **Pond**: one lake seen from the shore, in an upright and a sideways picture from the same camera, and the same two
-  for under water. Tapping the garage on the shore opens My gear.
+- **Pond**: one lake seen from the shore in one wide picture the page pans and zooms across (see the 2026-12-20
+  decision below), and an upright and a sideways picture for under water. Tapping the garage on the shore opens My gear.
 - **Moving water** (Jimmy, 2026-12-20): the waterfall runs. The render makes one 2-second loop of the falls (24
   frames, the water's pattern moved on each frame); `make_assets.py` keeps only the pixels that move as an animated
-  WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives. The lake's surface stays still.
+  WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives.
   The falls were made larger the same day (Jimmy: too small to notice): the curtain 2.6 times as wide on a cliff a
   third higher (`lake_above.py --fw 2.6 --ck 1.7`).
 - **Garage** (`GarageScreen`, the route is still `/me/gear`): the whole garage on one screen, with no sideways swipe
   (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
-  time). Three gear walls across the back, two boat slots on the floor, one by the door and one behind it. Like the
-  pond it has an upright and a sideways picture of the same room: upright from a step up by the door so both boats
-  fit a tall screen, sideways from eye height. Both cameras look level with the lens shifted, so the pegboards stay
-  rectangles and the wall previews are laid over them without a perspective transform. A wall opens `GearWallScreen`
-  (`/me/gear-wall?wall=n`), the old gear page with a wall picker.
+  time). Two gear walls across the back, two boat bays side by side in front of them, boats bow to the doors. It has
+  an upright and a sideways picture of the same room, both from in front of the doors with the roof and the front wall
+  left out: upright from high up so both boats and both walls fit a tall screen, sideways from 3 m. Both cameras look
+  level with the lens shifted, so the pegboards stay rectangles and the wall previews are laid over them without a
+  perspective transform. A wall opens its close view and from there `GearWallScreen` (`/me/gear-wall?wall=n`), the
+  old gear page with a wall picker (see the 2026-12-20 decision below).
 - **Boats** are gear of kind `boat` on the server with the type (rowboat, canoe, kayak, jon, bass) in `spec`
   (LuyangG42/fishing-copilot-v2 PR 167). `src/services/api/gear.ts` splits the server's one list into wall gear and
-  boats. The first two boats in the saved order are parked (Jimmy, 2026-12-19: at most two), by the door and then in
-  the back; choosing a boat for a slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids
+  boats. The first two boats in the saved order are parked (Jimmy, 2026-12-19: at most two), in the left bay and then
+  the right; choosing a boat for a slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids
   only). A parked boat is a cut-out picture rendered by the same camera with its floor shadow, laid over the empty
-  garage, so there is one picture per boat type, slot and orientation (20). The back slot is drawn first.
-- **Limits on purpose**: two slots and three walls (a wall holds 3 rods, 4 reels and lines, 5 lures, 4 accessories;
+  garage, so there is one picture per boat type, slot and orientation (20).
+- **Limits on purpose**: two slots and two walls (a wall holds 4 rods, 6 reels and lines, 8 lures, 6 accessories;
   wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list.
 - **Rotation**: `app.json` allows every orientation and the `expo-screen-orientation` config plugin starts the app
   upright; the root layout locks upright, and only the pond and the garage unlock while they are open
@@ -219,7 +220,7 @@ change it, render again.
 - The persisted query cache's `buster` went to `'2'`, because the cached gear answer changed shape (`boats`).
 - **Time of day and weather** (Jimmy, 2026-12-20: by the angler's own local time and the weather where they are). The
   lake is rendered from the same camera at dawn, by day, at dusk and at night, each under a clear and an overcast sky
-  (an overcast dawn and dusk are one picture), with a waterfall loop for each: 7 pictures per orientation. The clear
+  (an overcast dawn and dusk are one picture), with a waterfall loop for each: 7 pictures. The clear
   day is lit as full sunshine (Jimmy, 2026-12-20: the first clear day did not feel sunny).
   - The server answers `GET /api/v1/me/sky` (LuyangG42/fishing-copilot-v2 PR 168): clear, cloudy, rain or snow this
     hour, and today's sunrise and sunset, at the rough location it already keeps for reminders (sent when Echo opens).
@@ -240,7 +241,7 @@ change it, render again.
   its family's build), flattened the way the shore camera flattens the water. Each fish circles an oval of open water
   that `make_assets.py` finds in the render's mask (clear of pads, dock, boats and shore), rises into view and sinks
   out of it, and leaves a ring where it rose. The light dims them (hardly seen at night).
-  - **Schools** (Jimmy, 2026-12-20: the shadows are fine, add schools swimming): two schools of small fish, always
+  - **Schools** (Jimmy, 2026-12-20: the shadows are fine, add schools swimming): three schools of small fish, always
     there whatever has been caught, each on its own oval in the widest open water (`schools` in `scenes.ts`, further
     from pads and the dock than a single fish needs). A school is rows of one small sprite that sway against each
     other; it does not rise or leave rings.
@@ -248,3 +249,33 @@ change it, render again.
     phone would not show them; they cannot be tapped from the shore (diving shows the cards). All fish run off one
     10-minute clock on the UI thread.
 - Later, not built: the same lake by season (Jimmy, 2026-12-19).
+
+## Decision (2026-12-20): the pond is one wide picture to drag and zoom; the garage has close views; boats are picked from makers
+
+After Jimmy's first look on his phone (2026-12-20): he wanted to slide the lake left and right, zoom in on details, see
+wind, birds and ripples, turn the phone with a button, read the gear walls from the garage view, and pick boats from
+real makers instead of naming them.
+
+- **One wide picture.** The lake is rendered once per look by the upright camera opened to 84 degrees (3778 x 2338),
+  instead of one upright and one sideways picture. `PondScreen` shows it as small as still covers the screen: an
+  upright phone sees its middle and drags to both shores, a phone on its side sees its whole width and drags up and
+  down. Pinch zooms in up to 2.6 times (the render holds about one picture pixel per screen pixel at zoom 1).
+- **Drag and pinch** are React Native's `PanResponder` driving reanimated shared values (`use-pan-zoom.ts`): a finger
+  that moves less than 6 px is still a tap on the water or the garage. No gesture library was added:
+  `react-native-gesture-handler` is in the tree only through expo-router, and one drag-and-pinch does not need it.
+- **Wind and ripples.** `ripples.py` (with `make_assets.py`) puts every water pixel back on the lake's plane with the
+  render's camera matrix and sums wind waves there in metres, so they shrink toward the far shore like the rendered
+  water. Only the glints are kept, in patches that cross the lake like gusts: one 3.6 s animated WebP laid over the
+  water for every look, dimmer at dawn, dusk and night and under cloud. Trees do not sway: the shore is a still picture.
+- **Birds** (`Birds.tsx`) are drawn by the app: a far skein along the mountains, a few low over the water, one bird
+  flying out, on a 96 s clock; none at night or in rain and snow.
+- **Turn button** (`TurnButton`, pond and garage): turns the screen sideways and back with `expo-screen-orientation`,
+  for phones that keep rotation locked.
+- **Garage close views.** Tapping a gear wall in the garage cuts to a rendered close view of that wall (upright: one
+  per wall; sideways: both walls in one picture); tapping the wall there opens `GearWallScreen`. Back steps out of
+  the close view first. The garage pictures are rendered at phone size (1170 x 2532 and 2532 x 1170), because the
+  first ones were soft on a phone.
+- **Boats have no name of their own.** Adding one is type, then maker, then model, from the static
+  `data/boat-catalog.ts` (makers and model series sold in the US, by type; static on purpose, like the gear catalog;
+  "other" for a boat not listed). The server still requires a name for every gear item, so `gearApi.addBoat` sends
+  the maker and model as the name, or the type for "other"; it is not shown anywhere.

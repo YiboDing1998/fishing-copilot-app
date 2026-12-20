@@ -12,4 +12,14 @@ describe('the garage list', () => {
     expect(got.boats.map((b) => `${b.id}:${b.type}`)).toEqual(['b1:bass', 'b2:rowboat', 'b3:rowboat']);
     expect(got.wall.count).toBe(4);
   });
+
+  it('gives a boat without a name of its own the name the server requires', async () => {
+    const fetched = jest.fn().mockResolvedValue({ status: 200, ok: true, json: () => Promise.resolve({ id: 'b1' }) });
+    globalThis.fetch = fetched as unknown as typeof fetch;
+    await gearApi.addBoat({ type: 'bass', brand: 'Ranger', model: 'Z520R' });
+    await gearApi.addBoat({ type: 'canoe', brand: null, model: null });
+    const sent = fetched.mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(sent[0]).toEqual({ kind: 'boat', name: 'Ranger Z520R', brand: 'Ranger', model: 'Z520R', spec: 'bass' });
+    expect(sent[1]).toEqual({ kind: 'boat', name: 'canoe', brand: null, model: null, spec: 'canoe' });
+  });
 });

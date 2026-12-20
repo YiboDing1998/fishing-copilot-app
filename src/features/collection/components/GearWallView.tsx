@@ -4,7 +4,7 @@ import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
 import type { GearItem, GearKind } from '@/services/api/gear';
-import { dropOnWall, groupOf, hangOnWall, wallSlots, type Slot } from '../wall-order';
+import { dropOnWall, groupOf, hangOnWall, WALL_SIZE, wallSlots, type Slot } from '../wall-order';
 import { GearArt } from './GearArt';
 
 type Props = {
@@ -84,13 +84,13 @@ export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd,
           style={[styles.target, { left: s.x - 3, top: s.y - 3, width: s.w + 6, height: s.h + 6 }, s === over && styles.targetOver]}
         />
       ))}
-      {!mini && !drag && lures < 5 && w > 0 ? (
+      {!mini && !drag && lures < WALL_SIZE.lure && w > 0 ? (
         <Pressable
           onPress={onAdd}
           disabled={!onAdd}
           accessibilityRole="button"
           accessibilityLabel="+"
-          style={[styles.slot, { left: w * (0.06 + lures * 0.13), top: 272 }]}
+          style={[styles.slot, { left: w * (0.045 + lures * 0.116), top: 272 }]}
         >
           <View style={styles.plusH} />
           <View style={styles.plusV} />
