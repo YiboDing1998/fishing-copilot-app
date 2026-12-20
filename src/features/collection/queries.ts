@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { collectionApi } from '@/services/api/collection';
 import { gearApi } from '@/services/api/gear';
+import { skyApi } from '@/services/api/sky';
 
 type GearList = Awaited<ReturnType<typeof gearApi.list>>;
 
@@ -20,6 +21,14 @@ export function useCollection() {
 export function useSpecies() {
   const language = useLanguage();
   return useQuery({ queryKey: ['species', language], queryFn: collectionApi.species, staleTime: 24 * 60 * 60 * 1000 });
+}
+
+/**
+ * The sky where the angler is, for the pond: asked again every half hour while the pond is open. Simple on purpose:
+ * opened after a long while, the pond shows the last sky it knew for the moment the new answer takes, then fades over.
+ */
+export function useSky() {
+  return useQuery({ queryKey: ['sky'], queryFn: skyApi.now, staleTime: 15 * 60 * 1000, refetchInterval: 30 * 60 * 1000 });
 }
 
 /** The gear wall: items in wall order and the wall's level. */

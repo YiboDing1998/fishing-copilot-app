@@ -196,6 +196,8 @@ change it, render again.
 - **Moving water** (Jimmy, 2026-12-20): the waterfall runs. The render makes one 2-second loop of the falls (24
   frames, the water's pattern moved on each frame); `make_assets.py` keeps only the pixels that move as an animated
   WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives. The lake's surface stays still.
+  The falls were made larger the same day (Jimmy: too small to notice): the curtain 2.6 times as wide on a cliff a
+  third higher (`lake_above.py --fw 2.6 --ck 1.7`).
 - **Garage** (`GarageScreen`, the route is still `/me/gear`): the whole garage on one screen, with no sideways swipe
   (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
   time). Three gear walls across the back, two boat slots on the floor, one by the door and one behind it. Like the
@@ -215,5 +217,34 @@ change it, render again.
   upright; the root layout locks upright, and only the pond and the garage unlock while they are open
   (`useFreeRotation`). Other pages are not laid out for a sideways phone.
 - The persisted query cache's `buster` went to `'2'`, because the cached gear answer changed shape (`boats`).
-- Later, not built: the same lake by season, weather and time of day (Jimmy, 2026-12-19). The scene scripts keep the
-  camera fixed so those are extra renders the app switches between.
+- **Time of day and weather** (Jimmy, 2026-12-20: by the angler's own local time and the weather where they are). The
+  lake is rendered from the same camera at dawn, by day, at dusk and at night, each under a clear and an overcast sky
+  (an overcast dawn and dusk are one picture), with a waterfall loop for each: 7 pictures per orientation. The clear
+  day is lit as full sunshine (Jimmy, 2026-12-20: the first clear day did not feel sunny).
+  - The server answers `GET /api/v1/me/sky` (LuyangG42/fishing-copilot-v2 PR 168): clear, cloudy, rain or snow this
+    hour, and today's sunrise and sunset, at the rough location it already keeps for reminders (sent when Echo opens).
+    The phone asks no weather service itself, because the forecast key belongs on the server, and the pond sends no
+    location.
+  - `lookAt` (`src/features/collection/sky.ts`) picks the picture: dawn from 30 minutes before sunrise to 45 after,
+    dusk from 25 before sunset to 45 after. Clear weather shows the clear pictures; cloudy, rain and snow show the
+    overcast ones, with rain or snow falling over them (`Falling`: tiled copies of one seamless square sliding down).
+    A change of picture cross-fades.
+  - Without an answer (no location stored, the server not yet on PR 168, offline with nothing cached) the pond goes by
+    the phone's clock under a clear sky, sun up from 6:30 to 18:30.
+  - **Limits on purpose**: snow falls but does not lie on the ground, and there are no seasons yet (both wait for the
+    seasons work). Thunder shows as rain, fog as overcast. The picture under water and the garage are not rendered per
+    time of day; under water a dark layer stands for the missing light. Render more looks when these are noticed.
+- **Fish in the lake** (Jimmy, 2026-12-20: the fish the angler has caught should show in the lake's surface, real and
+  good to look at). `SurfaceFish` draws each caught species as a dark shape under the surface, seen from above: one
+  drawn swimming loop per fish family (`fish_surface.py`; the catalog has side-view photos only, so a species shows as
+  its family's build), flattened the way the shore camera flattens the water. Each fish circles an oval of open water
+  that `make_assets.py` finds in the render's mask (clear of pads, dock, boats and shore), rises into view and sinks
+  out of it, and leaves a ring where it rose. The light dims them (hardly seen at night).
+  - **Schools** (Jimmy, 2026-12-20: the shadows are fine, add schools swimming): two schools of small fish, always
+    there whatever has been caught, each on its own oval in the widest open water (`schools` in `scenes.ts`, further
+    from pads and the dock than a single fish needs). A school is rows of one small sprite that sway against each
+    other; it does not rise or leave rings.
+  - **Limits on purpose**: at most 8 fish at once (the first owned cards); they are larger than true scale, or a
+    phone would not show them; they cannot be tapped from the shore (diving shows the cards). All fish run off one
+    10-minute clock on the UI thread.
+- Later, not built: the same lake by season (Jimmy, 2026-12-19).
