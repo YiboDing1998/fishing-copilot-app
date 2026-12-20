@@ -400,6 +400,8 @@
   },
   "pond": {
     "title": "我的鱼塘",
+    "sideways": "横屏看",
+    "upright": "竖屏看",
     "count_other": "塘里有 {{count}} 种鱼",
     "dive": "潜入水下",
     "surface": "回到岸上",

@@ -17,6 +17,7 @@ import { GARAGE, type Box } from './data/scenes';
 import { WALL_LEVELS } from './data/species-art';
 import { useGear } from './queries';
 import { useFreeRotation } from './use-free-rotation';
+import { TurnButton } from './components/TurnButton';
 import { hangOnWall, wallSlots } from './wall-order';
 
 /** The size the wall's slots are laid out at (the pegboards' shape in the render); the preview is this, scaled down. */
@@ -46,7 +47,7 @@ function WallPreview({ items, wall, width, height }: { items: GearItem[]; wall: 
  * Intended limit: two slots and three walls. More boats stay owned but unparked, more gear is in the wall page's list.
  */
 export function GarageScreen() {
-  useFreeRotation();
+  const turn = useFreeRotation();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -123,6 +124,7 @@ export function GarageScreen() {
             {t('garage.count', { gear: gear.length, boats: boats.length })}
           </AppText>
         </View>
+        <TurnButton turn={turn} style={styles.round} />
         <Pressable onPress={() => setAdding(true)} style={styles.round} accessibilityRole="button" accessibilityLabel={t('gear.add')}>
           <Plus color="#fff" size={22} />
         </Pressable>

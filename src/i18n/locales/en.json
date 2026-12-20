@@ -410,6 +410,8 @@
   },
   "pond": {
     "title": "My pond",
+    "sideways": "Turn sideways",
+    "upright": "Turn upright",
     "count_one": "{{count}} fish in the pond",
     "count_other": "{{count}} fish in the pond",
     "dive": "Dive in",

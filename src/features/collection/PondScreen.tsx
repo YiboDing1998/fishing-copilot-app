@@ -13,6 +13,7 @@ import { CardModal } from './components/CardModal';
 import { Falling } from './components/Falling';
 import { SurfaceFish } from './components/SurfaceFish';
 import { SwimmingFish } from './components/SwimmingFish';
+import { TurnButton } from './components/TurnButton';
 import { coverMap } from './cover-map';
 import { SHORE, type FishRoute } from './data/scenes';
 import { lookAt, type Phase } from './sky';
@@ -32,7 +33,7 @@ const FADE = { duration: 1500, effect: 'cross-dissolve' } as const;
  * The garage on the shore opens My gear.
  */
 export function PondScreen() {
-  useFreeRotation();
+  const turn = useFreeRotation();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -139,6 +140,7 @@ export function PondScreen() {
             {t('pond.count', { count: owned.length })}
           </AppText>
         </View>
+        <TurnButton turn={turn} style={styles.round} />
         <Pressable
           onPress={() => setUnder((u) => !u)}
           style={styles.round}
