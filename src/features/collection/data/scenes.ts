@@ -4,10 +4,12 @@ import type { BoatType } from '@/services/api/gear';
 /** x0, y0, x1, y1 as fractions of a plate. */
 export type Box = readonly [number, number, number, number];
 
-/** The lake from the shore camera, upright and on its side: the open water (fish shadows, tap to dive) and the garage. */
+/** The lake from the shore camera, upright and on its side: the open water (fish shadows, tap to dive), the garage, and the waterfall's moving water (an animated picture that goes over the still one). */
 export const SHORE = {
-  portrait: { shore: require('../../../../assets/pond/shore.webp'), under: require('../../../../assets/pond/under.webp'), w: 900, h: 1948, water: [0.0, 0.3984, 0.4667, 0.6622] as Box, garage: [0.4765, 0.6, 1.0, 0.7958] as Box },
-  landscape: { shore: require('../../../../assets/pond/shore-land.webp'), under: require('../../../../assets/pond/under-land.webp'), w: 1948, h: 900, water: [0.1237, 0.6033, 0.4892, 0.7678] as Box, garage: [0.4936, 0.7205, 0.6502, 0.9895] as Box },
+  portrait: { shore: require('../../../../assets/pond/shore.webp'), under: require('../../../../assets/pond/under.webp'), w: 900, h: 1948, water: [0.0, 0.3984, 0.4667, 0.6622] as Box, garage: [0.4765, 0.6, 1.0, 0.7958] as Box,
+    falls: { source: require('../../../../assets/pond/shore-falls.webp'), box: [0.0978, 0.2069, 0.2567, 0.4158] as Box } },
+  landscape: { shore: require('../../../../assets/pond/shore-land.webp'), under: require('../../../../assets/pond/under-land.webp'), w: 1948, h: 900, water: [0.1237, 0.6033, 0.4892, 0.7678] as Box, garage: [0.4936, 0.7205, 0.6502, 0.9895] as Box,
+    falls: { source: require('../../../../assets/pond/shore-land-falls.webp'), box: [0.385, 0.1922, 0.4312, 0.4778] as Box } },
 } as const;
 
 /** How many boats are parked: the first ones in the saved order. */

@@ -193,6 +193,9 @@ change it, render again.
 
 - **Pond**: one lake seen from the shore, in an upright and a sideways picture from the same camera, and the same two
   for under water. Tapping the garage on the shore opens My gear.
+- **Moving water** (Jimmy, 2026-12-20): the waterfall runs. The render makes one 2-second loop of the falls (24
+  frames, the water's pattern moved on each frame); `make_assets.py` keeps only the pixels that move as an animated
+  WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives. The lake's surface stays still.
 - **Garage** (`GarageScreen`, the route is still `/me/gear`): the whole garage on one screen, with no sideways swipe
   (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
   time). Three gear walls across the back, two boat slots on the floor, one by the door and one behind it. Like the

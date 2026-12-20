@@ -62,6 +62,7 @@ export function PondScreen() {
   const map = coverMap(width, height, scene);
   const pond = map(scene.water);
   const garage = map(scene.garage);
+  const falls = map(scene.falls.box);
 
   const aboveStyle = useAnimatedStyle(() => ({ opacity: 1 - dive.value, transform: [{ scale: 1 + dive.value * 0.6 }] }));
   const underStyle = useAnimatedStyle(() => ({ opacity: dive.value, transform: [{ scale: 1.15 - dive.value * 0.15 }] }));
@@ -74,6 +75,8 @@ export function PondScreen() {
     <View style={styles.root}>
       <Animated.View style={[StyleSheet.absoluteFill, aboveStyle]} pointerEvents={under ? 'none' : 'auto'}>
         <Image source={scene.shore} style={StyleSheet.absoluteFill} contentFit="cover" />
+        {/* The waterfall's water runs: one rendered loop, played over the still picture. The lake itself stays still. */}
+        <Image source={scene.falls.source} style={{ position: 'absolute', left: falls.x, top: falls.y, width: falls.w, height: falls.h }} contentFit="fill" pointerEvents="none" />
         {owned.slice(0, 6).map((c, i) => (
           <Shadow key={c.species.code} i={i} area={pond} />
         ))}
