@@ -28,14 +28,14 @@ export const SHORE = {
   schools: [[0.3349, 0.559, 0.0447, 0.0289, 0.032], [0.5653, 0.5258, 0.0387, 0.025, 0.0296], [0.2057, 0.6084, 0.0234, 0.0151, 0.0355]] as FishRoute[],
   ripples: { source: require('../../../../assets/pond/ripples.webp'), box: [0.1065, 0.3827, 0.7945, 1.0] as Box },
   looks: {
-    'dawn-clear': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
-    'dawn-overcast': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
+    'dawn-clear': { shore: require('../../../../assets/pond/shore-dawn-clear.webp'), falls: { source: require('../../../../assets/pond/shore-dawn-clear-falls.webp'), box: [0.3773, 0.1416, 0.4424, 0.4185] as Box } },
+    'dawn-overcast': { shore: require('../../../../assets/pond/shore-dusk-overcast.webp'), falls: { source: require('../../../../assets/pond/shore-dusk-overcast-falls.webp'), box: [0.3773, 0.1421, 0.4358, 0.4185] as Box } },
     'day-clear': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
-    'day-overcast': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
+    'day-overcast': { shore: require('../../../../assets/pond/shore-day-overcast.webp'), falls: { source: require('../../../../assets/pond/shore-day-overcast-falls.webp'), box: [0.3749, 0.1391, 0.4358, 0.4185] as Box } },
     'dusk-clear': { shore: require('../../../../assets/pond/shore-dusk-clear.webp'), falls: { source: require('../../../../assets/pond/shore-dusk-clear-falls.webp'), box: [0.377, 0.1421, 0.4358, 0.4185] as Box } },
-    'dusk-overcast': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
+    'dusk-overcast': { shore: require('../../../../assets/pond/shore-dusk-overcast.webp'), falls: { source: require('../../../../assets/pond/shore-dusk-overcast-falls.webp'), box: [0.3773, 0.1421, 0.4358, 0.4185] as Box } },
     'night-clear': { shore: require('../../../../assets/pond/shore-night-clear.webp'), falls: { source: require('../../../../assets/pond/shore-night-clear-falls.webp'), box: [0.3773, 0.1421, 0.4361, 0.4185] as Box } },
-    'night-overcast': { shore: require('../../../../assets/pond/shore-day-clear.webp'), falls: { source: require('../../../../assets/pond/shore-day-clear-falls.webp'), box: [0.3749, 0.1391, 0.4427, 0.4185] as Box } },
+    'night-overcast': { shore: require('../../../../assets/pond/shore-night-overcast.webp'), falls: { source: require('../../../../assets/pond/shore-night-overcast-falls.webp'), box: [0.3775, 0.1421, 0.4355, 0.4185] as Box } },
   } as Record<LookKey, Look>,
 } as const;
 
