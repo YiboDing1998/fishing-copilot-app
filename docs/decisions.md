@@ -299,7 +299,7 @@ gear walls too". He approved the test pictures of the new view the same day.
 - **Four gear walls**: two on the back wall, one on the left wall, one on the right (`WALLS = 4`, 96 slots).
 - **Gear on a slanted wall.** The camera no longer looks level, so a wall is a four-cornered patch of the picture, not
   a rectangle (`scenes.ts` gives each wall's corners). `WallOnPicture` draws a wall's gear as one SVG: every item's
-  drawing goes into a group with a matrix that puts its ends and its upright where the wall has them (`quadMap`). A
+  picture goes into a group with a matrix that puts its ends and its upright where the wall has them (`quadMap`). A
   view-level perspective transform was not used: it needs another style key on the web (`matrix3d`), and on Android
   React Native takes a matrix apart into rotation, scale and shift, which can lose part of it. The cost is that the
   view's bend inside one item is left out (a rod on a side wall is as thick at its far end as at its near end).
@@ -309,4 +309,11 @@ gear walls too". He approved the test pictures of the new view the same day.
 - **Close views**: one per wall and per way of holding the phone (sideways, the two back walls share one). They are
   laid over the garage, which stays where it was dragged to.
 - **Boats**: one cut-out per boat type and bay (10), drawn far bay first.
-- Not checked on an Android phone.
+- **The gear is rendered too.** The flat drawings from the prototype looked like stickers on the rendered pegboards.
+  `gear_models.py` (project files) builds the same 14 items (3 rods, 2 reels, 2 line spools, 4 lures, a licence, a
+  landing net, boots) and renders each straight on with its hooks and its shadow on a clear background;
+  `make_assets.py` writes them to `assets/gear` and their sizes to `data/gear-art.ts` (generated). An item's picture
+  is still picked by its id. The same pictures are used on the gear wall page and in its list (`GearArt`), where a rod
+  shows its handle end, because a whole rod is a hairline in a thumbnail. The SVG gear drawings are gone from
+  `art.generated.ts`. Small items are larger than life next to the rods on purpose, to read on a phone.
+- Not checked on an Android phone; the gear pictures inside an SVG group are checked in Chromium only.

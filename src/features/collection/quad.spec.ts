@@ -1,6 +1,3 @@
-import { GEAR_KINDS } from '@/services/api/gear';
-import { gearArtParts } from './components/GearArt';
-import { GEAR_ART } from './data/art.generated';
 import { GARAGE, type Quad } from './data/scenes';
 import { inQuad, quadMap } from './quad';
 
@@ -32,19 +29,6 @@ describe('gear drawn onto a wall seen at an angle', () => {
     for (let x = 8; x < 512; x += 62) for (let y = 8; y < 430; y += 46) expect(inQuad(LEFT, ...onto(x, y))).toBe(true);
     // the middle of the wall is past the middle of the picture's patch, towards the far (short) edge
     expect(onto(256, 215)[0]).toBeGreaterThan((176 + 294 + 324 + 255) / 4);
-  });
-
-  it('can take apart every gear drawing: one with a size it cannot read would vanish from the wall', () => {
-    GEAR_KINDS.forEach((kind) => {
-      const arts = Array.from({ length: 200 }, (_x, k) => gearArtParts(kind, `g${k}`));
-      // 200 ids reach every drawing of the kind
-      expect(new Set(arts.map((a) => a.body)).size).toBe(GEAR_ART[kind].length);
-      arts.forEach((art) => {
-        expect(art.w).toBeGreaterThan(0);
-        expect(art.h).toBeGreaterThan(0);
-        expect(art.body).toMatch(/^<(?!svg)/);
-      });
-    });
   });
 });
 

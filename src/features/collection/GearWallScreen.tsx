@@ -106,8 +106,8 @@ export function GearWallScreen() {
           {pick ? (
             <Card>
               <View style={styles.pick}>
-                <View style={[styles.thumb, { backgroundColor: '#4a3524' }]}>
-                  <GearArt kind={pick.kind} id={pick.id} width={64} height={pick.kind === 'rod' ? 14 : 48} />
+                <View style={[styles.thumb, { backgroundColor: '#4a3524' }, pick.kind === 'rod' && styles.rodThumb]}>
+                  <GearArt kind={pick.kind} id={pick.id} width={pick.kind === 'rod' ? 256 : 64} height={pick.kind === 'rod' ? 14 : 48} />
                 </View>
                 <View style={styles.flex}>
                   <AppText variant="h3">{pick.name}</AppText>
@@ -148,8 +148,8 @@ export function GearWallScreen() {
           {list.map((g) => (
             <Card key={g.id} onPress={() => setSelected(g.id)} accessibilityLabel={g.name}>
               <View style={styles.pick}>
-                <View style={[styles.thumbSmall, { backgroundColor: '#4a3524' }]}>
-                  <GearArt kind={g.kind} id={g.id} width={44} height={g.kind === 'rod' ? 10 : 34} />
+                <View style={[styles.thumbSmall, { backgroundColor: '#4a3524' }, g.kind === 'rod' && styles.rodThumb]}>
+                  <GearArt kind={g.kind} id={g.id} width={g.kind === 'rod' ? 176 : 44} height={g.kind === 'rod' ? 10 : 34} />
                 </View>
                 <View style={styles.flex}>
                   <AppText variant="body">{g.name}</AppText>
@@ -183,6 +183,8 @@ const styles = StyleSheet.create({
   pick: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4 },
   thumb: { width: 80, height: 64, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   thumbSmall: { width: 56, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
+  // A whole rod is a hairline at this size: the thumbnail shows its handle end, four times larger, the rest cut off.
+  rodThumb: { alignItems: 'flex-end', overflow: 'hidden', paddingRight: 4 },
   flex: { flex: 1, gap: 2 },
   levelRow: {
     flexDirection: 'row',
