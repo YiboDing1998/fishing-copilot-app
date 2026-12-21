@@ -80,9 +80,9 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="post/[id]" />
           <Stack.Screen dangerouslySingular name="sources" />
           <Stack.Screen dangerouslySingular name="me/cards" />
-          <Stack.Screen dangerouslySingular name="me/gear" options={{ animation: 'fade' }} />
+          {/* The garage and pond pictures are dragged sideways, so the swipe-back gesture is off there: the back button leaves. */}
+          <Stack.Screen dangerouslySingular name="me/gear" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/gear-wall" />
-          {/* The pond picture is dragged sideways, so the swipe-back gesture is off there: the back button leaves. */}
           <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/posts" />
           <Stack.Screen dangerouslySingular name="me/edit" />

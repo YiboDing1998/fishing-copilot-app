@@ -22,8 +22,11 @@ export function wallSlots(w: number, height: number, mini?: boolean): Slot[] {
 
 /** How many items of each group one wall holds. */
 export const WALL_SIZE: Record<WallGroup, number> = { rod: 4, mid: 6, lure: 8, acc: 6 };
-/** The garage has two gear walls, one behind each boat bay. Gear past the second wall is only in the list under the wall. */
-export const WALLS = 2;
+/**
+ * The garage has four gear walls: two on the back wall, one behind each boat bay, then one on the left wall and one on
+ * the right. Gear past the fourth wall is only in the list under the wall.
+ */
+export const WALLS = 4;
 
 /** Each group's items, in the saved order, fill wall 0, then wall 1, and so on; `wall` picks which one to hang. */
 export function hangOnWall(items: GearItem[], slots: Slot[], wall = 0): { item: GearItem; slot: Slot }[] {

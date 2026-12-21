@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { PanResponder, type GestureResponderEvent } from 'react-native';
 import { cancelAnimation, useAnimatedStyle, useSharedValue, withDecay, type SharedValue } from 'react-native-reanimated';
 
@@ -66,7 +66,8 @@ function gesture(x: SharedValue<number>, y: SharedValue<number>, zoom: SharedVal
  * stop. `plate` is the picture's size on the screen at zoom 1, where it covers the screen; it never leaves part of
  * the screen bare. `rest` is where it sits to begin with, as fractions of the room it has to move (0.5 = centred).
  * Put `handlers` and `style` on the picture's view (absolute at 0, 0, transformOrigin "left top"); taps reach its children.
- * `zoom` is for a label on the picture that should keep its size: scale it by 1 / zoom.
+ * `zoom` is for a label on the picture that should keep its size: scale it by 1 / zoom. `spot` tells where on the
+ * picture (in its size at zoom 1) a point of the screen is, for a tap that must know more than which child it hit.
  */
 export function usePanZoom(screen: Size, plate: Size, rest: { x: number; y: number }) {
   const x = useSharedValue((screen.w - plate.w) * rest.x);
@@ -87,5 +88,6 @@ export function usePanZoom(screen: Size, plate: Size, rest: { x: number; y: numb
 
   const responder = useMemo(() => gesture(x, y, zoom, sizes), [x, y, zoom, sizes]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: zoom.get() }] }));
-  return { handlers: responder.panHandlers, style, zoom };
+  const spot = useCallback((pageX: number, pageY: number) => ({ x: (pageX - x.get()) / zoom.get(), y: (pageY - y.get()) / zoom.get() }), [x, y, zoom]);
+  return { handlers: responder.panHandlers, style, zoom, spot };
 }

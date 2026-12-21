@@ -389,7 +389,7 @@
   "garage": {
     "title": "My garage",
     "count": "{{gear}} gear · {{boats}} boats",
-    "hint": "Tap a gear wall to step up to it, tap a bay to change the boat.",
+    "hint": "Drag to look around, pinch to zoom. Tap a gear wall to step up to it, tap a bay to change the boat.",
     "hintNear": "Tap the wall to arrange the gear on it.",
     "wallsTitle": "Gear walls",
     "emptySlot": "Park a boat",

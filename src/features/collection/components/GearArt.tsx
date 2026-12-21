@@ -10,8 +10,15 @@ function variant(id: string, count: number) {
   return h % count;
 }
 
-export function GearArt({ kind, id, width, height }: { kind: GearKind; id: string; width: number; height: number }) {
+/** An item's drawing taken apart, to draw it into a larger picture: its own width and height, and what is inside its <svg>. */
+export function gearArtParts(kind: GearKind, id: string) {
   const list = GEAR_ART[kind];
-  const xml = list[variant(id, list.length)].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
-  return <SvgXml xml={xml} width={width} height={height} />;
+  const xml = list[variant(id, list.length)];
+  const [, w, h] = /^<svg viewBox="0 0 (\d+) (\d+)">/.exec(xml) ?? [];
+  return { w: Number(w), h: Number(h), body: xml.slice(xml.indexOf('>') + 1, xml.lastIndexOf('</svg>')) };
+}
+
+export function GearArt({ kind, id, width, height }: { kind: GearKind; id: string; width: number; height: number }) {
+  const art = gearArtParts(kind, id);
+  return <SvgXml xml={`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${art.w} ${art.h}">${art.body}</svg>`} width={width} height={height} />;
 }

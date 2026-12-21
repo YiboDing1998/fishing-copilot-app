@@ -198,7 +198,8 @@ change it, render again.
   WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives.
   The falls were made larger the same day (Jimmy: too small to notice): the curtain 2.6 times as wide on a cliff a
   third higher (`lake_above.py --fw 2.6 --ck 1.7`).
-- **Garage** (`GarageScreen`, the route is still `/me/gear`): the whole garage on one screen, with no sideways swipe
+- **Garage** (`GarageScreen`, the route is still `/me/gear`; replaced by the 2026-12-21 decision below, one wide
+  picture with four walls): the whole garage on one screen, with no sideways swipe
   (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
   time). Two gear walls across the back, two boat bays side by side in front of them, boats bow to the doors. It has
   an upright and a sideways picture of the same room, both from in front of the doors with the roof and the front wall
@@ -212,7 +213,7 @@ change it, render again.
   the right; choosing a boat for a slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids
   only). A parked boat is a cut-out picture rendered by the same camera with its floor shadow, laid over the empty
   garage, so there is one picture per boat type, slot and orientation (20).
-- **Limits on purpose**: two slots and two walls (a wall holds 4 rods, 6 reels and lines, 8 lures, 6 accessories;
+- **Limits on purpose**: two slots and two walls (four walls since 2026-12-21; a wall holds 4 rods, 6 reels and lines, 8 lures, 6 accessories;
   wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list.
 - **Rotation**: `app.json` allows every orientation and the `expo-screen-orientation` config plugin starts the app
   upright; the root layout locks upright, and only the pond and the garage unlock while they are open
@@ -284,3 +285,28 @@ real makers instead of naming them.
   `data/boat-catalog.ts` (makers and model series sold in the US, by type; static on purpose, like the gear catalog;
   "other" for a boat not listed). The server still requires a name for every gear item, so `gearApi.addBoat` sends
   the maker and model as the name, or the type for "other"; it is not shown anywhere.
+
+## Decision (2026-12-21): the garage is one wide picture from the doorway, with gear walls on three sides
+
+Jimmy on the garage on his phone (2026-12-21): the high front view "looks bad, why did the slanted view go", the
+cabinets and boxes looked fake, and "the garage cannot be slid left and right to see both sides; the side walls can be
+gear walls too". He approved the test pictures of the new view the same day.
+
+- **One wide picture** rendered from the doorway, looking in at a slant (`garage_in.py --view pano`, a camera 3.3 m up
+  with a 100 degree view). The page pans and zooms it with the pond's `usePanZoom`; it opens on the back wall. The
+  earlier rule "everything on one screen, no sideways swipe" is dropped, and with it the separate upright and sideways
+  pictures of the room. Swipe-back is off on `/me/gear` as on the pond, because it fought the sideways drag.
+- **Four gear walls**: two on the back wall, one on the left wall, one on the right (`WALLS = 4`, 96 slots).
+- **Gear on a slanted wall.** The camera no longer looks level, so a wall is a four-cornered patch of the picture, not
+  a rectangle (`scenes.ts` gives each wall's corners). `WallOnPicture` draws a wall's gear as one SVG: every item's
+  drawing goes into a group with a matrix that puts its ends and its upright where the wall has them (`quadMap`). A
+  view-level perspective transform was not used: it needs another style key on the web (`matrix3d`), and on Android
+  React Native takes a matrix apart into rotation, scale and shift, which can lose part of it. The cost is that the
+  view's bend inside one item is left out (a rod on a side wall is as thick at its far end as at its near end).
+- **Taps.** A slanted wall does not fill its box, and the corner it leaves is floor in front of a boat. A press in a
+  wall's box is checked against the wall's corners (`inQuad`, with `usePanZoom().spot`); off the wall it goes to the
+  bay there.
+- **Close views**: one per wall and per way of holding the phone (sideways, the two back walls share one). They are
+  laid over the garage, which stays where it was dragged to.
+- **Boats**: one cut-out per boat type and bay (10), drawn far bay first.
+- Not checked on an Android phone.
