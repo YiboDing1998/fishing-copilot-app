@@ -265,8 +265,11 @@ real makers instead of naming them.
   `react-native-gesture-handler` is in the tree only through expo-router, and one drag-and-pinch does not need it.
 - **Wind and ripples.** `ripples.py` (with `make_assets.py`) puts every water pixel back on the lake's plane with the
   render's camera matrix and sums wind waves there in metres, so they shrink toward the far shore like the rendered
-  water. Only the glints are kept, in patches that cross the lake like gusts: one 3.6 s animated WebP laid over the
-  water for every look, dimmer at dawn, dusk and night and under cloud. Trees do not sway: the shore is a still picture.
+  water. Only the lit side of the crests is kept, as thin streaks lying across the view, and only inside a few patches
+  of ruffled water (about a third of the lake); the rest of the water stays as rendered. One 3.6 s animated WebP laid
+  over the water for every look, dimmer at dawn, dusk and night and under cloud. The first version scattered round
+  white glints over the whole lake, which read as confetti (changed 2026-12-20). Trees do not sway: the shore is a
+  still picture.
 - **Birds** (`Birds.tsx`) are drawn by the app: a far skein along the mountains, a few low over the water, one bird
   flying out, on a 96 s clock; none at night or in rain and snow.
 - **Turn button** (`TurnButton`, pond and garage): turns the screen sideways and back with `expo-screen-orientation`,

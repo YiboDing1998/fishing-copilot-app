@@ -26,7 +26,7 @@ const DIM: Record<Phase, number> = { dawn: 0.22, day: 0, dusk: 0.25, night: 0.58
 // How well the light lets the fish under the surface be seen from the shore.
 const SEEN: Record<Phase, number> = { dawn: 0.5, day: 0.6, dusk: 0.5, night: 0.3 };
 // How strongly the moving ripples, and the birds, show in that light.
-const RIPPLES: Record<Phase, number> = { dawn: 0.5, day: 1, dusk: 0.5, night: 0.22 };
+const RIPPLES: Record<Phase, number> = { dawn: 0.6, day: 1, dusk: 0.6, night: 0.15 };
 const BIRDS: Record<Phase, number> = { dawn: 0.75, day: 0.85, dusk: 0.7, night: 0 };
 const FADE = { duration: 1500, effect: 'cross-dissolve' } as const;
 // Where the picture sits before it is moved: centred left to right; top to bottom a little above the middle, so a
