@@ -263,6 +263,8 @@ real makers instead of naming them.
 - **Drag and pinch** are React Native's `PanResponder` driving reanimated shared values (`use-pan-zoom.ts`): a finger
   that moves less than 6 px is still a tap on the water or the garage. No gesture library was added:
   `react-native-gesture-handler` is in the tree only through expo-router, and one drag-and-pinch does not need it.
+  The pond route turns off the swipe-back gesture (`gestureEnabled: false`), which fought the sideways drag on the
+  phone; the back button leaves the pond.
 - **Wind and ripples.** `ripples.py` (with `make_assets.py`) puts every water pixel back on the lake's plane with the
   render's camera matrix and sums wind waves there in metres, so they shrink toward the far shore like the rendered
   water. Only the lit side of the crests is kept, as thin streaks lying across the view, and only inside a few patches
