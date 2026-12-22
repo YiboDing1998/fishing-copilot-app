@@ -20,12 +20,12 @@ export type FishRoute = readonly [cx: number, cy: number, rx: number, ry: number
  * the garage, and the same view rendered for each time of day under a clear and an overcast sky. An overcast dawn and dusk are one
  * picture. `fish` are the ovals of open water (clear of pads, dock, boats and shore) the caught fish circle under the surface,
  * `schools` the roomier ones for schools of small fish. `ripples` is one loop of wind glints on the water, the same for every look.
- * `under` is the view after the dive, per screen orientation.
+ * `under` is the view after the dive: one wide picture too, dragged and zoomed like the shore.
  */
 export const SHORE = {
   w: 3777,
   h: 2337,
-  under: { portrait: require('../../../../assets/pond/under.webp'), landscape: require('../../../../assets/pond/under-land.webp') },
+  under: { source: require('../../../../assets/pond/under.webp'), w: 2880, h: 2025 },
   water: [0.1435, 0.4767, 0.7241, 0.659] as Box,
   garage: [0.4934, 0.6001, 0.648, 0.7957] as Box,
   fish: [[0.613, 0.5191, 0.0548, 0.0354, 0.0291], [0.3665, 0.5671, 0.0533, 0.0344, 0.0325], [0.5565, 0.5674, 0.0493, 0.0319, 0.0326], [0.2956, 0.5165, 0.0475, 0.0307, 0.0289], [0.2125, 0.6867, 0.0474, 0.0306, 0.0411], [0.1962, 0.6418, 0.0433, 0.028, 0.0379], [0.5318, 0.5233, 0.0418, 0.027, 0.0294], [0.4033, 0.6119, 0.037, 0.0239, 0.0357], [0.3919, 0.5252, 0.0251, 0.0162, 0.0296]] as FishRoute[],

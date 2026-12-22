@@ -32,13 +32,16 @@ const FADE = { duration: 1500, effect: 'cross-dissolve' } as const;
 // Where the picture sits before it is moved: centred left to right; top to bottom a little above the middle, so a
 // phone on its side shows the peaks and still the garage.
 const REST = { x: 0.5, y: 0.35 };
+// Under water the picture opens on its middle: the reef and the arch ahead, the surface overhead.
+const UNDER_REST = { x: 0.5, y: 0.5 };
 
 /**
  * My pond: the Blender-rendered lake at the angler's own time of day and under their own weather (`lookAt`). One wide
  * picture, larger than the screen: drag to look along the shores, pinch to zoom in (`usePanZoom`); a phone on its side
  * takes in its whole width. The waterfall runs, ripples cross the water, birds fly over, and the caught fish show
- * under the surface (`SurfaceFish`). Tap the water (or ↓) to dive: caught fish swim under water, the rest are faint
- * shadows. Tap a fish for its card, tap the water to feed. The garage on the shore opens My gear.
+ * under the surface (`SurfaceFish`). Tap the water (or ↓) to dive: under water is one wide picture too, dragged and
+ * zoomed the same way, and the caught fish swim its whole width; the rest are faint shadows. Tap a fish for its card,
+ * tap the water to feed. The garage on the shore opens My gear.
  */
 export function PondScreen() {
   const turn = useFreeRotation();
@@ -74,6 +77,9 @@ export function PondScreen() {
   const plate = useMemo(() => ({ w: SHORE.w * fit, h: SHORE.h * fit }), [fit]);
   const screen = useMemo(() => ({ w: width, h: height }), [width, height]);
   const view = usePanZoom(screen, plate, REST);
+  const underFit = Math.max(width / SHORE.under.w, height / SHORE.under.h);
+  const deep = useMemo(() => ({ w: SHORE.under.w * underFit, h: SHORE.under.h * underFit }), [underFit]);
+  const underView = usePanZoom(screen, deep, UNDER_REST);
   const map = ([x0, y0, x1, y1]: Box) => ({ x: x0 * plate.w, y: y0 * plate.h, w: (x1 - x0) * plate.w, h: (y1 - y0) * plate.h });
   const at = (box: Box) => {
     const r = map(box);
@@ -92,9 +98,11 @@ export function PondScreen() {
   // The garage's label stays the size of a label however far the picture is zoomed in.
   const tagStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 / view.zoom.get() }] }));
 
-  const tapUnder = (e: GestureResponderEvent) => setFeedX(e.nativeEvent.locationX);
-  const top = height * 0.28;
-  const bottom = height * 0.78;
+  // Where on the picture the water was tapped, however far it is dragged or zoomed.
+  const tapUnder = (e: GestureResponderEvent) => setFeedX(underView.spot(e.nativeEvent.pageX, e.nativeEvent.pageY).x);
+  // The fish keep to the open water: below the surface's glitter, above the weeds on the floor.
+  const top = deep.h * 0.2;
+  const bottom = deep.h * 0.68;
 
   return (
     <View style={styles.root}>
@@ -120,21 +128,23 @@ export function PondScreen() {
       </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, underStyle]} pointerEvents={under ? 'auto' : 'none'}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
-          <Image source={width > height ? SHORE.under.landscape : SHORE.under.portrait} style={StyleSheet.absoluteFill} contentFit="cover" />
-        </Pressable>
-        {under
-          ? swimmers.map((c, i) => (
-              <SwimmingFish
-                key={c.species.code}
-                card={c}
-                seed={i + 1}
-                lane={{ left: -20, right: width + 20, y: top + ((bottom - top) * ((i * 37) % 100)) / 100 }}
-                feedX={c.owned ? feedX : null}
-                onPress={() => setOpen(cards.indexOf(c))}
-              />
-            ))
-          : null}
+        <Animated.View style={[styles.plate, { width: deep.w, height: deep.h }, underView.style]} {...underView.handlers}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
+            <Image source={SHORE.under.source} style={StyleSheet.absoluteFill} contentFit="fill" />
+          </Pressable>
+          {under
+            ? swimmers.map((c, i) => (
+                <SwimmingFish
+                  key={c.species.code}
+                  card={c}
+                  seed={i + 1}
+                  lane={{ left: -20, right: deep.w + 20, y: top + ((bottom - top) * ((i * 37) % 100)) / 100 }}
+                  feedX={c.owned ? feedX : null}
+                  onPress={() => setOpen(cards.indexOf(c))}
+                />
+              ))
+            : null}
+        </Animated.View>
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.deep, { opacity: DIM[phase] + (overcast ? 0.1 : 0) }]} />
       </Animated.View>
 

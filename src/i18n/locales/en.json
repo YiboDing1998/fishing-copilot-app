@@ -422,7 +422,7 @@
     "surface": "Back to shore",
     "feed": "Feed",
     "hintShore": "Drag to look around, pinch to zoom. Tap the water to dive, the garage for your gear and boats.",
-    "hintUnder": "Tap a fish to see its card. Tap the water to feed.",
+    "hintUnder": "Drag to look around, pinch to zoom. Tap a fish for its card, tap the water to feed.",
     "emptyUnder": "No fish yet. Log a catch and it swims here."
   },
   "me": {

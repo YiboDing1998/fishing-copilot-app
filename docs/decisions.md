@@ -352,3 +352,20 @@ A photo is sent as the fish `/api/fish/identify` sees on it: Echo cannot look at
 refused with that explanation. "All gear" is the add-gear catalog. Of others' posts only the facts go along, not the
 note. Upgrade: attachment fields (and the picture itself) on the server endpoint. The new-plan page the ＋ used to open
 is in the side drawer and at the top of the plan picker.
+
+## Decision (2026-12-22): under water is one wide picture too; the garage's roof is built and lit
+
+Jimmy, on his phone: under water looked ugly and small, and the garage's roof was a blur that made the picture look
+fake.
+
+- **Under water**: one wide rendered picture (`lake_under.py --view pano` in the project files), dragged and zoomed
+  like the shore with its own `usePanZoom`. The camera stands on the floor in 7.4 m of water and looks level, a
+  little up: surface and sun shafts overhead, weeds and a reef in the middle distance, a stone arch, a drowned tree
+  and rock pinnacles fading into the haze, the dock away to the left. The two pictures per way of holding the phone
+  are gone. Fish swim the whole width of the picture at their own pace (`SwimmingFish` goes by speed, not by a fixed
+  time per lane), and food dropped by a tap draws the ones nearby.
+- **Garage roof**: joists front to back under pine boards, blocking, tie beams with knee braces, a plate round the
+  walls, a conduit to the lamps; a soft light from below stands in for what the floor throws up on a bright day. The
+  plate is rendered at full size (3240 x 2532) with more samples, because the dim top of the old plate had been
+  smeared by the denoiser. The windows show the trees and the sky (their lights were in the picture before), the
+  wall boards have a finer grain, the mounted fish is a bass.

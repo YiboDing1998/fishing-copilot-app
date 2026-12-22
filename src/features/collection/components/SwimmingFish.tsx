@@ -29,7 +29,8 @@ export function SwimmingFish({ card, lane, seed, feedX, onPress }: Props) {
   const x = useSharedValue(lane.left + ((seed * 97) % span));
   const dir = useSharedValue(1);
   const bob = useSharedValue(0);
-  const duration = 9000 + ((seed * 1301) % 7000);
+  // Each fish has its own pace (22 to 37 points a second), so a lane as wide as the whole picture takes as long as it is wide.
+  const duration = (span / (22 + ((seed * 13) % 16))) * 1000;
 
   useEffect(() => {
     const start = lane.left + ((seed * 97) % span);
@@ -47,8 +48,9 @@ export function SwimmingFish({ card, lane, seed, feedX, onPress }: Props) {
       x.value = withDelay(seed * 120, cruise());
     } else {
       cancelAnimation(x);
-      const target = Math.min(lane.left + span, Math.max(lane.left, feedX - width / 2 + ((seed % 5) - 2) * 14));
-      x.value = withTiming(target, { duration: 1400 + (seed % 4) * 250, easing: Easing.out(Easing.quad) });
+      const target = Math.min(lane.left + span, Math.max(lane.left, feedX - width / 2 + (((seed * 7) % 11) - 5) * 24));
+      // A dash at about 200 points a second: the fish nearby get there, the ones far along the picture are still on their way when the food is gone.
+      x.value = withTiming(target, { duration: Math.max(1400, Math.abs(target - x.value) * 5) + (seed % 4) * 250, easing: Easing.out(Easing.quad) });
     }
     bob.value = withRepeat(withTiming(1, { duration: 1800 + (seed % 5) * 300, easing: Easing.inOut(Easing.sin) }), -1, true);
     return () => {
