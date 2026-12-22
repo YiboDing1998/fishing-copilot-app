@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -11,17 +11,18 @@ import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearItem, type GearKind } from '@/services/api/gear';
+import { GEAR_KINDS, type GearKind } from '@/services/api/gear';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { bi } from './bi';
 import { useGear, useReorderGear } from './queries';
 import { WALLS } from './wall-order';
 import { AddGearSheet } from './components/AddGearSheet';
+import { GearActions } from './components/GearActions';
 import { GearArt } from './components/GearArt';
 import { GearWallView } from './components/GearWallView';
-import { GEAR_TIER_NAMES, WALL_LEVELS } from './data/species-art';
+import { WALL_LEVELS } from './data/species-art';
 
-/** One gear wall of the garage, close up: arrange what hangs on it, and the list of all gear under it. */
+/** One gear wall of the garage, close up: arrange what hangs on it. The plain list of all gear is its own page (`GearListScreen`). */
 export function GearWallScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ wall?: string }>();
@@ -38,31 +39,7 @@ export function GearWallScreen() {
   const [dragging, setDragging] = useState(false);
 
   const pick = gear.find((g) => g.id === selected) ?? null;
-  const list = gear.filter((g) => filter === 'all' || g.kind === filter);
   const level = wall?.level ?? 1;
-
-  const run = async (fn: () => Promise<unknown>) => {
-    setActionError(null);
-    try {
-      await fn();
-      await refetch();
-    } catch (err) {
-      setActionError((err as Error).message);
-    }
-  };
-  const remove = (g: GearItem) =>
-    Alert.alert(t('gear.removeTitle', { name: g.name }), t('gear.removeText'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('gear.remove'),
-        style: 'destructive',
-        onPress: () =>
-          void run(async () => {
-            await gearApi.remove(g.id);
-            setSelected(null);
-          }),
-      },
-    ]);
 
   return (
     <Screen
@@ -116,17 +93,7 @@ export function GearWallScreen() {
                   </AppText>
                 </View>
               </View>
-              <View style={styles.chipsWrap}>
-                {GEAR_TIERS.map((k) => (
-                  <Chip
-                    key={k}
-                    label={bi(GEAR_TIER_NAMES[k])}
-                    selected={pick.tier === k}
-                    onPress={() => void run(() => gearApi.update(pick.id, { tier: k }))}
-                  />
-                ))}
-                <Button small variant="danger" label={t('gear.remove')} onPress={() => remove(pick)} />
-              </View>
+              <GearActions item={pick} />
             </Card>
           ) : (
             <AppText variant="small" tone="secondary">
@@ -144,23 +111,6 @@ export function GearWallScreen() {
             </View>
             <Button small label={t('gear.add')} icon={<Plus size={16} color={colors.onAccent} />} onPress={() => setAdding(true)} />
           </View>
-          {list.length ? <AppText variant="h3">{t('gear.allItems')}</AppText> : null}
-          {list.map((g) => (
-            <Card key={g.id} onPress={() => setSelected(g.id)} accessibilityLabel={g.name}>
-              <View style={styles.pick}>
-                <View style={[styles.thumbSmall, { backgroundColor: '#4a3524' }, g.kind === 'rod' && styles.rodThumb]}>
-                  <GearArt kind={g.kind} id={g.id} width={g.kind === 'rod' ? 176 : 44} height={g.kind === 'rod' ? 10 : 34} />
-                </View>
-                <View style={styles.flex}>
-                  <AppText variant="body">{g.name}</AppText>
-                  <AppText variant="small" tone="secondary">
-                    {[t(`gear.kind.${g.kind}`), g.brand, g.spec].filter(Boolean).join(' · ')}
-                  </AppText>
-                </View>
-                <Badge label={bi(GEAR_TIER_NAMES[g.tier])} tone={g.tier === 'main' ? 'go' : g.tier === 'use' ? 'ok' : 'muted'} />
-              </View>
-            </Card>
-          ))}
         </>
       ) : null}
       <AddGearSheet
@@ -182,7 +132,6 @@ const styles = StyleSheet.create({
   chipsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, alignItems: 'center' },
   pick: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4 },
   thumb: { width: 80, height: 64, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
-  thumbSmall: { width: 56, height: 46, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center' },
   // A whole rod is a hairline at this size: the thumbnail shows its handle end, four times larger, the rest cut off.
   rodThumb: { alignItems: 'flex-end', overflow: 'hidden', paddingRight: 4 },
   flex: { flex: 1, gap: 2 },

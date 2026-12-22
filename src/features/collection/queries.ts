@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { collectionApi } from '@/services/api/collection';
-import { gearApi } from '@/services/api/gear';
+import { gearApi, type GearInput } from '@/services/api/gear';
 import { skyApi } from '@/services/api/sky';
 
 type GearList = Awaited<ReturnType<typeof gearApi.list>>;
@@ -60,4 +60,19 @@ export function useReorderGear() {
     },
     onSuccess: (gear) => client.setQueryData(['gear'], gear),
   });
+}
+
+/** Changes one piece of gear (how often it is used); the walls and the list reload after it. */
+export function useUpdateGear() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: { id: string } & Partial<GearInput>) => gearApi.update(id, body),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['gear'] }),
+  });
+}
+
+/** Removes one piece of gear; the walls and the list reload after it. */
+export function useRemoveGear() {
+  const client = useQueryClient();
+  return useMutation({ mutationFn: gearApi.remove, onSuccess: () => client.invalidateQueries({ queryKey: ['gear'] }) });
 }

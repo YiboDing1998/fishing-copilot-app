@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { ChevronLeft, Plus } from 'lucide-react-native';
+import { ChevronLeft, List, Plus } from 'lucide-react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { TurnButton } from './components/TurnButton';
 import { WallOnPicture } from './components/WallOnPicture';
 import { GARAGE, type Box } from './data/scenes';
 import { WALL_LEVELS } from './data/species-art';
+import { useTheme } from '@/theme';
 import { useGear } from './queries';
 import { inQuad } from './quad';
 import { useFreeRotation } from './use-free-rotation';
@@ -30,12 +31,13 @@ const place = ([x0, y0, x1, y1]: Box, p: Rect) => ({ left: p.x + x0 * p.w, top: 
  * My gear: the garage by the pond, seen from its doorway. One wide picture, larger than the screen: drag to look along
  * the walls, pinch to zoom in (`usePanZoom`). Two boat bays, two gear walls on the back wall and one on each side wall.
  * Tap a wall to step up to it (a close view of that wall), tap the wall there to arrange its gear; tap a bay to choose
- * the boat parked in it.
- * Intended limit: two bays and four walls. More boats stay owned but unparked, more gear is in the wall page's list.
+ * the boat parked in it. The list in the corner is everything owned in plain rows (`GearListScreen`); the plus adds gear.
+ * Intended limit: two bays and four walls. More boats stay owned but unparked, more gear is only in the gear list.
  */
 export function GarageScreen() {
   const turn = useFreeRotation();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data, error, refetch } = useGear();
@@ -152,8 +154,8 @@ export function GarageScreen() {
           </AppText>
         </View>
         <TurnButton turn={turn} style={styles.round} />
-        <Pressable onPress={() => setAdding(true)} style={styles.round} accessibilityRole="button" accessibilityLabel={t('gear.add')}>
-          <Plus color="#fff" size={22} />
+        <Pressable onPress={() => router.push('/me/gear-list')} style={styles.round} accessibilityRole="button" accessibilityLabel={t('gear.listTitle')}>
+          <List color="#fff" size={22} />
         </Pressable>
       </View>
       <View style={[styles.foot, { bottom: insets.bottom + 20 }]} pointerEvents="none">
@@ -163,6 +165,14 @@ export function GarageScreen() {
           </AppText>
         </View>
       </View>
+      <Pressable
+        onPress={() => setAdding(true)}
+        style={[styles.add, { backgroundColor: colors.accent, right: insets.right + 16, bottom: insets.bottom + 20 }]}
+        accessibilityRole="button"
+        accessibilityLabel={t('gear.add')}
+      >
+        <Plus color={colors.onAccent} size={26} />
+      </Pressable>
       {error && !data ? (
         <View style={styles.error}>
           <ErrorView message={error.message} onRetry={() => void refetch()} />
@@ -203,7 +213,21 @@ const styles = StyleSheet.create({
   title: { flex: 1, alignItems: 'center' },
   white: { color: '#fff' },
   dim: { color: 'rgba(255,255,255,0.75)' },
-  foot: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: 8 },
+  // The hint keeps clear of the add button in the corner (it wraps on a narrow phone instead of running under it).
+  foot: { position: 'absolute', left: 84, right: 84, alignItems: 'center' },
+  add: {
+    position: 'absolute',
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 6,
+  },
   hint: { backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7 },
   error: { position: 'absolute', left: 16, right: 16, top: '40%', backgroundColor: 'rgba(11,19,20,0.9)', borderRadius: 16 },
 });

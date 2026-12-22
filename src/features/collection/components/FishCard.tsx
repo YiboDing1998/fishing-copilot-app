@@ -161,6 +161,9 @@ const SPARKS = [
  * (not compact) adds a glass panel with the species' skills and three facts. Not caught yet: the same card under a
  * dark veil with a lock (Jimmy, 2026-12-12: the normal card, locked). Memoized: the grid re-renders on every filter,
  * menu or modal change, and redrawing 32 faces each time made taps lag.
+ * A grid card (compact) is still: its foil and sparkles do not move, and the phone keeps the finished card as one
+ * picture. With them moving, every card was drawn again on every frame (soft shadows, the foil's blend, two SVG
+ * layers), which made the collection stutter while it scrolled (Jimmy, 2026-12-21). The big card still moves.
  */
 export const FishCard = memo(function FishCard({ card, width, compact }: { card: Card; width: number; compact?: boolean }) {
   const { t } = useTranslation();
@@ -200,6 +203,8 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
 
   return (
     <View
+      shouldRasterizeIOS={compact}
+      renderToHardwareTextureAndroid={compact}
       style={[
         styles.frame,
         {
@@ -240,7 +245,7 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
           </Defs>
           <Rect width="100%" height="100%" fill={`url(#${id}bg)`} />
         </Svg>
-        {look.holo ? <Foil holo={look.holo} width={width} height={inner} /> : null}
+        {look.holo ? <Foil holo={look.holo} width={width} height={inner} moving={!compact} /> : null}
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
           <Rect width="100%" height="100%" fill={`url(#${id}dot)`} mask={`url(#${id}m)`} />
           {/* The diagonal light band */}
@@ -262,7 +267,7 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
             </SvgText>
           ) : null}
         </Svg>
-        {look.sparkle ? <Sparkles period={look.sparkle} u={u} glow={s.rarity === 'SSR' ? '#ffd36b' : '#ffffff'} /> : null}
+        {look.sparkle ? <Sparkles period={look.sparkle} u={u} glow={s.rarity === 'SSR' ? '#ffd36b' : '#ffffff'} moving={!compact} /> : null}
 
         {/* The fish */}
         <View style={[styles.art, { top: art.top * u, height: art.height * u }]}>
@@ -438,12 +443,12 @@ export const FishCard = memo(function FishCard({ card, width, compact }: { card:
   );
 });
 
-/** The holo foil: a rainbow (or gold) band, color-dodged over the face, drifting slowly side to side. */
-function Foil({ holo, width, height }: { holo: NonNullable<Look['holo']>; width: number; height: number }) {
-  const x = useSharedValue(0);
+/** The holo foil: a rainbow (or gold) band, color-dodged over the face, drifting slowly side to side; held still, it lies across the middle. */
+function Foil({ holo, width, height, moving }: { holo: NonNullable<Look['holo']>; width: number; height: number; moving: boolean }) {
+  const x = useSharedValue(moving ? 0 : 0.5);
   useEffect(() => {
-    x.set(withRepeat(withTiming(1, { duration: 6000, easing: Easing.inOut(Easing.ease) }), -1, true));
-  }, [x]);
+    if (moving) x.set(withRepeat(withTiming(1, { duration: 6000, easing: Easing.inOut(Easing.ease) }), -1, true));
+  }, [x, moving]);
   const drift = useAnimatedStyle(() => ({ transform: [{ translateX: -x.get() * 1.6 * width }] }));
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.foil, { opacity: holo.opacity }]}>
@@ -460,12 +465,12 @@ function Foil({ holo, width, height }: { holo: NonNullable<Look['holo']>; width:
   );
 }
 
-/** Five twinkling glints (SR and up). */
-function Sparkles({ period, u, glow }: { period: number; u: number; glow: string }) {
+/** Five glints (SR and up), twinkling unless held still. */
+function Sparkles({ period, u, glow, moving }: { period: number; u: number; glow: string; moving: boolean }) {
   const o = useSharedValue(1);
   useEffect(() => {
-    o.set(withRepeat(withTiming(0.25, { duration: period / 2, easing: Easing.inOut(Easing.ease) }), -1, true));
-  }, [o, period]);
+    if (moving) o.set(withRepeat(withTiming(0.25, { duration: period / 2, easing: Easing.inOut(Easing.ease) }), -1, true));
+  }, [o, period, moving]);
   const twinkle = useAnimatedStyle(() => ({ opacity: o.get() }));
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, twinkle]}>

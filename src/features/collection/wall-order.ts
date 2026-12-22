@@ -24,7 +24,7 @@ export function wallSlots(w: number, height: number, mini?: boolean): Slot[] {
 export const WALL_SIZE: Record<WallGroup, number> = { rod: 4, mid: 6, lure: 8, acc: 6 };
 /**
  * The garage has four gear walls: two on the back wall, one behind each boat bay, then one on the left wall and one on
- * the right. Gear past the fourth wall is only in the list under the wall.
+ * the right. Gear past the fourth wall is only in the gear list.
  */
 export const WALLS = 4;
 

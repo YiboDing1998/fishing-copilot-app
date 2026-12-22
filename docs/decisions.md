@@ -317,3 +317,21 @@ gear walls too". He approved the test pictures of the new view the same day.
   shows its handle end, because a whole rod is a hairline in a thumbnail. The SVG gear drawings are gone from
   `art.generated.ts`. Small items are larger than life next to the rods on purpose, to read on a phone.
 - Not checked on an Android phone; the gear pictures inside an SVG group are checked in Chromium only.
+
+## Decision (2026-12-21): a gear list page; the add button moves; grid cards hold still
+
+Jimmy, on his phone: the add button belongs bottom right in the garage, the top right corner should open a plain list
+of the gear he owns, and the card collection did not scroll smoothly.
+
+- **Gear list** (`/me/gear-list`, `GearListScreen`): everything owned in plain rows, kind by kind, then the boats with
+  the bay they are parked in. Tap a row to say how often the gear is used or to remove it (`GearActions`, shared with
+  the wall page). It replaces the "all gear" list that was under the wall on the wall page, so there is one list.
+  The whole list is on the page, without paging: fine for the few dozen items an angler has.
+- **Changing and removing gear** go through `useUpdateGear` / `useRemoveGear`, which reload `['gear']`.
+- **Garage corners**: the list top right, the add button (accent) bottom right; the hint keeps clear of it.
+- **Grid cards hold still.** In the grid a card's foil and sparkles no longer move, and the card is kept as one
+  picture (`shouldRasterizeIOS`, `renderToHardwareTextureAndroid`). Before, every SR and rarer card ran two
+  animations all the time, on screen or not, and each card on screen was drawn again on every frame of a scroll: about
+  twenty soft shadows that follow their content, the foil's colour-dodge blend, two SVG layers. The opened card still
+  moves. Reasoned from the code, not measured on a phone; if the grid still stutters, the next step is a virtualized
+  list.
