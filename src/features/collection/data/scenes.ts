@@ -109,7 +109,7 @@ export const GARAGE = {
       boats: {
         rowboat: { source: require('../../../../assets/garage/boats/rowboat-1.webp'), box: [0.5358, 0.3997, 0.8747, 0.7579] as Box },
         canoe: { source: require('../../../../assets/garage/boats/canoe-1.webp'), box: [0.5478, 0.3969, 0.8664, 0.6659] as Box },
-        kayak: { source: require('../../../../assets/garage/boats/kayak-1.webp'), box: [0.5645, 0.3199, 0.8133, 0.6355] as Box },
+        kayak: { source: require('../../../../assets/garage/boats/kayak-1.webp'), box: [0.5645, 0.3203, 0.8133, 0.6355] as Box },
         jon: { source: require('../../../../assets/garage/boats/jon-1.webp'), box: [0.5377, 0.3961, 0.8852, 0.7753] as Box },
         bass: { source: require('../../../../assets/garage/boats/bass-1.webp'), box: [0.5127, 0.3535, 0.962, 0.8602] as Box },
       } as Record<BoatType, { source: number; box: Box }>,

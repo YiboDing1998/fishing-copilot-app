@@ -371,5 +371,9 @@ fake.
 - **Garage roof**: joists front to back under pine boards, blocking, tie beams with knee braces, a plate round the
   walls, a conduit to the lamps; a soft light from below stands in for what the floor throws up on a bright day. The
   plate is rendered at full size (3240 x 2532) with more samples, because the dim top of the old plate had been
-  smeared by the denoiser. The windows show the trees and the sky (their lights were in the picture before), the
-  wall boards have a finer grain, the mounted fish is a bass.
+  smeared by the denoiser. The wall boards have a finer grain, the mounted fish is a bass.
+- **Garage windows**: seen close they were a white slab with black squares on the bars. The pane mirrored the light
+  that stands in front of it, and the bars crossed in one plane. The pane no longer shines, the bars are a few
+  millimetres apart in depth, that light is dimmed so the painted frame keeps its shading, and firs against the sky
+  are outside. Only the window pieces were rendered again and laid into the finished pictures (`run_win.sh`,
+  `patch_win.py` in the project files).
