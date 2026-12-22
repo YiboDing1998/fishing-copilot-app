@@ -1,20 +1,14 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { useTheme, withAlpha } from '@/theme';
+import { Image } from 'expo-image';
 
-/** Echo's mark: two rings around a lime core (the web app's ec-avatar). */
-export function EchoAvatar({ size = 32 }: { size?: number }) {
-  const { colors } = useTheme();
+/** Echo's face: a seal in a green bucket hat with a fish in its mouth. The 288 px picture covers the largest use (72 pt at 3x). */
+export function EchoAvatar({ size }: { size: number }) {
   return (
-    <View style={[styles.box, { width: size, height: size }]} accessibilityElementsHidden>
-      <View style={[styles.ring, { width: size, height: size, borderRadius: size / 2, borderColor: withAlpha(colors.accent, 0.35) }]} />
-      <View style={[styles.ring, { width: size * 0.7, height: size * 0.7, borderRadius: size * 0.35, borderColor: withAlpha(colors.accent, 0.6) }]} />
-      <View style={{ width: size * 0.38, height: size * 0.38, borderRadius: size * 0.19, backgroundColor: colors.accent }} />
-    </View>
+    <Image
+      source={require('../../../assets/echo.webp')}
+      style={{ width: size, height: size, borderRadius: size / 2 }}
+      accessibilityElementsHidden
+      importantForAccessibility="no"
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  box: { alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', borderWidth: 1.5 },
-});

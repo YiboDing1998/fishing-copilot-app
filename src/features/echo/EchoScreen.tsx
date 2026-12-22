@@ -42,7 +42,7 @@ type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messag
 // The header floats over the thread: portrait, then the name pill overlapping its bottom edge.
 const PORTRAIT = 72;
 const NAME = 36;
-const OVERLAP = 14;
+const OVERLAP = 6; // more would cover the fish in Echo's mouth
 const HEADER = PORTRAIT + NAME - OVERLAP;
 
 type Row = { at: number; key: string; node: React.ReactNode };
@@ -364,9 +364,7 @@ export function EchoScreen() {
           <Menu size={22} color={colors.text} />
         </RoundButton>
         <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo" pointerEvents="none">
-          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
-            <EchoAvatar size={44} />
-          </View>
+          <EchoAvatar size={PORTRAIT} />
           <Glass radius={NAME / 2} style={styles.name}>
             <AppText variant="h3" style={styles.nameText}>
               Echo
@@ -511,7 +509,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   who: { alignItems: 'center' },
-  portrait: { width: PORTRAIT, height: PORTRAIT, borderRadius: PORTRAIT / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   name: { height: NAME, marginTop: -OVERLAP, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   nameText: { fontSize: 17, fontWeight: '700' },
   thread: { padding: Spacing.md, gap: Spacing.md },

@@ -392,3 +392,9 @@ enough to see where all four gear walls are.
   the screen stays in the middle and does not glide. The garage passes `screen width / picture width`, so upright it
   shrinks until the whole garage is across the screen; sideways that is 1 and nothing changes. Behind it lies the
   same picture drawn twelve times smaller and stretched back (a cheap blur) under a dark shade. The pond keeps 1.
+
+## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
+
+Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
+`assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
+mark on the sign-in and new-plan pages and the app icon are unchanged.
