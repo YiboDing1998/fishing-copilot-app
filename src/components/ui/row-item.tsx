@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
+import { ChevronRight, Circle, CircleCheck } from 'lucide-react-native';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { AppText } from './app-text';
 
@@ -14,10 +14,12 @@ type Props = {
   value?: boolean;
   onValueChange?: (value: boolean) => void;
   right?: React.ReactNode;
+  /** In a list to pick from: a check mark instead of the chevron. */
+  selected?: boolean;
 };
 
 /** A settings-style row: icon, title, subtitle, chevron or switch. */
-export function RowItem({ title, subtitle, icon, onPress, tone = 'default', value, onValueChange, right }: Props) {
+export function RowItem({ title, subtitle, icon, onPress, tone = 'default', value, onValueChange, right, selected }: Props) {
   const { colors } = useTheme();
   const titleColor = tone === 'bad' ? colors.bad : tone === 'warn' ? colors.warn : colors.text;
   const isSwitch = onValueChange !== undefined;
@@ -26,7 +28,7 @@ export function RowItem({ title, subtitle, icon, onPress, tone = 'default', valu
       onPress={isSwitch ? () => onValueChange?.(!value) : onPress}
       disabled={!onPress && !isSwitch}
       accessibilityRole={isSwitch ? 'switch' : 'button'}
-      accessibilityState={isSwitch ? { checked: !!value } : undefined}
+      accessibilityState={isSwitch ? { checked: !!value } : selected !== undefined ? { selected } : undefined}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceRaised }]}
     >
       {icon ? <View style={[styles.icon, { backgroundColor: colors.surfaceRaised }]}>{icon}</View> : null}
@@ -48,6 +50,8 @@ export function RowItem({ title, subtitle, icon, onPress, tone = 'default', valu
           trackColor={{ true: colors.accent, false: colors.border }}
           thumbColor="#FFFFFF"
         />
+      ) : selected !== undefined ? (
+        selected ? <CircleCheck size={22} color={colors.accentText} /> : <Circle size={22} color={colors.border} />
       ) : onPress ? (
         <ChevronRight size={18} color={colors.textSecondary} />
       ) : null}

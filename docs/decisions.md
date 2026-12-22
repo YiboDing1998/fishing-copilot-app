@@ -189,3 +189,13 @@ Jimmy asked for the Echo header and its buttons in clear glass, with the chat pa
 draws it: `expo-glass-effect` (Apple's Liquid Glass, included in Expo Go) on iOS 26, an `expo-blur` surface with a tint and
 a bright edge on older iOS and the web, and the tint alone on Android until its blur target is set up. Echo's portrait
 stays solid: glass does not show through other glass.
+
+## Decision (2026-12-22): Echo's ＋ opens a menu; attachments travel as lines of the message
+
+Jimmy asked for the composer's ＋ to open a menu with album, camera, plans, gear (mine or any), posts (mine or others')
+and a location. `/api/research` takes text only, so attachments are lines at the end of the message
+(`features/plan/attachments.ts`) that Echo reads as text and the chat shows as cards; plans and posts keep their link.
+A photo is sent as the fish `/api/fish/identify` sees on it: Echo cannot look at pictures, and a photo with no fish is
+refused with that explanation. "All gear" is the add-gear catalog. Of others' posts only the facts go along, not the
+note. Upgrade: attachment fields (and the picture itself) on the server endpoint. The new-plan page the ＋ used to open
+is in the side drawer and at the top of the plan picker.
