@@ -394,6 +394,13 @@ enough to see where all four gear walls are.
   dark, and its top and bottom edges fade into that. (The first try put the same picture behind it, drawn small and
   stretched back as a cheap blur: an iPhone drew that copy sharp, three garages stacked. Jimmy: "这不对吧".) The
   pond keeps 1.
+- **The four walls under the small garage** (`components/WallTiles`, new): one picture cannot show both side walls
+  on an upright phone (100 degrees across its width would need about 137 degrees of height), so the band of the
+  whole garage parks under the title (`usePanZoom`'s `park`) and the room below it holds the four gear walls as
+  tiles: each wall's close view cut to its pegboard with its gear on it; a tap opens the wall's page. They fade in
+  as the picture nears its smallest and take touches only there. Drag and pinch are now taken by the whole screen,
+  not by the picture, so the band can be pinched open from the tiles. Jimmy was shown a mock-up and asked to choose
+  between this, the plain band, and turning the screen sideways; this was built while waiting for his answer.
 
 ## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
 

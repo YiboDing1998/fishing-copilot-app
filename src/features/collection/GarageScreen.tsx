@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, List, Plus } from 'lucide-react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { runOnJS, useAnimatedReaction, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -21,6 +21,7 @@ import { useGear } from './queries';
 import { inQuad } from './quad';
 import { useFreeRotation } from './use-free-rotation';
 import { Pinned } from './components/Pinned';
+import { WallTiles } from './components/WallTiles';
 import { usePanZoom } from './use-pan-zoom';
 
 /** Where the garage picture sits when the page opens: the back wall with both of its gear walls in the middle. */
@@ -59,13 +60,26 @@ export function GarageScreen() {
   const screen = useMemo(() => ({ w: width, h: height }), [width, height]);
   // Held upright the phone shows about a third of the picture's width. It can be pinched smaller, until the whole
   // garage with its four gear walls is on the screen (Jimmy 2026-12-22); sideways it already is.
-  const view = usePanZoom(screen, plate, REST, Math.min(1, width / plate.w));
+  // There it is a band under the title, and the four walls are laid out large in the room below it (`WallTiles`).
+  const min = Math.min(1, width / plate.w);
+  const park = insets.top + 76;
+  const view = usePanZoom(screen, plate, REST, min, park);
   const fadeStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (1 - view.zoom.get()) * 4)) }));
+  const tiles = { top: park + plate.h * min + 10, width, height: height - (park + plate.h * min + 10) - (insets.bottom + 96) };
+  // The tiles come up as the picture nears its smallest (1), and take touches once it is there (2).
+  const tilesStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (min * 1.3 - view.zoom.get()) / (min * 0.25))) }));
+  const [small, setSmall] = useState(0);
+  useAnimatedReaction(
+    () => (min === 1 || view.zoom.get() >= min * 1.3 ? 0 : view.zoom.get() >= min * 1.08 ? 1 : 2),
+    (now, was) => {
+      if (now !== was) runOnJS(setSmall)(now);
+    },
+    [min],
+  );
   // The close view of a wall is a picture of its own, laid over the garage so the garage stays where it was dragged to.
   const close = near === null ? null : GARAGE.near[width > height ? 'landscape' : 'portrait'][near];
   const closeFit = close ? Math.max(width / close.w, height / close.h) : 0;
   const closeAt = close ? { x: (width - close.w * closeFit) / 2, y: (height - close.h * closeFit) / 2, w: close.w * closeFit, h: close.h * closeFit } : plate;
-
 
   // Android's back key steps back from the wall first, like the button in the corner.
   useEffect(() => {
@@ -89,39 +103,50 @@ export function GarageScreen() {
 
   return (
     <View style={styles.root}>
-      <Animated.View
-        style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}
-        {...view.handlers}
-        pointerEvents={close ? 'none' : 'auto'}
-        aria-hidden={close !== null}
-      >
-        <Image source={GARAGE.source} style={StyleSheet.absoluteFill} contentFit="fill" />
-        {GARAGE.draw.map((order) => {
-          const boat = boats[order];
-          const sprite = boat ? GARAGE.slots[order].boats[boat.type] : null;
-          return sprite ? <Image key={order} source={sprite.source} style={[styles.abs, place(sprite.box, plate)]} contentFit="fill" /> : null;
-        })}
-        {GARAGE.slots.map((s, order) => {
-          const boat = boats[order];
-          return (
-            <Pressable
-              key={order}
-              onPress={() => setSlot(order)}
-              accessibilityRole="button"
-              accessibilityLabel={boat ? (boat.brand && boat.model ? `${boat.brand} ${boat.model}` : t(`garage.boat.${boat.type}`)) : t('garage.emptySlot')}
-              style={[styles.abs, place(s.box, plate)]}
+      {/* Drag and pinch are taken anywhere on the screen, so the small picture can be pinched open from the room round it. */}
+      <View style={StyleSheet.absoluteFill} {...view.handlers} pointerEvents={close ? 'none' : 'auto'} aria-hidden={close !== null}>
+        {small > 0 && tiles.height > 160 ? (
+          <Animated.View style={[StyleSheet.absoluteFill, tilesStyle]} pointerEvents={small === 2 ? 'box-none' : 'none'}>
+            <WallTiles items={gear} box={tiles} onOpen={(n) => router.push({ pathname: '/me/gear-wall', params: { wall: String(n) } })} />
+          </Animated.View>
+        ) : null}
+        <Animated.View style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}>
+          <Image source={GARAGE.source} style={StyleSheet.absoluteFill} contentFit="fill" />
+          {GARAGE.draw.map((order) => {
+            const boat = boats[order];
+            const sprite = boat ? GARAGE.slots[order].boats[boat.type] : null;
+            return sprite ? <Image key={order} source={sprite.source} style={[styles.abs, place(sprite.box, plate)]} contentFit="fill" /> : null;
+          })}
+          {GARAGE.slots.map((s, order) => {
+            const boat = boats[order];
+            return (
+              <Pressable
+                key={order}
+                onPress={() => setSlot(order)}
+                accessibilityRole="button"
+                accessibilityLabel={boat ? (boat.brand && boat.model ? `${boat.brand} ${boat.model}` : t(`garage.boat.${boat.type}`)) : t('garage.emptySlot')}
+                style={[styles.abs, place(s.box, plate)]}
+              />
+            );
+          })}
+          {GARAGE.walls.map((quad, n) => (
+            <WallOnPicture
+              key={n}
+              items={gear}
+              wall={n}
+              quad={quad}
+              picture={plate}
+              label={t('gear.wallTitle', { n: n + 1 })}
+              onPress={(e) => pressWall(n, e)}
             />
-          );
-        })}
-        {GARAGE.walls.map((quad, n) => (
-          <WallOnPicture key={n} items={gear} wall={n} quad={quad} picture={plate} label={t('gear.wallTitle', { n: n + 1 })} onPress={(e) => pressWall(n, e)} />
-        ))}
-        {/* Pinched smaller than the screen, the picture has no hard edge: its top and bottom fade into the dark round it. */}
-        <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]} pointerEvents="none">
-          <LinearGradient colors={[DARK, 'rgba(11,9,7,0)']} style={[styles.abs, { left: 0, right: 0, top: -1, height: plate.h * 0.2 }]} />
-          <LinearGradient colors={['rgba(11,9,7,0)', DARK]} style={[styles.abs, { left: 0, right: 0, bottom: -1, height: plate.h * 0.2 }]} />
+          ))}
+          {/* Pinched smaller than the screen, the picture has no hard edge: its top and bottom fade into the dark round it. */}
+          <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]} pointerEvents="none">
+            <LinearGradient colors={[DARK, 'rgba(11,9,7,0)']} style={[styles.abs, { left: 0, right: 0, top: -1, height: plate.h * 0.2 }]} />
+            <LinearGradient colors={['rgba(11,9,7,0)', DARK]} style={[styles.abs, { left: 0, right: 0, bottom: -1, height: plate.h * 0.2 }]} />
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
+      </View>
       {/* An empty bay's label, over the picture so it stays sharp at any zoom. */}
       {close
         ? null
@@ -157,7 +182,12 @@ export function GarageScreen() {
       ) : null}
 
       <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]} pointerEvents="box-none">
-        <Pressable onPress={() => (near === null ? router.back() : setNear(null))} style={styles.round} accessibilityRole="button" accessibilityLabel={t('common.back')}>
+        <Pressable
+          onPress={() => (near === null ? router.back() : setNear(null))}
+          style={styles.round}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+        >
           <ChevronLeft color="#fff" size={24} />
         </Pressable>
         <View style={styles.title} pointerEvents="none">
