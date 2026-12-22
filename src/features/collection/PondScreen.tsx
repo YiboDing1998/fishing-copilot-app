@@ -100,9 +100,20 @@ export function PondScreen() {
 
   // Where on the picture the water was tapped, however far it is dragged or zoomed.
   const tapUnder = (e: GestureResponderEvent) => setFeedX(underView.spot(e.nativeEvent.pageX, e.nativeEvent.pageY).x);
-  // The fish keep to the open water: below the surface's glitter, above the weeds on the floor.
-  const top = deep.h * 0.2;
-  const bottom = deep.h * 0.68;
+  // Every fish has its own distance, spread evenly from right in front (0) to the back of the water (1) and drawn back
+  // to front. The near ones use all the open water, below the surface's glitter and above the weeds on the floor; the
+  // far ones keep to a narrower band round eye level, where distant water is in the picture.
+  const shoal = useMemo(
+    () =>
+      swimmers
+        .map((card, i) => {
+          const far = (i * 0.618) % 1;
+          const top = 0.2 + 0.18 * far;
+          return { card, seed: i + 1, far, y: deep.h * (top + (0.68 - 0.1 * far - top) * (((i * 37) % 100) / 100)) };
+        })
+        .sort((a, b) => b.far - a.far),
+    [swimmers, deep.h],
+  );
 
   return (
     <View style={styles.root}>
@@ -133,14 +144,16 @@ export function PondScreen() {
             <Image source={SHORE.under.source} style={StyleSheet.absoluteFill} contentFit="fill" />
           </Pressable>
           {under
-            ? swimmers.map((c, i) => (
+            ? shoal.map(({ card, seed, far, y }) => (
                 <SwimmingFish
-                  key={c.species.code}
-                  card={c}
-                  seed={i + 1}
-                  lane={{ left: -20, right: deep.w + 20, y: top + ((bottom - top) * ((i * 37) % 100)) / 100 }}
-                  feedX={c.owned ? feedX : null}
-                  onPress={() => setOpen(cards.indexOf(c))}
+                  key={card.species.code}
+                  card={card}
+                  seed={seed}
+                  far={far}
+                  unit={deep.h}
+                  lane={{ left: -20, right: deep.w + 20, y }}
+                  feedX={card.owned ? feedX : null}
+                  onPress={() => setOpen(cards.indexOf(card))}
                 />
               ))
             : null}

@@ -364,6 +364,10 @@ fake.
   and rock pinnacles fading into the haze, the dock away to the left. The two pictures per way of holding the phone
   are gone. Fish swim the whole width of the picture at their own pace (`SwimmingFish` goes by speed, not by a fixed
   time per lane), and food dropped by a tap draws the ones nearby.
+- **Fish at their own distance** (Jimmy, the same day: smaller fish, the far ones smaller still, so the water looks
+  bigger): every fish under water has a distance from right in front to the back of the water, spread evenly. Its
+  size goes by the picture's height and falls to two fifths at the back, where it is also slower and paler; far fish
+  keep to a band round eye level and are drawn first. A small far fish keeps a finger-sized touch area.
 - **Garage roof**: joists front to back under pine boards, blocking, tie beams with knee braces, a plate round the
   walls, a conduit to the lamps; a soft light from below stands in for what the floor throws up on a bright day. The
   plate is rendered at full size (3240 x 2532) with more samples, because the dim top of the old plate had been
