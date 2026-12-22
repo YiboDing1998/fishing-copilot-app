@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { plansApi } from '@/services/api/plans';
 import type { ConversationSummary } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Radius, Spacing, useTheme } from '@/theme';
 import { daysAgo } from '@/utils/dates';
 import { EchoAvatar } from './EchoAvatar';
 
@@ -95,9 +95,7 @@ export function EchoDrawer({ urgent, onClose }: Props) {
         ]}
       >
         <View style={styles.head}>
-          <View style={[styles.portrait, { backgroundColor: colors.background, borderColor: withAlpha(colors.accent, 0.28) }]}>
-            <EchoAvatar size={30} />
-          </View>
+          <EchoAvatar size={48} />
           <View style={styles.flex}>
             <AppText variant="h2">Echo</AppText>
             <AppText variant="caption" tone="secondary">
@@ -191,7 +189,6 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.md },
-  portrait: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   actions: { gap: 2 },
   action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.sm + 4, paddingVertical: 12, borderRadius: Radius.md },
   badge: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },

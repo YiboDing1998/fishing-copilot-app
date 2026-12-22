@@ -199,3 +199,9 @@ A photo is sent as the fish `/api/fish/identify` sees on it: Echo cannot look at
 refused with that explanation. "All gear" is the add-gear catalog. Of others' posts only the facts go along, not the
 note. Upgrade: attachment fields (and the picture itself) on the server endpoint. The new-plan page the ＋ used to open
 is in the side drawer and at the top of the plan picker.
+
+## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
+
+Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
+`assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
+mark on the sign-in and new-plan pages and the app icon are unchanged.
