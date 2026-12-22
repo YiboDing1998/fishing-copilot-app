@@ -965,5 +965,35 @@
     "rig": "Rig",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items"
+  },
+  "attach": {
+    "open": "Add to message",
+    "album": "Photos",
+    "camera": "Camera",
+    "plan": "Plans",
+    "gear": "Gear",
+    "post": "Posts",
+    "place": "Location",
+    "done": "Done",
+    "doneCount": "Done ({{n}} selected)",
+    "addPlace": "Add this location",
+    "placeHint": "Tap the map to drop a pin, or use where you are now.",
+    "gearMine": "My gear",
+    "gearAll": "All gear",
+    "owned": "I own this",
+    "noGear": "Your gear wall is empty. Pick from All gear instead.",
+    "noMatch": "Nothing found.",
+    "postMine": "My posts",
+    "postOthers": "Others' posts",
+    "reading": "Identifying…",
+    "noFish": "No fish in this photo. For now Echo can only recognize fish in photos, so try another one.",
+    "remove": "Remove {{name}}",
+    "line": {
+      "photo": "Fish in photo",
+      "plan": "Plan",
+      "gear": "Gear",
+      "post": "Post",
+      "place": "Location"
+    }
   }
 }

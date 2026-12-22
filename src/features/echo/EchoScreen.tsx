@@ -1,36 +1,37 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-  type ScrollViewInstance,
-  type TextInputInstance,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, MapPin, Menu, Mic, Plus } from 'lucide-react-native';
+import { ArrowUp, MapPin, Menu, Mic, Plus, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { Glass } from '@/components/ui/glass';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
 import { echoApi, type EchoState, type Reminder } from '@/services/api/echo';
 import type { Job, Message } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
+import { postsApi } from '@/services/api/posts';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
+import { nice } from '../community/post-text';
+import { asUpload } from '../log/picked';
+import { withAttachments, type Attachment } from '../plan/attachments';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
 import { useJobPolling } from '../plan/useJobPolling';
+import { AttachPanel, PANEL_MS, type AttachChoice } from './AttachPanel';
+import { AttachSheet, type SheetKind } from './AttachSheet';
 import { DigestView, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { EchoDrawer } from './EchoDrawer';
@@ -38,12 +39,18 @@ import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
+// The header floats over the thread: portrait, then the name pill overlapping its bottom edge.
+const PORTRAIT = 72;
+const NAME = 36;
+const OVERLAP = 14;
+const HEADER = PORTRAIT + NAME - OVERLAP;
+
 type Row = { at: number; key: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home (laid out like a chat with one companion): round buttons for the side drawer
- * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and name in the
- * middle, then one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
+ * Echo, the app's agent and home (laid out like a chat with one companion): round glass buttons for the side drawer
+ * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and glass name pill
+ * in the middle, all floating over one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
  * user's questions, with the composer above the floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
  */
 export function EchoScreen() {
@@ -62,6 +69,10 @@ export function EchoScreen() {
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
 
+  // The ＋ menu under the composer, the picker it opened, and what the next message carries.
+  const [panel, setPanel] = useState(false);
+  const [sheet, setSheet] = useState<{ kind: SheetKind; open: boolean }>({ kind: 'plan', open: false });
+  const [attached, setAttached] = useState<Attachment[]>([]);
   const [intro, setIntro] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const load = useCallback(async () => {
@@ -98,20 +109,84 @@ export function EchoScreen() {
     return () => clearTimeout(id);
   }, [data, pending, live]);
 
+  /** Sends a message; false when it did not reach the server. */
   const ask = async (text: string) => {
     const message = text.trim();
-    if (!message || runningId || !data) return;
-    setDraft('');
+    if (!message || runningId || !data) return false;
     setPending(message);
     setSendError(null);
     try {
       const { sources, social } = chosen();
       const res = await plansApi.start({ message, conversationId: data.echo.conversation_id, sources, social, language: currentLanguage() });
       setRunningId(res.job_id);
+      return true;
     } catch (err) {
       setPending(null);
       setSendError((err as Error).message);
+      return false;
     }
+  };
+
+  // The composer empties at once and gets its content back if the message did not go out.
+  const send = async () => {
+    const items = attached;
+    setDraft('');
+    setAttached([]);
+    setPanel(false);
+    if (await ask(withAttachments(draft, items, (k) => t(`attach.line.${k}`)))) return;
+    setDraft(draft);
+    setAttached(items);
+  };
+
+  // Newest first, so what was just added is in view in the tray.
+  const toggle = (item: Attachment) => setAttached((old) => (old.some((a) => a.key === item.key) ? old.filter((a) => a.key !== item.key) : [item, ...old]));
+
+  // The research endpoint takes no pictures, so a photo goes as the fish the server sees on it (the photo is not kept).
+  // Once Echo can look at pictures itself, upload the photo with the message instead.
+  const addPhoto = async (fromCamera: boolean) => {
+    setSendError(null);
+    if (fromCamera && !(await ImagePicker.requestCameraPermissionsAsync()).granted) return setSendError('log.noCamera');
+    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.85 };
+    const r = fromCamera ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+    const photo = r.canceled ? null : r.assets[0];
+    if (!photo) return;
+    const item: Attachment = { key: `photo:${photo.uri}`, kind: 'photo', title: t('attach.reading'), image: photo.uri, busy: true };
+    const drop = (why: string) => {
+      setAttached((old) => old.filter((a) => a.key !== item.key));
+      setSendError(why);
+    };
+    setAttached((old) => [item, ...old.filter((a) => a.key !== item.key)]);
+    try {
+      const guess = await postsApi.identify(asUpload(photo));
+      if (!guess.fish_visible || !guess.species) return drop('attach.noFish');
+      const read = {
+        title: nice(guess.species),
+        detail: [
+          guess.confidence ? t('fishId.sure', { n: Math.round(guess.confidence * 100) }) : '',
+          guess.alternatives?.length ? `${t('fishId.couldBe')} ${guess.alternatives.map(nice).join(', ')}` : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        busy: false,
+      };
+      setAttached((old) => old.map((a) => (a.key === item.key ? { ...a, ...read } : a)));
+    } catch (err) {
+      drop((err as Error).message);
+    }
+  };
+
+  const choose = (choice: AttachChoice) => {
+    if (choice === 'album' || choice === 'camera') void addPhoto(choice === 'camera').catch((err: Error) => setSendError(err.message));
+    else setSheet({ kind: choice, open: true });
+  };
+
+  // The menu takes the keyboard's place: opening one closes the other.
+  const togglePanel = () => {
+    if (!panel) {
+      input.current?.blur();
+      setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), PANEL_MS + 30);
+    }
+    setPanel(!panel);
   };
 
   // A plan Echo offers starts its own conversation and opens as its own page.
@@ -223,42 +298,20 @@ export function EchoScreen() {
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
   const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
-  const canSend = !!draft.trim() && !runningId;
+  const top = insets.top + 4;
+  const canSend = (!!draft.trim() || !!attached.length) && !runningId && !attached.some((a) => a.busy);
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
       {drawer ? <EchoDrawer urgent={urgent} onClose={() => setDrawer(false)} /> : null}
-      <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
-          <Menu size={22} color={colors.text} />
-        </RoundButton>
-        <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo">
-          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
-            <EchoAvatar size={44} />
-          </View>
-          <View style={[styles.name, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <AppText variant="h3" style={styles.nameText}>
-              Echo
-            </AppText>
-          </View>
-        </View>
-        <RoundButton label={t('following.title')} onPress={() => router.push('/following')}>
-          <MapPin size={21} color={colors.text} />
-          {urgent ? (
-            <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
-              <AppText variant="tiny" style={{ color: colors.onAccent }}>
-                {urgent > 9 ? '9+' : urgent}
-              </AppText>
-            </View>
-          ) : null}
-        </RoundButton>
-        {/* The thread fades out under the header instead of being cut off at its edge. */}
-        <LinearGradient colors={[colors.background, withAlpha(colors.background, 0)]} style={styles.fade} pointerEvents="none" />
-      </View>
-
       {/* The thread and the composer move with the keyboard frame by frame. The composer rests above the floating tab
           bar and, with the keyboard up, right on the keyboard: both rise by the keyboard minus the tab bar's room. */}
-      <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+      <KeyboardChatScrollView
+        ref={scroll}
+        offset={lift}
+        contentContainerStyle={[styles.thread, { paddingTop: top + HEADER + Spacing.md }]}
+        keyboardShouldPersistTaps="handled"
+      >
         <EchoSaid>
           <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
         </EchoSaid>
@@ -298,6 +351,33 @@ export function EchoScreen() {
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
       </KeyboardChatScrollView>
 
+      {/* After the thread, so the glass sees what scrolls under it. Touches between the buttons go to the thread. */}
+      <View style={[styles.top, { paddingTop: top }]} pointerEvents="box-none">
+        {/* The thread fades out on its way up, so the status bar stays readable. */}
+        <LinearGradient
+          colors={[colors.background, withAlpha(colors.background, 0.85), withAlpha(colors.background, 0)]}
+          locations={[0, top / (top + HEADER), 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
+          <Menu size={22} color={colors.text} />
+        </RoundButton>
+        <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo" pointerEvents="none">
+          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
+            <EchoAvatar size={44} />
+          </View>
+          <Glass radius={NAME / 2} style={styles.name}>
+            <AppText variant="h3" style={styles.nameText}>
+              Echo
+            </AppText>
+          </Glass>
+        </View>
+        <RoundButton label={t('following.title')} onPress={() => router.push('/following')} badge={urgent}>
+          <MapPin size={21} color={colors.text} />
+        </RoundButton>
+      </View>
+
       <KeyboardStickyView offset={{ opened: lift }} style={styles.dock}>
         {!runningId && !rows.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints}>
@@ -306,63 +386,118 @@ export function EchoScreen() {
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.inputRow, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-          <Pressable onPress={() => router.push('/new')} accessibilityRole="button" accessibilityLabel={t('echo.newPlan')} hitSlop={6} style={styles.side}>
-            <Plus size={22} color={colors.text} />
-          </Pressable>
-          <TextInput
-            ref={input}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={t('echo.askPh')}
-            placeholderTextColor={colors.muted}
-            multiline
-            style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
-          />
-          {draft.trim() ? (
+        <View style={[styles.composer, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+          {attached.length ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
+              {attached.map((a) => (
+                <View key={a.key} style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                  {a.image ? <Image source={a.image} style={styles.thumb} contentFit="cover" /> : null}
+                  <View style={styles.attachedText}>
+                    <AppText variant="tiny" tone="secondary">
+                      {t(`attach.line.${a.kind}`)}
+                    </AppText>
+                    <AppText variant="caption" numberOfLines={1}>
+                      {a.title}
+                    </AppText>
+                  </View>
+                  <Pressable onPress={() => toggle(a)} accessibilityRole="button" accessibilityLabel={t('attach.remove', { name: a.title })} hitSlop={10}>
+                    <X size={16} color={colors.textSecondary} />
+                  </Pressable>
+                </View>
+              ))}
+            </ScrollView>
+          ) : null}
+          <View style={styles.inputRow}>
             <Pressable
-              onPress={() => void ask(draft)}
-              disabled={!canSend}
+              onPress={togglePanel}
               accessibilityRole="button"
-              accessibilityLabel={t('common.send')}
-              style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+              accessibilityLabel={t('attach.open')}
+              accessibilityState={{ expanded: panel }}
+              hitSlop={6}
+              style={styles.side}
             >
-              <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
+              <View style={panel && styles.turned}>
+                <Plus size={22} color={colors.text} />
+              </View>
             </Pressable>
-          ) : (
-            // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
-            // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
-            <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
-              <Mic size={22} color={colors.text} />
-            </Pressable>
-          )}
+            <TextInput
+              ref={input}
+              value={draft}
+              onChangeText={setDraft}
+              onFocus={() => setPanel(false)}
+              placeholder={t('echo.askPh')}
+              placeholderTextColor={colors.muted}
+              multiline
+              style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
+            />
+            {draft.trim() || attached.length ? (
+              <Pressable
+                onPress={() => void send()}
+                disabled={!canSend}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.send')}
+                style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+              >
+                <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
+              </Pressable>
+            ) : (
+              // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
+              // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
+              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
+                <Mic size={22} color={colors.text} />
+              </Pressable>
+            )}
+          </View>
         </View>
       </KeyboardStickyView>
+      <AttachPanel open={panel} onPick={choose} />
+      <AttachSheet
+        kind={sheet.kind}
+        visible={sheet.open}
+        echoId={echo.conversation_id}
+        attached={attached}
+        onToggle={toggle}
+        onClose={() => setSheet((s) => ({ ...s, open: false }))}
+      />
       <View style={{ height: tabSpace }} />
     </View>
   );
 }
 
-/** A round button of the Echo header. */
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+/** A round glass button of the Echo header; the count badge sits on its edge, outside the glass. */
+function RoundButton({ label, onPress, badge = 0, children }: { label: string; onPress: () => void; badge?: number; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.round, { backgroundColor: colors.surfaceRaised, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-    >
-      {children}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => pressed && styles.pressed}>
+      <Glass radius={23} interactive style={styles.round}>
+        {/* In a View so the web paints the icon above the glass layers. */}
+        <View>{children}</View>
+      </Glass>
+      {badge ? (
+        <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
+          <AppText variant="tiny" style={{ color: colors.onAccent }}>
+            {badge > 9 ? '9+' : badge}
+          </AppText>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { zIndex: 1, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: Spacing.xs },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -20, height: 20 },
-  round: { width: 46, height: 46, borderRadius: 23, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  top: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  round: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.94 }] },
   badge: {
     position: 'absolute',
     top: -2,
@@ -376,24 +511,30 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   who: { alignItems: 'center' },
-  portrait: { width: 72, height: 72, borderRadius: 36, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  name: { marginTop: -10, borderRadius: Radius.full, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 6 },
+  portrait: { width: PORTRAIT, height: PORTRAIT, borderRadius: PORTRAIT / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  name: { height: NAME, marginTop: -OVERLAP, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   nameText: { fontSize: 17, fontWeight: '700' },
   thread: { padding: Spacing.md, gap: Spacing.md },
   hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
   center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
   hints: { gap: Spacing.sm },
-  inputRow: {
+  composer: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, overflow: 'hidden' },
+  tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
+  attached: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    minHeight: 48,
+    alignItems: 'center',
+    gap: Spacing.sm,
+    maxWidth: 230,
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 24,
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    gap: 4,
+    borderRadius: Radius.md,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
+  attachedText: { flexShrink: 1 },
+  thumb: { width: 34, height: 34, borderRadius: Radius.sm },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 48, paddingHorizontal: 6, paddingVertical: 4, gap: 4 },
+  turned: { transform: [{ rotate: '45deg' }] },
   side: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, maxHeight: 120, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 10 },
   send: { width: 36, height: 36, margin: 2, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
