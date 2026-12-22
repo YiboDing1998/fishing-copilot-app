@@ -145,13 +145,15 @@ export function GarageScreen() {
           <ChevronLeft color="#fff" size={24} />
         </Pressable>
         <View style={styles.title} pointerEvents="none">
-          <AppText variant="h3" style={styles.white}>
-            {t(near === null ? 'garage.title' : 'garage.wallsTitle')}
-          </AppText>
-          <AppText variant="small" style={styles.dim}>
-            {data ? `LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])} · ` : ''}
-            {t('garage.count', { gear: gear.length, boats: boats.length })}
-          </AppText>
+          <View style={styles.plaque}>
+            <AppText variant="h3" style={styles.white}>
+              {t(near === null ? 'garage.title' : 'garage.wallsTitle')}
+            </AppText>
+            <AppText variant="small" style={styles.dim}>
+              {data ? `LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])} · ` : ''}
+              {t('garage.count', { gear: gear.length, boats: boats.length })}
+            </AppText>
+          </View>
         </View>
         <TurnButton turn={turn} style={styles.round} />
         <Pressable onPress={() => router.push('/me/gear-list')} style={styles.round} accessibilityRole="button" accessibilityLabel={t('gear.listTitle')}>
@@ -212,6 +214,8 @@ const styles = StyleSheet.create({
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
   white: { color: '#fff' },
+  // The title lies on the picture, over lamps and pale boards when it is dragged: the same dark glass as the buttons keeps it readable.
+  plaque: { alignItems: 'center', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.38)' },
   dim: { color: 'rgba(255,255,255,0.75)' },
   // The hint keeps clear of the add button in the corner (it wraps on a narrow phone instead of running under it).
   foot: { position: 'absolute', left: 84, right: 84, alignItems: 'center' },

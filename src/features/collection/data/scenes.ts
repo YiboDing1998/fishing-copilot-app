@@ -90,28 +90,28 @@ export const BOAT_THUMBS: Record<BoatType, number> = {
  */
 export const GARAGE = {
   source: require('../../../../assets/garage/garage.webp'),
-  w: 2754,
-  h: 2152,
+  w: 3240,
+  h: 2532,
   walls: [[[0.3506, 0.2174], [0.4928, 0.2199], [0.4935, 0.3692], [0.3656, 0.3735]], [[0.5093, 0.2202], [0.6374, 0.2225], [0.6247, 0.3648], [0.5084, 0.3687]], [[0.1763, 0.1161], [0.2945, 0.1894], [0.3243, 0.4177], [0.2547, 0.5155]], [[0.7409, 0.2014], [0.9514, 0.1539], [0.8634, 0.468], [0.7104, 0.3993]]] as Quad[],
   slots: [
     {
       box: [0.2445, 0.4191, 0.6198, 0.8847] as Box,
       boats: {
-        rowboat: { source: require('../../../../assets/garage/boats/rowboat-0.webp'), box: [0.3174, 0.4187, 0.5447, 0.8327] as Box },
-        canoe: { source: require('../../../../assets/garage/boats/canoe-0.webp'), box: [0.3453, 0.4159, 0.5276, 0.7138] as Box },
-        kayak: { source: require('../../../../assets/garage/boats/kayak-0.webp'), box: [0.3577, 0.3127, 0.5243, 0.6682] as Box },
-        jon: { source: require('../../../../assets/garage/boats/jon-0.webp'), box: [0.3174, 0.4047, 0.5534, 0.8457] as Box },
-        bass: { source: require('../../../../assets/garage/boats/bass-0.webp'), box: [0.2549, 0.3583, 0.6053, 0.9679] as Box },
+        rowboat: { source: require('../../../../assets/garage/boats/rowboat-0.webp'), box: [0.3173, 0.4107, 0.554, 0.8329] as Box },
+        canoe: { source: require('../../../../assets/garage/boats/canoe-0.webp'), box: [0.3454, 0.4155, 0.5225, 0.7137] as Box },
+        kayak: { source: require('../../../../assets/garage/boats/kayak-0.webp'), box: [0.3596, 0.3239, 0.5207, 0.6679] as Box },
+        jon: { source: require('../../../../assets/garage/boats/jon-0.webp'), box: [0.3173, 0.3922, 0.5546, 0.8452] as Box },
+        bass: { source: require('../../../../assets/garage/boats/bass-0.webp'), box: [0.2549, 0.3586, 0.604, 0.9676] as Box },
       } as Record<BoatType, { source: number; box: Box }>,
     },
     {
       box: [0.5317, 0.4114, 1, 0.8004] as Box,
       boats: {
-        rowboat: { source: require('../../../../assets/garage/boats/rowboat-1.webp'), box: [0.5421, 0.4029, 0.8744, 0.7579] as Box },
-        canoe: { source: require('../../../../assets/garage/boats/canoe-1.webp'), box: [0.5508, 0.4006, 0.8642, 0.6654] as Box },
-        kayak: { source: require('../../../../assets/garage/boats/kayak-1.webp'), box: [0.553, 0.3058, 0.8155, 0.6357] as Box },
-        jon: { source: require('../../../../assets/garage/boats/jon-1.webp'), box: [0.5367, 0.3964, 0.8853, 0.7751] as Box },
-        bass: { source: require('../../../../assets/garage/boats/bass-1.webp'), box: [0.5127, 0.3411, 0.963, 0.8601] as Box },
+        rowboat: { source: require('../../../../assets/garage/boats/rowboat-1.webp'), box: [0.5358, 0.3997, 0.8747, 0.7579] as Box },
+        canoe: { source: require('../../../../assets/garage/boats/canoe-1.webp'), box: [0.5478, 0.3969, 0.8664, 0.6659] as Box },
+        kayak: { source: require('../../../../assets/garage/boats/kayak-1.webp'), box: [0.5645, 0.3199, 0.8133, 0.6355] as Box },
+        jon: { source: require('../../../../assets/garage/boats/jon-1.webp'), box: [0.5377, 0.3961, 0.8852, 0.7753] as Box },
+        bass: { source: require('../../../../assets/garage/boats/bass-1.webp'), box: [0.5127, 0.3535, 0.962, 0.8602] as Box },
       } as Record<BoatType, { source: number; box: Box }>,
     },
   ],
