@@ -182,3 +182,10 @@ server error) the app opens as that account and pages show their cached data; th
 session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
 so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
 own error offline until they move to the query cache.
+
+## Decision (2026-12-22): glass on the Echo header is the system's on iOS 26, a blur elsewhere
+
+Jimmy asked for the Echo header and its buttons in clear glass, with the chat passing under them. `components/ui/glass.tsx`
+draws it: `expo-glass-effect` (Apple's Liquid Glass, included in Expo Go) on iOS 26, an `expo-blur` surface with a tint and
+a bright edge on older iOS and the web, and the tint alone on Android until its blur target is set up. Echo's portrait
+stays solid: glass does not show through other glass.

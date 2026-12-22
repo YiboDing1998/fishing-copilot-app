@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
+import { Glass } from '@/components/ui/glass';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
@@ -38,12 +39,18 @@ import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
+// The header floats over the thread: portrait, then the name pill overlapping its bottom edge.
+const PORTRAIT = 72;
+const NAME = 36;
+const OVERLAP = 14;
+const HEADER = PORTRAIT + NAME - OVERLAP;
+
 type Row = { at: number; key: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home (laid out like a chat with one companion): round buttons for the side drawer
- * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and name in the
- * middle, then one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
+ * Echo, the app's agent and home (laid out like a chat with one companion): round glass buttons for the side drawer
+ * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and glass name pill
+ * in the middle, all floating over one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
  * user's questions, with the composer above the floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
  */
 export function EchoScreen() {
@@ -223,42 +230,15 @@ export function EchoScreen() {
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
   const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
+  const top = insets.top + 4;
   const canSend = !!draft.trim() && !runningId;
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
       {drawer ? <EchoDrawer urgent={urgent} onClose={() => setDrawer(false)} /> : null}
-      <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
-        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
-          <Menu size={22} color={colors.text} />
-        </RoundButton>
-        <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo">
-          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
-            <EchoAvatar size={44} />
-          </View>
-          <View style={[styles.name, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <AppText variant="h3" style={styles.nameText}>
-              Echo
-            </AppText>
-          </View>
-        </View>
-        <RoundButton label={t('following.title')} onPress={() => router.push('/following')}>
-          <MapPin size={21} color={colors.text} />
-          {urgent ? (
-            <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
-              <AppText variant="tiny" style={{ color: colors.onAccent }}>
-                {urgent > 9 ? '9+' : urgent}
-              </AppText>
-            </View>
-          ) : null}
-        </RoundButton>
-        {/* The thread fades out under the header instead of being cut off at its edge. */}
-        <LinearGradient colors={[colors.background, withAlpha(colors.background, 0)]} style={styles.fade} pointerEvents="none" />
-      </View>
-
       {/* The thread and the composer move with the keyboard frame by frame. The composer rests above the floating tab
           bar and, with the keyboard up, right on the keyboard: both rise by the keyboard minus the tab bar's room. */}
-      <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+      <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={[styles.thread, { paddingTop: top + HEADER + Spacing.md }]} keyboardShouldPersistTaps="handled">
         <EchoSaid>
           <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
         </EchoSaid>
@@ -297,6 +277,33 @@ export function EchoScreen() {
         {live ? <ProgressView job={live} started={started} /> : null}
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
       </KeyboardChatScrollView>
+
+      {/* After the thread, so the glass sees what scrolls under it. Touches between the buttons go to the thread. */}
+      <View style={[styles.top, { paddingTop: top }]} pointerEvents="box-none">
+        {/* The thread fades out on its way up, so the status bar stays readable. */}
+        <LinearGradient
+          colors={[colors.background, withAlpha(colors.background, 0.85), withAlpha(colors.background, 0)]}
+          locations={[0, top / (top + HEADER), 1]}
+          style={StyleSheet.absoluteFill}
+          pointerEvents="none"
+        />
+        <RoundButton label={t('history.title')} onPress={() => setDrawer(true)}>
+          <Menu size={22} color={colors.text} />
+        </RoundButton>
+        <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo" pointerEvents="none">
+          <View style={[styles.portrait, { backgroundColor: colors.surface, borderColor: withAlpha(colors.accent, 0.28) }]}>
+            <EchoAvatar size={44} />
+          </View>
+          <Glass radius={NAME / 2} style={styles.name}>
+            <AppText variant="h3" style={styles.nameText}>
+              Echo
+            </AppText>
+          </Glass>
+        </View>
+        <RoundButton label={t('following.title')} onPress={() => router.push('/following')} badge={urgent}>
+          <MapPin size={21} color={colors.text} />
+        </RoundButton>
+      </View>
 
       <KeyboardStickyView offset={{ opened: lift }} style={styles.dock}>
         {!runningId && !rows.length ? (
@@ -343,26 +350,40 @@ export function EchoScreen() {
   );
 }
 
-/** A round button of the Echo header. */
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
+/** A round glass button of the Echo header; the count badge sits on its edge, outside the glass. */
+function RoundButton({ label, onPress, badge = 0, children }: { label: string; onPress: () => void; badge?: number; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.round, { backgroundColor: colors.surfaceRaised, borderColor: colors.border, opacity: pressed ? 0.7 : 1 }]}
-    >
-      {children}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => pressed && styles.pressed}>
+      <Glass radius={23} interactive style={styles.round}>
+        {/* In a View so the web paints the icon above the glass layers. */}
+        <View>{children}</View>
+      </Glass>
+      {badge ? (
+        <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
+          <AppText variant="tiny" style={{ color: colors.onAccent }}>
+            {badge > 9 ? '9+' : badge}
+          </AppText>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { zIndex: 1, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: Spacing.xs },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: -20, height: 20 },
-  round: { width: 46, height: 46, borderRadius: 23, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  top: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  round: { width: 46, height: 46, alignItems: 'center', justifyContent: 'center' },
+  pressed: { transform: [{ scale: 0.94 }] },
   badge: {
     position: 'absolute',
     top: -2,
@@ -376,8 +397,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 3,
   },
   who: { alignItems: 'center' },
-  portrait: { width: 72, height: 72, borderRadius: 36, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  name: { marginTop: -10, borderRadius: Radius.full, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 18, paddingVertical: 6 },
+  portrait: { width: PORTRAIT, height: PORTRAIT, borderRadius: PORTRAIT / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  name: { height: NAME, marginTop: -OVERLAP, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   nameText: { fontSize: 17, fontWeight: '700' },
   thread: { padding: Spacing.md, gap: Spacing.md },
   hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
