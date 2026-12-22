@@ -377,3 +377,18 @@ fake.
   millimetres apart in depth, that light is dimmed so the painted frame keeps its shading, and firs against the sky
   are outside. Only the window pieces were rendered again and laid into the finished pictures (`run_win.sh`,
   `patch_win.py` in the project files).
+
+## Decision (2026-12-22): labels sit over the zoomed pictures; the garage can be pinched smaller than the screen
+
+Jimmy, on his iPhone: text went blurry whenever he zoomed in, and held upright he wanted to pinch the garage small
+enough to see where all four gear walls are.
+
+- **Labels** (`components/Pinned`, new): the garage's label on the pond and an empty bay's label in the garage were
+  children of the zoomed view, scaled back by 1 / zoom. iOS draws such text once and stretches the bitmap, so it went
+  soft. They are now drawn over the picture, follow their point through `usePanZoom`'s `x`, `y` and `zoom`, keep
+  their own size and land on whole screen dots. They take no touches; the box in the picture does. Not checked on a
+  phone when written: the web build cannot show this blur.
+- **Smaller than the screen**: `usePanZoom` takes a smallest zoom (`min`, 1 by default). Below 1 a side shorter than
+  the screen stays in the middle and does not glide. The garage passes `screen width / picture width`, so upright it
+  shrinks until the whole garage is across the screen; sideways that is 1 and nothing changes. Behind it lies the
+  same picture drawn twelve times smaller and stretched back (a cheap blur) under a dark shade. The pond keeps 1.

@@ -3,7 +3,7 @@ import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View, type Ges
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { ChevronLeft, List, Plus } from 'lucide-react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -19,10 +19,13 @@ import { useTheme } from '@/theme';
 import { useGear } from './queries';
 import { inQuad } from './quad';
 import { useFreeRotation } from './use-free-rotation';
+import { Pinned } from './components/Pinned';
 import { usePanZoom } from './use-pan-zoom';
 
 /** Where the garage picture sits when the page opens: the back wall with both of its gear walls in the middle. */
 const REST = { x: 0.5, y: 0.35 };
+/** The picture behind the picture, when it is pinched smaller than the screen: drawn this many times smaller and stretched back, which blurs it. */
+const BACKDROP = 12;
 
 type Rect = { x: number; y: number; w: number; h: number };
 const place = ([x0, y0, x1, y1]: Box, p: Rect) => ({ left: p.x + x0 * p.w, top: p.y + y0 * p.h, width: (x1 - x0) * p.w, height: (y1 - y0) * p.h });
@@ -53,14 +56,14 @@ export function GarageScreen() {
   const fit = Math.max(width / GARAGE.w, height / GARAGE.h);
   const plate = useMemo(() => ({ x: 0, y: 0, w: GARAGE.w * fit, h: GARAGE.h * fit }), [fit]);
   const screen = useMemo(() => ({ w: width, h: height }), [width, height]);
-  const view = usePanZoom(screen, plate, REST);
+  // Held upright the phone shows about a third of the picture's width. It can be pinched smaller, until the whole
+  // garage with its four gear walls is on the screen (Jimmy 2026-12-22); sideways it already is.
+  const view = usePanZoom(screen, plate, REST, Math.min(1, width / plate.w));
   // The close view of a wall is a picture of its own, laid over the garage so the garage stays where it was dragged to.
   const close = near === null ? null : GARAGE.near[width > height ? 'landscape' : 'portrait'][near];
   const closeFit = close ? Math.max(width / close.w, height / close.h) : 0;
   const closeAt = close ? { x: (width - close.w * closeFit) / 2, y: (height - close.h * closeFit) / 2, w: close.w * closeFit, h: close.h * closeFit } : plate;
 
-  // An empty bay's label stays the size of a label however far the picture is zoomed in.
-  const tagStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 / view.zoom.get() }] }));
 
   // Android's back key steps back from the wall first, like the button in the corner.
   useEffect(() => {
@@ -84,6 +87,8 @@ export function GarageScreen() {
 
   return (
     <View style={styles.root}>
+      <Image source={GARAGE.source} style={[styles.backdrop, { width: width / BACKDROP, height: height / BACKDROP }]} contentFit="cover" blurRadius={1} />
+      <View style={[StyleSheet.absoluteFill, styles.shade]} />
       <Animated.View
         style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}
         {...view.handlers}
@@ -104,23 +109,29 @@ export function GarageScreen() {
               onPress={() => setSlot(order)}
               accessibilityRole="button"
               accessibilityLabel={boat ? (boat.brand && boat.model ? `${boat.brand} ${boat.model}` : t(`garage.boat.${boat.type}`)) : t('garage.emptySlot')}
-              style={[styles.abs, styles.center, place(s.box, plate)]}
-            >
-              {boat ? null : (
-                <Animated.View style={[styles.empty, tagStyle]}>
-                  <Plus color="#fff" size={18} />
-                  <AppText variant="small" style={styles.white}>
-                    {t('garage.emptySlot')}
-                  </AppText>
-                </Animated.View>
-              )}
-            </Pressable>
+              style={[styles.abs, place(s.box, plate)]}
+            />
           );
         })}
         {GARAGE.walls.map((quad, n) => (
           <WallOnPicture key={n} items={gear} wall={n} quad={quad} picture={plate} label={t('gear.wallTitle', { n: n + 1 })} onPress={(e) => pressWall(n, e)} />
         ))}
       </Animated.View>
+      {/* An empty bay's label, over the picture so it stays sharp at any zoom. */}
+      {close
+        ? null
+        : GARAGE.slots.map((s, order) =>
+            boats[order] ? null : (
+              <Pinned key={order} view={view} at={{ x: plate.x + ((s.box[0] + s.box[2]) / 2) * plate.w, y: plate.y + ((s.box[1] + s.box[3]) / 2) * plate.h }}>
+                <View style={styles.empty}>
+                  <Plus color="#fff" size={18} />
+                  <AppText variant="small" style={styles.white}>
+                    {t('garage.emptySlot')}
+                  </AppText>
+                </View>
+              </Pinned>
+            ),
+          )}
       {close ? (
         <View style={[StyleSheet.absoluteFill, styles.root]}>
           <Image source={close.source} style={StyleSheet.absoluteFill} contentFit="cover" transition={180} />
@@ -196,6 +207,8 @@ export function GarageScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b0907' },
   abs: { position: 'absolute' },
+  backdrop: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top', transform: [{ scale: BACKDROP }] },
+  shade: { backgroundColor: 'rgba(12,9,6,0.55)' },
   plate: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
   center: { alignItems: 'center', justifyContent: 'center' },
   empty: {

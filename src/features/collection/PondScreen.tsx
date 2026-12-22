@@ -13,6 +13,7 @@ import { Birds } from './components/Birds';
 import { CardModal } from './components/CardModal';
 import { Falling } from './components/Falling';
 import { SurfaceFish } from './components/SurfaceFish';
+import { Pinned } from './components/Pinned';
 import { SwimmingFish } from './components/SwimmingFish';
 import { TurnButton } from './components/TurnButton';
 import { SHORE, type Box, type FishRoute } from './data/scenes';
@@ -95,8 +96,6 @@ export function PondScreen() {
 
   const aboveStyle = useAnimatedStyle(() => ({ opacity: 1 - dive.value, transform: [{ scale: 1 + dive.value * 0.6 }] }));
   const underStyle = useAnimatedStyle(() => ({ opacity: dive.value, transform: [{ scale: 1.15 - dive.value * 0.15 }] }));
-  // The garage's label stays the size of a label however far the picture is zoomed in.
-  const tagStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 / view.zoom.get() }] }));
 
   // Where on the picture the water was tapped, however far it is dragged or zoomed.
   const tapUnder = (e: GestureResponderEvent) => setFeedX(underView.spot(e.nativeEvent.pageX, e.nativeEvent.pageY).x);
@@ -125,16 +124,18 @@ export function PondScreen() {
           <Image source={SHORE.ripples.source} style={[at(SHORE.ripples.box), { opacity: RIPPLES[phase] * (overcast ? 0.7 : 1) }]} contentFit="fill" pointerEvents="none" />
           <SurfaceFish cards={owned} routes={SHORE.fish} schools={SHORE.schools} ovalOf={ovalOf} dim={SEEN[phase]} />
           <Pressable style={at(SHORE.water)} onPress={() => setUnder(true)} accessibilityRole="button" accessibilityLabel={t('pond.dive')} />
-          <Pressable style={[at(SHORE.garage), styles.garage]} onPress={() => router.push('/me/gear')} accessibilityRole="button" accessibilityLabel={t('garage.title')}>
-            <Animated.View style={[styles.tag, tagStyle]}>
-              <Sailboat color="#fff" size={14} />
-              <AppText variant="small" style={styles.white}>
-                {t('garage.title')}
-              </AppText>
-            </Animated.View>
-          </Pressable>
+          <Pressable style={at(SHORE.garage)} onPress={() => router.push('/me/gear')} accessibilityRole="button" accessibilityLabel={t('garage.title')} />
           {falling || BIRDS[phase] === 0 ? null : <Birds width={plate.w} height={plate.h} dim={BIRDS[phase]} />}
         </Animated.View>
+        {/* The garage's label, over the picture so it stays sharp at any zoom: on the roof's edge. */}
+        <Pinned view={view} at={{ x: ((SHORE.garage[0] + SHORE.garage[2]) / 2) * plate.w, y: SHORE.garage[1] * plate.h }}>
+          <View style={styles.tag}>
+            <Sailboat color="#fff" size={14} />
+            <AppText variant="small" style={styles.white}>
+              {t('garage.title')}
+            </AppText>
+          </View>
+        </Pinned>
         {falling ? <Falling kind={falling} width={width} height={height} /> : null}
       </Animated.View>
 
@@ -202,8 +203,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0b1314' },
   plate: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
   deep: { backgroundColor: '#04101c' },
-  garage: { alignItems: 'center' },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: -14, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
