@@ -390,8 +390,10 @@ enough to see where all four gear walls are.
   phone when written: the web build cannot show this blur.
 - **Smaller than the screen**: `usePanZoom` takes a smallest zoom (`min`, 1 by default). Below 1 a side shorter than
   the screen stays in the middle and does not glide. The garage passes `screen width / picture width`, so upright it
-  shrinks until the whole garage is across the screen; sideways that is 1 and nothing changes. Behind it lies the
-  same picture drawn twelve times smaller and stretched back (a cheap blur) under a dark shade. The pond keeps 1.
+  shrinks until the whole garage is across the screen; sideways that is 1 and nothing changes. Round it is plain
+  dark, and its top and bottom edges fade into that. (The first try put the same picture behind it, drawn small and
+  stretched back as a cheap blur: an iPhone drew that copy sharp, three garages stacked. Jimmy: "这不对吧".) The
+  pond keeps 1.
 
 ## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
 

@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronLeft, List, Plus } from 'lucide-react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -24,8 +25,8 @@ import { usePanZoom } from './use-pan-zoom';
 
 /** Where the garage picture sits when the page opens: the back wall with both of its gear walls in the middle. */
 const REST = { x: 0.5, y: 0.35 };
-/** The picture behind the picture, when it is pinched smaller than the screen: drawn this many times smaller and stretched back, which blurs it. */
-const BACKDROP = 12;
+/** What lies round the picture when it is pinched smaller than the screen; its top and bottom edges fade into it. */
+const DARK = '#0b0907';
 
 type Rect = { x: number; y: number; w: number; h: number };
 const place = ([x0, y0, x1, y1]: Box, p: Rect) => ({ left: p.x + x0 * p.w, top: p.y + y0 * p.h, width: (x1 - x0) * p.w, height: (y1 - y0) * p.h });
@@ -59,6 +60,7 @@ export function GarageScreen() {
   // Held upright the phone shows about a third of the picture's width. It can be pinched smaller, until the whole
   // garage with its four gear walls is on the screen (Jimmy 2026-12-22); sideways it already is.
   const view = usePanZoom(screen, plate, REST, Math.min(1, width / plate.w));
+  const fadeStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (1 - view.zoom.get()) * 4)) }));
   // The close view of a wall is a picture of its own, laid over the garage so the garage stays where it was dragged to.
   const close = near === null ? null : GARAGE.near[width > height ? 'landscape' : 'portrait'][near];
   const closeFit = close ? Math.max(width / close.w, height / close.h) : 0;
@@ -87,8 +89,6 @@ export function GarageScreen() {
 
   return (
     <View style={styles.root}>
-      <Image source={GARAGE.source} style={[styles.backdrop, { width: width / BACKDROP, height: height / BACKDROP }]} contentFit="cover" blurRadius={1} />
-      <View style={[StyleSheet.absoluteFill, styles.shade]} />
       <Animated.View
         style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}
         {...view.handlers}
@@ -116,6 +116,11 @@ export function GarageScreen() {
         {GARAGE.walls.map((quad, n) => (
           <WallOnPicture key={n} items={gear} wall={n} quad={quad} picture={plate} label={t('gear.wallTitle', { n: n + 1 })} onPress={(e) => pressWall(n, e)} />
         ))}
+        {/* Pinched smaller than the screen, the picture has no hard edge: its top and bottom fade into the dark round it. */}
+        <Animated.View style={[StyleSheet.absoluteFill, fadeStyle]} pointerEvents="none">
+          <LinearGradient colors={[DARK, 'rgba(11,9,7,0)']} style={[styles.abs, { left: 0, right: 0, top: -1, height: plate.h * 0.2 }]} />
+          <LinearGradient colors={['rgba(11,9,7,0)', DARK]} style={[styles.abs, { left: 0, right: 0, bottom: -1, height: plate.h * 0.2 }]} />
+        </Animated.View>
       </Animated.View>
       {/* An empty bay's label, over the picture so it stays sharp at any zoom. */}
       {close
@@ -205,10 +210,8 @@ export function GarageScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0b0907' },
+  root: { flex: 1, backgroundColor: DARK },
   abs: { position: 'absolute' },
-  backdrop: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top', transform: [{ scale: BACKDROP }] },
-  shade: { backgroundColor: 'rgba(12,9,6,0.55)' },
   plate: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
   center: { alignItems: 'center', justifyContent: 'center' },
   empty: {
