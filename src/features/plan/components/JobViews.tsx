@@ -57,7 +57,7 @@ export function AssistantBlock({ children, label }: { children: React.ReactNode;
   return (
     <View style={styles.assistant}>
       <View style={styles.head}>
-        <EchoAvatar size={22} />
+        <EchoAvatar size={34} />
         <AppText variant="caption" style={styles.who}>
           {label ?? t('chat.who')}
         </AppText>

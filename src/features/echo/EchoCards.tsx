@@ -34,7 +34,7 @@ export function EchoSaid({ at, children }: { at?: number; children: React.ReactN
   return (
     <View style={styles.said}>
       <View style={styles.saidHead}>
-        <EchoAvatar size={22} />
+        <EchoAvatar size={34} />
         <AppText variant="caption" style={{ color: colors.textSecondary }}>
           <AppText variant="caption" style={styles.saidName}>
             Echo
