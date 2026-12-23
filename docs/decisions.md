@@ -430,3 +430,12 @@ Jimmy: "鱼塘为啥没法缩小". Held upright the pond showed a part of the la
 Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
 `assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
 mark on the sign-in and new-plan pages and the app icon are unchanged.
+
+## Decision (2026-12-23): every catalog species has a photo
+
+Jimmy, after unlocking all cards: "为啥很多鱼的形象没展示出来". Only 11 of the 32 species had a cut-out; the rest were drawn
+as grey silhouettes. The other 21 now have one: research-grade iNaturalist photos under CC0 or CC BY 4.0 (from
+iNaturalist's open data set), background removed, levelled, head to the right, at most 760 x 430. Credits are in
+`PHOTO_CREDITS`, shown under the card grid. Small repairs on the pictures: a thumb over the whitefish's belly, a strap's
+shadow on the lingcod, a lure and a ruler taken out, the chum salmon's green underwater cast. A species added to the
+catalog later still falls back to `FishSilhouette` until it gets a photo.

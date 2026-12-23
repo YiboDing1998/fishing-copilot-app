@@ -1,6 +1,7 @@
 /* Species art and card facts, keyed by catalog species code. GENERATED from the design prototype data
    (fish-app H5: photo cut-outs, card facts, titles). Photos: iNaturalist (CC0 / CC BY), backgrounds removed.
-   The prototype's California Halibut cut-out is not used: the catalog species is Pacific Halibut. */
+   All 32 catalog species have a photo; every fish faces right. The prototype's California Halibut cut-out is not used:
+   the catalog species is Pacific Halibut. */
 
 export const FISH_PHOTOS: Record<string, { source: number; aspect: number }> = {
   lmb: { source: require('../../../../assets/fish/lmb.webp'), aspect: 3.102 },
@@ -14,6 +15,27 @@ export const FISH_PHOTOS: Record<string, { source: number; aspect: number }> = {
   bcr: { source: require('../../../../assets/fish/bcr.webp'), aspect: 2.484 },
   sth: { source: require('../../../../assets/fish/sth.webp'), aspect: 4.173 },
   cct: { source: require('../../../../assets/fish/cct.webp'), aspect: 4.715 },
+  wae: { source: require('../../../../assets/fish/wae.webp'), aspect: 2.639 },
+  nop: { source: require('../../../../assets/fish/nop.webp'), aspect: 5.429 },
+  wct: { source: require('../../../../assets/fish/wct.webp'), aspect: 3.502 },
+  brk: { source: require('../../../../assets/fish/brk.webp'), aspect: 2.784 },
+  lkt: { source: require('../../../../assets/fish/lkt.webp'), aspect: 4.153 },
+  gdt: { source: require('../../../../assets/fish/gdt.webp'), aspect: 3.29 },
+  mwf: { source: require('../../../../assets/fish/mwf.webp'), aspect: 4.497 },
+  bbh: { source: require('../../../../assets/fish/bbh.webp'), aspect: 3.519 },
+  ccp: { source: require('../../../../assets/fish/ccp.webp'), aspect: 2.343 },
+  bur: { source: require('../../../../assets/fish/bur.webp'), aspect: 5.241 },
+  pks: { source: require('../../../../assets/fish/pks.webp'), aspect: 2.051 },
+  yep: { source: require('../../../../assets/fish/yep.webp'), aspect: 2.576 },
+  rkb: { source: require('../../../../assets/fish/rkb.webp'), aspect: 2.082 },
+  coh: { source: require('../../../../assets/fish/coh.webp'), aspect: 3.29 },
+  sok: { source: require('../../../../assets/fish/sok.webp'), aspect: 3.304 },
+  pnk: { source: require('../../../../assets/fish/pnk.webp'), aspect: 3.348 },
+  chm: { source: require('../../../../assets/fish/chm.webp'), aspect: 3.128 },
+  lcd: { source: require('../../../../assets/fish/lcd.webp'), aspect: 2.275 },
+  blk: { source: require('../../../../assets/fish/blk.webp'), aspect: 2.452 },
+  hal: { source: require('../../../../assets/fish/hal.webp'), aspect: 2.468 },
+  alb: { source: require('../../../../assets/fish/alb.webp'), aspect: 3.089 },
 };
 
 type Bi = [en: string, zh: string];
@@ -133,7 +155,7 @@ export const CARD_FACTS: Record<string, CardFacts> = {
 };
 
 export const PHOTO_CREDITS =
-  'Fish photos via iNaturalist (CC0 / CC BY), backgrounds removed: Largemouth Bass: sudomir (CC BY 4.0) · Smallmouth Bass: Allan Harris (CC0) · Rainbow Trout: Joshua Smith (CC0) · Brown Trout: Olly Morgan (CC0) · Kokanee: Charles Swift (CC BY 4.0) · Chinook Salmon: Reuven Martin (CC0) · Channel Catfish: Raven Dandridge (CC0) · Bluegill: Allan Harris (CC0) · Black Crappie: Raven Dandridge (CC0) · Steelhead: Olly Morgan (CC0) · Cutthroat Trout: Lee Cain (CC BY 4.0)';
+  'Fish photos via iNaturalist (CC0 / CC BY), backgrounds removed: Largemouth Bass: sudomir (CC BY 4.0) · Smallmouth Bass: Allan Harris (CC0) · Rainbow Trout: Joshua Smith (CC0) · Brown Trout: Olly Morgan (CC0) · Kokanee: Charles Swift (CC BY 4.0) · Chinook Salmon: Reuven Martin (CC0) · Channel Catfish: Raven Dandridge (CC0) · Bluegill: Allan Harris (CC0) · Black Crappie: Raven Dandridge (CC0) · Steelhead: Olly Morgan (CC0) · Cutthroat Trout: Lee Cain (CC BY 4.0) · Walleye: Quinn (CC BY 4.0) · Northern Pike: adam1420 (CC BY 4.0) · Westslope Cutthroat Trout: Cole Wolf (CC BY 4.0) · Brook Trout: Bruce Deagle (CC BY 4.0) · Lake Trout: Nancy Tulloch (CC BY 4.0) · Golden Trout: Ryan Donnelly (CC BY 4.0) · Mountain Whitefish: Cody Stricker (CC BY 4.0) · Brown Bullhead: Dan Riley (CC BY 4.0) · Common Carp: Andrew Deacon (CC0) · Burbot: dalebro (CC BY 4.0) · Pumpkinseed: Quinn (CC BY 4.0) · Yellow Perch: Quinn (CC BY 4.0) · Rock Bass: Johnny C (CC BY 4.0) · Coho Salmon: Steph Brulot-Sawchyn (CC0) · Sockeye Salmon: Casey H. Richart (CC BY 4.0) · Pink Salmon: Pavel Smirnov (CC BY 4.0) · Chum Salmon: Focus Saranpat Ouilapan (CC0) · Lingcod: 66dodge (CC BY 4.0) · Black Rockfish: jas07 (CC BY 4.0) · Pacific Halibut: Pavel Smirnov (CC BY 4.0) · Albacore: Lisa Bennett (CC BY 4.0)';
 
 /** Collector titles by number of species caught (8 levels). */
 export const COLLECTOR_TITLES: { at: number; name: Bi }[] = [
