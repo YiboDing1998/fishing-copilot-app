@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Check, Paperclip, ThumbsDown, ThumbsUp } from 'lucide-react-native';
+import { Check, ChevronRight, Paperclip, ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
 import { appRoute } from '@/services/api/echo';
 import { plansApi } from '@/services/api/plans';
@@ -52,14 +51,14 @@ export function UserBubble({ text: message }: { text: string }) {
 }
 
 /** An answer: Echo's mark and name on one line (as on Echo's cards), then the content at full width. */
-export function AssistantBlock({ children, label }: { children: React.ReactNode; label?: string }) {
+export function AssistantBlock({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   return (
     <View style={styles.assistant}>
       <View style={styles.head}>
         <EchoAvatar size={22} />
         <AppText variant="caption" style={styles.who}>
-          {label ?? t('chat.who')}
+          {t('chat.who')}
         </AppText>
       </View>
       {children}
@@ -179,29 +178,40 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   );
 }
 
-export function ClarifyCard({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
+/** A question Echo needs answered first. Once answered it is only the question: the answer is the next bubble. */
+export function ClarifyCard({ job, answered, onSend }: { job: Job; answered: boolean; onSend: (text: string) => void }) {
   const { t } = useTranslation();
-  const [chosen, setChosen] = useState<string | null>(null);
+  const { colors } = useTheme();
+  const options = job.state.options ?? [];
   return (
-    <AssistantBlock label={t('chat.quickQuestion')}>
-      <AppText variant="body">{job.state.question}</AppText>
-      <View style={styles.options}>
-        {(job.state.options ?? []).map((o) => (
-          <Chip
-            key={o}
-            label={o}
-            selected={chosen === o}
-            onPress={
-              chosen
-                ? undefined
-                : () => {
-                    setChosen(o);
-                    onSend(o);
-                  }
-            }
-          />
-        ))}
-      </View>
+    <AssistantBlock>
+      <AppText variant="h3">{job.state.question}</AppText>
+      {!answered && options.length ? (
+        <>
+          <View style={[styles.choices, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {options.map((o, i) => (
+              <Pressable
+                key={o}
+                onPress={() => onSend(o)}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.choice,
+                  i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider } : null,
+                  pressed && { backgroundColor: colors.surfaceRaised },
+                ]}
+              >
+                <AppText variant="body" style={styles.flex}>
+                  {o}
+                </AppText>
+                <ChevronRight size={18} color={colors.accentText} />
+              </Pressable>
+            ))}
+          </View>
+          <AppText variant="small" tone="secondary">
+            {t('chat.orType')}
+          </AppText>
+        </>
+      ) : null}
     </AssistantBlock>
   );
 }
@@ -229,13 +239,11 @@ function SourcesList({ sources }: { sources: Source[] }) {
 export function AnswerView({
   job,
   onSend,
-  label,
   feedback = true,
   plans: showPlan = () => true,
 }: {
   job: Job;
   onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
-  label?: string;
   feedback?: boolean;
   /** Which of the plans this answer mentions get their card here (Echo shows each plan once). */
   plans?: (id: string) => boolean;
@@ -245,10 +253,12 @@ export function AnswerView({
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
   const plans = planLinks(job).filter((p) => showPlan(p.id));
+  // A plan with its card right below needs no "done" line as well.
+  const done = (s.echo?.done ?? []).filter((a) => !plans.some((p) => p.id === appRoute(a.link)?.id));
   return (
-    <AssistantBlock label={label}>
+    <AssistantBlock>
       <Markdown text={s.answer ?? ''} />
-      {(s.echo?.done ?? []).map((a) => (
+      {done.map((a) => (
         <DoneAction key={a.text} text={a.text} link={a.link} />
       ))}
       {plans.map((p) => (
@@ -269,7 +279,7 @@ export function AnswerView({
   );
 }
 
-/** Something Echo did for the user (echo_tools.py); a plan it started or updated also gets a PlanCard below. */
+/** Something Echo did for the user (echo_tools.py). */
 function DoneAction({ text, link }: { text: string; link?: string }) {
   const { colors } = useTheme();
   const to = appRoute(link);
@@ -374,7 +384,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   stage: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   cands: { gap: 6, marginTop: 4 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  choices: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  choice: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.md, paddingVertical: 12 },
   sources: { gap: 6 },
   feedback: { gap: Spacing.sm, marginTop: Spacing.xs },
   rate: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
