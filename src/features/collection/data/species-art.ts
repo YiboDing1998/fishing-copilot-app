@@ -1,5 +1,5 @@
-/* Species art and card facts, keyed by catalog species code. GENERATED from the design prototype data
-   (fish-app H5: photo cut-outs, card facts, titles). Photos: iNaturalist (CC0 / CC BY), backgrounds removed.
+/* Species art and card facts, keyed by catalog species code. First taken from the design prototype (fish-app H5:
+   photo cut-outs, card facts, titles), then filled in here by hand for all 32 species. Photos: iNaturalist (CC0 / CC BY), backgrounds removed.
    All 32 catalog species have a photo; every fish faces right. The prototype's California Halibut cut-out is not used:
    the catalog species is Pacific Halibut. */
 
@@ -151,6 +151,216 @@ export const CARD_FACTS: Record<string, CardFacts> = {
     time: ['Morning', '上午'],
     bait: ['Dry fly', '干毛钩'],
     avoid: ['Shadows', '人影'],
+  },
+  wae: {
+    skills: [
+      { name: ['Low-light eyes', '暗光夜眼'], text: ['Hunts near the bottom when the light is low.', '光线暗的时候贴着水底捕食。'] },
+      { name: ['Edge patrol', '坡折巡边'], text: ['Holds on rocky bottom where it drops off.', '守在岩石底往深处落下去的边缘。'] },
+    ],
+    temp: '60–70°F',
+    time: ['Dusk · night', '黄昏 · 夜晚'],
+    bait: ['Nightcrawler jig', '铅头钩挂大蚯蚓慢拖'],
+    avoid: ['Bright sun', '强光'],
+  },
+  nop: {
+    skills: [
+      { name: ['Weed torpedo', '草边鱼雷'], text: ['Hangs still by weeds, then shoots at passing fish.', '停在水草边不动，小鱼经过就猛冲。'] },
+      { name: ['Invader', '入侵者'], text: ['Invasive in Washington: it eats young salmon.', '在华盛顿州是入侵鱼，会吃幼鲑。'] },
+    ],
+    temp: '60–70°F',
+    time: ['Morning', '上午'],
+    bait: ['Big spoon', '大亮片、大米诺'],
+    avoid: ['Warm shallows', '太暖的浅水'],
+  },
+  wct: {
+    skills: [
+      { name: ['Bug picker', '专吃飞虫'], text: ['Takes land insects off the surface in late summer.', '夏末专吃掉到水面的陆生昆虫。'] },
+      { name: ['Summer dive', '夏日深潜'], text: ['Drops off points into deep water when it is hot.', '天热时退到岬角外的深水。'] },
+    ],
+    temp: '50–60°F',
+    time: ['Morning · dusk', '上午 · 黄昏'],
+    bait: ['Dry fly, spinner', '干毛钩、小旋转亮片'],
+    avoid: ['Loud steps', '靠近时动静大'],
+  },
+  brk: {
+    skills: [
+      { name: ['Cold-water flag', '冷水标志'], text: ['Lives only where water stays cold and rich in oxygen.', '只待在又冷、含氧又足的水里。'] },
+      { name: ['Eager biter', '爱咬钩'], text: ['One of the easiest trout-like fish to fool.', '同类里最容易上钩的鱼之一。'] },
+    ],
+    temp: '48–55°F',
+    time: ['Morning', '上午'],
+    bait: ['Worm, spinner', '蚯蚓、小旋转亮片'],
+    avoid: ['Warm water', '水温升高'],
+  },
+  lkt: {
+    skills: [
+      { name: ['Deep dweller', '深湖住客'], text: ['Stays in big, deep, cold lakes.', '住在又大又深的冷水湖里。'] },
+      { name: ['Fish eater', '以鱼为食'], text: ['Grown ones live mostly on other fish.', '长大后主要靠吃别的鱼为生。'] },
+    ],
+    temp: '48–52°F',
+    time: ['Morning', '上午'],
+    bait: ['Trolled spoon', '深水拖钓亮片'],
+    avoid: ['Warm surface', '温暖的表层水'],
+  },
+  gdt: {
+    skills: [
+      { name: ['High-lake gem', '高山珍宝'], text: ['Lives mostly in clear lakes high in the mountains.', '大多生活在清澈的高山湖里。'] },
+      { name: ['Sharp eyes', '眼尖'], text: ['Very clear water lets it see you first.', '水太清，它往往先看到你。'] },
+    ],
+    temp: '45–58°F',
+    time: ['Dawn · late day', '清晨 · 傍晚'],
+    bait: ['Small dry fly', '小号干毛钩'],
+    avoid: ['Heavy line', '粗线、人影'],
+  },
+  mwf: {
+    skills: [
+      { name: ['Bottom sifter', '底层翻找'], text: ['Picks insects and fish eggs off the bottom.', '在水底翻找昆虫幼虫和鱼卵。'] },
+      { name: ['Fast-water fish', '急流常客'], text: ['At home in quick streams as well as lakes.', '湖里能住，水流快的溪里也能住。'] },
+    ],
+    temp: '50–64°F',
+    time: ['Midday', '中午'],
+    bait: ['Small nymph', '贴底的小号若虫钩'],
+    avoid: ['Big baits', '太大的饵'],
+  },
+  bbh: {
+    skills: [
+      { name: ['Tough survivor', '耐活'], text: ['Puts up with warm, muddy water low in oxygen.', '水热、浑浊、缺氧都能忍。'] },
+      { name: ['Eats anything', '不挑食'], text: ['Feeds on almost anything on the bottom.', '水底的东西几乎什么都吃。'] },
+    ],
+    temp: '70–85°F',
+    time: ['Dusk · night', '黄昏 · 夜晚'],
+    bait: ['Worm or liver', '蚯蚓、动物肝'],
+    avoid: ['Very little', '很少'],
+  },
+  ccp: {
+    skills: [
+      { name: ['Mud rooter', '拱泥觅食'], text: ['Roots along the bottom for food.', '在水底拱泥找吃的。'] },
+      { name: ['Heavy runner', '蛮力冲刺'], text: ['Big and strong; long runs once hooked.', '个头大、力气足，中鱼后跑得很远。'] },
+    ],
+    temp: '68–86°F',
+    time: ['Dawn · evening', '清晨 · 傍晚'],
+    bait: ['Dough or corn', '面团、玉米'],
+    avoid: ['Heavy sinkers', '太重的铅坠'],
+  },
+  bur: {
+    skills: [
+      { name: ['Night cod', '夜行淡水鳕'], text: ['A freshwater cod that hunts fish at night.', '生活在淡水的鳕鱼，夜里捕食小鱼。'] },
+      { name: ['Ice spawner', '冰下产卵'], text: ['Spawns under the ice in late winter.', '冬末在冰层下面产卵。'] },
+    ],
+    temp: '50–57°F',
+    time: ['Night', '夜晚'],
+    bait: ['Cut bait', '贴底的切块鱼饵'],
+    avoid: ['Daylight', '白天、暖水'],
+  },
+  pks: {
+    skills: [
+      { name: ['Pocket fighter', '小个硬汉'], text: ['Pulls hard for its size.', '个头小，拉力却很足。'] },
+      { name: ['Busy feeder', '吃个不停'], text: ['Feeds actively all through spring and summer.', '整个春夏都在积极找食。'] },
+    ],
+    temp: '73–85°F',
+    time: ['Midday', '中午'],
+    bait: ['Bobber + worm', '浮漂 + 蚯蚓'],
+    avoid: ['Cold water', '冷水'],
+  },
+  yep: {
+    skills: [
+      { name: ['School mover', '成群贴底'], text: ['Travels in schools close to the bottom.', '成群贴着水底游动。'] },
+      { name: ['Bait thief', '偷饵高手'], text: ['Nibbles the bait off before you notice.', '不知不觉就把饵啃光了。'] },
+    ],
+    temp: '62–72°F',
+    time: ['Morning', '上午'],
+    bait: ['Jig with worm', '小铅头钩挂蚯蚓'],
+    avoid: ['Striking too soon', '提竿太急'],
+  },
+  rkb: {
+    skills: [
+      { name: ['Big bite', '胆大嘴大'], text: ['Hits lures almost as big as itself.', '连快赶上自己大小的假饵都敢咬。'] },
+      { name: ['Rock lurker', '石缝伏兵'], text: ['Waits among rocks for food to pass.', '躲在石头间等食物经过。'] },
+    ],
+    temp: '70–85°F',
+    time: ['Dawn · dusk', '清晨 · 黄昏'],
+    bait: ['Jig or worm', '小铅头钩、蚯蚓'],
+    avoid: ['Very little', '很少'],
+  },
+  coh: {
+    skills: [
+      { name: ['Rain runner', '等雨上溯'], text: ['Waits at the river mouth for rain, then runs up.', '聚在河口，等下雨涨水再往上游。'] },
+      { name: ['Silver chaser', '银色追击'], text: ['At sea it hunts herring and other small fish.', '在海里追捕鲱鱼等小鱼。'] },
+    ],
+    temp: '48–55°F',
+    time: ['First light', '天刚亮'],
+    bait: ['Herring or spoon', '鲱鱼、亮片'],
+    avoid: ['Low, clear rivers', '河水又低又清'],
+  },
+  sok: {
+    skills: [
+      { name: ['Red suit', '换上红装'], text: ['Turns bright red with a green head to spawn.', '产卵时全身变红，头变绿。'] },
+      { name: ['Lake child', '湖中长大'], text: ['Young grow up in a lake before going to sea.', '幼鱼先在湖里长大，再去海里。'] },
+    ],
+    temp: '52–57°F',
+    time: ['First light', '天刚亮'],
+    bait: ['Small pink lure', '慢拖的粉色小假饵'],
+    avoid: ['Water above 59°F', '59°F 以上的水'],
+  },
+  pnk: {
+    skills: [
+      { name: ['Odd-year run', '单数年洄游'], text: ['In Washington it returns only in odd years.', '在华盛顿州只有单数年才洄游。'] },
+      { name: ['Humpback', '驼背'], text: ['Spawning males grow a big hump.', '产卵期的雄鱼背上会隆起大包。'] },
+    ],
+    temp: '52–57°F',
+    time: ['Morning', '上午'],
+    bait: ['Small pink jig', '粉色小铅头钩'],
+    avoid: ['Even years', '双数年（没有鱼）'],
+  },
+  chm: {
+    skills: [
+      { name: ['Dog teeth', '犬牙'], text: ['Spawning males grow long fangs.', '产卵期的雄鱼会长出长长的尖牙。'] },
+      { name: ['Tiger stripes', '虎纹'], text: ['Purple and green bars appear in fresh water.', '进入淡水后身上出现紫绿色条纹。'] },
+    ],
+    temp: '52–57°F',
+    time: ['Morning', '上午'],
+    bait: ['Float + eggs', '浮漂 + 鱼卵'],
+    avoid: ['Water above 59°F', '59°F 以上的水'],
+  },
+  lcd: {
+    skills: [
+      { name: ['Reef ambush', '礁石伏击'], text: ['Sits on rocky bottom and lunges at fish.', '趴在岩石底，看准小鱼猛扑。'] },
+      { name: ['Bucket mouth', '血盆大口'], text: ['A huge mouth full of sharp teeth.', '嘴特别大，满口尖牙。'] },
+    ],
+    temp: '41–59°F',
+    time: ['Slack tide', '平潮'],
+    bait: ['Large jig', '大号铁板或铅头钩'],
+    avoid: ['Flat sandy bottom', '平坦的沙底'],
+  },
+  blk: {
+    skills: [
+      { name: ['Kelp crowd', '海藻林群居'], text: ['Gathers in big schools around rocks and kelp.', '在岩石和海藻林边聚成大群。'] },
+      { name: ['Long life', '长寿'], text: ['Can live for decades.', '能活几十年。'] },
+    ],
+    temp: '39–46°F',
+    time: ['Morning', '上午'],
+    bait: ['Small jig', '小铅头钩、虾形毛钩'],
+    avoid: ['Open sand', '没有遮挡的沙地'],
+  },
+  hal: {
+    skills: [
+      { name: ['Seafloor giant', '海底巨人'], text: ['The largest flatfish of the northeast Pacific.', '东北太平洋最大的比目鱼。'] },
+      { name: ['Deep in winter', '冬潜深海'], text: ['Moves to deeper water for the winter.', '冬天会搬到更深的海底。'] },
+    ],
+    temp: '37–46°F',
+    time: ['Slack tide', '平潮'],
+    bait: ['Herring', '圆钩挂鲱鱼'],
+    avoid: ['Very strong tide', '潮流太急'],
+  },
+  alb: {
+    skills: [
+      { name: ['Blue-water racer', '蓝水飞鱼'], text: ['Roams clear open ocean far from shore.', '在远离海岸的清澈大洋里高速游动。'] },
+      { name: ['Long wings', '长胸鳍'], text: ['Side fins reach far back along the body.', '胸鳍特别长，一直伸到身体后半段。'] },
+    ],
+    temp: '60°F+',
+    time: ['Morning', '上午'],
+    bait: ['Trolled squid', '快速拖钓塑料鱿鱼'],
+    avoid: ['Green, cool water', '发绿的冷水'],
   },
 };
 

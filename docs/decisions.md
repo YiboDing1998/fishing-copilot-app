@@ -439,3 +439,12 @@ iNaturalist's open data set), background removed, levelled, head to the right, a
 `PHOTO_CREDITS`, shown under the card grid. Small repairs on the pictures: a thumb over the whitefish's belly, a strap's
 shadow on the lingcod, a lure and a ruler taken out, the chum salmon's green underwater cast. A species added to the
 catalog later still falls back to `FishSilhouette` until it gets a photo.
+
+## Decision (2026-12-23): every catalog species has card skills
+
+Jimmy: "有的鱼卡片没写技能啊". `CARD_FACTS` had 11 of the 32 species; the other 21 now have two skills, a temperature
+range, a time, a bait and what puts the fish off, in English and Chinese. Habits come from the server's sourced
+species notes (`copilot/species_content.json`: WDFW, ADF&G, NOAA) where it has them. Temperatures come from published
+preference studies and agency or angling pages. Weakest: black rockfish (a FishBase model), rock bass (only a range for
+its family), sockeye, pink and chum salmon (one lab study of young fish). Best time, bait and what to avoid are common
+angling advice where the notes say nothing, so an angler should look them over before launch.
