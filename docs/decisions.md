@@ -182,3 +182,26 @@ server error) the app opens as that account and pages show their cached data; th
 session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
 so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
 own error offline until they move to the query cache.
+
+## Decision (2026-12-22): glass on the Echo header is the system's on iOS 26, a blur elsewhere
+
+Jimmy asked for the Echo header and its buttons in clear glass, with the chat passing under them. `components/ui/glass.tsx`
+draws it: `expo-glass-effect` (Apple's Liquid Glass, included in Expo Go) on iOS 26, an `expo-blur` surface with a tint and
+a bright edge on older iOS and the web, and the tint alone on Android until its blur target is set up. Echo's portrait
+stays solid: glass does not show through other glass.
+
+## Decision (2026-12-22): Echo's ＋ opens a menu; attachments travel as lines of the message
+
+Jimmy asked for the composer's ＋ to open a menu with album, camera, plans, gear (mine or any), posts (mine or others')
+and a location. `/api/research` takes text only, so attachments are lines at the end of the message
+(`features/plan/attachments.ts`) that Echo reads as text and the chat shows as cards; plans and posts keep their link.
+A photo is sent as the fish `/api/fish/identify` sees on it: Echo cannot look at pictures, and a photo with no fish is
+refused with that explanation. "All gear" is the add-gear catalog. Of others' posts only the facts go along, not the
+note. Upgrade: attachment fields (and the picture itself) on the server endpoint. The new-plan page the ＋ used to open
+is in the side drawer and at the top of the plan picker.
+
+## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
+
+Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
+`assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
+mark on the sign-in and new-plan pages and the app icon are unchanged.
