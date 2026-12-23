@@ -401,6 +401,22 @@ enough to see where all four gear walls are.
   as the picture nears its smallest and take touches only there. Drag and pinch are now taken by the whole screen,
   not by the picture, so the band can be pinched open from the tiles. Jimmy was shown a mock-up and asked to choose
   between this, the plain band, and turning the screen sideways; this was built while waiting for his answer.
+- Jimmy on the tiles (2026-12-23): "为啥墙1我有俩鱼竿，小墙只显示了一个". A tile was cut to the room it had, which took
+  the top rod row and part of the shelf. A tile now always has the pegboard's shape and shows the whole wall; on a
+  short screen the tiles are narrower instead.
+- Jimmy (2026-12-23): a tap on a tile picks that wall (green ring), only a tap on the picked one opens its page.
+
+## Decision (2026-12-23): the pond can be pinched out to the whole lake
+
+Jimmy: "鱼塘为啥没法缩小". Held upright the pond showed a part of the lake's width and could only be zoomed in.
+
+- Both pictures (shore and under water) take `usePanZoom`'s `min`: on an upright phone they shrink until their
+  whole width is on the screen. Sideways nothing changes: the whole width is there already.
+- At their smallest the two lie one over the other, the lake and under it its water, with the sky going on above
+  (each look carries its sky's colours and its bottom edge's colour in `scenes.ts`, measured from the render by
+  `make_assets.py`). The one not being moved is a still picture; a tap on it changes over to it. No repeated or
+  enlarged copy of a picture as a backdrop: he rejected that on the garage.
+- The night's dark water lies inside the under-water picture now, not over the whole screen.
 
 ## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
 

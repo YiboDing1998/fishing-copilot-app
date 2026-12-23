@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PanResponder, type GestureResponderEvent } from 'react-native';
-import { cancelAnimation, useAnimatedStyle, useSharedValue, withDecay, type SharedValue } from 'react-native-reanimated';
+import { cancelAnimation, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDecay, type SharedValue } from 'react-native-reanimated';
 
 type Size = { w: number; h: number };
 
@@ -110,4 +110,17 @@ export function usePanZoom(screen: Size, plate: Size, rest: { x: number; y: numb
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }, { translateY: y.get() }, { scale: zoom.get() }] }));
   const spot = useCallback((pageX: number, pageY: number) => ({ x: (pageX - x.get()) / zoom.get(), y: (pageY - y.get()) / zoom.get() }), [x, y, zoom]);
   return { handlers: responder.panHandlers, style, x, y, zoom, spot };
+}
+
+/** Whether the picture is pinched smaller than `below` right now, for what is only on the screen then. */
+export function useZoomedOut(zoom: SharedValue<number>, below: number) {
+  const [out, setOut] = useState(false);
+  useAnimatedReaction(
+    () => zoom.get() < below,
+    (now, was) => {
+      if (now !== was) runOnJS(setOut)(now);
+    },
+    [below],
+  );
+  return out;
 }

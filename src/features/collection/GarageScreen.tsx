@@ -69,6 +69,8 @@ export function GarageScreen() {
   // The tiles come up as the picture nears its smallest (1), and take touches once it is there (2).
   const tilesStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (min * 1.3 - view.zoom.get()) / (min * 0.25))) }));
   const [small, setSmall] = useState(0);
+  // The tile that was tapped: the first tap picks a wall, a tap on the picked one opens it.
+  const [picked, setPicked] = useState<number | null>(null);
   useAnimatedReaction(
     () => (min === 1 || view.zoom.get() >= min * 1.3 ? 0 : view.zoom.get() >= min * 1.08 ? 1 : 2),
     (now, was) => {
@@ -107,7 +109,12 @@ export function GarageScreen() {
       <View style={StyleSheet.absoluteFill} {...view.handlers} pointerEvents={close ? 'none' : 'auto'} aria-hidden={close !== null}>
         {small > 0 && tiles.height > 160 ? (
           <Animated.View style={[StyleSheet.absoluteFill, tilesStyle]} pointerEvents={small === 2 ? 'box-none' : 'none'}>
-            <WallTiles items={gear} box={tiles} onOpen={(n) => router.push({ pathname: '/me/gear-wall', params: { wall: String(n) } })} />
+            <WallTiles
+              items={gear}
+              box={tiles}
+              picked={picked}
+              onPress={(n) => (n === picked ? router.push({ pathname: '/me/gear-wall', params: { wall: String(n) } }) : setPicked(n))}
+            />
           </Animated.View>
         ) : null}
         <Animated.View style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}>
