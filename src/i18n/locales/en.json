@@ -483,7 +483,7 @@
     "newPlan": "New plan",
     "manage": "Manage",
     "hello": "I'm Echo. Every morning at 7 I brief you on your spots: reports, water and season stage; I also remind you of license dates, the night before a trip and after it. Ask me anything.",
-    "helloNew": "I'm Echo, your fishing agent: tell me where and what to fish and I'll plan it. Follow a spot and I'll brief you every morning at 7 and check in around your trips. Ask me about your past plans and catches any time.",
+    "helloNew": "I'm Echo: tell me where and what you want to fish, and I'll plan it. Follow a spot and I'll brief you at 7 every morning and remind you before and after a trip. Ask me about your past plans and catches anytime.",
     "emptyTitle": "Start with a plan",
     "emptyText": "Pick a water and a fish. Follow the plan and your morning briefing starts here.",
     "urgent_one": "{{count}} emergency rule mentions a water you follow",
