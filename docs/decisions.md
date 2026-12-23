@@ -455,12 +455,3 @@ Jimmy: "首页背景太绿了，换淡一点或者就是简单的黑白色，只
 cards, lines, greyed text and the user's chat bubble are now neutral greys, light and dark. Accent and status colours are
 unchanged. The colours are shared tokens, so every page follows, not only Echo's. A trial: he wants to see it first; to
 undo it, revert this commit.
-
-## Decision (2026-12-23): Echo's home page is short, and every row leads somewhere
-
-Jimmy asked for a better first page: Echo's questions and the plan cards. An empty chat opens with one greeting and
-three questions to tap. A question Echo asks shows its answers as rows and shrinks to the question once answered.
-Follow-ups (`next_questions`, else questions about the followed spots) sit above the input. The plan card in the chat
-is only what decides a trip: verdict, best window, the numbers of that hour, first warning, rule, rig, backup spots;
-the rest stays on the plan's page. Its picture is drawn in greys, because pages are to be black and white with green
-left to the buttons. In Chinese a plan is always 计划, never 方案.
