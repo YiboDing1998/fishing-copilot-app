@@ -1,8 +1,9 @@
 import '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -16,6 +17,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
+// The app is upright; the pond and the garage let go of this lock while they are open (useFreeRotation).
+if (Platform.OS !== 'web') void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
 
 function RootStack() {
   const { colors, resolvedMode } = useTheme();
@@ -77,8 +80,11 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="post/[id]" />
           <Stack.Screen dangerouslySingular name="sources" />
           <Stack.Screen dangerouslySingular name="me/cards" />
-          <Stack.Screen dangerouslySingular name="me/gear" />
-          <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade' }} />
+          {/* The garage and pond pictures are dragged sideways, so the swipe-back gesture is off there: the back button leaves. */}
+          <Stack.Screen dangerouslySingular name="me/gear" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen dangerouslySingular name="me/gear-list" />
+          <Stack.Screen dangerouslySingular name="me/gear-wall" />
+          <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/posts" />
           <Stack.Screen dangerouslySingular name="me/edit" />
           <Stack.Screen dangerouslySingular name="user/[id]/index" />

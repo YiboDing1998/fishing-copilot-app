@@ -2,54 +2,65 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { ArrowDown, ArrowUp, ChevronLeft } from 'lucide-react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import { ArrowDown, ArrowUp, ChevronLeft, Sailboat } from 'lucide-react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView } from '@/components/ui/state-views';
-import { useCollection } from './queries';
+import { useCollection, useSky } from './queries';
+import { Birds } from './components/Birds';
 import { CardModal } from './components/CardModal';
+import { Falling } from './components/Falling';
+import { SurfaceFish } from './components/SurfaceFish';
+import { Pinned } from './components/Pinned';
 import { SwimmingFish } from './components/SwimmingFish';
+import { TurnButton } from './components/TurnButton';
+import { SHORE, type Box, type FishRoute } from './data/scenes';
+import { lookAt, type Phase } from './sky';
+import { useFreeRotation } from './use-free-rotation';
+import { usePanZoom, useZoomedOut } from './use-pan-zoom';
 
-const ABOVE = require('../../../assets/pond/above.webp');
-const UNDER = require('../../../assets/pond/under.webp');
-/** The Blender plates are 900 x 1948; the pond water on the shore plate, as fractions of the plate. */
-const PLATE = { w: 900, h: 1948 };
-const POND = { x0: 0.2, x1: 0.68, y0: 0.4, y1: 0.5 };
-
-/** Where a plate point lands on screen with contentFit "cover". */
-function coverMap(sw: number, sh: number) {
-  const scale = Math.max(sw / PLATE.w, sh / PLATE.h);
-  const ox = (sw - PLATE.w * scale) / 2;
-  const oy = (sh - PLATE.h * scale) / 2;
-  return (fx: number, fy: number) => ({ x: ox + fx * PLATE.w * scale, y: oy + fy * PLATE.h * scale });
-}
-
-function Shadow({ i, area }: { i: number; area: { x: number; y: number; w: number; h: number } }) {
-  const t = useSharedValue(0);
-  useEffect(() => {
-    t.value = withRepeat(withTiming(1, { duration: 7000 + i * 1300, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [i, t]);
-  const style = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: area.x + area.w * (0.15 + 0.7 * ((t.value + i * 0.27) % 1)) },
-      { translateY: area.y + area.h * (0.3 + 0.4 * Math.sin((t.value + i) * Math.PI)) },
-      { rotate: `${(i % 2 ? 1 : -1) * 12}deg` },
-    ],
-  }));
-  return <Animated.View pointerEvents="none" style={[styles.shadow, style]} />;
-}
+// One picture under water for every hour (deliberately simple: it is not rendered again per time of day); this much
+// dark water over it stands for the light that is missing.
+const DIM: Record<Phase, number> = { dawn: 0.22, day: 0, dusk: 0.25, night: 0.58 };
+// How well the light lets the fish under the surface be seen from the shore.
+const SEEN: Record<Phase, number> = { dawn: 0.5, day: 0.6, dusk: 0.5, night: 0.3 };
+// How strongly the moving ripples, and the birds, show in that light.
+const RIPPLES: Record<Phase, number> = { dawn: 0.6, day: 1, dusk: 0.6, night: 0.15 };
+const BIRDS: Record<Phase, number> = { dawn: 0.75, day: 0.85, dusk: 0.7, night: 0 };
+const FADE = { duration: 1500, effect: 'cross-dissolve' } as const;
+// Where the picture sits before it is moved: centred left to right; top to bottom a little above the middle, so a
+// phone on its side shows the peaks and still the garage.
+const REST = { x: 0.5, y: 0.35 };
+// Under water the picture opens on its middle: the reef and the arch ahead, the surface overhead.
+const UNDER_REST = { x: 0.5, y: 0.5 };
+// What the screen is under the pictures, and what a small picture's lowest edge fades into.
+const ROOT = '#0b1314';
+const ROOT_CLEAR = 'rgba(11,19,20,0)';
 
 /**
- * My pond: the Blender-rendered shore. Tap the water (or ↓) to dive: caught fish swim under water,
- * the rest are faint shadows. Tap a fish for its card, tap the water to feed.
+ * My pond: the Blender-rendered lake at the angler's own time of day and under their own weather (`lookAt`). One wide
+ * picture, larger than the screen: drag to look along the shores, pinch to zoom in (`usePanZoom`); a phone on its side
+ * takes in its whole width, an upright one can be pinched out until it does: then the lake lies across the screen
+ * with its sky above it and the water under it below (Jimmy 2026-12-23). The waterfall runs, ripples cross the water, birds fly over, and the caught fish show
+ * under the surface (`SurfaceFish`). Tap the water (or ↓) to dive: under water is one wide picture too, dragged and
+ * zoomed the same way, and the caught fish swim its whole width; the rest are faint shadows. Tap a fish for its card,
+ * tap the water to feed. The garage on the shore opens My gear.
  */
 export function PondScreen() {
+  const turn = useFreeRotation();
   const { t } = useTranslation();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: collection, error, refetch } = useCollection();
+  const { data: sky } = useSky();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   const [under, setUnder] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [feedX, setFeedX] = useState<number | null>(null);
@@ -67,52 +78,149 @@ export function PondScreen() {
   const owned = cards.filter((c) => c.owned);
   // All caught fish swim; a few shadows hint at what is still out there.
   const swimmers = useMemo(() => [...owned, ...cards.filter((c) => !c.owned).slice(0, 4)], [owned, cards]);
-  const map = coverMap(width, height);
-  const a = map(POND.x0, POND.y0);
-  const b = map(POND.x1, POND.y1);
-  const pond = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+  // The picture at zoom 1: as small as still covers the screen.
+  const fit = Math.max(width / SHORE.w, height / SHORE.h);
+  const plate = useMemo(() => ({ w: SHORE.w * fit, h: SHORE.h * fit }), [fit]);
+  const screen = useMemo(() => ({ w: width, h: height }), [width, height]);
+  const underFit = Math.max(width / SHORE.under.w, height / SHORE.under.h);
+  const deep = useMemo(() => ({ w: SHORE.under.w * underFit, h: SHORE.under.h * underFit }), [underFit]);
+  // Held upright the phone shows a part of each picture's width. Both can be pinched smaller, until the whole width is
+  // on the screen: a band across it. At their smallest the two bands lie one over the other, the lake and under it its
+  // water, as low on the screen as leaves the hint its room, with the sky going on above them. The band that is not being
+  // moved is a still picture (`whole`), and a tap on it changes over to it.
+  const min = Math.min(1, width / plate.w);
+  const underMin = Math.min(1, width / deep.w);
+  const band = { top: Math.max(insets.top + 76, height - insets.bottom - 84 - plate.h * min - deep.h * underMin), shore: plate.h * min, deep: deep.h * underMin };
+  const view = usePanZoom(screen, plate, REST, min, band.top);
+  const underView = usePanZoom(screen, deep, UNDER_REST, underMin, band.top + band.shore);
+  const whole = { shore: useZoomedOut(underView.zoom, underMin < 1 ? 1 : 0), deep: useZoomedOut(view.zoom, min < 1 ? 1 : 0) };
+  // Pinched smaller than the screen, a picture has no hard edge: its top and bottom fade into what lies round it.
+  const edgeStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (1 - view.zoom.get()) * 4)) }));
+  const underEdgeStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, (1 - underView.zoom.get()) * 4)) }));
+  const map = ([x0, y0, x1, y1]: Box) => ({ x: x0 * plate.w, y: y0 * plate.h, w: (x1 - x0) * plate.w, h: (y1 - y0) * plate.h });
+  const at = (box: Box) => {
+    const r = map(box);
+    return { position: 'absolute' as const, left: r.x, top: r.y, width: r.w, height: r.h };
+  };
+  const { look, phase, falling } = lookAt(now, sky);
+  const picture = SHORE.looks[look];
+  const overcast = look.endsWith('overcast');
+  const dim = DIM[phase] + (overcast ? 0.1 : 0);
+  const clear = picture.ground + '00';
+  const ovalOf = ([cx, cy, rx, ry, length]: FishRoute) => {
+    const box = map([cx - rx, cy - ry, cx + rx, cy + ry]);
+    return { cx: box.x + box.w / 2, cy: box.y + box.h / 2, rx: box.w / 2, ry: box.h / 2, length: map([0, 0, length, 0]).w };
+  };
 
   const aboveStyle = useAnimatedStyle(() => ({ opacity: 1 - dive.value, transform: [{ scale: 1 + dive.value * 0.6 }] }));
   const underStyle = useAnimatedStyle(() => ({ opacity: dive.value, transform: [{ scale: 1.15 - dive.value * 0.15 }] }));
 
-  const tapUnder = (e: GestureResponderEvent) => setFeedX(e.nativeEvent.locationX);
-  const top = height * 0.28;
-  const bottom = height * 0.78;
+  // Where on the picture the water was tapped, however far it is dragged or zoomed.
+  const tapUnder = (e: GestureResponderEvent) => setFeedX(underView.spot(e.nativeEvent.pageX, e.nativeEvent.pageY).x);
+  // Every fish has its own distance, spread evenly from right in front (0) to the back of the water (1) and drawn back
+  // to front. The near ones use all the open water, below the surface's glitter and above the weeds on the floor; the
+  // far ones keep to a narrower band round eye level, where distant water is in the picture.
+  const shoal = useMemo(
+    () =>
+      swimmers
+        .map((card, i) => {
+          const far = (i * 0.618) % 1;
+          const top = 0.2 + 0.18 * far;
+          return { card, seed: i + 1, far, y: deep.h * (top + (0.68 - 0.1 * far - top) * (((i * 37) % 100) / 100)) };
+        })
+        .sort((a, b) => b.far - a.far),
+    [swimmers, deep.h],
+  );
 
   return (
     <View style={styles.root}>
-      <Animated.View style={[StyleSheet.absoluteFill, aboveStyle]} pointerEvents={under ? 'none' : 'auto'}>
-        <Image source={ABOVE} style={StyleSheet.absoluteFill} contentFit="cover" />
-        {owned.slice(0, 6).map((c, i) => (
-          <Shadow key={c.species.code} i={i} area={pond} />
-        ))}
-        <Pressable
-          style={[styles.pondHit, { left: pond.x, top: pond.y, width: pond.w, height: pond.h }]}
-          onPress={() => setUnder(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t('pond.dive')}
-        />
+      {/* Round the pictures when they are small: the sky above, going deeper upward, and the dark of the near trees below. */}
+      <LinearGradient
+        colors={[picture.sky[0], picture.sky[1], picture.ground, ROOT]}
+        locations={[0, (band.top + band.shore * 0.1) / height, (band.top + band.shore * 0.9) / height, Math.min(1, (band.top + band.shore + band.deep + 60) / height)]}
+        style={StyleSheet.absoluteFill}
+      />
+      {/* Drag and pinch are taken anywhere on the screen, so a small picture can be pinched open from the room round it. */}
+      <Animated.View style={[StyleSheet.absoluteFill, aboveStyle]} pointerEvents={under ? 'none' : 'auto'} {...view.handlers}>
+        {whole.deep ? (
+          <Pressable
+            style={[styles.still, { top: band.top + band.shore, height: band.deep }]}
+            onPress={() => setUnder(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('pond.dive')}
+          >
+            <Image source={SHORE.under.source} style={StyleSheet.absoluteFill} contentFit="fill" />
+            <View style={[StyleSheet.absoluteFill, styles.deep, { opacity: dim }]} />
+            <LinearGradient colors={[picture.ground, clear]} style={[styles.edge, { top: 0, height: band.deep * 0.12 }]} />
+            <LinearGradient colors={[ROOT_CLEAR, ROOT]} style={[styles.edge, { bottom: 0, height: band.deep * 0.2 }]} />
+          </Pressable>
+        ) : null}
+        <Animated.View style={[styles.plate, { width: plate.w, height: plate.h }, view.style]}>
+          <Image source={picture.shore} style={StyleSheet.absoluteFill} contentFit="fill" transition={FADE} />
+          {/* What moves in the picture: the waterfall's own rendered loop, and ripples the wind pushes over the lake. */}
+          <Image source={picture.falls.source} style={at(picture.falls.box)} contentFit="fill" pointerEvents="none" transition={FADE} />
+          <Image source={SHORE.ripples.source} style={[at(SHORE.ripples.box), { opacity: RIPPLES[phase] * (overcast ? 0.7 : 1) }]} contentFit="fill" pointerEvents="none" />
+          <SurfaceFish cards={owned} routes={SHORE.fish} schools={SHORE.schools} ovalOf={ovalOf} dim={SEEN[phase]} />
+          <Pressable style={at(SHORE.water)} onPress={() => setUnder(true)} accessibilityRole="button" accessibilityLabel={t('pond.dive')} />
+          <Pressable style={at(SHORE.garage)} onPress={() => router.push('/me/gear')} accessibilityRole="button" accessibilityLabel={t('garage.title')} />
+          {falling || BIRDS[phase] === 0 ? null : <Birds width={plate.w} height={plate.h} dim={BIRDS[phase]} />}
+          <Animated.View style={[StyleSheet.absoluteFill, edgeStyle]} pointerEvents="none">
+            <LinearGradient colors={[picture.sky[1], picture.sky[1] + '00']} style={[styles.edge, { top: -1, height: plate.h * 0.1 }]} />
+            <LinearGradient colors={[clear, picture.ground]} style={[styles.edge, { bottom: -1, height: plate.h * 0.14 }]} />
+          </Animated.View>
+        </Animated.View>
+        {/* The garage's label, over the picture so it stays sharp at any zoom: on the roof's edge. */}
+        <Pinned view={view} at={{ x: ((SHORE.garage[0] + SHORE.garage[2]) / 2) * plate.w, y: SHORE.garage[1] * plate.h }}>
+          <View style={styles.tag}>
+            <Sailboat color="#fff" size={14} />
+            <AppText variant="small" style={styles.white}>
+              {t('garage.title')}
+            </AppText>
+          </View>
+        </Pinned>
+        {falling ? <Falling kind={falling} width={width} height={height} /> : null}
       </Animated.View>
 
-      <Animated.View style={[StyleSheet.absoluteFill, underStyle]} pointerEvents={under ? 'auto' : 'none'}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
-          <Image source={UNDER} style={StyleSheet.absoluteFill} contentFit="cover" />
-        </Pressable>
-        {under
-          ? swimmers.map((c, i) => (
-              <SwimmingFish
-                key={c.species.code}
-                card={c}
-                seed={i + 1}
-                lane={{ left: -20, right: width + 20, y: top + ((bottom - top) * ((i * 37) % 100)) / 100 }}
-                feedX={c.owned ? feedX : null}
-                onPress={() => setOpen(cards.indexOf(c))}
-              />
-            ))
-          : null}
+      <Animated.View style={[StyleSheet.absoluteFill, underStyle]} pointerEvents={under ? 'auto' : 'none'} {...underView.handlers}>
+        {whole.shore ? (
+          <Pressable
+            style={[styles.still, { top: band.top, height: band.shore }]}
+            onPress={() => setUnder(false)}
+            accessibilityRole="button"
+            accessibilityLabel={t('pond.surface')}
+          >
+            <Image source={picture.shore} style={StyleSheet.absoluteFill} contentFit="fill" />
+            <LinearGradient colors={[picture.sky[1], picture.sky[1] + '00']} style={[styles.edge, { top: 0, height: band.shore * 0.1 }]} />
+            <LinearGradient colors={[clear, picture.ground]} style={[styles.edge, { bottom: 0, height: band.shore * 0.14 }]} />
+          </Pressable>
+        ) : null}
+        <Animated.View style={[styles.plate, { width: deep.w, height: deep.h }, underView.style]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={tapUnder} accessibilityLabel={t('pond.feed')}>
+            <Image source={SHORE.under.source} style={StyleSheet.absoluteFill} contentFit="fill" />
+          </Pressable>
+          {under
+            ? shoal.map(({ card, seed, far, y }) => (
+                <SwimmingFish
+                  key={card.species.code}
+                  card={card}
+                  seed={seed}
+                  far={far}
+                  unit={deep.h}
+                  lane={{ left: -20, right: deep.w + 20, y }}
+                  feedX={card.owned ? feedX : null}
+                  onPress={() => setOpen(cards.indexOf(card))}
+                />
+              ))
+            : null}
+          <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.deep, { opacity: dim }]} />
+          <Animated.View style={[StyleSheet.absoluteFill, underEdgeStyle]} pointerEvents="none">
+            <LinearGradient colors={[picture.ground, clear]} style={[styles.edge, { top: -1, height: deep.h * 0.12 }]} />
+            <LinearGradient colors={[ROOT_CLEAR, ROOT]} style={[styles.edge, { bottom: -1, height: deep.h * 0.2 }]} />
+          </Animated.View>
+        </Animated.View>
       </Animated.View>
 
-      <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}>
         <Pressable onPress={() => router.back()} style={styles.round} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <ChevronLeft color="#fff" size={24} />
         </Pressable>
@@ -124,6 +232,7 @@ export function PondScreen() {
             {t('pond.count', { count: owned.length })}
           </AppText>
         </View>
+        <TurnButton turn={turn} style={styles.round} />
         <Pressable
           onPress={() => setUnder((u) => !u)}
           style={styles.round}
@@ -149,10 +258,13 @@ export function PondScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#0b1314' },
-  pondHit: { position: 'absolute' },
-  shadow: { position: 'absolute', left: 0, top: 0, width: 34, height: 11, borderRadius: 8, backgroundColor: 'rgba(8,30,28,0.45)' },
-  bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 10 },
+  root: { flex: 1, backgroundColor: ROOT },
+  plate: { position: 'absolute', left: 0, top: 0, transformOrigin: 'left top' },
+  deep: { backgroundColor: '#04101c' },
+  still: { position: 'absolute', left: 0, right: 0 },
+  edge: { position: 'absolute', left: 0, right: 0 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
   white: { color: '#fff' },

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
-import { GEAR_KINDS, GEAR_TIERS, gearApi, type GearKind, type GearTier } from '@/services/api/gear';
+import { GEAR_KINDS, GEAR_TIERS, gearApi, groupOf, WALL_SIZE, type GearItem, type GearKind, type GearTier } from '@/services/api/gear';
 import { Spacing, useTheme } from '@/theme';
 import { bi } from '../bi';
 import { GEAR_BRANDS, type GearBrand } from '../data/gear-catalog';
@@ -17,9 +17,21 @@ const SEARCH_LIMIT = 12;
 /**
  * "Add gear": pick the kind, then the brand (wordmark tiles, or search a brand or series), then its series; anything
  * not listed is typed by hand ("other brand", or "not listed" under a brand). Then the size and how often it is used.
- * Trip plans can use what is on the wall.
+ * Trip plans can use what is on the wall. With `onto`, the gear is for that wall (Jimmy 2026-12-23: pick a wall, then
+ * the plus adds to it): the sheet says which, and says so when that wall's row for the kind is full instead of letting
+ * the gear go to another wall. Without it the server hangs it on the first wall with room.
  */
-export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; onClose: () => void; onSaved: () => void }) {
+export function AddGearSheet({
+  visible,
+  onClose,
+  onSaved,
+  onto,
+}: {
+  visible: boolean;
+  onClose: () => void;
+  onSaved: () => void;
+  onto?: { wall: number; items: GearItem[] };
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [kind, setKind] = useState<GearKind>('rod');
@@ -65,6 +77,7 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
     : [];
   const finalName = series ?? name.trim();
   const ready = !!finalName && (brand !== null || manual);
+  const full = !!onto && onto.items.filter((g) => g.wall === onto.wall && groupOf(g.kind) === groupOf(kind)).length >= WALL_SIZE[groupOf(kind)];
 
   const save = async () => {
     if (!finalName) {
@@ -82,6 +95,7 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
         brand: listed ?? (brandText.trim() || null),
         model: series,
         spec: spec.trim() || null,
+        wall: onto?.wall,
       });
       onSaved();
     } catch (err) {
@@ -95,9 +109,9 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
   return (
     <Sheet
       visible={visible}
-      title={t('gear.add')}
+      title={onto ? t('gear.addTo', { n: onto.wall + 1 }) : t('gear.add')}
       onClose={onClose}
-      footer={<Button label={t('gear.hang')} onPress={save} loading={busy} disabled={!ready} />}
+      footer={<Button label={t('gear.hang')} onPress={save} loading={busy} disabled={!ready || full} />}
     >
       <AppText variant="caption" tone="secondary">
         {t('gear.kindLabel')}
@@ -228,6 +242,7 @@ export function AddGearSheet({ visible, onClose, onSaved }: { visible: boolean; 
           </View>
         </>
       ) : null}
+      {full && onto ? <AppText tone="bad">{t('gear.wallFull', { n: onto.wall + 1, kind: t(`gear.kind.${kind}`) })}</AppText> : null}
       {error ? <AppText tone="bad">{error}</AppText> : null}
     </Sheet>
   );

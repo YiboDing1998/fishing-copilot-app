@@ -182,3 +182,276 @@ server error) the app opens as that account and pages show their cached data; th
 session (a 401 signs out). The cache, `['auth']` included, is emptied on every sign-in, sign-out and account deletion,
 so after signing out an offline launch shows the retry again. Echo and pages that still fetch on their own show their
 own error offline until they move to the query cache.
+
+## Decision (2026-12-19): the pond is a rendered lake, My gear is the garage on its shore
+
+Jimmy asked for both pages to be redone. Both are Blender renders (Cycles), not drawn in the app: the scene scripts and
+`make_assets.py` live in the project files (`fish-pond/blender/lake/`), and `make_assets.py` writes the pictures under
+`assets/pond` and `assets/garage` and the numbers the app needs into `src/features/collection/data/scenes.ts` (which
+area of a picture is water, where the garage stands, where each pegboard and boat goes). `scenes.ts` is generated; to
+change it, render again.
+
+- **Pond**: one lake seen from the shore in one wide picture the page pans and zooms across (see the 2026-12-20
+  decision below), and an upright and a sideways picture for under water. Tapping the garage on the shore opens My gear.
+- **Moving water** (Jimmy, 2026-12-20): the waterfall runs. The render makes one 2-second loop of the falls (24
+  frames, the water's pattern moved on each frame); `make_assets.py` keeps only the pixels that move as an animated
+  WebP, and `PondScreen` lays it over the still picture at the place `scenes.ts` gives.
+  The falls were made larger the same day (Jimmy: too small to notice): the curtain 2.6 times as wide on a cliff a
+  third higher (`lake_above.py --fw 2.6 --ck 1.7`).
+- **Garage** (`GarageScreen`, the route is still `/me/gear`; replaced by the 2026-12-21 decision below, one wide
+  picture with four walls): the whole garage on one screen, with no sideways swipe
+  (Jimmy, 2026-12-19: first a flat front view of one wall was rejected, then a doorway view that showed one boat at a
+  time). Two gear walls across the back, two boat bays side by side in front of them, boats bow to the doors. It has
+  an upright and a sideways picture of the same room, both from in front of the doors with the roof and the front wall
+  left out: upright from high up so both boats and both walls fit a tall screen, sideways from 3 m. Both cameras look
+  level with the lens shifted, so the pegboards stay rectangles and the wall previews are laid over them without a
+  perspective transform. A wall opens its close view and from there `GearWallScreen` (`/me/gear-wall?wall=n`), the
+  old gear page with a wall picker (see the 2026-12-20 decision below).
+- **Boats** are gear of kind `boat` on the server with the type (rowboat, canoe, kayak, jon, bass) in `spec`
+  (LuyangG42/fishing-copilot-v2 PR 167). `src/services/api/gear.ts` splits the server's one list into wall gear and
+  boats. The first two boats in the saved order are parked (Jimmy, 2026-12-19: at most two), in the left bay and then
+  the right; choosing a boat for a slot swaps places in that order (`PUT /api/v1/me/gear/order` with the boats' ids
+  only). A parked boat is a cut-out picture rendered by the same camera with its floor shadow, laid over the empty
+  garage, so there is one picture per boat type, slot and orientation (20).
+- **Limits on purpose**: two slots and two walls (four walls since 2026-12-21; a wall holds 4 rods, 6 reels and lines, 8 lures, 6 accessories;
+  wall n shows the next ones). More boats stay owned and can be swapped in; more gear is in the wall page's list.
+- **Rotation**: `app.json` allows every orientation and the `expo-screen-orientation` config plugin starts the app
+  upright; the root layout locks upright, and only the pond and the garage unlock while they are open
+  (`useFreeRotation`). Other pages are not laid out for a sideways phone.
+- The persisted query cache's `buster` went to `'2'`, because the cached gear answer changed shape (`boats`).
+- **Time of day and weather** (Jimmy, 2026-12-20: by the angler's own local time and the weather where they are). The
+  lake is rendered from the same camera at dawn, by day, at dusk and at night, each under a clear and an overcast sky
+  (an overcast dawn and dusk are one picture), with a waterfall loop for each: 7 pictures. The clear
+  day is lit as full sunshine (Jimmy, 2026-12-20: the first clear day did not feel sunny).
+  - The server answers `GET /api/v1/me/sky` (LuyangG42/fishing-copilot-v2 PR 168): clear, cloudy, rain or snow this
+    hour, and today's sunrise and sunset, at the rough location it already keeps for reminders (sent when Echo opens).
+    The phone asks no weather service itself, because the forecast key belongs on the server, and the pond sends no
+    location.
+  - `lookAt` (`src/features/collection/sky.ts`) picks the picture: dawn from 30 minutes before sunrise to 45 after,
+    dusk from 25 before sunset to 45 after. Clear weather shows the clear pictures; cloudy, rain and snow show the
+    overcast ones, with rain or snow falling over them (`Falling`: tiled copies of one seamless square sliding down).
+    A change of picture cross-fades.
+  - Without an answer (no location stored, the server not yet on PR 168, offline with nothing cached) the pond goes by
+    the phone's clock under a clear sky, sun up from 6:30 to 18:30.
+  - **Limits on purpose**: snow falls but does not lie on the ground, and there are no seasons yet (both wait for the
+    seasons work). Thunder shows as rain, fog as overcast. The picture under water and the garage are not rendered per
+    time of day; under water a dark layer stands for the missing light. Render more looks when these are noticed.
+- **Fish in the lake** (Jimmy, 2026-12-20: the fish the angler has caught should show in the lake's surface, real and
+  good to look at). `SurfaceFish` draws each caught species as a dark shape under the surface, seen from above: one
+  drawn swimming loop per fish family (`fish_surface.py`; the catalog has side-view photos only, so a species shows as
+  its family's build), flattened the way the shore camera flattens the water. Each fish circles an oval of open water
+  that `make_assets.py` finds in the render's mask (clear of pads, dock, boats and shore), rises into view and sinks
+  out of it, and leaves a ring where it rose. The light dims them (hardly seen at night).
+  - **Schools** (Jimmy, 2026-12-20: the shadows are fine, add schools swimming): three schools of small fish, always
+    there whatever has been caught, each on its own oval in the widest open water (`schools` in `scenes.ts`, further
+    from pads and the dock than a single fish needs). A school is rows of one small sprite that sway against each
+    other; it does not rise or leave rings.
+  - **Limits on purpose**: at most 8 fish at once (the first owned cards); they are larger than true scale, or a
+    phone would not show them; they cannot be tapped from the shore (diving shows the cards). All fish run off one
+    10-minute clock on the UI thread.
+- Later, not built: the same lake by season (Jimmy, 2026-12-19).
+
+## Decision (2026-12-20): the pond is one wide picture to drag and zoom; the garage has close views; boats are picked from makers
+
+After Jimmy's first look on his phone (2026-12-20): he wanted to slide the lake left and right, zoom in on details, see
+wind, birds and ripples, turn the phone with a button, read the gear walls from the garage view, and pick boats from
+real makers instead of naming them.
+
+- **One wide picture.** The lake is rendered once per look by the upright camera opened to 84 degrees (3778 x 2338),
+  instead of one upright and one sideways picture. `PondScreen` shows it as small as still covers the screen: an
+  upright phone sees its middle and drags to both shores, a phone on its side sees its whole width and drags up and
+  down. Pinch zooms in up to 2.6 times (the render holds about one picture pixel per screen pixel at zoom 1).
+- **Drag and pinch** are React Native's `PanResponder` driving reanimated shared values (`use-pan-zoom.ts`): a finger
+  that moves less than 6 px is still a tap on the water or the garage. No gesture library was added:
+  `react-native-gesture-handler` is in the tree only through expo-router, and one drag-and-pinch does not need it.
+  The pond route turns off the swipe-back gesture (`gestureEnabled: false`), which fought the sideways drag on the
+  phone; the back button leaves the pond.
+- **Wind and ripples.** `ripples.py` (with `make_assets.py`) puts every water pixel back on the lake's plane with the
+  render's camera matrix and sums wind waves there in metres, so they shrink toward the far shore like the rendered
+  water. Only the lit side of the crests is kept, as thin streaks lying across the view, and only inside a few patches
+  of ruffled water (about a third of the lake); the rest of the water stays as rendered. One 3.6 s animated WebP laid
+  over the water for every look, dimmer at dawn, dusk and night and under cloud. The first version scattered round
+  white glints over the whole lake, which read as confetti (changed 2026-12-20). Trees do not sway: the shore is a
+  still picture.
+- **Birds** (`Birds.tsx`) are drawn by the app: a far skein along the mountains, a few low over the water, one bird
+  flying out, on a 96 s clock; none at night or in rain and snow.
+- **Turn button** (`TurnButton`, pond and garage): turns the screen sideways and back with `expo-screen-orientation`,
+  for phones that keep rotation locked.
+- **Garage close views.** Tapping a gear wall in the garage cuts to a rendered close view of that wall (upright: one
+  per wall; sideways: both walls in one picture); tapping the wall there opens `GearWallScreen`. Back steps out of
+  the close view first. The garage pictures are rendered at phone size (1170 x 2532 and 2532 x 1170), because the
+  first ones were soft on a phone.
+- **Boats have no name of their own.** Adding one is type, then maker, then model, from the static
+  `data/boat-catalog.ts` (makers and model series sold in the US, by type; static on purpose, like the gear catalog;
+  "other" for a boat not listed). The server still requires a name for every gear item, so `gearApi.addBoat` sends
+  the maker and model as the name, or the type for "other"; it is not shown anywhere.
+
+## Decision (2026-12-21): the garage is one wide picture from the doorway, with gear walls on three sides
+
+Jimmy on the garage on his phone (2026-12-21): the high front view "looks bad, why did the slanted view go", the
+cabinets and boxes looked fake, and "the garage cannot be slid left and right to see both sides; the side walls can be
+gear walls too". He approved the test pictures of the new view the same day.
+
+- **One wide picture** rendered from the doorway, looking in at a slant (`garage_in.py --view pano`, a camera 3.3 m up
+  with a 100 degree view). The page pans and zooms it with the pond's `usePanZoom`; it opens on the back wall. The
+  earlier rule "everything on one screen, no sideways swipe" is dropped, and with it the separate upright and sideways
+  pictures of the room. Swipe-back is off on `/me/gear` as on the pond, because it fought the sideways drag.
+- **Four gear walls**: two on the back wall, one on the left wall, one on the right (`WALLS = 4`, 96 slots).
+- **Gear on a slanted wall.** The camera no longer looks level, so a wall is a four-cornered patch of the picture, not
+  a rectangle (`scenes.ts` gives each wall's corners). `WallOnPicture` draws a wall's gear as one SVG: every item's
+  picture goes into a group with a matrix that puts its ends and its upright where the wall has them (`quadMap`). A
+  view-level perspective transform was not used: it needs another style key on the web (`matrix3d`), and on Android
+  React Native takes a matrix apart into rotation, scale and shift, which can lose part of it. The cost is that the
+  view's bend inside one item is left out (a rod on a side wall is as thick at its far end as at its near end).
+- **Taps.** A slanted wall does not fill its box, and the corner it leaves is floor in front of a boat. A press in a
+  wall's box is checked against the wall's corners (`inQuad`, with `usePanZoom().spot`); off the wall it goes to the
+  bay there.
+- **Close views**: one per wall and per way of holding the phone (sideways, the two back walls share one). They are
+  laid over the garage, which stays where it was dragged to.
+- **Boats**: one cut-out per boat type and bay (10), drawn far bay first.
+- **The gear is rendered too.** The flat drawings from the prototype looked like stickers on the rendered pegboards.
+  `gear_models.py` (project files) builds the same 14 items (3 rods, 2 reels, 2 line spools, 4 lures, a licence, a
+  landing net, boots) and renders each straight on with its hooks and its shadow on a clear background;
+  `make_assets.py` writes them to `assets/gear` and their sizes to `data/gear-art.ts` (generated). An item's picture
+  is still picked by its id. The same pictures are used on the gear wall page and in its list (`GearArt`), where a rod
+  shows its handle end, because a whole rod is a hairline in a thumbnail. The SVG gear drawings are gone from
+  `art.generated.ts`. Small items are larger than life next to the rods on purpose, to read on a phone.
+- Not checked on an Android phone; the gear pictures inside an SVG group are checked in Chromium only.
+
+## Decision (2026-12-21): a gear list page; the add button moves; grid cards hold still
+
+Jimmy, on his phone: the add button belongs bottom right in the garage, the top right corner should open a plain list
+of the gear he owns, and the card collection did not scroll smoothly.
+
+- **Gear list** (`/me/gear-list`, `GearListScreen`): everything owned in plain rows, kind by kind, then the boats with
+  the bay they are parked in. Tap a row to say how often the gear is used or to remove it (`GearActions`, shared with
+  the wall page). It replaces the "all gear" list that was under the wall on the wall page, so there is one list.
+  The whole list is on the page, without paging: fine for the few dozen items an angler has.
+- **Changing and removing gear** go through `useUpdateGear` / `useRemoveGear`, which reload `['gear']`.
+- **Garage corners**: the list top right, the add button (accent) bottom right; the hint keeps clear of it.
+- **Grid cards hold still.** In the grid a card's foil and sparkles no longer move, and the card is kept as one
+  picture (`shouldRasterizeIOS`, `renderToHardwareTextureAndroid`). Before, every SR and rarer card ran two
+  animations all the time, on screen or not, and each card on screen was drawn again on every frame of a scroll: about
+  twenty soft shadows that follow their content, the foil's colour-dodge blend, two SVG layers. The opened card still
+  moves. Reasoned from the code, not measured on a phone; if the grid still stutters, the next step is a virtualized
+  list.
+
+## Decision (2026-12-22): glass on the Echo header is the system's on iOS 26, a blur elsewhere
+
+Jimmy asked for the Echo header and its buttons in clear glass, with the chat passing under them. `components/ui/glass.tsx`
+draws it: `expo-glass-effect` (Apple's Liquid Glass, included in Expo Go) on iOS 26, an `expo-blur` surface with a tint and
+a bright edge on older iOS and the web, and the tint alone on Android until its blur target is set up. Echo's portrait
+stays solid: glass does not show through other glass.
+
+## Decision (2026-12-22): Echo's ＋ opens a menu; attachments travel as lines of the message
+
+Jimmy asked for the composer's ＋ to open a menu with album, camera, plans, gear (mine or any), posts (mine or others')
+and a location. `/api/research` takes text only, so attachments are lines at the end of the message
+(`features/plan/attachments.ts`) that Echo reads as text and the chat shows as cards; plans and posts keep their link.
+A photo is sent as the fish `/api/fish/identify` sees on it: Echo cannot look at pictures, and a photo with no fish is
+refused with that explanation. "All gear" is the add-gear catalog. Of others' posts only the facts go along, not the
+note. Upgrade: attachment fields (and the picture itself) on the server endpoint. The new-plan page the ＋ used to open
+is in the side drawer and at the top of the plan picker.
+
+## Decision (2026-12-22): under water is one wide picture too; the garage's roof is built and lit
+
+Jimmy, on his phone: under water looked ugly and small, and the garage's roof was a blur that made the picture look
+fake.
+
+- **Under water**: one wide rendered picture (`lake_under.py --view pano` in the project files), dragged and zoomed
+  like the shore with its own `usePanZoom`. The camera stands on the floor in 7.4 m of water and looks level, a
+  little up: surface and sun shafts overhead, weeds and a reef in the middle distance, a stone arch, a drowned tree
+  and rock pinnacles fading into the haze, the dock away to the left. The two pictures per way of holding the phone
+  are gone. Fish swim the whole width of the picture at their own pace (`SwimmingFish` goes by speed, not by a fixed
+  time per lane), and food dropped by a tap draws the ones nearby.
+- **Fish at their own distance** (Jimmy, the same day: smaller fish, the far ones smaller still, so the water looks
+  bigger): every fish under water has a distance from right in front to the back of the water, spread evenly. Its
+  size goes by the picture's height and falls to two fifths at the back, where it is also slower and paler; far fish
+  keep to a band round eye level and are drawn first. A small far fish keeps a finger-sized touch area.
+- **Garage roof**: joists front to back under pine boards, blocking, tie beams with knee braces, a plate round the
+  walls, a conduit to the lamps; a soft light from below stands in for what the floor throws up on a bright day. The
+  plate is rendered at full size (3240 x 2532) with more samples, because the dim top of the old plate had been
+  smeared by the denoiser. The wall boards have a finer grain, the mounted fish is a bass.
+- **Garage windows**: seen close they were a white slab with black squares on the bars. The pane mirrored the light
+  that stands in front of it, and the bars crossed in one plane. The pane no longer shines, the bars are a few
+  millimetres apart in depth, that light is dimmed so the painted frame keeps its shading, and firs against the sky
+  are outside. Only the window pieces were rendered again and laid into the finished pictures (`run_win.sh`,
+  `patch_win.py` in the project files).
+
+## Decision (2026-12-22): labels sit over the zoomed pictures; the garage can be pinched smaller than the screen
+
+Jimmy, on his iPhone: text went blurry whenever he zoomed in, and held upright he wanted to pinch the garage small
+enough to see where all four gear walls are.
+
+- **Labels** (`components/Pinned`, new): the garage's label on the pond and an empty bay's label in the garage were
+  children of the zoomed view, scaled back by 1 / zoom. iOS draws such text once and stretches the bitmap, so it went
+  soft. They are now drawn over the picture, follow their point through `usePanZoom`'s `x`, `y` and `zoom`, keep
+  their own size and land on whole screen dots. They take no touches; the box in the picture does. Not checked on a
+  phone when written: the web build cannot show this blur.
+- **Smaller than the screen**: `usePanZoom` takes a smallest zoom (`min`, 1 by default). Below 1 a side shorter than
+  the screen stays in the middle and does not glide. The garage passes `screen width / picture width`, so upright it
+  shrinks until the whole garage is across the screen; sideways that is 1 and nothing changes. Round it is plain
+  dark, and its top and bottom edges fade into that. (The first try put the same picture behind it, drawn small and
+  stretched back as a cheap blur: an iPhone drew that copy sharp, three garages stacked. Jimmy: "这不对吧".) The
+  pond keeps 1.
+- **The four walls under the small garage** (`components/WallTiles`, new): one picture cannot show both side walls
+  on an upright phone (100 degrees across its width would need about 137 degrees of height), so the band of the
+  whole garage parks under the title (`usePanZoom`'s `park`) and the room below it holds the four gear walls as
+  tiles: each wall's close view cut to its pegboard with its gear on it; a tap opens the wall's page. They fade in
+  as the picture nears its smallest and take touches only there. Drag and pinch are now taken by the whole screen,
+  not by the picture, so the band can be pinched open from the tiles. Jimmy was shown a mock-up and asked to choose
+  between this, the plain band, and turning the screen sideways; this was built while waiting for his answer.
+- Jimmy on the tiles (2026-12-23): "为啥墙1我有俩鱼竿，小墙只显示了一个". A tile was cut to the room it had, which took
+  the top rod row and part of the shelf. A tile now always has the pegboard's shape and shows the whole wall; on a
+  short screen the tiles are narrower instead.
+- Jimmy (2026-12-23): a tap on a tile picks that wall (green ring), only a tap on the picked one opens its page.
+- Jimmy (2026-12-23): with a wall picked, the plus adds gear to that wall. Gear had no wall of its own (each row
+  filled wall 1, then wall 2, ...), so every item now has a saved `wall` on the server (fishing-copilot-v2 PR 167):
+  `hangOnWall` shows a wall's own items, the add sheet opened from a picked tile or from a wall's page sends that
+  wall, and says so when the wall's row for that kind is full instead of hanging the gear elsewhere. Added from the
+  list, gear goes to the first wall with room (the server decides). For a server without the field, the mapping in
+  `services/api/gear.ts` fills the walls in order as before; delete that once PR 167 is deployed. Not built: moving
+  gear from one wall to another in the app (the server takes `wall` on PATCH).
+
+## Decision (2026-12-23): the pond can be pinched out to the whole lake
+
+Jimmy: "鱼塘为啥没法缩小". Held upright the pond showed a part of the lake's width and could only be zoomed in.
+
+- Both pictures (shore and under water) take `usePanZoom`'s `min`: on an upright phone they shrink until their
+  whole width is on the screen. Sideways nothing changes: the whole width is there already.
+- At their smallest the two lie one over the other, the lake and under it its water, with the sky going on above
+  (each look carries its sky's colours and its bottom edge's colour in `scenes.ts`, measured from the render by
+  `make_assets.py`). The one not being moved is a still picture; a tap on it changes over to it. No repeated or
+  enlarged copy of a picture as a backdrop: he rejected that on the garage.
+- The night's dark water lies inside the under-water picture now, not over the whole screen.
+
+## Decision (2026-12-22): Echo's face is the seal in a green bucket hat
+
+Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
+`assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
+mark on the sign-in and new-plan pages and the app icon are unchanged.
+
+## Decision (2026-12-23): every catalog species has a photo
+
+Jimmy, after unlocking all cards: "为啥很多鱼的形象没展示出来". Only 11 of the 32 species had a cut-out; the rest were drawn
+as grey silhouettes. The other 21 now have one: research-grade iNaturalist photos under CC0 or CC BY 4.0 (from
+iNaturalist's open data set), background removed, levelled, head to the right, at most 760 x 430. Credits are in
+`PHOTO_CREDITS`, shown under the card grid. Small repairs on the pictures: a thumb over the whitefish's belly, a strap's
+shadow on the lingcod, a lure and a ruler taken out, the chum salmon's green underwater cast. A species added to the
+catalog later still falls back to `FishSilhouette` until it gets a photo.
+
+## Decision (2026-12-23): every catalog species has card skills
+
+Jimmy: "有的鱼卡片没写技能啊". `CARD_FACTS` had 11 of the 32 species; the other 21 now have two skills, a temperature
+range, a time, a bait and what puts the fish off, in English and Chinese. Habits come from the server's sourced
+species notes (`copilot/species_content.json`: WDFW, ADF&G, NOAA) where it has them. Temperatures come from published
+preference studies and agency or angling pages. Weakest: black rockfish (a FishBase model), rock bass (only a range for
+its family), sockeye, pink and chum salmon (one lab study of young fish). Best time, bait and what to avoid are common
+angling advice where the notes say nothing, so an angler should look them over before launch.
+
+## Decision (2026-12-23): neutral pages, green only on buttons
+
+Jimmy: "首页背景太绿了，换淡一点或者就是简单的黑白色，只有那些按钮还保持绿色". The greens in `src/theme/colors.ts` for pages,
+cards, lines, greyed text and the user's chat bubble are now neutral greys, light and dark. Accent and status colours are
+unchanged. The colours are shared tokens, so every page follows, not only Echo's. A trial: he wants to see it first; to
+undo it, revert this commit.

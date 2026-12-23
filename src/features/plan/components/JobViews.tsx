@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Check, ThumbsDown, ThumbsUp } from 'lucide-react-native';
+import { Check, Paperclip, ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -15,14 +15,38 @@ import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
 import { PlanCard } from './PlanCard';
+import { splitAttachments } from '../attachments';
 import { planLinks } from '../plan-links';
 import { EchoAvatar } from '@/features/echo/EchoAvatar';
 
-export function UserBubble({ text }: { text: string }) {
+/** What the angler wrote, and under it the things attached to it; a plan or a post opens on tap. */
+export function UserBubble({ text: message }: { text: string }) {
   const { colors } = useTheme();
+  const { text, items } = splitAttachments(message);
   return (
-    <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
-      <AppText>{text}</AppText>
+    <View style={styles.sent}>
+      {text ? (
+        <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
+          <AppText>{text}</AppText>
+        </View>
+      ) : null}
+      {items.map((a, i) => {
+        const to = appRoute(a.link);
+        return (
+          <Pressable
+            key={i}
+            disabled={!to}
+            onPress={() => to && router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } })}
+            accessibilityRole={to ? 'link' : undefined}
+            style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <Paperclip size={14} color={colors.accentText} style={styles.noShrink} />
+            <AppText variant="caption" tone={to ? 'accent' : 'default'} style={styles.shrink}>
+              {a.label}
+            </AppText>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -33,7 +57,7 @@ export function AssistantBlock({ children, label }: { children: React.ReactNode;
   return (
     <View style={styles.assistant}>
       <View style={styles.head}>
-        <EchoAvatar size={22} />
+        <EchoAvatar size={34} />
         <AppText variant="caption" style={styles.who}>
           {label ?? t('chat.who')}
         </AppText>
@@ -330,7 +354,20 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  user: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  sent: { alignItems: 'flex-end', gap: 6 },
+  attached: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    maxWidth: '85%',
+    borderRadius: Radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 12,
+    paddingVertical: Spacing.sm,
+  },
+  shrink: { flexShrink: 1 },
+  noShrink: { flexShrink: 0 },
+  user: { maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   assistant: { gap: Spacing.sm },
   panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
