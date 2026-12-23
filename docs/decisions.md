@@ -448,3 +448,10 @@ species notes (`copilot/species_content.json`: WDFW, ADF&G, NOAA) where it has t
 preference studies and agency or angling pages. Weakest: black rockfish (a FishBase model), rock bass (only a range for
 its family), sockeye, pink and chum salmon (one lab study of young fish). Best time, bait and what to avoid are common
 angling advice where the notes say nothing, so an angler should look them over before launch.
+
+## Decision (2026-12-23): neutral pages, green only on buttons
+
+Jimmy: "首页背景太绿了，换淡一点或者就是简单的黑白色，只有那些按钮还保持绿色". The greens in `src/theme/colors.ts` for pages,
+cards, lines, greyed text and the user's chat bubble are now neutral greys, light and dark. Accent and status colours are
+unchanged. The colours are shared tokens, so every page follows, not only Echo's. A trial: he wants to see it first; to
+undo it, revert this commit.

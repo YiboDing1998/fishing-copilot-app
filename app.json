@@ -7,7 +7,7 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#0B1314",
+    "backgroundColor": "#0C0C0D",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.fishingcopilot.mobile"
@@ -15,7 +15,7 @@
     "android": {
       "package": "app.fishingcopilot.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#0B1314",
+        "backgroundColor": "#0C0C0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -42,7 +42,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#0B1314"
+          "backgroundColor": "#0C0C0D"
         }
       ],
       "expo-web-browser",
