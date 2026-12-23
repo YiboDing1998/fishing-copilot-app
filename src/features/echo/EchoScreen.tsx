@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, ChevronRight, Menu, Mic, Plus, Star, X } from 'lucide-react-native';
+import { ArrowUp, Menu, Mic, Plus, Star, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
@@ -35,6 +35,7 @@ import { AttachSheet, type SheetKind } from './AttachSheet';
 import { DigestView, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { EchoDrawer } from './EchoDrawer';
+import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
@@ -254,8 +255,7 @@ export function EchoScreen() {
           </EchoSaid>
         ),
       });
-    else if (job?.status === 'clarify')
-      rows.push({ at: m.created, key, node: <ClarifyCard job={job} answered={i < data.messages.length - 1 || !!pending} onSend={ask} /> });
+    else if (job?.status === 'clarify') rows.push({ at: m.created, key, node: <ClarifyCard job={job} onSend={ask} /> });
     else if (job?.status === 'answered')
       rows.push({
         at: m.created,
@@ -263,6 +263,7 @@ export function EchoScreen() {
         node: (
           <AnswerView
             job={job}
+            label="Echo"
             feedback={job.id === lastAnswer}
             plans={(id) => planCardAt.get(id) === job.id}
             onSend={(text, o) => (o?.plan ? startPlan(text, job.id, o.anyway) : ask(text))}
@@ -274,7 +275,7 @@ export function EchoScreen() {
         at: m.created,
         key,
         node: (
-          <AssistantBlock>
+          <AssistantBlock label="Echo">
             <AppText tone="bad">{t('chat.failed', { error: job.error || '?' })}</AppText>
           </AssistantBlock>
         ),
@@ -295,16 +296,7 @@ export function EchoScreen() {
     );
   rows.sort((a, b) => a.at - b.at);
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
-  // What to ask next: the follow-ups of Echo's last answer, else about the followed spots. A question Echo is waiting
-  // on comes with its own answers.
-  const lastJob = data.jobs[data.messages.at(-1)?.job_id ?? ''];
-  const followUps = lastJob?.status === 'answered' ? (lastJob.state.next_questions ?? []) : [];
-  const starters = echo.tracking.length
-    ? [...echo.tracking.slice(0, 2).map((s) => t('echo.askSpot', { water: s.water, species: s.species })), t('echo.ask3')]
-    : [t('echo.askNew1'), t('echo.askNew2'), t('echo.askNew3')];
-  const questions = followUps.length ? followUps : starters;
-  const fresh = !rows.length && !pending;
-  const showQuestions = !fresh && !runningId && !pending && !panel && !draft && !attached.length && lastJob?.status !== 'clarify';
+  const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
   const top = insets.top + 4;
   const canSend = (!!draft.trim() || !!attached.length) && !runningId && !attached.some((a) => a.busy);
@@ -320,34 +312,20 @@ export function EchoScreen() {
         contentContainerStyle={[styles.thread, { paddingTop: top + HEADER + Spacing.md }]}
         keyboardShouldPersistTaps="handled"
       >
-        {fresh ? (
-          <EchoSaid>
-            <AppText>{t(echo.tracking.length ? 'echo.hello' : 'echo.helloNew')}</AppText>
-            <View style={[styles.welcome, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText variant="h1">{t('echo.emptyTitle')}</AppText>
-              <AppText tone="secondary">{t('echo.emptyText')}</AppText>
-              <View>
-                {questions.map((q) => (
-                  <Pressable
-                    key={q}
-                    onPress={() => void ask(q)}
-                    accessibilityRole="button"
-                    style={({ pressed }) => [
-                      styles.question,
-                      { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
-                      pressed && { opacity: 0.7 },
-                    ]}
-                  >
-                    <AppText variant="body" style={styles.flex}>
-                      {q}
-                    </AppText>
-                    <ChevronRight size={18} color={colors.accentText} />
-                  </Pressable>
-                ))}
-              </View>
-              <Button label={t('echo.newPlan')} onPress={() => router.push('/new')} />
-            </View>
-          </EchoSaid>
+        <EchoSaid>
+          <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
+        </EchoSaid>
+        {!echo.tracking.length ? (
+          <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <HeroArt />
+            <AppText variant="h3" style={styles.center}>
+              {t('echo.emptyTitle')}
+            </AppText>
+            <AppText tone="secondary" style={styles.center}>
+              {t('echo.emptyText')}
+            </AppText>
+            <Button label={t('echo.newPlan')} onPress={() => router.push('/new')} />
+          </View>
         ) : null}
         {rows.map((r) => (
           <View key={r.key}>{r.node}</View>
@@ -399,15 +377,9 @@ export function EchoScreen() {
       </View>
 
       <KeyboardStickyView offset={{ opened: lift }} style={styles.dock}>
-        {showQuestions ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.bleed}
-            contentContainerStyle={styles.hints}
-            keyboardShouldPersistTaps="handled"
-          >
-            {questions.map((q) => (
+        {!runningId && !rows.length ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints}>
+            {hints.map((q) => (
               <Chip key={q} label={q} onPress={() => void ask(q)} />
             ))}
           </ScrollView>
@@ -540,13 +512,10 @@ const styles = StyleSheet.create({
   name: { height: NAME, marginTop: -OVERLAP, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
   nameText: { fontSize: 17, fontWeight: '700' },
   thread: { padding: Spacing.md, gap: Spacing.md },
-  welcome: { gap: Spacing.sm + 4, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
-  // The questions run to the screen edges instead of being cut at the page margin.
-  bleed: { marginHorizontal: -Spacing.md },
-  hints: { gap: Spacing.sm, paddingHorizontal: Spacing.md },
-  question: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, minHeight: 48, paddingVertical: 12 },
-  flex: { flex: 1 },
+  hints: { gap: Spacing.sm },
   composer: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, overflow: 'hidden' },
   tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
   attached: {
