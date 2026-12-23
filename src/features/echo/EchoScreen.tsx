@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, MapPin, Menu, Mic, Plus, X } from 'lucide-react-native';
+import { ArrowUp, Menu, Mic, Plus, Star, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
@@ -372,7 +372,7 @@ export function EchoScreen() {
           </Glass>
         </View>
         <RoundButton label={t('following.title')} onPress={() => router.push('/following')} badge={urgent}>
-          <MapPin size={21} color={colors.text} />
+          <Star size={21} color={colors.text} />
         </RoundButton>
       </View>
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, PanResponder, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router, type Href } from 'expo-router';
-import { ChevronRight, Fish, MapPin, Plus, ScanSearch, Settings2 } from 'lucide-react-native';
+import { ChevronRight, Fish, Plus, ScanSearch, Settings2, Star } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +70,7 @@ export function EchoDrawer({ urgent, onClose }: Props) {
 
   const actions = [
     { icon: Plus, label: t('echo.newPlan'), href: '/new' as Href },
-    { icon: MapPin, label: t('following.title'), href: '/following' as Href, badge: urgent },
+    { icon: Star, label: t('following.title'), href: '/following' as Href, badge: urgent },
     { icon: Fish, label: t('log.title'), href: '/log' as Href },
     { icon: ScanSearch, label: t('fishId.title'), href: '/fish-id' as Href },
   ];
