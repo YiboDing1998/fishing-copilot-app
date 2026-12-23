@@ -374,7 +374,9 @@
       "lure": "如 Rooster Tail",
       "acc": "如 抄网"
     },
-    "wallTitle": "装备墙 {{n}}"
+    "wallTitle": "装备墙 {{n}}",
+    "addTo": "添加到装备墙 {{n}}",
+    "wallFull": "装备墙 {{n}} 上放{{kind}}的这一排满了。换一面墙，或先取下一件。"
   },
   "garage": {
     "title": "我的车库",

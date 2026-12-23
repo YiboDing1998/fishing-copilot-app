@@ -13,6 +13,19 @@ describe('the garage list', () => {
     expect(got.wall.count).toBe(4);
   });
 
+  it('keeps the wall the server saved for each item, and fills the walls in order for a server that saves none', async () => {
+    const answer = (items: object[]) => {
+      globalThis.fetch = jest.fn().mockResolvedValue({ status: 200, ok: true, json: () => Promise.resolve({ items }) }) as unknown as typeof fetch;
+      return gearApi.list();
+    };
+    const saved = await answer([{ ...item('r1', 'rod'), wall: 3 }, { ...item('r2', 'rod'), wall: null }, { ...item('b1', 'boat', 'jon'), wall: null }]);
+    expect(saved.items.map((g) => `${g.id}:${g.wall}`)).toEqual(['r1:3', 'r2:null']);
+    const rods = Array.from({ length: 18 }, (_, n) => item(`r${n}`, 'rod'));
+    const old = await answer([item('b1', 'boat', 'jon'), ...rods, item('reel', 'reel'), item('line', 'line')]);
+    expect(old.items.slice(0, 18).map((g) => g.wall)).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, null, null]);
+    expect(old.items.slice(18).map((g) => g.wall)).toEqual([0, 0]);
+  });
+
   it('gives a boat without a name of its own the name the server requires', async () => {
     const fetched = jest.fn().mockResolvedValue({ status: 200, ok: true, json: () => Promise.resolve({ id: 'b1' }) });
     globalThis.fetch = fetched as unknown as typeof fetch;

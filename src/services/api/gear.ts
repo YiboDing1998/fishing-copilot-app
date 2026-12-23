@@ -9,6 +9,13 @@ export type GearKind = (typeof GEAR_KINDS)[number];
 export type GearTier = (typeof GEAR_TIERS)[number];
 export type BoatType = (typeof BOAT_TYPES)[number];
 
+/** The rows of a gear wall: rods on the top hooks, reels and line on the pegs, lures in a row, accessories on the shelf. */
+export type WallGroup = 'rod' | 'mid' | 'lure' | 'acc';
+export const groupOf = (kind: GearKind): WallGroup => (kind === 'reel' || kind === 'line' ? 'mid' : kind);
+/** How many items one wall's row holds, and how many walls the garage has: the server's ROOM and WALLS (copilot/gear.py). */
+export const WALL_SIZE: Record<WallGroup, number> = { rod: 4, mid: 6, lure: 8, acc: 6 };
+export const WALLS = 4;
+
 export type GearItem = {
   id: string;
   kind: GearKind;
@@ -17,6 +24,8 @@ export type GearItem = {
   model: string | null;
   spec: string | null;
   tier: GearTier;
+  /** The wall it hangs on (0 = the first); null when every wall's row for its sort was full: then it is only in the list. */
+  wall: number | null;
   created_at: number;
 };
 /** A boat picked from the catalog has its maker and model; one added as "other" has neither and is shown as its type. */
@@ -26,9 +35,10 @@ export type Boat = { id: string; type: BoatType; brand: string | null; model: st
 export type GearWall = { count: number; level: number; next_level_at: number | null };
 export type Garage = { items: GearItem[]; boats: Boat[]; wall: GearWall };
 
-export type GearInput = { kind: GearKind; name: string; brand?: string | null; model?: string | null; spec?: string | null; tier: GearTier };
+/** `wall` hangs it on that wall, and the server refuses when its row there is full; without it the server takes the first wall with room. */
+export type GearInput = { kind: GearKind; name: string; brand?: string | null; model?: string | null; spec?: string | null; tier: GearTier; wall?: number };
 
-type ServerItem = Omit<GearItem, 'kind'> & { kind: GearKind | 'boat' };
+type ServerItem = Omit<GearItem, 'kind' | 'wall'> & { kind: GearKind | 'boat'; wall?: number | null };
 
 const isBoatType = (v: string | null): v is BoatType => (BOAT_TYPES as readonly string[]).includes(v ?? '');
 
@@ -38,7 +48,17 @@ const isBoatType = (v: string | null): v is BoatType => (BOAT_TYPES as readonly 
  */
 function garage(data: { items?: ServerItem[]; wall?: GearWall }): Garage {
   const all = Array.isArray(data.items) ? data.items : [];
-  const items = all.filter((g): g is GearItem => g.kind !== 'boat');
+  // A server from before items had a wall (fishing-copilot-v2 before PR 167) sends none: its gear fills the walls in the
+  // saved order, row by row, as the app showed it then. Delete `held` and the fill once that PR is deployed.
+  const held: Record<WallGroup, number> = { rod: 0, mid: 0, lure: 0, acc: 0 };
+  const items = all
+    .filter((g): g is ServerItem & { kind: GearKind } => g.kind !== 'boat')
+    .map((g): GearItem => {
+      if (g.wall !== undefined) return { ...g, wall: g.wall };
+      const group = groupOf(g.kind);
+      const wall = Math.floor(held[group]++ / WALL_SIZE[group]);
+      return { ...g, wall: wall < WALLS ? wall : null };
+    });
   const boats = all
     .filter((g) => g.kind === 'boat')
     .map((g): Boat => ({ id: g.id, type: isBoatType(g.spec) ? g.spec : 'rowboat', brand: g.brand, model: g.model, created_at: g.created_at }));

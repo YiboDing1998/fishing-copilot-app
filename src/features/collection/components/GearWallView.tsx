@@ -3,8 +3,8 @@ import { Animated, PanResponder, Pressable, StyleSheet, View, type LayoutChangeE
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Defs, Pattern, Rect } from 'react-native-svg';
-import type { GearItem, GearKind } from '@/services/api/gear';
-import { dropOnWall, groupOf, hangOnWall, WALL_SIZE, wallSlots, type Slot } from '../wall-order';
+import { groupOf, WALL_SIZE, type GearItem, type GearKind } from '@/services/api/gear';
+import { dropOnWall, hangOnWall, wallSlots, type Slot } from '../wall-order';
 import { GearArt } from './GearArt';
 
 type Props = {

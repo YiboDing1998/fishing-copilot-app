@@ -384,7 +384,9 @@
       "lure": "e.g. Rooster Tail",
       "acc": "e.g. Landing net"
     },
-    "wallTitle": "Gear wall {{n}}"
+    "wallTitle": "Gear wall {{n}}",
+    "addTo": "Add to gear wall {{n}}",
+    "wallFull": "Gear wall {{n}} has no room left in its row for: {{kind}}. Pick another wall, or take something down first."
   },
   "garage": {
     "title": "My garage",

@@ -71,6 +71,8 @@ export function GarageScreen() {
   const [small, setSmall] = useState(0);
   // The tile that was tapped: the first tap picks a wall, a tap on the picked one opens it.
   const [picked, setPicked] = useState<number | null>(null);
+  // While the tiles are up, the plus adds to the picked wall.
+  const onto = small > 0 && tiles.height > 160 ? picked : null;
   useAnimatedReaction(
     () => (min === 1 || view.zoom.get() >= min * 1.3 ? 0 : view.zoom.get() >= min * 1.08 ? 1 : 2),
     (now, was) => {
@@ -236,6 +238,7 @@ export function GarageScreen() {
       <BoatSheet index={slot} boats={boats} onClose={() => setSlot(null)} />
       <AddGearSheet
         visible={adding}
+        onto={onto === null ? undefined : { wall: onto, items: gear }}
         onClose={() => setAdding(false)}
         onSaved={() => {
           setAdding(false);

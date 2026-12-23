@@ -405,6 +405,13 @@ enough to see where all four gear walls are.
   the top rod row and part of the shelf. A tile now always has the pegboard's shape and shows the whole wall; on a
   short screen the tiles are narrower instead.
 - Jimmy (2026-12-23): a tap on a tile picks that wall (green ring), only a tap on the picked one opens its page.
+- Jimmy (2026-12-23): with a wall picked, the plus adds gear to that wall. Gear had no wall of its own (each row
+  filled wall 1, then wall 2, ...), so every item now has a saved `wall` on the server (fishing-copilot-v2 PR 167):
+  `hangOnWall` shows a wall's own items, the add sheet opened from a picked tile or from a wall's page sends that
+  wall, and says so when the wall's row for that kind is full instead of hanging the gear elsewhere. Added from the
+  list, gear goes to the first wall with room (the server decides). For a server without the field, the mapping in
+  `services/api/gear.ts` fills the walls in order as before; delete that once PR 167 is deployed. Not built: moving
+  gear from one wall to another in the app (the server takes `wall` on PATCH).
 
 ## Decision (2026-12-23): the pond can be pinched out to the whole lake
 

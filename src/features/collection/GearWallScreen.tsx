@@ -11,11 +11,10 @@ import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { GEAR_KINDS, type GearKind } from '@/services/api/gear';
+import { GEAR_KINDS, WALLS, type GearKind } from '@/services/api/gear';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { bi } from './bi';
 import { useGear, useReorderGear } from './queries';
-import { WALLS } from './wall-order';
 import { AddGearSheet } from './components/AddGearSheet';
 import { GearActions } from './components/GearActions';
 import { GearArt } from './components/GearArt';
@@ -115,6 +114,7 @@ export function GearWallScreen() {
       ) : null}
       <AddGearSheet
         visible={adding}
+        onto={{ wall: wallNo, items: gear }}
         onClose={() => setAdding(false)}
         onSaved={() => {
           setAdding(false);
