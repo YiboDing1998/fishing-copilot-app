@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { logFromPlan } from '../log/from-plan';
 import { AppText } from '@/components/ui/app-text';
@@ -58,7 +59,7 @@ export function EchoCard({ title, text, children }: { title: string; text?: stri
   );
 }
 
-/** The daily briefing: a headline, then one row per followed spot with its season stage. */
+/** The daily briefing: a headline, then one row per followed spot with its season stage; a row opens the spot's plan. */
 export function DigestView({ job }: { job: Job }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -69,32 +70,36 @@ export function DigestView({ job }: { job: Job }) {
         {t('echo.briefing', { date: d.date ?? '' })}
       </AppText>
       {d.headline ? <AppText variant="h3">{d.headline}</AppText> : null}
-      {(d.spots ?? []).map((r: DigestSpot) => {
-        const color = PHASE_COLOR[r.phase ?? 'unknown'];
-        return (
-          <View
+      <View>
+        {(d.spots ?? []).map((r: DigestSpot, i) => (
+          <Pressable
             key={r.conversation_id + r.species}
-            style={[styles.digestRow, { borderTopColor: colors.divider }, r.news && { backgroundColor: withAlpha(colors.accent, 0.06) }]}
+            onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.digestRow,
+              i ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider } : null,
+              pressed && styles.pressed,
+            ]}
           >
-            <View style={styles.digestTop}>
-              <AppText variant="body" style={styles.flex}>
-                {r.water} · {r.species}
-              </AppText>
-              {r.phase && r.phase !== 'unknown' ? (
-                <View style={[styles.phase, { borderColor: color }]}>
-                  <AppText variant="tiny" style={{ color }}>
-                    {(r.phase_changed ? t('echo.now') : '') + t(`echo.phase.${r.phase}`)}
-                  </AppText>
-                </View>
-              ) : null}
+            <View style={styles.digestText}>
+              <View style={styles.digestTop}>
+                <AppText variant="body" style={styles.shrink}>
+                  {r.water} · {r.species}
+                </AppText>
+                {r.phase && r.phase !== 'unknown' ? (
+                  <View style={[styles.phase, { backgroundColor: withAlpha(PHASE_COLOR[r.phase], 0.18) }]}>
+                    <View style={[styles.phaseDot, { backgroundColor: PHASE_COLOR[r.phase] }]} />
+                    <AppText variant="tiny">{(r.phase_changed ? t('echo.now') : '') + t(`echo.phase.${r.phase}`)}</AppText>
+                  </View>
+                ) : null}
+              </View>
+              {r.line ? <AppText tone="secondary">{r.line}</AppText> : null}
             </View>
-            {r.line ? <AppText tone="secondary">{r.line}</AppText> : null}
-            <AppText variant="caption" tone="accent" onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
-              {t('echo.openPlan')} ›
-            </AppText>
-          </View>
-        );
-      })}
+            <ChevronRight size={18} color={colors.textSecondary} />
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
@@ -144,8 +149,11 @@ const styles = StyleSheet.create({
   saidName: { fontWeight: '700' },
   card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: 4 },
-  digestRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm, gap: 4, borderRadius: 6 },
-  digestTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  phase: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 2 },
-  flex: { flex: 1 },
+  digestRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 12 },
+  digestText: { flex: 1, gap: 4 },
+  digestTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.sm },
+  phase: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
+  phaseDot: { width: 6, height: 6, borderRadius: 3 },
+  shrink: { flexShrink: 1 },
+  pressed: { opacity: 0.7 },
 });

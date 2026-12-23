@@ -147,8 +147,8 @@ export function SpotScreen() {
   const rec = latest?.state.recommendation ?? {};
   const primary = latest?.state.candidates?.find((c) => c.id === rec.primary_id);
   const canFollow = latest?.status === 'done' && !!trip.species && (rec.kind === 'fishing' || rec.kind === 'scouting');
-  const renderJob = (job: Job) => {
-    if (job.status === 'clarify') return <ClarifyCard job={job} onSend={send} />;
+  const renderJob = (job: Job, last = false) => {
+    if (job.status === 'clarify') return <ClarifyCard job={job} answered={!last || !!pending} onSend={send} />;
     if (job.status === 'answered') return <AnswerView job={job} onSend={send} />;
     if (job.status === 'failed' && !job.state.candidates?.length)
       return (
@@ -212,11 +212,11 @@ export function SpotScreen() {
         ) : null}
 
         {arranged.thread.length && latest ? <AppText variant="h2">{t('spot.questions')}</AppText> : null}
-        {arranged.thread.map((item) =>
+        {arranged.thread.map((item, i) =>
           item.kind === 'user' ? (
             <UserBubble key={item.key} text={item.text} />
           ) : item.kind === 'job' ? (
-            <View key={item.key}>{renderJob(item.job)}</View>
+            <View key={item.key}>{renderJob(item.job, i === arranged.thread.length - 1)}</View>
           ) : (
             <AssistantBlock key={item.key}>
               <AppText>{item.text}</AppText>

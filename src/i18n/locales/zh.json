@@ -100,20 +100,20 @@
     "following": "已关注"
   },
   "chat": {
-    "who": "钓鱼助手",
+    "who": "Echo",
     "disclaimer": "出钓前请核对官方规定，现场情况会变化。",
     "elapsed": "已用 {{time}} · 已读 {{reports}} 条鱼讯",
     "failed": "研究失败：{{error}}",
     "leaveNote": "可以先离开这个页面，研究会继续进行。",
     "makePlan": "做计划：{{label}}",
-    "quickQuestion": "快速问答",
     "researching": "研究中…",
     "searched": "搜索了：{{query}}",
     "sources_other": "{{count}} 个来源",
     "stop": "停止",
     "stopped": "已停止。",
     "stopping": "正在停止…",
-    "thinking": "思考中…"
+    "thinking": "思考中…",
+    "orType": "也可以直接打字回答。"
   },
   "feedback": {
     "ask": "这个回答有帮助吗？",
@@ -424,10 +424,10 @@
     "echoMay": "Echo 可以替我做",
     "perm": {
       "act": "关注、取消关注、记住信息",
-      "spend": "开始新方案、更新方案"
+      "spend": "开始新计划、更新计划"
     },
     "permSub": "开：Echo 直接帮你做；关：先问你",
-    "personalize": "用我的渔获记录个性化出钓方案",
+    "personalize": "用我的渔获记录个性化出钓计划",
     "personalizeSub": "只给你自己用"
   },
   "map": {
@@ -463,23 +463,20 @@
     "turnOn": "开启定位",
     "myCatch": "我的渔获",
     "seePost": "查看帖子",
-    "openPlan": "打开方案"
+    "openPlan": "打开计划"
   },
   "echo": {
     "subtitle": "你的钓鱼助手",
-    "newPlan": "新方案",
+    "newPlan": "新计划",
     "manage": "管理",
-    "hello": "我是 Echo。每天早上 7 点，我把你关注的钓点的最新鱼讯、水情和鱼季变化整理成简报；证件到期、出发前一晚、出钓后也会提醒你。有问题直接问我。",
-    "helloNew": "我是 Echo，你的钓鱼助手。告诉我想去哪钓、钓什么，我来做方案；关注钓点后，我每天早上 7 点给你发简报，出发前后也会提醒你。你以前的方案和渔获记录我都能查。",
-    "emptyTitle": "先做一个出钓方案",
-    "emptyText": "选好水域和目标鱼。关注这个方案后，每天的简报就会出现在这里。",
+    "hello": "我是 Echo。每天早上 7 点我给你发关注钓点的简报，出发前后也会提醒你。",
+    "helloNew": "我是 Echo，你的钓鱼助手。",
+    "emptyTitle": "想去哪钓鱼？",
+    "emptyText": "说说水域和想钓的鱼，我来查规定、天气和鱼讯，给你一份计划。",
     "urgent_other": "{{count}} 条紧急规定提到你关注的水域",
     "seeRules": "查看法规提醒 ›",
-    "ask1": "我关注的钓点这周怎么样？",
-    "ask2": "对比一下我以前的方案",
     "ask3": "我的渔获有什么规律？",
     "askNew1": "这周末去哪钓？",
-    "askNew2": "我以前做过哪些方案？",
     "askPh": "问问 Echo…",
     "briefing": "今日简报 · {{date}}",
     "now": "进入",
@@ -490,7 +487,6 @@
       "closed": "关闭",
       "off_season": "非鱼季"
     },
-    "openPlan": "打开方案",
     "waiting": "需要你确认",
     "approve": "同意",
     "dismiss": "不用了",
@@ -502,7 +498,10 @@
     "logCatch": "记一条渔获",
     "voice": "语音输入（用键盘上的麦克风）",
     "recent": "最近的对话",
-    "allHistory": "全部历史"
+    "allHistory": "全部历史",
+    "askSpot": "{{water}} 的{{species}}这周怎么样？",
+    "askNew2": "现在什么鱼正当季？",
+    "askNew3": "第一次钓鱼要准备什么？"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",
@@ -527,7 +526,7 @@
     "share": "分享",
     "more": "更多",
     "messageAuthor": "私信作者",
-    "openPlan": "回到方案",
+    "openPlan": "回到计划",
     "makePrivate": "改为私人",
     "makePublic": "公开分享",
     "delete": "删除",
@@ -900,23 +899,22 @@
     }
   },
   "planCard": {
-    "plan": "方案",
-    "making": "正在做方案",
-    "unfinished": "方案没做完",
-    "newPlan": "新方案",
+    "making": "正在做计划",
+    "unfinished": "计划没做完",
+    "newPlan": "新计划",
     "step": "第 {{n}}/{{total}} 步 · {{stage}}",
     "watch": "看进度",
-    "open": "查看完整方案",
+    "open": "查看完整计划",
     "air": "气温",
     "wind": "风 mph",
     "water": "水温",
     "rain": "降雨",
     "sunrise": "日出",
-    "window": "最佳时段 {{start}}–{{end}}",
     "heads": "注意",
     "rules": "法规",
     "rig": "钓组",
-    "items_other": "{{count}} 件"
+    "best": "最佳时段",
+    "backup": "备选"
   },
   "attach": {
     "open": "添加内容",

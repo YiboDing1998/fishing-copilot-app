@@ -205,3 +205,12 @@ is in the side drawer and at the top of the plan picker.
 Jimmy picked the seal from the logo candidates as Echo's avatar, with the hat in green instead of coral.
 `assets/echo.webp` is that picture recolored (the fish stays coral) and cropped so the face fills a circle. The brand
 mark on the sign-in and new-plan pages and the app icon are unchanged.
+
+## Decision (2026-12-23): Echo's home page is short, and every row leads somewhere
+
+Jimmy asked for a better first page: Echo's questions and the plan cards. An empty chat opens with one greeting and
+three questions to tap. A question Echo asks shows its answers as rows and shrinks to the question once answered.
+Follow-ups (`next_questions`, else questions about the followed spots) sit above the input. The plan card in the chat
+is only what decides a trip: verdict, best window, the numbers of that hour, first warning, rule, rig, backup spots;
+the rest stays on the plan's page. Its picture is drawn in greys, because pages are to be black and white with green
+left to the buttons. In Chinese a plan is always 计划, never 方案.
