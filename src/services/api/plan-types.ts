@@ -286,6 +286,8 @@ export type JobState = {
   gaps?: string[];
   changes?: string[];
   refresh?: { date?: string; from_date?: string };
+  /** When each tab was last checked; a plan made before the server kept it has none. */
+  tab_status?: Partial<Record<PlanTab, TabStatus>>;
   run_phase?: {
     phase?: string;
     reasoning?: string;
@@ -338,3 +340,7 @@ export type DigestSpot = {
   line?: string;
   conversation_id: string;
 };
+
+/** The tabs that can be updated on their own (server docs/S1_TRACKING.md 3.4); the Overview follows them. */
+export type PlanTab = 'conditions' | 'reports' | 'regulations' | 'setup';
+export type TabStatus = { checked_at: number | null; status: 'current' | 'maybe_outdated' | 'unverified'; reason: string };

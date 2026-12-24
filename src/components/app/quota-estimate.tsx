@@ -3,14 +3,15 @@ import { StyleSheet } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
+import type { PlanTab } from '@/services/api/plan-types';
 import { quotaApi, type Activity } from '@/services/api/quota';
 import { useQuota } from '@/services/queries';
 
 /** Under a button that costs quota: about how much of it (V3 ON-02). Nothing for accounts without a limit. */
-export function QuotaEstimate({ activity }: { activity: Activity }) {
+export function QuotaEstimate({ activity, tab }: { activity: Activity; tab?: PlanTab }) {
   const { t } = useTranslation();
   const { data: quota } = useQuota();
-  const { data: percent } = useQuery({ queryKey: ['quota', 'estimate', activity], queryFn: () => quotaApi.estimate(activity) });
+  const { data: percent } = useQuery({ queryKey: ['quota', 'estimate', activity, tab ?? ''], queryFn: () => quotaApi.estimate(activity, tab) });
   if (!quota || quota.unlimited || percent == null) return null;
   return (
     <AppText variant="small" tone="secondary" style={styles.line}>

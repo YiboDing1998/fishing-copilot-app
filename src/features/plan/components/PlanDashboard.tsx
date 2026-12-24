@@ -2,19 +2,28 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import type { JobState } from '@/services/api/plan-types';
+import type { JobState, PlanTab } from '@/services/api/plan-types';
 import { Spacing } from '@/theme';
 import { ConditionsTab } from './ConditionsTab';
 import { OverviewTab } from './OverviewTab';
 import { RegulationsTab } from './RegulationsTab';
 import { ReportsTab } from './ReportsTab';
 import { SetupTab } from './SetupTab';
+import { TabUpdate } from './TabUpdate';
 
 const TABS = ['overview', 'conditions', 'reports', 'regulations', 'setup'] as const;
 type Tab = (typeof TABS)[number];
 
+type Props = {
+  state: JobState;
+  jobId: string;
+  onSend: (text: string) => void;
+  /** Updates one tab for the plan's day; omitted for an older version, or while something runs. */
+  onUpdate?: (date: string, tabs: PlanTab[]) => Promise<void>;
+};
+
 /** A plan's five tabs (owner: keep the Dashboard design): Overview · Conditions · Reports · Regulations · Setup. */
-export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId: string; onSend: (text: string) => void }) {
+export function PlanDashboard({ state, jobId, onSend, onUpdate }: Props) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('overview');
   return (
@@ -34,6 +43,7 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
           ))}
         </ScrollView>
       </View>
+      {tab !== 'overview' ? <TabUpdate key={tab} tab={tab} state={state} onUpdate={onUpdate} /> : null}
       {tab === 'overview' ? <OverviewTab state={state} onSend={onSend} /> : null}
       {tab === 'conditions' ? <ConditionsTab state={state} /> : null}
       {tab === 'reports' ? <ReportsTab state={state} /> : null}

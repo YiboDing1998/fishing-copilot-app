@@ -1029,5 +1029,16 @@
     "counting": "目前只统计，不会限制使用。",
     "estimate": "预计用掉约 {{percent}}% 的额度",
     "safety": "最近一天用得比较多，过几个小时再试。"
+  },
+  "tabUpdate": {
+    "checked": "{{at}} 查过",
+    "maybe_outdated": "可能要重新设计：{{reason}}",
+    "unverified": "没能确认：{{reason}}",
+    "go": {
+      "conditions": "更新水情",
+      "reports": "更新鱼讯",
+      "regulations": "更新法规",
+      "setup": "重新设计钓组"
+    }
   }
 }

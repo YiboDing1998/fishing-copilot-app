@@ -1,4 +1,5 @@
 import { request } from './client';
+import type { PlanTab } from './plan-types';
 
 /**
  * What is left of the usage allowance (server docs/QUOTA.md). enforced false: only counted. status says what stops a new
@@ -17,9 +18,9 @@ export const quotaApi = {
   left(): Promise<Quota> {
     return request('/api/quota');
   },
-  /** The share of the allowance an action is expected to take; a plan includes its rig picture. */
-  async estimate(activity: Activity): Promise<number> {
-    const images = activity === 'dashboard' ? 1 : 0;
-    return (await request<{ percent: number }>(`/api/quota/estimate?activity=${activity}&images=${images}`)).percent;
+  /** The share of the allowance an action is expected to take; a plan and a new rig include the rig picture. */
+  async estimate(activity: Activity, tab?: PlanTab): Promise<number> {
+    const images = activity === 'dashboard' || tab === 'setup' ? 1 : 0;
+    return (await request<{ percent: number }>(`/api/quota/estimate?activity=${activity}&tabs=${tab ?? ''}&images=${images}`)).percent;
   },
 };

@@ -1,5 +1,5 @@
 import { request } from './client';
-import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message } from './plan-types';
+import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message, PlanTab } from './plan-types';
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
@@ -132,12 +132,8 @@ export const plansApi = {
     return request(`/api/jobs/${encodeURIComponent(id)}/feedback`, { method: 'POST', body: { rating, comment } });
   },
 
-  /** "Get the latest intel": a quick re-check of a finished plan for its day or another one. */
-  refresh(
-    jobId: string,
-    date: string,
-    language: 'en' | 'zh',
-  ): Promise<{ conversation_id: string; job_id: string }> {
-    return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar: ALL_SOURCES, language } });
+  /** "Get the latest intel": a quick re-check of a finished plan for its day or another one; `tabs` for only those. */
+  refresh(jobId: string, date: string, language: 'en' | 'zh', tabs?: PlanTab[]): Promise<{ conversation_id: string; job_id: string }> {
+    return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar: ALL_SOURCES, language, tabs } });
   },
 };

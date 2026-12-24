@@ -1047,5 +1047,16 @@
     "counting": "For now it is only counted; nothing is limited.",
     "estimate": "Uses about {{percent}}% of your allowance",
     "safety": "A lot was used in the last day. Try again in a few hours."
+  },
+  "tabUpdate": {
+    "checked": "Checked {{at}}",
+    "maybe_outdated": "May need a new design: {{reason}}",
+    "unverified": "Not confirmed: {{reason}}",
+    "go": {
+      "conditions": "Update conditions",
+      "reports": "Update reports",
+      "regulations": "Update rules",
+      "setup": "Redesign the rig"
+    }
   }
 }

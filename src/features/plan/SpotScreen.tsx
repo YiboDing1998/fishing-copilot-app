@@ -13,7 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { currentLanguage } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
 import { plansApi } from '@/services/api/plans';
-import type { Conversation, Job } from '@/services/api/plan-types';
+import type { Conversation, Job, PlanTab } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
 import { Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
@@ -108,13 +108,13 @@ export function SpotScreen() {
   );
 
   const update = useCallback(
-    async (date: string) => {
+    async (date: string, tabs?: PlanTab[]) => {
       if (!latest) return;
       try {
-        await plansApi.refresh(latest.id, date, currentLanguage());
+        await plansApi.refresh(latest.id, date, currentLanguage(), tabs);
         await load();
       } catch (err) {
-        setSendError((err as Error).message);
+        showError(err); // the button may be far above the line where a failed message shows
       }
     },
     [latest, load],
@@ -191,7 +191,7 @@ export function SpotScreen() {
         {latest ? (
           <>
             <VerdictCard job={latest} onUpdate={latest.status === 'done' ? update : undefined} />
-            <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} />
+            <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} onUpdate={latest.status === 'done' && !runningId ? update : undefined} />
             {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} plan /> : null}
           </>
         ) : null}
