@@ -92,7 +92,7 @@
     "signedIn": "登录正常",
     "signedOut": "登录没带进来",
     "restarts": "被系统关过 {{times}} 次",
-    "failed": "没打开：{{reason}}"
+    "failed": "出错：{{reason}}"
   },
   "spot": {
     "ask": "问问这个钓点或这次出钓的任何问题",

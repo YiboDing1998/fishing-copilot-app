@@ -94,7 +94,7 @@
     "signedIn": "Signed in",
     "signedOut": "Sign-in did not come along",
     "restarts": "Closed by the system {{times}} times",
-    "failed": "Did not open: {{reason}}"
+    "failed": "Problem: {{reason}}"
   },
   "spot": {
     "ask": "Ask anything about this spot or trip",
