@@ -7,7 +7,7 @@ import { AppText } from '@/components/ui/app-text';
 import { SheetPage } from '@/components/ui/sheet-page';
 import { ErrorView } from '@/components/ui/state-views';
 import { watchesApi, type TodayData, type Watch } from '@/services/api/watches';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { openLink } from '../plan/Markdown';
 
@@ -150,19 +150,19 @@ function Rules({ data, onOpen }: { data: TodayData; onOpen: (cid: string) => voi
 
 const styles = StyleSheet.create({
   list: { gap: 8 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: 11 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderRadius: round(11) },
   open: { flex: 1, minWidth: 0, gap: 2, paddingVertical: 10, paddingHorizontal: 12 },
   name: { fontSize: 14, fontWeight: '600' },
   meta: { fontSize: 12 },
-  remove: { marginRight: 10, paddingVertical: 7, paddingHorizontal: 10, borderWidth: 1, borderRadius: 8 },
+  remove: { marginRight: 10, paddingVertical: 7, paddingHorizontal: 10, borderWidth: 1, borderRadius: round(8) },
   removeText: { fontSize: 12 },
   hint: { fontSize: 11 },
   rules: { marginTop: 18, gap: 4 },
   rulesHead: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32, marginBottom: 8 },
   rulesTitle: { fontSize: 15, fontWeight: '700' },
-  metaPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
-  ruleIcon: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
+  metaPill: { borderRadius: round(999), paddingHorizontal: 8, paddingVertical: 2 },
+  ruleRow: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: round(12), paddingVertical: 10, paddingHorizontal: 12 },
+  ruleIcon: { width: 32, height: 32, borderRadius: round(9), alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, minWidth: 0 },
   emptyRules: { fontSize: 13 },
 });

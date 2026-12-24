@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewS
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverText as tr } from '@/i18n/server-text';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { STATUS } from '../labels';
 import { openLink } from '../Markdown';
 
@@ -11,7 +11,7 @@ import { openLink } from '../Markdown';
    lines, the rest one tap away. */
 
 /** The Dashboard's own colors (dash.css .trip-dashboard); the rest of the palette is the theme's. */
-export const DASH = { card: Skin.card, line: Skin.line, lime: Skin.ink, warn: Skin.unsureText, bad: Skin.no };
+export const DASH = { card: Skin.card, line: Skin.line, lime: Skin.ink, warn: Skin.unsureText, bad: Skin.noText };
 
 /** A Dashboard card (.intel-card): a title row with an optional rank before it and a badge after it, then its content. */
 export function IntelCard({
@@ -43,9 +43,9 @@ export function IntelCard({
 
 const BADGE = {
   ok: { color: Skin.ink, bg: Skin.soft },
-  go: { color: Skin.ink, bg: Skin.go },
-  bad: { color: Skin.onInk, bg: Skin.no },
-  warn: { color: Skin.ink, bg: Skin.unsure },
+  go: { color: Skin.onGo, bg: Skin.go },
+  bad: { color: Skin.onNo, bg: Skin.no },
+  warn: { color: Skin.onUnsure, bg: Skin.unsure },
   muted: { color: Skin.grey, bg: Skin.soft },
 } as const;
 
@@ -111,7 +111,7 @@ export function LinkText({ url, label, small }: { url: string; label?: string; s
 export function Bullets({ items, tone }: { items?: (string | undefined)[]; tone?: 'warn' | 'bad' }) {
   const list = (items ?? []).filter(Boolean) as string[];
   if (!list.length) return null;
-  const color = tone === 'bad' ? Skin.no : tone === 'warn' ? Skin.unsureText : undefined;
+  const color = tone === 'bad' ? Skin.noText : tone === 'warn' ? Skin.unsureText : undefined;
   return (
     <View style={styles.list}>
       {list.map((text, i) => (
@@ -202,7 +202,7 @@ export function ShortList({ items, show, kind }: { items?: string[]; show: numbe
 const NOTE = {
   ok: { backgroundColor: Skin.soft, borderColor: Skin.soft, color: Skin.ink },
   warn: { backgroundColor: Skin.unsureSoft, borderColor: Skin.unsure, color: Skin.ink },
-  bad: { backgroundColor: Skin.no, borderColor: Skin.no, color: Skin.onInk },
+  bad: { backgroundColor: Skin.no, borderColor: Skin.no, color: Skin.onNo },
 };
 
 /** A sentence that must be read, in its own box (.fc-note). */
@@ -249,10 +249,10 @@ export function Muted({ children, style }: { children: React.ReactNode; style?: 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: DASH.card, borderRadius: 24, padding: 16, gap: 8, minWidth: 0 },
+  card: { backgroundColor: DASH.card, borderRadius: round(24), padding: 16, gap: 8, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   title: { flex: 1, fontSize: 17, lineHeight: 23, fontWeight: '800' },
-  badge: { alignSelf: 'flex-start', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 3 },
+  badge: { alignSelf: 'flex-start', borderRadius: round(9), paddingHorizontal: 9, paddingVertical: 3 },
   badgeText: { fontSize: 11.5, lineHeight: 16, fontWeight: '800' },
   kv: { gap: 4, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: Skin.line },
   k: { fontSize: 12 },
@@ -284,19 +284,27 @@ const styles = StyleSheet.create({
   short: { gap: 9 },
   row: { flexDirection: 'row', gap: 9 },
   rowText: { fontSize: 13.5, lineHeight: 21, color: Skin.ink },
-  reason: { gap: 10, borderRadius: 14, backgroundColor: Skin.soft, paddingVertical: 11, paddingHorizontal: 13 },
+  reason: { gap: 10, borderRadius: round(14), backgroundColor: Skin.soft, paddingVertical: 11, paddingHorizontal: 13 },
   reasonText: { fontSize: 14, lineHeight: 22 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: DASH.lime, marginTop: 8, marginHorizontal: 2 },
   mark: { alignItems: 'center', justifyContent: 'center', backgroundColor: Skin.soft },
   reasons: { width: 20, height: 20, borderRadius: 7, marginTop: 1 },
-  steps: { width: 21, height: 21, borderRadius: 11, backgroundColor: Skin.soft },
-  checks: { width: 17, height: 17, borderRadius: 9, marginTop: 2 },
+  steps: { width: 21, height: 21, borderRadius: round(11), backgroundColor: Skin.soft },
+  checks: { width: 17, height: 17, borderRadius: round(9), marginTop: 2 },
   markText: { color: DASH.lime, fontSize: 11, lineHeight: 15, fontWeight: '800' },
   checkText: { fontSize: 10, lineHeight: 13 },
-  note: { borderWidth: 2, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 11 },
+  note: { borderWidth: 2, borderRadius: round(14), paddingVertical: 8, paddingHorizontal: 11 },
   noteText: { fontSize: 14, lineHeight: 21, fontWeight: '600' },
   rank: { width: 22, height: 22, borderRadius: 7, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   rankText: { color: Skin.ink, fontSize: 11.5, lineHeight: 15, fontWeight: '800' },
-  meta: { maxWidth: '100%', backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 99, paddingVertical: 3, paddingHorizontal: 9 },
+  meta: {
+    maxWidth: '100%',
+    backgroundColor: Skin.soft,
+    borderWidth: 1,
+    borderColor: Skin.line,
+    borderRadius: round(99),
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+  },
   metaText: { fontSize: 11.5, lineHeight: 17, color: Skin.ink },
 });

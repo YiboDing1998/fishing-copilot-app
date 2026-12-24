@@ -10,24 +10,21 @@ import { AppText } from '@/components/ui/app-text';
 import type { Candidate, HourlyWeather, JobState, Source } from '@/services/api/plan-types';
 import { LinkText } from '../components/bits';
 import { num, type Kit } from './wx-logic';
-import { Skin } from '@/theme';
+import { Skin, withAlpha, round } from '@/theme';
 
-/** One color per measured thing, the same in both themes (as on the web). */
+const lines = Skin.dark
+  ? { temp: '#FF9466', wind: '#4FD0C4', press: '#B7A3FF', tide: '#5CCBE8', wave: '#8FA8FF', swell: '#A9B4EE', sun: '#FFC75A', moon: '#AEB6F2' }
+  : { temp: '#D9480F', wind: '#0B7A75', press: '#6B4FD8', tide: '#0A7F9C', wave: '#3D63E0', swell: '#8090D8', sun: '#B86E00', moon: '#5A63A8' };
+
+/** One color per measured thing, lighter in a dark look. */
 export const WXC = {
-  temp: '#D9480F',
-  wind: '#0B7A75',
-  press: '#6B4FD8',
+  ...lines,
   rain: Skin.blue,
   flow: Skin.blue,
-  tide: '#0A7F9C',
-  wave: '#3D63E0',
-  swell: '#8090D8',
-  sun: '#B86E00',
-  moon: '#5A63A8',
 };
 
 /** The cards' own colors (conditions.css .wx-pane). */
-export const WXK = { card: Skin.card, line: Skin.line, text: Skin.ink, muted: Skin.grey, soft: Skin.ink, band: 'rgba(169,183,255,0.35)' };
+export const WXK = { card: Skin.card, line: Skin.line, text: Skin.ink, muted: Skin.grey, soft: Skin.ink, band: withAlpha(Skin.heroBar, 0.3) };
 
 /** What every card gets for one spot. win = the fishing window as epoch ms; ymd / offset = the forecast's local day. */
 export type Ctx = {
@@ -158,7 +155,7 @@ export function MoonGlyph({ illumination, phase, size = 34 }: { illumination?: n
   const terminator = f > 0.5 ? side : 1 - side;
   return (
     <Svg viewBox="-12 -12 24 24" width={size} height={size}>
-      <Circle r={r} fill={Skin.ink} />
+      <Circle r={r} fill="#14141A" />
       <Path d={`M0 ${-r} A${r} ${r} 0 0 ${side} 0 ${r} A${k} ${r} 0 0 ${terminator} 0 ${-r}Z`} fill="#E9ECF7" />
     </Svg>
   );
@@ -220,7 +217,7 @@ export function Tabs<K extends string>({ options, value, onPick, small }: { opti
           accessibilityState={{ selected: key === value }}
           style={[styles.tab, !small && styles.tabWide, key === value && styles.tabOn]}
         >
-          <AppText style={[styles.tabText, key === value && { color: Skin.onInk }]} numberOfLines={1}>
+          <AppText style={[styles.tabText, key === value && { color: Skin.onMain }]} numberOfLines={1}>
             {label}
           </AppText>
         </Pressable>
@@ -255,7 +252,7 @@ export const wxStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: WXK.card, borderRadius: 24, padding: 16, gap: 10 },
+  card: { backgroundColor: WXK.card, borderRadius: round(24), padding: 16, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
   title: { fontSize: 15, lineHeight: 22, fontWeight: '800', color: WXK.text },
   note: { flexShrink: 1, textAlign: 'right' },
@@ -266,14 +263,14 @@ const styles = StyleSheet.create({
   statText: { fontSize: 20, lineHeight: 28, fontWeight: '800', letterSpacing: -0.3, color: WXK.text },
   statExtra: { fontSize: 11, lineHeight: 17, color: Skin.grey, marginTop: 2 },
   big: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
-  bigText: { fontSize: 40, lineHeight: 44, fontWeight: '900', letterSpacing: -1, color: WXK.text },
+  bigText: { fontSize: 40, lineHeight: 44, fontWeight: Skin.heavy, letterSpacing: -1, color: WXK.text },
   bigUnit: { fontSize: 13, lineHeight: 20, color: WXK.muted },
-  pill: { fontSize: 11, lineHeight: 17, borderRadius: 11, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', backgroundColor: Skin.page, borderRadius: 12, padding: 3, gap: 4 },
+  pill: { fontSize: 11, lineHeight: 17, borderRadius: round(11), overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'center' },
+  tabs: { flexDirection: 'row', backgroundColor: Skin.page, borderRadius: round(12), padding: 3, gap: 4 },
   tabsSmall: { alignSelf: 'flex-start' },
-  tab: { alignItems: 'center', borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 },
+  tab: { alignItems: 'center', borderRadius: round(10), paddingVertical: 6, paddingHorizontal: 10 },
   tabWide: { flex: 1 },
-  tabOn: { backgroundColor: Skin.ink },
+  tabOn: { backgroundColor: Skin.main },
   tabText: { fontSize: 12, lineHeight: 18, color: WXK.muted },
   advice: { fontSize: 13, lineHeight: 22, color: WXK.soft },
   sources: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 4, marginTop: 2 },

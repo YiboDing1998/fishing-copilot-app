@@ -36,7 +36,7 @@ import type { Learning } from '@/services/api/catch-records';
 import { placeOf, watersNear } from '@/services/api/geo';
 import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDraft } from '@/services/api/posts';
 import type { QuotaStop } from '@/services/api/quota';
-import { Skin, Spacing, useTheme } from '@/theme';
+import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { Tag } from '../community/CatchTag';
 import { Numbers, PostText } from '../community/PostText';
 import { momentNumbers, nice } from '../community/post-text';
@@ -287,7 +287,7 @@ export function LogCatchScreen() {
   const zh = currentLanguage() === 'zh';
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.root]}>
       <NavHeader large title={editing ? t('log.editTitle') : t('log.title')} subtitle={t('log.stepOf', { n: step + 1, total: STEPS.length })} />
       {/* The steps as the web app's .ps-rail: a bar over each, the number and the name; done steps can be reopened. */}
       <View style={styles.rail}>
@@ -299,7 +299,7 @@ export function LogCatchScreen() {
               <View style={[styles.railBar, { backgroundColor: on ? colors.accent : done ? Skin.ink : Skin.soft }]} />
               <View style={styles.railRow}>
                 <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? Skin.soft : Skin.soft }]}>
-                  <AppText style={[styles.railNum, { color: on ? Skin.onInk : done ? Skin.ink : colors.textSecondary }]}>{done ? '✓' : i + 1}</AppText>
+                  <AppText style={[styles.railNum, { color: on ? Skin.onMain : done ? Skin.ink : colors.textSecondary }]}>{done ? '✓' : i + 1}</AppText>
                 </View>
                 <AppText
                   numberOfLines={1}
@@ -624,7 +624,7 @@ export function LogCatchScreen() {
           </>
         ) : null}
       </KeyboardAwareScrollView>
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 14, backgroundColor: colors.background }]}>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 14, backgroundColor: Skin.dock }]}>
         <View style={styles.barRow}>
           <Pressable onPress={() => (step ? go(step - 1) : router.back())} accessibilityRole="button" style={[styles.back, { borderColor: colors.border }]}>
             <AppText style={styles.backText}>{step ? t('log.back') : t('common.cancel')}</AppText>
@@ -639,7 +639,7 @@ export function LogCatchScreen() {
         </View>
         {msg ? <AppText style={[styles.msg, { color: colors.badText }]}>{msg}</AppText> : null}
       </View>
-    </View>
+    </Backdrop>
   );
 }
 
@@ -682,33 +682,33 @@ const styles = StyleSheet.create({
   railItem: { flex: 1, minWidth: 0 },
   railBar: { height: 4, borderRadius: 4, marginBottom: 8 },
   railRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  railDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  railDot: { width: 20, height: 20, borderRadius: round(10), alignItems: 'center', justifyContent: 'center' },
   railNum: { fontSize: 11, fontWeight: '700' },
   railText: { fontSize: 12.5, flexShrink: 1 },
   body: { paddingHorizontal: 16, gap: 10, paddingBottom: Spacing.xl },
-  play: { position: 'absolute', alignSelf: 'center', top: '43%', backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24, padding: 12 },
+  play: { position: 'absolute', alignSelf: 'center', top: '43%', backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: round(24), padding: 12 },
   drop: {
     position: 'absolute',
     top: 12,
     right: 12,
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: round(18),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(11,19,20,0.72)',
   },
   found: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  foundItem: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  foundItem: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: round(999), paddingHorizontal: 10, paddingVertical: 5 },
   foundText: { fontSize: 12.5, lineHeight: 18 },
   thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', borderWidth: 2 },
+  thumb: { width: 56, height: 56, borderRadius: round(10), overflow: 'hidden', borderWidth: 2 },
   addThumb: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed' },
-  confirm: { marginTop: 8, padding: 14, borderWidth: 1, borderRadius: 16, gap: 10 },
+  confirm: { marginTop: 8, padding: 14, borderWidth: 1, borderRadius: round(16), gap: 10 },
   confirmTitle: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
   guess: { fontSize: 13, lineHeight: 20, marginTop: -6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  map: { height: 200, borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
+  map: { height: 200, borderWidth: 1, borderRadius: round(14), overflow: 'hidden' },
   locate: {
     position: 'absolute',
     top: 10,
@@ -716,21 +716,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderRadius: 999,
+    borderRadius: round(999),
     paddingHorizontal: 12,
     paddingVertical: 7,
     backgroundColor: 'rgba(11,19,20,0.85)',
   },
-  locateText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: Skin.onInk },
+  locateText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#FFFFFF' },
   water: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  priv: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
-  privIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  priv: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: round(14), paddingVertical: 12, paddingHorizontal: 14 },
+  privIcon: { width: 40, height: 40, borderRadius: round(12), alignItems: 'center', justifyContent: 'center' },
   privName: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
   size: { flexDirection: 'row', gap: 8 },
   rig: { minHeight: 66 },
   note: { minHeight: 162 },
   noteCount: { fontSize: 12, textAlign: 'right' },
-  review: { borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
+  review: { borderRadius: round(18), borderWidth: 1, overflow: 'hidden' },
   reviewHead: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 8, fontSize: 13, lineHeight: 19, fontWeight: '600' },
   reviewPhoto: { height: 260 },
   previewText: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
@@ -743,8 +743,8 @@ const styles = StyleSheet.create({
   condTitle: { fontSize: 14, lineHeight: 21, fontWeight: '700' },
   bar: { paddingHorizontal: 20, paddingTop: 12, gap: 8 },
   barRow: { flexDirection: 'row', gap: 10 },
-  back: { minHeight: 50, justifyContent: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 18 },
+  back: { minHeight: 50, justifyContent: 'center', borderWidth: 1, borderRadius: round(12), paddingHorizontal: 18 },
   backText: { fontSize: 15, fontWeight: '600' },
-  next: { flex: 1, minHeight: 50, borderRadius: 12 },
+  next: { flex: 1, minHeight: 50, borderRadius: round(12) },
   msg: { fontSize: 13, lineHeight: 19 },
 });

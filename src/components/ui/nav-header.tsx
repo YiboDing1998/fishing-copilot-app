@@ -25,16 +25,7 @@ export function NavHeader({ title, subtitle, right, onBack, line, large }: Props
   const insets = useSafeAreaInsets();
   const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')));
   return (
-    <View
-      style={[
-        styles.bar,
-        {
-          paddingTop: insets.top + 6,
-          backgroundColor: colors.background,
-        },
-        line ? [styles.line, { borderBottomColor: colors.divider }] : null,
-      ]}
-    >
+    <View style={[styles.bar, { paddingTop: insets.top + 6 }, line ? [styles.line, { borderBottomColor: colors.divider }] : null]}>
       <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={10} style={line ? styles.backLine : styles.back}>
         <ChevronLeft size={line ? 22 : 24} color={colors.text} />
       </Pressable>

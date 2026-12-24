@@ -3,7 +3,7 @@ import { useColorScheme } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { prefs } from '@/storage';
 import { darkColors, lightColors } from './colors';
-import { skinColors } from './skin';
+import { Skin, skinColors } from './skin';
 import type { ThemeContextValue, ThemeMode } from './types';
 
 const STORAGE_KEY = 'theme-mode';
@@ -27,8 +27,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setMode(mode);
     prefs.set(STORAGE_KEY, mode);
   }, []);
-  // The bait box look has one palette, a light one. The choice above still sets the pages in OwnLook.
-  const value = useMemo(() => ({ colors: skinColors, themeMode, resolvedMode: 'light' as const, setThemeMode }), [themeMode, setThemeMode]);
+  // A sample look (skins.ts) is light or dark by itself. The choice above still sets the pages in OwnLook.
+  const value = useMemo(
+    () => ({ colors: skinColors, themeMode, resolvedMode: Skin.dark ? ('dark' as const) : ('light' as const), setThemeMode }),
+    [themeMode, setThemeMode],
+  );
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 

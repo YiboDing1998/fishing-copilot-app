@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Post } from '@/services/api/posts';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { methodLabel } from '../log/methods';
 import { PostWords } from './PostWords';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 19, fontWeight: '700', lineHeight: 26 },
   note: { fontSize: 15.5, lineHeight: 26 },
   small: { fontSize: 11.5, lineHeight: 17 },
-  rig: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
+  rig: { borderRadius: round(10), paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
   rigHow: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: Skin.ink },
   rigText: { fontSize: 14, lineHeight: 21 },
   nums: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 18 },

@@ -8,7 +8,7 @@ import type { HourlyWeather } from '@/services/api/plan-types';
 import { advice, pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
 import { Advice, SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, WXK, type Ctx } from './wx';
 import { WxChart, type Series } from './WxChart';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /** The hour at the window start, or 7 AM, or the first hour. */
 export function nearHour({ win, hours }: Pick<Ctx, 'win' | 'hours'>) {
@@ -249,17 +249,17 @@ export function TrendCard({ ctx, firstChart }: { ctx: Ctx; firstChart: ChartKind
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { backgroundColor: Skin.sky, borderRadius: 24, padding: 16, gap: 10 },
+  hero: { backgroundColor: Skin.sky, borderRadius: round(24), padding: 16, gap: 10 },
   heroHead: { flexDirection: 'row', alignItems: 'center', columnGap: 10 },
   when: { fontSize: 13, lineHeight: 20, color: Skin.ink },
   heroMuted: { fontSize: 13, lineHeight: 20, color: WXK.muted },
   heroMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroTemp: { fontSize: 56, lineHeight: 60, fontWeight: '900', letterSpacing: -2, color: WXK.text },
+  heroTemp: { fontSize: 56, lineHeight: 60, fontWeight: Skin.heavy, letterSpacing: -2, color: WXK.text },
   heroSky: { fontSize: 17, lineHeight: 26, marginTop: 6, marginBottom: 2, color: WXK.text },
   heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 12 },
   half: { width: '50%' },
   warning: { borderLeftWidth: 3, paddingVertical: 6, paddingHorizontal: 12, fontSize: 13, lineHeight: 21 },
-  hazard: { borderLeftColor: Skin.no, color: Skin.no },
+  hazard: { borderLeftColor: Skin.no, color: Skin.noText },
   caution: { borderLeftColor: Skin.unsure, color: Skin.unsureText },
   rainDays: { flexDirection: 'row', gap: 6, marginTop: 8, maxWidth: 150 },
   rainDay: { flex: 1, alignItems: 'center', gap: 3 },
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
   snowBar: { backgroundColor: Skin.peri },
   strip: { flexDirection: 'row', gap: 6 },
   labels: { borderRightWidth: 1, borderRightColor: WXK.line, paddingVertical: 6, paddingRight: 6, rowGap: 5 },
-  col: { width: COL, alignItems: 'center', borderRadius: 12, paddingVertical: 6, rowGap: 5 },
+  col: { width: COL, alignItems: 'center', borderRadius: round(12), paddingVertical: 6, rowGap: 5 },
   cell: { fontSize: 12, color: WXK.text },
   label: { fontSize: 11, color: WXK.muted },
   temp: { fontSize: 14, fontWeight: '600' },

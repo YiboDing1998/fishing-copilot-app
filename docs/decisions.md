@@ -282,11 +282,16 @@ own error offline until they move to the query cache.
 
 - The look of theme 5 of the UI designer's pictures, on the pages as they are: same pages, order and features. It is a sample
   for trying the server with; the designer makes the final look. Pages in the old look stay on `feat/pwa-parity`.
-- All its colors are in `src/theme/skin.ts`; replace them there. The sample is light only. The Fish Card, pond and gear pages
-  keep their own look and the light/dark setting through `OwnLook` (`src/theme/provider.tsx`).
+- Later the same day the owner asked for all five themes of the pictures, to switch between on the phone: Me > Sample look.
+  They are in `src/theme/skins.ts`, one object each (colors, weight of the big words, largest corner, what is behind a page);
+  bait box is the first one shown. Choosing one starts the app again, because the pages' styles are made at start. The Fish
+  Card, pond and gear pages keep their own look and the light/dark setting through `OwnLook` (`src/theme/provider.tsx`).
+- Left out on purpose: the sonar picture of theme 3 and the hourly bars of the best time, because the server has no such data
+  and they would look measured; the fonts, blur and changing time of day. `assets/sample-lake.webp` is cut from the designer's
+  own picture and goes when the final look comes.
 - The big answer on top of a plan follows the rules found (`answerOf` in `src/features/plan/labels.ts`), each with its own
-  words and color: lime only when the fish is confirmed open, deep red when closed, amber when not confirmed. Do not use lime
-  for anything else that could read as "you may fish". Orange is only for buttons to press, with dark text on it.
+  words and color in every theme: `go` only when the fish is confirmed open, `no` when closed, `unsure` when not confirmed. Do
+  not use them for anything else that could read as "you may fish" or "you may not".
 - The map keeps the web app's base map, layers and pins; only its buttons and cards are recolored (`LOOK` in
   `src/features/map/page.ts`).
 - Every conversation with Echo takes pictures and speech, through one input (`src/features/echo/Composer.tsx`): Echo's home

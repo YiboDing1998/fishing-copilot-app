@@ -11,7 +11,7 @@ import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
-import { Skin, useTheme } from '@/theme';
+import { Backdrop, Skin, useTheme, round } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
@@ -74,7 +74,7 @@ export function ChatScreen() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.root]}>
       <NavHeader line title="" right={title} />
       {!items ? (
         error ? (
@@ -110,7 +110,7 @@ export function ChatScreen() {
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
       <KeyboardStickyView
         offset={{ opened: insets.bottom }}
-        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}
+        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: Skin.dock }]}
       >
         <TextInput
           value={words}
@@ -132,12 +132,12 @@ export function ChatScreen() {
           <Send size={20} color={colors.onAccent} />
         </Pressable>
       </KeyboardStickyView>
-    </View>
+    </Backdrop>
   );
 }
 
 /** My own bubble (.dm-msg.mine). */
-const MINE = Skin.ink;
+const MINE = Skin.bubble;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -146,12 +146,12 @@ const styles = StyleSheet.create({
   list: { paddingTop: 14, paddingHorizontal: 14, paddingBottom: 10, gap: 6 },
   hello: { textAlign: 'center', paddingVertical: 40, paddingHorizontal: 20, fontSize: 14, lineHeight: 22 },
   day: { textAlign: 'center', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 14 },
-  bubble: { maxWidth: '76%', borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  bubble: { maxWidth: '76%', borderRadius: round(18), paddingHorizontal: 13, paddingVertical: 9 },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
   said: { fontSize: 15, lineHeight: 22.5 },
-  mineText: { color: Skin.onInk },
+  mineText: { color: Skin.onBubble },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1 },
-  input: { flex: 1, minWidth: 0, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
-  send: { borderRadius: 21, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, borderRadius: round(999), paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
+  send: { borderRadius: round(21), width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
 });

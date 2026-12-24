@@ -13,7 +13,7 @@ import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
-import { Radius, Skin, Spacing, useTheme } from '@/theme';
+import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
@@ -298,7 +298,7 @@ export function ClarifyCard({ job, onSend, at, picked }: { job: Job; onSend: (te
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                style={[styles.option, on && { backgroundColor: Skin.soft, borderColor: 'rgba(181,234,121,.6)' }, chosen !== null && !on && styles.notChosen]}
+                style={[styles.option, on && { backgroundColor: Skin.soft, borderColor: Skin.main }, chosen !== null && !on && styles.notChosen]}
               >
                 <View style={[styles.radio, on ? { borderColor: colors.accent, backgroundColor: 'transparent' } : { borderColor: colors.muted }]}>
                   {on ? <AppText style={[styles.tick, { color: colors.accent }]}>✓</AppText> : null}
@@ -467,17 +467,17 @@ export function FeedbackBar({ job }: { job: Job }) {
 
 const styles = StyleSheet.create({
   userPictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
-  userPicture: { width: 88, height: 88, borderRadius: 10 },
+  userPicture: { width: 88, height: 88, borderRadius: round(10) },
   // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done
   notify: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 },
-  notifyBtn: { paddingVertical: 9, paddingHorizontal: 14, borderWidth: 1, borderRadius: 99 },
+  notifyBtn: { paddingVertical: 9, paddingHorizontal: 14, borderWidth: 1, borderRadius: round(99) },
   notifyText: { fontSize: 13 },
   notifySub: { fontSize: 12, marginTop: 10 },
   notifyDone: { fontSize: 13, marginTop: 10 },
   rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: Skin.line },
   rateEcho: { borderTopWidth: 0, paddingTop: 0 },
   rateLabel: { fontSize: 13 },
-  rateBtn: { borderWidth: 1, borderColor: Skin.line, borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },
+  rateBtn: { borderWidth: 1, borderColor: Skin.line, borderRadius: round(20), paddingVertical: 4, paddingHorizontal: 11 },
   rateOn: { backgroundColor: Skin.soft, borderColor: Skin.ink },
   rateEmoji: { fontSize: 15, lineHeight: 20 },
   rateNote: { flexDirection: 'row', gap: 8, width: '100%', alignItems: 'flex-end' },
@@ -487,22 +487,22 @@ const styles = StyleSheet.create({
     backgroundColor: Skin.soft,
     borderWidth: 1,
     borderColor: Skin.line,
-    borderRadius: 10,
+    borderRadius: round(10),
     color: Skin.ink,
     fontSize: 13,
     padding: 9,
   },
-  rateSend: { backgroundColor: Skin.ink, borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
-  rateSendText: { fontWeight: '700', color: Skin.onInk },
-  user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
-  userEcho: { maxWidth: '80%', borderRadius: 17, borderBottomRightRadius: 3, paddingHorizontal: 18, paddingVertical: 14 },
-  userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: 'rgba(255,255,255,0.65)', marginBottom: 3 },
-  userText: { fontSize: 15, lineHeight: 23, fontWeight: '600', color: Skin.onInk },
+  rateSend: { backgroundColor: Skin.main, borderRadius: round(9), paddingVertical: 9, paddingHorizontal: 14 },
+  rateSendText: { fontWeight: '700', color: Skin.onMain },
+  user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: round(18), borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  userEcho: { maxWidth: '80%', borderRadius: round(17), borderBottomRightRadius: 3, paddingHorizontal: 18, paddingVertical: 14 },
+  userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: Skin.onBubble, opacity: 0.7, marginBottom: 3 },
+  userText: { fontSize: 15, lineHeight: 23, fontWeight: '600', color: Skin.onBubble },
   bubble: {
     alignSelf: 'flex-start',
     maxWidth: '88%',
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: round(18),
     borderBottomLeftRadius: 4,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
   bubbleHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   bubbleTime: { fontSize: 11, lineHeight: 17, fontWeight: '500', color: Skin.grey },
   bubbleWho: { fontSize: 11, lineHeight: 17, letterSpacing: 1.2, fontWeight: '700', textTransform: 'uppercase' },
-  stopChat: { paddingVertical: 5, paddingHorizontal: 14, borderWidth: 1, borderColor: Skin.line, borderRadius: 99 },
+  stopChat: { paddingVertical: 5, paddingHorizontal: 14, borderWidth: 1, borderColor: Skin.line, borderRadius: round(99) },
   stopChatText: { color: Skin.grey, fontSize: 12, lineHeight: 18 },
   thinking: { gap: 10, alignSelf: 'stretch' },
   thinkingHead: {
@@ -524,19 +524,19 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     borderWidth: 1,
     borderColor: Skin.line,
-    borderRadius: 14,
+    borderRadius: round(14),
     backgroundColor: Skin.card,
   },
   thinkingTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: Skin.ink },
   thinkingTime: { flex: 1, fontSize: 12, lineHeight: 18, color: Skin.grey },
   dots: { flexDirection: 'row', gap: 4 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Skin.ink },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Skin.main },
   steps: { marginLeft: 4, paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: Skin.line, gap: 5 },
   step: { fontSize: 13, lineHeight: 20, color: Skin.grey },
   thinkingCount: { marginLeft: 4, fontSize: 12, lineHeight: 18, color: Skin.grey },
-  stopPlan: { borderRadius: 12, backgroundColor: Skin.noSoft, paddingVertical: 8, paddingHorizontal: 13 },
-  stopPlanText: { color: Skin.no, fontSize: 12 },
-  progress: { borderRadius: 24, padding: 23 },
+  stopPlan: { borderRadius: round(12), backgroundColor: Skin.noSoft, paddingVertical: 8, paddingHorizontal: 13 },
+  stopPlanText: { color: Skin.noText, fontSize: 12 },
+  progress: { borderRadius: round(24), padding: 23 },
   progressTitle: { flex: 1, color: Skin.ink, fontSize: 17, fontWeight: '800' },
   tasks: { gap: 8, marginVertical: 16 },
   marker: { width: 15, textAlign: 'center', fontSize: 13 },
@@ -547,7 +547,7 @@ const styles = StyleSheet.create({
   question: { fontSize: 15, lineHeight: 24, marginBottom: 6 },
   option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: 7, padding: 8, borderWidth: 1.5, borderColor: 'transparent' },
   notChosen: { opacity: 0.45 },
-  radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
+  radio: { width: 16, height: 16, borderRadius: round(8), borderWidth: 1, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   tick: { fontSize: 11, fontWeight: '700', lineHeight: 13 },
   optionText: { flex: 1, fontSize: 14.5, lineHeight: 22 },
   assistant: { gap: Spacing.sm },
@@ -556,7 +556,7 @@ const styles = StyleSheet.create({
   stage: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   cands: { gap: 10, marginTop: 4 },
   options: { gap: 2 },
-  clarify: { borderWidth: 1, borderColor: Skin.line, borderRadius: 12, padding: 14, backgroundColor: Skin.card },
+  clarify: { borderWidth: 1, borderColor: Skin.line, borderRadius: round(12), padding: 14, backgroundColor: Skin.card },
   sources: { gap: 6 },
   offer: {
     alignSelf: 'flex-start',
@@ -564,7 +564,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Skin.line,
     backgroundColor: Skin.soft,
-    borderRadius: 10,
+    borderRadius: round(10),
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
@@ -594,7 +594,7 @@ export function FoundReports({ job }: { job: Job }) {
 const found = StyleSheet.create({
   box: { gap: 8 },
   title: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', color: Skin.grey },
-  card: { gap: 4, paddingVertical: 11, paddingHorizontal: 13, borderWidth: 1, borderColor: Skin.line, borderRadius: 11, backgroundColor: Skin.card },
+  card: { gap: 4, paddingVertical: 11, paddingHorizontal: 13, borderWidth: 1, borderColor: Skin.line, borderRadius: round(11), backgroundColor: Skin.card },
   meta: { fontSize: 12, lineHeight: 18, color: Skin.grey },
   text: { fontSize: 14, lineHeight: 21 },
   quote: { fontSize: 13, lineHeight: 20, color: Skin.grey, fontStyle: 'italic' },

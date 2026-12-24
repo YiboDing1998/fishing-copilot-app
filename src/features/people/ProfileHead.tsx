@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverUrl } from '@/services/api/client';
 import type { Profile } from '@/services/api/people';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { hue } from '../community/post-text';
 import { Avatar } from './Avatar';
 
@@ -19,7 +19,7 @@ export function CoverFill({ p }: { p: Profile }) {
   const h = hue(p.name);
   return (
     <LinearGradient
-      colors={[`hsl(${h}, 75%, 84%)`, `hsl(${(h + 50) % 360}, 80%, 78%)`]}
+      colors={Skin.dark ? [`hsl(${h}, 45%, 28%)`, `hsl(${(h + 50) % 360}, 40%, 18%)`] : [`hsl(${h}, 75%, 84%)`, `hsl(${(h + 50) % 360}, 80%, 78%)`]}
       start={{ x: 0.2, y: 0 }}
       end={{ x: 0.8, y: 1 }}
       style={StyleSheet.absoluteFill}

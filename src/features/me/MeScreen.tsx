@@ -13,6 +13,7 @@ import {
   MessageCircle,
   MessageSquarePlus,
   Moon,
+  Palette,
   Plus,
   Shield,
   Sparkles,
@@ -23,6 +24,7 @@ import {
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
+import { menu } from '@/components/ui/menu';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { RowGroup, RowItem } from '@/components/ui/row-item';
@@ -42,7 +44,7 @@ import { pushApi } from '@/services/api/push';
 import type { Quota } from '@/services/api/quota';
 import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
-import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
+import { chooseSkin, Radius, SKIN_NAMES, skinName, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
@@ -303,6 +305,17 @@ export function MeScreen() {
           title={t('me.language')}
           subtitle={currentLanguage() === 'zh' ? '中文' : 'English'}
           onPress={() => setLanguage(currentLanguage() === 'zh' ? 'en' : 'zh')}
+        />
+        <RowItem
+          icon={<Palette size={18} color={colors.accentText} />}
+          title={t('me.skin')}
+          subtitle={t(`me.skins.${skinName}`)}
+          onPress={() =>
+            menu(
+              t('me.skin'),
+              SKIN_NAMES.map((n) => ({ label: t(`me.skins.${n}`), go: () => void chooseSkin(n) })),
+            )
+          }
         />
         <RowItem
           icon={<Moon size={18} color={colors.accentText} />}

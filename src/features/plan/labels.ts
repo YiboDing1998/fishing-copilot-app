@@ -46,8 +46,8 @@ export function answerOf(state: JobState): { key: string; answer: Answer } {
 }
 
 export const ANSWER_LOOK = {
-  go: { bg: Skin.go, ink: Skin.ink, mark: '✓' },
-  unsure: { bg: Skin.unsure, ink: Skin.ink, mark: '?' },
-  no: { bg: Skin.no, ink: Skin.onInk, mark: '✗' },
+  go: { bg: Skin.goHero, ink: Skin.onGoHero, mark: '✓' },
+  unsure: { bg: Skin.unsure, ink: Skin.onUnsure, mark: '?' },
+  no: { bg: Skin.no, ink: Skin.onNo, mark: '✗' },
   none: { bg: Skin.card, ink: Skin.ink, mark: '–' },
 } as const;

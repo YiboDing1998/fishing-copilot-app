@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLocale } from '@/i18n';
 import type { RunSummary as Run } from '@/services/api/plan-types';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /** What a plan took, for admins only (dashboard.js runSummary): users never see models, tokens or costs. */
 export function RunSummary({ run }: { run: Run }) {
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: Skin.line,
-    borderRadius: 10,
+    borderRadius: round(10),
     backgroundColor: Skin.card,
   },
   item: { fontSize: 13, lineHeight: 20, color: Skin.grey },

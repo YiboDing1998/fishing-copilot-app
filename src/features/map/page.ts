@@ -148,20 +148,20 @@ window.addEventListener('load', () => window.FishingMap ? tell({ kind: 'up' }) :
 
 /** The app's look on the web map's buttons and cards. The base map, its layers and its pins stay the web app's. */
 const LOOK = `
-:root{--bg:${Skin.page};--panel:${Skin.card};--panel2:${Skin.soft};--line:${Skin.line};--txt:${Skin.ink};--muted:${Skin.grey};--accent:${Skin.ink}}
-.map-search input,.map-search-list,.map-panel,.map-card,.map-tbar,.map-legend,.map-locnote,.map-pop .mapboxgl-popup-content{background:${Skin.card};border:0;border-radius:20px}
-.map-search-btn,.map-layers-btn{background:${Skin.card};color:${Skin.ink};border-radius:15px}
-.map-layers-btn.on{background:${Skin.ink};color:${Skin.onInk}}
-.map-hint{background:${Skin.ink}}
-.mapboxgl-ctrl-group{background:${Skin.card}!important;border-radius:15px!important}
-.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:none}
-.map-pop .mapboxgl-popup-tip{border-top-color:${Skin.card};border-bottom-color:${Skin.card}}
+:root{--bg:${Skin.page};--panel:${Skin.solid};--panel2:${Skin.soft};--line:${Skin.line};--txt:${Skin.ink};--muted:${Skin.grey};--accent:${Skin.main}}
+.map-search input,.map-search-list,.map-panel,.map-card,.map-tbar,.map-legend,.map-locnote,.map-pop .mapboxgl-popup-content{background:${Skin.solid};border:0;border-radius:20px}
+.map-search-btn,.map-layers-btn{background:${Skin.solid};color:${Skin.ink};border-radius:15px}
+.map-layers-btn.on{background:${Skin.main};color:${Skin.onMain}}
+.map-hint{background:${Skin.main}}
+.mapboxgl-ctrl-group{background:${Skin.solid}!important;border-radius:15px!important}
+.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:${Skin.dark ? 'invert(1)' : 'none'}}
+.map-pop .mapboxgl-popup-tip{border-top-color:${Skin.solid};border-bottom-color:${Skin.solid}}
 .map-card-pic{background:${Skin.sky};border-radius:14px}
 .map-card-actions button{border-radius:14px;border-color:${Skin.line};font-weight:800}
-.map-card-actions button.primary,.map-locnote button:not(.map-locnote-x){color:${Skin.onInk};border-radius:14px}
-.map-layer-tile.on .map-layer-pic::after{color:${Skin.onInk}}
+.map-card-actions button.primary,.map-locnote button:not(.map-locnote-x){color:${Skin.onMain};border-radius:14px}
+.map-layer-tile.on .map-layer-pic::after{color:${Skin.onMain}}
 .map-search-list button{border-bottom-color:${Skin.line}}
-.mt-play,.mt-fill,.mt-thumb{background:${Skin.ink}}
+.mt-play,.mt-fill,.mt-thumb{background:${Skin.main}}
 .mt-track::before{background:${Skin.line}}
 .mt-ticks i{background:${Skin.grey}}.mt-ticks i.now{background:${Skin.blue}}
 `;

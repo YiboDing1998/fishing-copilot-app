@@ -8,7 +8,7 @@ import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
 import type { RigState, RigTask } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
-import { Radius, Skin, Spacing, useTheme } from '@/theme';
+import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
 import { openLink } from '../Markdown';
 import { DASH } from './bits';
 
@@ -187,11 +187,11 @@ const styles = StyleSheet.create({
   stack: { gap: Spacing.sm },
   picture: { width: '100%', aspectRatio: 1, borderRadius: Radius.md },
   badge: { borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
-  box: { backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 15, padding: 20, gap: 10 },
+  box: { backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: round(15), padding: 20, gap: 10 },
   title: { fontSize: 17, lineHeight: 25, fontWeight: '700' },
   products: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  product: { flexGrow: 1, flexBasis: 180, backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 12, padding: 10, gap: 5 },
+  product: { flexGrow: 1, flexBasis: 180, backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: round(12), padding: 10, gap: 5 },
   productNum: { color: DASH.lime, fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 0.5 },
   productName: { fontSize: 13, lineHeight: 19, fontWeight: '700', textDecorationLine: 'underline' },
-  photo: { width: '100%', aspectRatio: 1, borderRadius: 8, backgroundColor: '#fff' },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: round(8), backgroundColor: '#fff' },
 });

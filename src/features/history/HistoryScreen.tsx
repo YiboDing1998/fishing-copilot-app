@@ -12,7 +12,7 @@ import { TextField } from '@/components/ui/text-field';
 import { currentLocale } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { ConversationSummary } from '@/services/api/plan-types';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 
 const DAY = 864e5;
 const dayStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -172,13 +172,13 @@ export function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: { borderWidth: 1, borderRadius: 10, height: 49, paddingHorizontal: 12, fontSize: 16, marginBottom: 14 },
+  search: { borderWidth: 1, borderRadius: round(10), height: 49, paddingHorizontal: 12, fontSize: 16, marginBottom: 14 },
   group: { marginTop: 22, marginBottom: 6, fontSize: 11, lineHeight: 17, fontWeight: '700', letterSpacing: 1.6, color: Skin.grey },
   rows: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  item: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 13, paddingHorizontal: 15, borderRadius: 10 },
+  item: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 13, paddingHorizontal: 15, borderRadius: round(10) },
   title: { fontSize: 14.5, fontWeight: '600', lineHeight: 20, color: Skin.ink },
   when: { fontSize: 11.5, lineHeight: 16, color: Skin.grey },
-  icon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, borderRadius: round(10), alignItems: 'center', justifyContent: 'center' },
   status: { marginTop: 14, fontSize: 13 },
 });

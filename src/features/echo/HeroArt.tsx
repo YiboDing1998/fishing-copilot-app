@@ -21,8 +21,12 @@ export function HeroArt({ width = 220 }: { width?: number }) {
         <Rect x={104} y={64} width={8} height={5} rx={2} fill={Skin.card} />
         <Path d="M96 80c8 3 16 3 24 0" stroke={Skin.press} strokeWidth={1.5} fill="none" opacity={0.7} />
       </Svg>
-      <LinearGradient colors={edge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.edge, { left: 0, width: width * 0.18 }]} />
-      <LinearGradient colors={edge} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={[styles.edge, { right: 0, width: width * 0.18 }]} />
+      {Skin.backdrop ? null : (
+        <>
+          <LinearGradient colors={edge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.edge, { left: 0, width: width * 0.18 }]} />
+          <LinearGradient colors={edge} start={{ x: 1, y: 0 }} end={{ x: 0, y: 0 }} style={[styles.edge, { right: 0, width: width * 0.18 }]} />
+        </>
+      )}
     </View>
   );
 }

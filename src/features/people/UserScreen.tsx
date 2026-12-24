@@ -10,7 +10,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { postsApi } from '@/services/api/posts';
-import { useTheme, withAlpha } from '@/theme';
+import { Backdrop, useTheme, withAlpha } from '@/theme';
 import { PostGrid } from '../community/PostGrid';
 import { FollowButton } from './FollowButton';
 import { CoverFill, ProfileButton, ProfileHead } from './ProfileHead';
@@ -45,7 +45,7 @@ export function UserScreen() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/community'));
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.root]}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load()} tintColor={colors.accent} />}
@@ -111,7 +111,7 @@ export function UserScreen() {
           </>
         ) : null}
       </ScrollView>
-    </View>
+    </Backdrop>
   );
 }
 

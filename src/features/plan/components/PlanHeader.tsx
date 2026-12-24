@@ -4,7 +4,7 @@ import { AppText } from '@/components/ui/app-text';
 import { serverText as tr } from '@/i18n/server-text';
 import type { JobState } from '@/services/api/plan-types';
 import { Changes } from './VerdictCard';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 const VERDICT: Record<string, [string, 'go' | 'no' | 'wait']> = {
   fishing: ['Go — verified spot', 'go'],
@@ -14,7 +14,7 @@ const VERDICT: Record<string, [string, 'go' | 'no' | 'wait']> = {
 };
 const COLORS = {
   go: { color: Skin.ink, borderColor: Skin.ink },
-  no: { color: Skin.no, borderColor: Skin.no },
+  no: { color: Skin.noText, borderColor: Skin.no },
   wait: { color: Skin.unsureText, borderColor: Skin.ink },
 };
 
@@ -38,6 +38,6 @@ const styles = StyleSheet.create({
   box: { gap: 8 },
   kicker: { color: Skin.ink, fontSize: 10, lineHeight: 15, fontWeight: '700', letterSpacing: 2 },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  verdict: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: 99, paddingVertical: 6, paddingHorizontal: 13, fontSize: 11, lineHeight: 16 },
+  verdict: { alignSelf: 'flex-start', borderWidth: 1, borderRadius: round(99), paddingVertical: 6, paddingHorizontal: 13, fontSize: 11, lineHeight: 16 },
   summary: { fontSize: 15, lineHeight: 24, color: Skin.ink },
 });

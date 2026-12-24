@@ -15,7 +15,7 @@ import { serverUrl } from '@/services/api/client';
 import { uploadFile } from '@/services/upload-file';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { ProfileButton } from '../people/ProfileHead';
 import { dialog } from '@/components/ui/dialog';
@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
   cover: { height: 150, marginHorizontal: -16, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   coverText: { fontSize: 15, color: Skin.grey },
   face: { alignSelf: 'flex-start', marginTop: -56 },
-  ring: { borderWidth: 3, borderRadius: 999 },
-  cam: { position: 'absolute', right: 0, bottom: 4, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  ring: { borderWidth: 3, borderRadius: round(999) },
+  cam: { position: 'absolute', right: 0, bottom: 4, width: 28, height: 28, borderRadius: round(14), alignItems: 'center', justifyContent: 'center' },
   pictures: { flexDirection: 'row', gap: 10 },
   field: { gap: 6 },
   label: { fontSize: 13, lineHeight: 20 },

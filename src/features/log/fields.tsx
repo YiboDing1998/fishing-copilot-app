@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { FormInput } from '@/components/ui/form-input';
-import { useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 
 /** A row of the form: its name on the left, the fields on the right, a line under it (.pc-field). */
 export function Field({ label, first, children }: { label: string; first?: boolean; children: React.ReactNode }) {
@@ -21,7 +21,7 @@ export function Field({ label, first, children }: { label: string; first?: boole
 export function Pick({ label, small, on, lime, onPress }: { label: string; small?: string; on: boolean; lime?: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const fill = lime ? colors.accent : colors.text;
-  const ink = on ? (lime ? colors.onAccent : colors.background) : colors.text;
+  const ink = on ? (lime ? colors.onAccent : Skin.page) : colors.text;
   return (
     <Pressable
       onPress={onPress}
@@ -91,11 +91,11 @@ const styles = StyleSheet.create({
   first: { paddingTop: 4 },
   label: { width: 60, fontSize: 13, lineHeight: 20, paddingTop: 8 },
   fieldBody: { flex: 1, minWidth: 0, gap: 10 },
-  pick: { borderWidth: 1, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 13 },
+  pick: { borderWidth: 1, borderRadius: round(999), paddingVertical: 7, paddingHorizontal: 13 },
   pickText: { fontSize: 14, lineHeight: 21 },
   pickSmall: { fontSize: 12 },
   bold: { fontWeight: '600' },
-  seg: { flexDirection: 'row', alignSelf: 'flex-start', borderWidth: 1, borderRadius: 10, padding: 3 },
+  seg: { flexDirection: 'row', alignSelf: 'flex-start', borderWidth: 1, borderRadius: round(10), padding: 3 },
   segItem: { paddingVertical: 7, paddingHorizontal: 12, borderRadius: 7 },
   segText: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
   num: { flex: 1, justifyContent: 'center' },

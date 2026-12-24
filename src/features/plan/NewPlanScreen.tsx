@@ -10,7 +10,7 @@ import { SheetPage } from '@/components/ui/sheet-page';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
 import { prefs } from '@/storage';
-import { Skin, useTheme, withAlpha } from '@/theme';
+import { Skin, useTheme, withAlpha, round } from '@/theme';
 import { addDays, isoDate } from '@/utils/dates';
 import { useStartPlan } from './useStartPlan';
 
@@ -234,11 +234,11 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
                   <AppText style={[styles.dpRowText, on && { color: colors.onAccent, fontWeight: '700' }]}>{name}</AppText>
                   {weekend ? (
                     <View style={[styles.weekend, { borderColor: on ? Skin.ink : Skin.line }]}>
-                      <AppText style={[styles.weekendText, { color: on ? Skin.onInk : Skin.ink }]}>{t('newPlan.weekend')}</AppText>
+                      <AppText style={[styles.weekendText, { color: on ? Skin.onMain : Skin.ink }]}>{t('newPlan.weekend')}</AppText>
                     </View>
                   ) : null}
                 </View>
-                <AppText style={[styles.dpWhen, { color: on ? Skin.onInk : Skin.grey }]}>
+                <AppText style={[styles.dpWhen, { color: on ? Skin.onMain : Skin.grey }]}>
                   {d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}
                 </AppText>
               </Pressable>
@@ -255,18 +255,26 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 10, lineHeight: 16, fontWeight: '700', letterSpacing: 1.8, color: Skin.grey },
   states: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   stateLabel: { fontSize: 12, fontWeight: '500', color: Skin.grey, marginRight: 2 },
-  stateChip: { flexDirection: 'row', alignItems: 'baseline', gap: 6, borderWidth: 1, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 14 },
+  stateChip: { flexDirection: 'row', alignItems: 'baseline', gap: 6, borderWidth: 1, borderRadius: round(999), paddingVertical: 7, paddingHorizontal: 14 },
   stateName: { fontSize: 14 },
   agency: { fontSize: 11 },
   grid: { flexDirection: 'row', gap: 12, zIndex: 2 },
   go: { marginTop: 0 },
   examples: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 18 },
-  example: { borderWidth: 1, borderRadius: 30, paddingVertical: 10, paddingHorizontal: 13 },
+  example: { borderWidth: 1, borderRadius: round(30), paddingVertical: 10, paddingHorizontal: 13 },
   exampleText: { fontSize: 12, color: Skin.ink },
   dp: { flex: 1, gap: 7 },
   label: { fontSize: 12, lineHeight: 19, fontWeight: '500', color: Skin.grey },
   input: { height: 44, paddingVertical: 0, backgroundColor: Skin.card },
-  dpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 9, height: 44, paddingHorizontal: 12 },
+  dpButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderRadius: round(9),
+    height: 44,
+    paddingHorizontal: 12,
+  },
   dpText: { fontSize: 14, fontWeight: '500' },
   dpPanel: {
     position: 'absolute',
@@ -275,16 +283,24 @@ const styles = StyleSheet.create({
     width: 250,
     marginTop: 6,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: round(12),
     padding: 12,
     gap: 2,
     zIndex: 20,
     elevation: 20,
   },
-  dpRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderRadius: 8, paddingVertical: 9, paddingHorizontal: 10 },
+  dpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    borderRadius: round(8),
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+  },
   dpName: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dpRowText: { fontSize: 13 },
-  weekend: { borderWidth: 1, borderRadius: 10, paddingHorizontal: 6 },
+  weekend: { borderWidth: 1, borderRadius: round(10), paddingHorizontal: 6 },
   weekendText: { fontSize: 10 },
   dpWhen: { fontSize: 12 },
 });

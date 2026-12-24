@@ -6,15 +6,15 @@ import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import type { JobState } from '@/services/api/plan-types';
 import { Heading, IntelCard, Muted, Quote, StatusBadge } from './bits';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The Overview card when no spot qualifies (the web app's noplan.js; owner 12/8: read at a glance on a phone):
    a verdict, a season bar, the spots checked (tap one for why), and the next requests as buttons. */
 
 const ICON: Record<string, { mark: string; bg: string; color: string }> = {
-  all_closed: { mark: '✗', bg: Skin.no, color: Skin.onInk },
-  hazardous: { mark: '!', bg: Skin.no, color: Skin.onInk },
-  unresolved: { mark: '?', bg: Skin.unsure, color: Skin.ink },
+  all_closed: { mark: '✗', bg: Skin.no, color: Skin.onNo },
+  hazardous: { mark: '!', bg: Skin.no, color: Skin.onNo },
+  unresolved: { mark: '?', bg: Skin.unsure, color: Skin.onUnsure },
   no_spots: { mark: '·', bg: Skin.soft, color: Skin.grey },
 };
 const parse = (iso: string) => {
@@ -152,7 +152,7 @@ function Spot({ c }: { c: NonNullable<JobState['candidates']>[number] | { id: st
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  icon: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 34, height: 34, borderRadius: round(17), alignItems: 'center', justifyContent: 'center' },
   iconText: { fontSize: 17 },
   title: { fontSize: 19, fontWeight: '700', flexShrink: 1 },
   summary: { marginTop: 10, marginBottom: 4, fontSize: 15, lineHeight: 22 },
@@ -167,6 +167,6 @@ const styles = StyleSheet.create({
   spotHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
   spotName: { fontSize: 14, flexShrink: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: 30, paddingVertical: 8, paddingHorizontal: 14 },
+  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: round(30), paddingVertical: 8, paddingHorizontal: 14 },
   chipText: { fontSize: 13, color: Skin.ink },
 });

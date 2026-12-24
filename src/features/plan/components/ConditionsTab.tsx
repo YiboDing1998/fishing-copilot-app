@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Chip } from '@/components/ui/chip';
 import type { Candidate, JobState } from '@/services/api/plan-types';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Skin, Spacing } from '@/theme';
+import { Skin, Spacing, round } from '@/theme';
 import { HeroCard, HourlyCard, TrendCard } from '../conditions/WeatherCards';
 import { RiverCard, SkyCard, TideCard, WaterQualityCard, WavesCard } from '../conditions/WaterCards';
 import { layout, windowMs, wxKit } from '../conditions/wx-logic';
@@ -45,7 +45,7 @@ function SpotConditions({ spot, state }: { spot: Candidate; state: JobState }) {
           hitSlop={8}
           style={[styles.unit, unit === u && styles.unitOn]}
         >
-          <AppText style={[styles.unitText, unit === u && { color: Skin.onInk }]}>{`°${u}`}</AppText>
+          <AppText style={[styles.unitText, unit === u && { color: Skin.onMain }]}>{`°${u}`}</AppText>
         </Pressable>
       ))}
     </View>
@@ -113,14 +113,14 @@ export function ConditionsTab({ state }: { state: JobState }) {
 const styles = StyleSheet.create({
   stack: { gap: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  units: { flexDirection: 'row', marginLeft: 'auto', borderWidth: 1, borderColor: Skin.line, borderRadius: 99, overflow: 'hidden' },
+  units: { flexDirection: 'row', marginLeft: 'auto', borderWidth: 1, borderColor: Skin.line, borderRadius: round(99), overflow: 'hidden' },
   unit: { paddingVertical: 4, paddingHorizontal: 11 },
-  unitOn: { backgroundColor: Skin.ink },
+  unitOn: { backgroundColor: Skin.main },
   unitText: { fontSize: 12, lineHeight: 18, fontWeight: '700', color: Skin.grey },
   ok: { color: Skin.ink, fontSize: 13, lineHeight: 20 },
   spot: { gap: 6 },
   title: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
   spotName: { fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
-  waterTag: { backgroundColor: Skin.soft, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 },
+  waterTag: { backgroundColor: Skin.soft, borderRadius: round(99), paddingHorizontal: 10, paddingVertical: 3 },
   waterTagText: { fontSize: 11, color: Skin.ink },
 });

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { appRoute } from '@/services/api/echo';
-import { Skin, Spacing, Typography, useTheme } from '@/theme';
+import { Skin, Spacing, Typography, useTheme, round } from '@/theme';
 import { parseMarkdown, type Inline } from './markdown-parse';
 
 /** Opens http(s) links in the in-app browser and the server's web links (#/c/<id> plans...) as app screens. */
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   list: { gap: 6 },
   item: { flexDirection: 'row', gap: Spacing.sm },
   flex: { flex: 1 },
-  table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, overflow: 'hidden' },
+  table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: round(8), overflow: 'hidden' },
   tr: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
   td: { width: 130, padding: 8 },
 });

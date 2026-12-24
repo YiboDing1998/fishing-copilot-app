@@ -13,7 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { mapboxToken } from '@/services/api/geo';
 import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
-import { Radius, Skin, useTheme } from '@/theme';
+import { Backdrop, Radius, Skin, useTheme, round } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { CatchRecordCards } from '../log/CatchRecordCards';
@@ -26,7 +26,7 @@ import { dialog } from '@/components/ui/dialog';
 
 const openPerson = (handle?: string) => handle && router.push({ pathname: '/user/[id]', params: { id: handle } });
 
-const LIKED = Skin.no;
+const LIKED = Skin.noText;
 
 /** One post: photos to swipe, the catch, the rig, the day's numbers, comments, like. */
 export function PostScreen() {
@@ -60,10 +60,10 @@ export function PostScreen() {
 
   if (!post) {
     return (
-      <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <Backdrop style={[styles.root]}>
         <NavHeader line title={t('posts.post')} />
         {error ? <ErrorView message={error} onRetry={() => void load()} /> : <LoadingView />}
-      </View>
+      </Backdrop>
     );
   }
 
@@ -102,7 +102,7 @@ export function PostScreen() {
   const mediaH = width * boxRatio;
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.root]}>
       <NavHeader
         line
         title=""
@@ -172,7 +172,7 @@ export function PostScreen() {
             {post.photos.length > 1 ? (
               <View style={styles.dots}>
                 {post.photos.map((ph, i) => (
-                  <View key={ph.id} style={[styles.dot, { backgroundColor: i === page ? colors.accent : 'rgba(255,255,255,0.5)' }]} />
+                  <View key={ph.id} style={[styles.dot, { backgroundColor: i === page ? '#FFFFFF' : 'rgba(255,255,255,0.5)' }]} />
                 ))}
               </View>
             ) : null}
@@ -231,7 +231,7 @@ export function PostScreen() {
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
       <KeyboardStickyView
         offset={{ opened: insets.bottom }}
-        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}
+        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: Skin.dock }]}
       >
         <TextInput
           value={words}
@@ -273,7 +273,7 @@ export function PostScreen() {
           </>
         )}
       </KeyboardStickyView>
-    </View>
+    </Backdrop>
   );
 }
 
@@ -318,13 +318,13 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
-  playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 30, padding: 14 },
+  playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: round(30), padding: 14 },
   dots: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   text: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 12 },
-  where: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 2, padding: 8, borderWidth: 1, borderRadius: 14 },
-  whereMap: { width: 100, height: 70, borderRadius: 10, backgroundColor: '#CFE3EE', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  approx: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: Skin.no },
+  where: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 2, padding: 8, borderWidth: 1, borderRadius: round(14) },
+  whereMap: { width: 100, height: 70, borderRadius: round(10), backgroundColor: '#CFE3EE', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  approx: { width: 34, height: 34, borderRadius: round(17), backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: Skin.no },
   whereWords: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 3 },
   whereName: { fontSize: 15, fontWeight: '700' },
   whereLine: { fontSize: 12.5 },
@@ -333,7 +333,7 @@ const styles = StyleSheet.create({
   count: { fontSize: 14, fontWeight: '600', marginTop: 6 },
   none: { fontSize: 14 },
   comment: { flexDirection: 'row', gap: 10 },
-  send: { borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  send: { borderRadius: round(18), width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   n: { fontSize: 15, lineHeight: 21 },
   noPhoto: { height: 200, overflow: 'hidden' },
   author: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontWeight: '700' },
@@ -347,8 +347,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: Skin.ink,
     borderWidth: 1,
-    borderColor: 'rgba(255,154,60,0.5)',
-    borderRadius: 999,
+    borderColor: Skin.peri,
+    borderRadius: round(999),
     paddingHorizontal: 6,
   },
   body: { marginVertical: 4, fontSize: 14.5, lineHeight: 22.5 },

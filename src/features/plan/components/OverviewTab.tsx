@@ -9,7 +9,7 @@ import { FeasibilityCard } from './FeasibilityCard';
 import { NoPlanCard } from './NoPlanCard';
 import { Facts, GlanceTiles, SpotCard, WindowHero } from './SpotCards';
 import { WaterNoteCard } from './WaterNoteCard';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
 export function plainRule(reg: Regulation, key: 'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements') {
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   absent: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: Skin.ink },
   p: { fontSize: 15, lineHeight: 23 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
+  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: round(30), paddingVertical: 7, paddingHorizontal: 12 },
   chipText: { fontSize: 12, color: Skin.ink },
   alt: { paddingVertical: 6, gap: 4 },
   line: { borderBottomWidth: 1, borderBottomColor: Skin.line },

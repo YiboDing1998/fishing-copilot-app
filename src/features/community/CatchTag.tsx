@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Post } from '@/services/api/posts';
 import { nice } from './post-text';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /** The orange of a catch, on its tag and its lure (the web app's --tag). */
 const TAG = Skin.peri;
@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
     gap: 10,
     borderTopLeftRadius: 6,
     borderBottomLeftRadius: 6,
-    borderTopRightRadius: 16,
-    borderBottomRightRadius: 16,
+    borderTopRightRadius: round(16),
+    borderBottomRightRadius: round(16),
     paddingVertical: 8,
     paddingLeft: 10,
     paddingRight: 14,
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   catch: { backgroundColor: TAG, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 9, shadowOffset: { width: 0, height: 6 } },
   none: { backgroundColor: '#D9E2DE' },
   guess: { backgroundColor: 'rgba(11,19,20,0.72)', borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.7)' },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Skin.ink },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Skin.main },
   name: { fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.2, flexShrink: 1 },
   count: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
 });

@@ -10,7 +10,7 @@ import { addDays, dayLabel, isoDate } from '@/utils/dates';
 import { openLink } from '../Markdown';
 import { ANSWER_LOOK, answerOf } from '../labels';
 import { Bullets } from './bits';
-import { Skin } from '@/theme';
+import { Contours, Skin, round } from '@/theme';
 
 type Props = {
   job: Job;
@@ -41,6 +41,7 @@ export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
   return (
     <View style={styles.wrap}>
       <View style={[styles.hero, { backgroundColor: look.bg }]}>
+        <Contours />
         <View style={styles.top}>
           <AppText style={[styles.date, { color: look.ink }]}>
             {trip.date ? dayLabel(trip.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
@@ -200,19 +201,19 @@ const styles = StyleSheet.create({
   outdated: { fontSize: 13, lineHeight: 19, color: Skin.unsureText, marginTop: 4 },
   parts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 14 },
   wrap: { gap: 8 },
-  hero: { borderRadius: 28, paddingVertical: 18, paddingHorizontal: 18 },
-  card: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 24, backgroundColor: Skin.card },
+  hero: { overflow: 'hidden', borderRadius: round(28), paddingVertical: 18, paddingHorizontal: 18 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: round(24), backgroundColor: Skin.card },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
   date: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   big: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
-  bigText: { flex: 1, fontSize: 56, lineHeight: 66, fontWeight: '900', letterSpacing: -2 },
+  bigText: { flex: 1, fontSize: 56, lineHeight: 66, fontWeight: Skin.heavy, letterSpacing: -2 },
   bigLong: { fontSize: 36, lineHeight: 44, letterSpacing: -1 },
-  mark: { width: 54, height: 54, borderRadius: 27, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
-  markText: { fontSize: 26, lineHeight: 32, fontWeight: '900' },
+  mark: { width: 54, height: 54, borderRadius: round(27), borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
+  markText: { fontSize: 26, lineHeight: 32, fontWeight: Skin.heavy },
   summary: { marginTop: 6, lineHeight: 23, fontSize: 15.5, fontWeight: '600' },
   window: { flexDirection: 'row', gap: 10, alignItems: 'baseline' },
   k: { fontSize: 14 },
-  v: { fontSize: 17, fontWeight: '900', color: Skin.ink },
+  v: { fontSize: 17, fontWeight: Skin.heavy, color: Skin.ink },
   changes: {
     marginTop: 14,
     gap: 4,
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: Skin.ink,
-    borderRadius: 10,
+    borderRadius: round(10),
     backgroundColor: Skin.soft,
   },
   changesTitle: { fontSize: 11, lineHeight: 17, letterSpacing: 1, fontWeight: '700', color: Skin.ink },
@@ -233,17 +234,17 @@ const styles = StyleSheet.create({
   link: { color: Skin.ink, fontSize: 13 },
   update: { marginTop: 10 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  go: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 14, backgroundColor: Skin.ink, alignSelf: 'flex-start' },
+  go: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: round(14), backgroundColor: Skin.main, alignSelf: 'flex-start' },
   goDay: { marginTop: 10 },
   off: { opacity: 0.45 },
-  goText: { color: Skin.onInk, fontWeight: '800', fontSize: 15 },
-  other: { paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Skin.soft, borderWidth: 1.5, borderColor: Skin.soft, borderRadius: 14 },
+  goText: { color: Skin.onMain, fontWeight: '800', fontSize: 15 },
+  other: { paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Skin.soft, borderWidth: 1.5, borderColor: Skin.soft, borderRadius: round(14) },
   otherOn: { borderColor: Skin.ink },
   otherText: { fontSize: 14 },
   title: { fontSize: 15, fontWeight: '800' },
   days: { marginTop: 12 },
   dayChips: { gap: 6, paddingBottom: 4 },
-  day: { alignItems: 'center', minWidth: 56, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 1, borderColor: Skin.line, borderRadius: 10 },
+  day: { alignItems: 'center', minWidth: 56, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 1, borderColor: Skin.line, borderRadius: round(10) },
   dayOn: { borderColor: Skin.ink, backgroundColor: Skin.soft },
   dayName: { fontSize: 13 },
   dayDate: { fontSize: 11 },

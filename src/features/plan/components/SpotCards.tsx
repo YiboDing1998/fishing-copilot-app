@@ -11,7 +11,7 @@ import { glance, hourOf, type Tile } from '../glance';
 import { openLink } from '../Markdown';
 import { Clamp, DASH, IntelCard, Note, StatusBadge } from './bits';
 import { PlaceNote } from './FeasibilityCard';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The recommended (or scouting) spot, read like a weather app (the web app's dashboard.js primaryCard and
    overview_cards.js): the spot with its two map buttons, the best window as the big answer, tiles of short answers. */
@@ -51,8 +51,8 @@ function MapButtons({ spot, at, water }: { spot: Candidate; at: NonNullable<Cand
   return (
     <View style={styles.go}>
       <Pressable onPress={showOnMap} accessibilityRole="button" style={[styles.goBtn, styles.goOwn]}>
-        <MapPin size={16} color={Skin.onInk} />
-        <AppText style={[styles.goText, { color: Skin.onInk }]}>{t(water ? 'plan.ownMapWater' : 'plan.ownMap')}</AppText>
+        <MapPin size={16} color={Skin.onMain} />
+        <AppText style={[styles.goText, { color: Skin.onMain }]}>{t(water ? 'plan.ownMapWater' : 'plan.ownMap')}</AppText>
       </Pressable>
       <Pressable
         onPress={() => openLink(`https://www.google.com/maps/search/?api=1&query=${query}`)}
@@ -107,8 +107,8 @@ function DayBar({ start, end, sunrise, sunset }: { start: string; end: string; s
 const TILE_ICON = { air: Thermometer, wind: Wind, rain: Droplet, legal: Ruler, reports: Fish, doable: Check };
 const TILE_TONE = {
   ok: { box: undefined, color: Skin.ink },
-  warn: { box: { backgroundColor: Skin.unsure }, color: Skin.ink },
-  bad: { box: { backgroundColor: Skin.no }, color: Skin.onInk },
+  warn: { box: { backgroundColor: Skin.unsure }, color: Skin.onUnsure },
+  bad: { box: { backgroundColor: Skin.no }, color: Skin.onNo },
 };
 
 /** Tiles of short answers, three to a row (.fc-tiles). */
@@ -175,43 +175,52 @@ export function Facts({ items }: { items: { id: keyof typeof FACT_ICON; value?: 
 
 const styles = StyleSheet.create({
   kick: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 99, paddingVertical: 4, paddingHorizontal: 10, backgroundColor: Skin.soft },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: round(99), paddingVertical: 4, paddingHorizontal: 10, backgroundColor: Skin.soft },
   pillWarn: { backgroundColor: Skin.unsureSoft },
   pillDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: DASH.lime },
   pillText: { fontSize: 12, lineHeight: 18, fontWeight: '600', color: DASH.lime },
   name: { fontSize: 26, lineHeight: 31, fontWeight: '800', letterSpacing: -0.4, marginTop: 2 },
   description: { fontSize: 13.5, color: Skin.grey },
   go: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  goBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 44, borderRadius: 14, paddingHorizontal: 12 },
+  goBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    minHeight: 44,
+    borderRadius: round(14),
+    paddingHorizontal: 12,
+  },
   goOwn: { backgroundColor: DASH.lime },
   goGoogle: { backgroundColor: Skin.soft, borderWidth: 1, borderColor: DASH.line },
   goText: { flexShrink: 1, fontSize: 13.5, lineHeight: 17, fontWeight: '600' },
-  hero: { borderRadius: 24, backgroundColor: Skin.blue, overflow: 'hidden', paddingTop: 18, paddingHorizontal: 18, paddingBottom: 14 },
-  heroLabel: { fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: Skin.onInk },
+  hero: { borderRadius: round(24), backgroundColor: Skin.hero, overflow: 'hidden', paddingTop: 18, paddingHorizontal: 18, paddingBottom: 14 },
+  heroLabel: { fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: Skin.onHero },
   heroBig: {
     fontSize: 42,
     lineHeight: 46,
-    fontWeight: '900',
+    fontWeight: Skin.heavy,
     letterSpacing: -1.5,
-    color: Skin.onInk,
+    color: Skin.onHero,
     marginTop: 4,
     marginBottom: 14,
     fontVariant: ['tabular-nums'],
   },
   heroNone: { fontSize: 30, letterSpacing: 0 },
-  heroWhy: { color: Skin.onInk },
+  heroWhy: { color: Skin.onHero },
   day: { marginBottom: 10 },
   track: { height: 14, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.3)' },
-  light: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: Skin.peri },
+  light: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: Skin.heroBar },
   win: {
     position: 'absolute',
     top: -4,
     bottom: -4,
-    borderRadius: 8,
+    borderRadius: round(8),
     backgroundColor: Skin.card,
   },
   marks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  mark: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: Skin.onInk },
+  mark: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: Skin.onHero },
   markEnd: { marginLeft: 'auto' },
   sun: { position: 'absolute', width: 60, marginLeft: -30, textAlign: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', margin: -4 },
@@ -219,18 +228,27 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     backgroundColor: DASH.card,
-    borderRadius: 20,
+    borderRadius: round(20),
     paddingTop: 11,
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   tileLabel: { fontSize: 11.5, lineHeight: 17, color: Skin.grey },
-  tileValue: { fontSize: 24, lineHeight: 28, fontWeight: '900', letterSpacing: -0.4, marginTop: 6, marginBottom: 2 },
+  tileValue: { fontSize: 24, lineHeight: 28, fontWeight: Skin.heavy, letterSpacing: -0.4, marginTop: 6, marginBottom: 2 },
   tileCaption: { fontSize: 11.5, lineHeight: 15.5, color: Skin.grey },
   half: { width: '50%', padding: 4 },
   whole: { width: '100%', padding: 4 },
-  fact: { flex: 1, gap: 4, backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
+  fact: {
+    flex: 1,
+    gap: 4,
+    backgroundColor: Skin.soft,
+    borderWidth: 1,
+    borderColor: Skin.line,
+    borderRadius: round(12),
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
   factLabel: { fontSize: 11, lineHeight: 16, letterSpacing: 0.3, color: Skin.grey },
   factText: { fontSize: 13, lineHeight: 20, color: Skin.ink },
 });

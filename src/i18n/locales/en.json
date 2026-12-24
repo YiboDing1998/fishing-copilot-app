@@ -462,7 +462,15 @@
     "removeFact": "Remove",
     "settings": "Settings",
     "language": "Language",
-    "theme": "Appearance",
+    "skin": "Sample look",
+    "skins": {
+      "sky": "Sky blue",
+      "pine": "Pine green",
+      "sonar": "Sonar",
+      "glass": "Lake glass",
+      "bait": "Bait box"
+    },
+    "theme": "Cards, pond and gear theme",
     "themeMode": {
       "system": "Follow system",
       "dark": "Dark",

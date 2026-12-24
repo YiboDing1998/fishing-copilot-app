@@ -4,7 +4,7 @@ import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import type { Candidate, Requirement, Trip } from '@/services/api/plan-types';
 import { DASH, FcBadge, IntelCard, LinkText, Muted } from './bits';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The way of fishing (owner 12/11), as the web app's feasibility_view.js: what the place is for this way of fishing
    (a spot, an access onto the ice, a launch, a charter operator with its contacts) and the feasibility check
@@ -13,7 +13,7 @@ import { Skin } from '@/theme';
 const L = (en: string, zh: string) => (currentLanguage() === 'zh' ? zh : en);
 const MARK = {
   met: { mark: '✓', en: 'Met', zh: '满足', bg: Skin.soft, color: Skin.ink, state: Skin.ink, bar: Skin.ink },
-  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: Skin.noSoft, color: Skin.no, state: Skin.no, bar: Skin.no },
+  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: Skin.noSoft, color: Skin.noText, state: Skin.noText, bar: Skin.no },
   unverified: { mark: '?', en: 'Not confirmed', zh: '无法确认', bg: Skin.unsureSoft, color: Skin.unsureText, state: Skin.unsureText, bar: Skin.unsure },
 } as const;
 const HEAD = {
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   reqBody: { marginLeft: 34, marginBottom: 12, gap: 6 },
   turned: { transform: [{ rotate: '90deg' }] },
   state: { fontSize: 11.5, lineHeight: 17 },
-  mark: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  mark: { width: 22, height: 22, borderRadius: round(11), alignItems: 'center', justifyContent: 'center' },
   markText: { fontWeight: '700', fontSize: 13 },
   words: { flex: 1, minWidth: 0, gap: 3 },
   need: { fontSize: 14, lineHeight: 21, fontWeight: '700' },

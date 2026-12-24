@@ -9,7 +9,7 @@ import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Candidate, HourlyWeather, Job } from '@/services/api/plan-types';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Skin, Spacing, useTheme, withAlpha } from '@/theme';
+import { Radius, Skin, Spacing, useTheme, withAlpha, round } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { SkyIcon, skyOf } from '../conditions/wx';
 import { nearHour } from '../conditions/WeatherCards';
@@ -97,7 +97,7 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
             {STAGES.map((k) => (
               <View
                 key={k}
-                style={[styles.stepBar, { backgroundColor: done.has(k) ? Skin.ink : k === current && making ? Skin.blue : 'rgba(20,20,26,0.15)' }]}
+                style={[styles.stepBar, { backgroundColor: done.has(k) ? Skin.main : k === current && making ? Skin.blue : withAlpha(Skin.ink, 0.15) }]}
               />
             ))}
           </View>
@@ -418,25 +418,25 @@ function gearEmoji(text: string) {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  card: { borderRadius: 22, borderWidth: 1, overflow: 'hidden', marginTop: Spacing.xs },
+  card: { borderRadius: round(22), borderWidth: 1, overflow: 'hidden', marginTop: Spacing.xs },
   loading: { height: 120, alignItems: 'center', justifyContent: 'center', borderWidth: 0 },
   simple: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.sm + 4 },
   hero: { padding: 14, paddingBottom: 12, gap: 2 },
   heroAlone: { marginBottom: Spacing.sm },
   kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.2, color: Skin.ink },
-  big: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, color: Skin.ink },
-  sky: { width: 48, height: 48, borderRadius: 16, backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
+  big: { fontSize: 30, fontWeight: Skin.heavy, letterSpacing: -0.5, color: Skin.ink },
+  sky: { width: 48, height: 48, borderRadius: round(16), backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
   line: { fontSize: 12.5, fontWeight: '600', color: Skin.ink },
   stats: {
     flexDirection: 'row',
     marginTop: 12,
-    backgroundColor: 'rgba(20,20,26,0.07)',
-    borderRadius: 16,
+    backgroundColor: withAlpha(Skin.ink, 0.07),
+    borderRadius: round(16),
     paddingVertical: 8,
   },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
-  statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(20,20,26,0.15)' },
-  statValue: { fontSize: 15, fontWeight: '900' },
+  statRule: { borderLeftWidth: 1, borderLeftColor: withAlpha(Skin.ink, 0.15) },
+  statValue: { fontSize: 15, fontWeight: Skin.heavy },
   statLabel: { marginTop: 1, fontSize: 10.5, fontWeight: '600' },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 28, marginTop: 10 },
   bar: { flex: 1, borderRadius: 3 },
@@ -447,43 +447,43 @@ const styles = StyleSheet.create({
 
   body: { padding: Spacing.sm, gap: Spacing.sm },
   spots: { gap: 10 },
-  tile: { height: 150, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(200,245,154,0.16)' },
+  tile: { height: 150, borderRadius: round(18), overflow: 'hidden', borderWidth: 1, borderColor: Skin.line },
   tileText: { position: 'absolute', left: 12, right: 12, top: 12 },
   tileName: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, color: '#ffffff' },
   tags: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
   tag: {
     overflow: 'hidden',
-    borderRadius: 999,
+    borderRadius: round(999),
     paddingHorizontal: 9,
     paddingVertical: 4,
     fontSize: 11,
     fontWeight: '700',
-    color: Skin.onInk,
+    color: '#FFFFFF',
     backgroundColor: 'rgba(20,20,26,0.7)',
   },
   alert: {
     flexDirection: 'row',
     gap: 12,
     alignItems: 'flex-start',
-    borderRadius: 16,
+    borderRadius: round(16),
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
     paddingVertical: 12,
   },
-  alertIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  alertIcon: { width: 32, height: 32, borderRadius: round(16), alignItems: 'center', justifyContent: 'center' },
   alertTitle: { fontSize: 13.5, fontWeight: '800' },
   alertText: { marginTop: 2, fontSize: 12.5, lineHeight: 18 },
-  rig: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 12, paddingBottom: 4 },
+  rig: { borderRadius: round(18), borderWidth: 1, paddingHorizontal: 12, paddingBottom: 4 },
   rigHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
   rigTitle: { flex: 1, fontSize: 13, fontWeight: '800' },
   rigCount: { fontSize: 12, fontWeight: '700' },
   rigRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  rigIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  rigIcon: { width: 34, height: 34, borderRadius: round(11), alignItems: 'center', justifyContent: 'center' },
   rigEmoji: { fontSize: 17 },
   rigName: { fontSize: 13.5, fontWeight: '700' },
   rigSpec: { marginTop: 1, fontSize: 12 },
   open: { paddingHorizontal: Spacing.sm, paddingBottom: Spacing.sm },
-  openFill: { borderRadius: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  openFill: { borderRadius: round(14), paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
   openText: { fontSize: 14.5, fontWeight: '800' },
 });

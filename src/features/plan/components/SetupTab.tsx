@@ -7,7 +7,7 @@ import type { JobState, RigComponent } from '@/services/api/plan-types';
 import { openLink } from '../Markdown';
 import { Bullets, Clamp, DASH, FcBadge, Fold, Heading, IntelCard, Muted, Quote, ShortList } from './bits';
 import { RigExtras } from './RigExtras';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The Setup tab, as the web app's dashboard.js setup(): the rig with its check, the drawn rig (rod tip → hook) and the
    numbered parts, then how to rig it, how to fish it, the gear rules check and the local evidence. */
@@ -78,8 +78,8 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
         const local = c.basis === 'local_source';
         return (
           <React.Fragment key={i}>
-            <Circle cx={x} cy={y} r={11} fill={local ? Skin.ink : Skin.onInk} stroke={Skin.ink} strokeWidth={2} />
-            <SvgText x={x} y={y + 4} textAnchor="middle" fill={local ? Skin.onInk : Skin.ink} fontSize={11} fontWeight="700">
+            <Circle cx={x} cy={y} r={11} fill={local ? Skin.ink : Skin.onMain} stroke={Skin.ink} strokeWidth={2} />
+            <SvgText x={x} y={y + 4} textAnchor="middle" fill={local ? Skin.onMain : Skin.ink} fontSize={11} fontWeight="700">
               {String(i + 1)}
             </SvgText>
             <SvgText x={x + 22} y={y + 1} fill={Skin.ink} fontSize={13} fontWeight="700">
@@ -221,10 +221,18 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   flex: { flex: 1, minWidth: 0 },
-  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: 12 },
+  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: round(12) },
   rigName: { fontSize: 21, lineHeight: 30, fontWeight: '700' },
   summary: { fontSize: 13, lineHeight: 21, color: Skin.grey },
-  why: { borderWidth: 1, borderColor: Skin.unsure, backgroundColor: Skin.unsureSoft, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
+  why: {
+    borderWidth: 1,
+    borderColor: Skin.unsure,
+    backgroundColor: Skin.unsureSoft,
+    borderRadius: round(12),
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
+  },
   whyTitle: { color: Skin.unsureText, fontWeight: '700' },
   ok: { color: DASH.lime, fontSize: 13, lineHeight: 20 },
   visual: {
@@ -232,7 +240,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: Skin.line,
-    borderRadius: 16,
+    borderRadius: round(16),
     padding: 19,
     alignItems: 'center',
     gap: 14,
@@ -241,7 +249,7 @@ const styles = StyleSheet.create({
   legend: { textAlign: 'center' },
   part: { flexDirection: 'row', gap: 10, paddingVertical: 8 },
   partLine: { borderBottomWidth: 1, borderBottomColor: Skin.line },
-  num: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: DASH.lime, alignItems: 'center', justifyContent: 'center' },
+  num: { width: 22, height: 22, borderRadius: round(11), borderWidth: 1.5, borderColor: DASH.lime, alignItems: 'center', justifyContent: 'center' },
   numText: { color: DASH.lime, fontSize: 11, lineHeight: 15, fontWeight: '700' },
   partTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 4 },
   partName: { fontSize: 14, lineHeight: 21, fontWeight: '700', color: Skin.ink },
@@ -253,7 +261,7 @@ const styles = StyleSheet.create({
     color: DASH.lime,
     borderWidth: 1,
     borderColor: Skin.ink,
-    borderRadius: 99,
+    borderRadius: round(99),
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',
@@ -265,7 +273,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Skin.line,
     backgroundColor: Skin.soft,
-    borderRadius: 14,
+    borderRadius: round(14),
     paddingVertical: 9,
     paddingHorizontal: 12,
   },

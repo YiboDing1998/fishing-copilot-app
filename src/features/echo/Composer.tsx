@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useVoiceInput } from '@/components/app/voice-input';
 import { AppText } from '@/components/ui/app-text';
 import { menu, type MenuItem } from '@/components/ui/menu';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { PictureTray } from './PictureTray';
 import { usePictures, type Picture } from './usePictures';
 
@@ -106,18 +106,18 @@ export function Composer({ state, hints, placeholder, busy, onSend, more = [] }:
 
 const styles = StyleSheet.create({
   hints: { gap: 6, paddingHorizontal: 2, paddingTop: 2, paddingBottom: 8 },
-  hint: { backgroundColor: Skin.card, borderRadius: 12, paddingVertical: 7, paddingHorizontal: 11, maxWidth: 320 },
+  hint: { backgroundColor: Skin.card, borderRadius: round(12), paddingVertical: 7, paddingHorizontal: 11, maxWidth: 320 },
   hintText: { fontSize: 12.5, color: Skin.ink },
   box: {
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: 8,
     padding: 5,
-    borderRadius: 22,
+    borderRadius: round(22),
     backgroundColor: Skin.card,
     borderWidth: 2.5,
-    borderColor: Skin.ink,
+    borderColor: Skin.outline,
   },
-  sq: { width: 40, height: 40, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  sq: { width: 40, height: 40, borderRadius: round(15), alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, maxHeight: 120, fontSize: 16, lineHeight: 22, paddingVertical: 8, paddingHorizontal: 4 },
 });

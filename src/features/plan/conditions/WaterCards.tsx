@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
 import type { TimedPoint } from '@/services/api/plan-types';
-import { Skin, withAlpha } from '@/theme';
+import { Skin, withAlpha, round } from '@/theme';
 import { Clamp, FcBadge, Fold, Muted, Quote } from '../components/bits';
 import { moonDay, seriesTrend, solunar, tideAt, type SeriesTrend, fmt, num } from './wx-logic';
 import { Advice, BigReading, MoonGlyph, SkyIcon, Small, Sources, Stat, Tabs, WxCard, WXC, WXK, wxStyles, type Ctx } from './wx';
@@ -127,7 +127,7 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
             <Answer
               label={t('wx.alerts')}
               value={wq.cautions?.length ? t('wx.alertsCount', { count: wq.cautions.length }) : t('wx.noneFound')}
-              color={wq.cautions?.length ? Skin.no : Skin.ink}
+              color={wq.cautions?.length ? Skin.noText : Skin.ink}
             />
           </View>
           <Clamp text={wq.summary} lines={2} style={styles.summary} />
@@ -372,7 +372,7 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
                   width={Math.max(2, x(Math.min(start + DAY, p.end)) - x(Math.max(start, p.start)))}
                   height={5}
                   rx={2.5}
-                  fill={p.kind === 'major' ? '#6B4FD8' : withAlpha('#6B4FD8', 0.45)}
+                  fill={p.kind === 'major' ? WXC.press : withAlpha(WXC.press, 0.45)}
                 />
               ))}
               <Line x1={0} x2={width} y1={40} y2={40} stroke={Skin.line} />
@@ -431,7 +431,7 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
 
 const styles = StyleSheet.create({
   answers: { flexDirection: 'row', gap: 8 },
-  answer: { flex: 1, borderWidth: 1, borderColor: WXK.line, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: Skin.soft },
+  answer: { flex: 1, borderWidth: 1, borderColor: WXK.line, borderRadius: round(12), paddingVertical: 9, paddingHorizontal: 12, backgroundColor: Skin.soft },
   answerText: { fontSize: 17, lineHeight: 26, fontWeight: '600' },
   summary: { fontSize: 13, color: WXK.soft },
   caution: { color: Skin.unsureText, fontSize: 14, lineHeight: 22 },
@@ -442,7 +442,7 @@ const styles = StyleSheet.create({
     backgroundColor: Skin.card,
     borderWidth: 1,
     borderColor: WXK.line,
-    borderRadius: 14,
+    borderRadius: round(14),
     paddingVertical: 10,
     paddingHorizontal: 12,
   },
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
   },
   findings: { gap: 12 },
   finding: { gap: 6, borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 10 },
-  tideChip: { backgroundColor: Skin.card, borderWidth: 1, borderColor: WXK.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  tideChip: { backgroundColor: Skin.card, borderWidth: 1, borderColor: WXK.line, borderRadius: round(99), paddingHorizontal: 10, paddingVertical: 4 },
   fact: { fontSize: 12, lineHeight: 18 },
   skyTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18, rowGap: 6 },
   skyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -473,12 +473,12 @@ const styles = StyleSheet.create({
   solunar: {
     fontSize: 12,
     lineHeight: 18,
-    borderRadius: 12,
+    borderRadius: round(12),
     overflow: 'hidden',
     paddingVertical: 3,
     paddingHorizontal: 10,
     backgroundColor: Skin.soft,
-    color: '#4B34A8',
+    color: WXC.press,
   },
   minor: { backgroundColor: Skin.soft, color: Skin.grey },
 });

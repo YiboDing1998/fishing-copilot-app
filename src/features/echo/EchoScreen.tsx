@@ -20,7 +20,7 @@ import type { Job, Message } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
-import { Skin, Spacing, useTheme } from '@/theme';
+import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
@@ -175,11 +175,7 @@ export function EchoScreen() {
   };
 
   if (!data)
-    return (
-      <View style={[styles.fill, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-        {error ? <ErrorView message={error} onRetry={load} /> : <LoadingView />}
-      </View>
-    );
+    return <Backdrop style={[styles.fill, { paddingTop: insets.top }]}>{error ? <ErrorView message={error} onRetry={load} /> : <LoadingView />}</Backdrop>;
 
   const { echo, today } = data;
   const rows: Row[] = [];
@@ -260,7 +256,7 @@ export function EchoScreen() {
   const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.fill]}>
       <RemindersIntro visible={!!intro} onDone={() => setIntro(false)} />
       {/* The top bar (echo.js agentHead): Plans (the history drawer), Echo, New plan */}
       <View style={[styles.top, { paddingTop: insets.top + 8, borderBottomColor: LINE }]}>
@@ -282,7 +278,7 @@ export function EchoScreen() {
           </View>
         </View>
         <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.newBtn, { backgroundColor: colors.accent }]}>
-          <Plus size={16} color={Skin.onInk} strokeWidth={2.4} />
+          <Plus size={16} color={Skin.onMain} strokeWidth={2.4} />
           <AppText style={styles.newText}>{t('echo.newPlan')}</AppText>
         </Pressable>
       </View>
@@ -360,7 +356,7 @@ export function EchoScreen() {
       </InEcho.Provider>
 
       {/* The composer (echo.js); ＋ also starts a new plan */}
-      <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: colors.background }]}>
+      <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: Skin.dock }]}>
         <Composer
           state={composer}
           hints={hints}
@@ -371,24 +367,24 @@ export function EchoScreen() {
         />
       </KeyboardStickyView>
       <View style={{ height: tabSpace }} />
-    </View>
+    </Backdrop>
   );
 }
 
-const LINE = Skin.page;
+const LINE = 'transparent';
 
 const styles = StyleSheet.create({
-  flash: { borderRadius: 12 },
+  flash: { borderRadius: round(12) },
   fill: { flex: 1 },
   // The web app's phone sizes (shell.css @media (max-width: 750px))
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },
-  iconBtn: { width: 42, height: 42, borderRadius: 15, backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 42, height: 42, borderRadius: round(15), backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
   who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { minWidth: 0 },
-  title: { fontSize: 20, fontWeight: '900' },
+  title: { fontSize: 20, fontWeight: Skin.heavy },
   status: { fontSize: 12, marginTop: 2 },
-  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999 },
-  newText: { fontSize: 13.5, fontWeight: '700', color: Skin.onInk },
+  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: round(999) },
+  newText: { fontSize: 13.5, fontWeight: '700', color: Skin.onMain },
   stripBox: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
   strip: { gap: 8, paddingVertical: 8, paddingHorizontal: 12 },
   chip: {
@@ -397,7 +393,7 @@ const styles = StyleSheet.create({
     gap: 7,
     height: 34,
     paddingHorizontal: 12,
-    borderRadius: 12,
+    borderRadius: round(12),
     backgroundColor: Skin.card,
   },
   manage: { backgroundColor: 'transparent' },
@@ -409,9 +405,9 @@ const styles = StyleSheet.create({
   thread: { paddingVertical: 14, paddingHorizontal: 12, gap: 20 },
   text: { lineHeight: 24, fontSize: 15 },
   hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
-  heroTitle: { fontSize: 22, fontWeight: '900', letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
+  heroTitle: { fontSize: 22, fontWeight: Skin.heavy, letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
   heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: Skin.grey, textAlign: 'center' },
-  heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
-  heroGoText: { fontSize: 15, fontWeight: '700', color: Skin.onInk },
+  heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: round(14), alignItems: 'center' },
+  heroGoText: { fontSize: 15, fontWeight: '700', color: Skin.onMain },
   dock: { paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, borderTopWidth: 1 },
 });

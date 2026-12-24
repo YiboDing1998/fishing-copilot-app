@@ -8,7 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { agoWords } from '@/utils/dates';
 import { openLink } from '../Markdown';
 import { Clamp, DASH, FcBadge, Fold, IntelCard, LinkText, MetaItem, Muted, Quote } from './bits';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The Reports tab, as the web app's reports.js: what anglers are saying (every community post read), the dated catch
    reports with a filter by age, then the community sources searched. Labels are the web app's, in its dictionary. */
@@ -207,14 +207,14 @@ function Searched({ state }: { state: JobState }) {
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   flex: { flex: 1 },
-  say: { flexDirection: 'row', gap: 6, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16 },
+  say: { flexDirection: 'row', gap: 6, borderRadius: round(18), paddingVertical: 14, paddingHorizontal: 16 },
   sayMark: { fontSize: 36, lineHeight: 40, height: 26, color: DASH.lime, opacity: 0.6, fontFamily: 'Georgia' },
   sayText: { fontSize: 15, lineHeight: 25, color: Skin.ink },
   post: {
     borderWidth: 1,
     borderLeftWidth: 3,
     borderColor: DASH.line,
-    borderRadius: 18,
+    borderRadius: round(18),
     paddingVertical: 12,
     paddingHorizontal: 14,
     backgroundColor: Skin.card,
@@ -228,17 +228,17 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   more: { color: DASH.lime, fontSize: 13, lineHeight: 20 },
   otherRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  report: { borderLeftWidth: 3, borderRadius: 18, backgroundColor: Skin.card },
+  report: { borderLeftWidth: 3, borderRadius: round(18), backgroundColor: Skin.card },
   method: { fontSize: 13, lineHeight: 21, color: Skin.ink },
   alt: { paddingVertical: 10, gap: 4 },
   line: { borderBottomWidth: 1, borderBottomColor: Skin.line },
   altHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   altName: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
   queries: { fontSize: 11.5, lineHeight: 18 },
-  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: 12 },
+  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: round(12) },
   section: { fontSize: 17, lineHeight: 25, fontWeight: '700', marginTop: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
+  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: round(30), paddingVertical: 7, paddingHorizontal: 12 },
   chipOn: { backgroundColor: Skin.soft, borderColor: Skin.line },
   chipText: { fontSize: 12, lineHeight: 18, color: Skin.ink },
 });

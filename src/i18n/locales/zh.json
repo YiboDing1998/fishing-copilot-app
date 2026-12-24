@@ -447,7 +447,15 @@
     "removeFact": "删除",
     "settings": "设置",
     "language": "语言",
-    "theme": "外观",
+    "skin": "外观样品",
+    "skins": {
+      "sky": "晴空蓝",
+      "pine": "松林绿",
+      "sonar": "声呐",
+      "glass": "湖光玻璃",
+      "bait": "饵盒"
+    },
+    "theme": "鱼卡、鱼塘、车库的深浅色",
     "themeMode": {
       "system": "跟随系统",
       "dark": "深色",

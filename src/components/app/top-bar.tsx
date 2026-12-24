@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { useTheme } from '@/theme';
+import { useTheme, Skin } from '@/theme';
 import { LanguageSwitch } from './language-switch';
 
 /** The web app's top bar on Community and Profile: ◈ Fishing Copilot on the left, the language switch on the right. */
@@ -12,7 +12,7 @@ export function TopBar() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingTop: insets.top + 8, backgroundColor: colors.background, borderBottomColor: colors.background }]}>
+    <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
       <View style={styles.brand}>
         <AppText style={[styles.mark, { color: colors.accent }]}>◈</AppText>
         <AppText style={styles.title}>{t('app.brand')}</AppText>
@@ -29,9 +29,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 14,
     paddingBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { fontSize: 20, lineHeight: 22 },
-  title: { fontSize: 17, fontWeight: '900' },
+  title: { fontSize: 17, fontWeight: Skin.heavy },
 });

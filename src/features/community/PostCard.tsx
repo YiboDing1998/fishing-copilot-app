@@ -6,7 +6,7 @@ import { Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
-import { Skin, Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme, round } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { hue, nice, postTitle } from './post-text';
 
@@ -52,7 +52,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
         ) : null}
         {post.mine ? (
           <View style={styles.vis}>
-            <AppText style={[styles.visText, { color: post.visibility === 'public' ? Skin.onInk : Skin.peri }]}>
+            <AppText style={[styles.visText, { color: post.visibility === 'public' ? '#FFFFFF' : '#A9B7FF' }]}>
               {t(post.visibility === 'public' ? 'posts.public' : 'posts.private')}
             </AppText>
           </View>
@@ -87,7 +87,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
             accessibilityLabel={t('posts.like')}
             accessibilityState={{ selected: like.liked }}
           >
-            <AppText style={[styles.like, { color: like.liked ? Skin.no : colors.textSecondary }]}>
+            <AppText style={[styles.like, { color: like.liked ? Skin.noText : colors.textSecondary }]}>
               {like.liked ? '♥' : '♡'} {like.likes || ''}
             </AppText>
           </Pressable>
@@ -111,16 +111,16 @@ export function waterfall(posts: Post[]): [Post[], Post[]] {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 12, overflow: 'hidden', marginBottom: Spacing.sm },
+  card: { borderRadius: round(12), overflow: 'hidden', marginBottom: Spacing.sm },
   word: { alignItems: 'center', justifyContent: 'center', padding: 14 },
   wordText: { color: Skin.ink, textAlign: 'center', fontSize: 22, lineHeight: 28, fontWeight: '800' },
-  play: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 12, padding: 5 },
-  vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(11,19,20,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  play: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: round(12), padding: 5 },
+  vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(11,19,20,0.8)', borderRadius: round(999), paddingHorizontal: 8, paddingVertical: 2 },
   visText: { fontSize: 11, fontWeight: '700' },
   body: { paddingTop: 8, paddingHorizontal: 10, paddingBottom: 10 },
   title: { fontSize: 14.5, fontWeight: '600', lineHeight: 20, marginBottom: 8 },
   footText: { fontSize: 12, lineHeight: 19 },
-  sample: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 6 },
+  sample: { borderWidth: 1, borderRadius: round(999), paddingHorizontal: 6 },
   sampleText: { fontSize: 10.5, lineHeight: 16, fontWeight: '700' },
   like: { fontSize: 14, lineHeight: 22 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 6 },

@@ -10,7 +10,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
 import { useAuthStore } from '@/stores/authStore';
-import { Spacing, useTheme } from '@/theme';
+import { Backdrop, Spacing, useTheme } from '@/theme';
 
 export function SignInScreen() {
   const { colors } = useTheme();
@@ -55,7 +55,7 @@ export function SignInScreen() {
     });
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.fill]}>
       <KeyboardAwareScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}
         keyboardShouldPersistTaps="handled"
@@ -128,7 +128,7 @@ export function SignInScreen() {
           </AppText>
         </View>
       </KeyboardAwareScrollView>
-    </View>
+    </Backdrop>
   );
 }
 

@@ -14,7 +14,7 @@ import { mapboxToken } from '@/services/api/geo';
 import { messagesApi } from '@/services/api/messages';
 import { LOCAL_MILES, postsApi, type Post } from '@/services/api/posts';
 import { useFeed, useRefreshOnFocus } from '@/services/queries';
-import { Skin, Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme, round } from '@/theme';
 import { PostGrid } from './PostGrid';
 
 const TABS = ['explore', 'nearby', 'following'] as const;
@@ -206,7 +206,7 @@ function AddButton() {
         accessibilityState={{ expanded: open }}
       >
         <View style={open && styles.turned}>
-          <Plus size={26} color={Skin.ink} />
+          <Plus size={26} color={Skin.onPress} />
         </View>
       </Pressable>
     </View>
@@ -214,17 +214,25 @@ function AddButton() {
 }
 
 const styles = StyleSheet.create({
-  map: { height: 170, borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
-  mapNote: { position: 'absolute', left: 12, top: 12, backgroundColor: 'rgba(11,19,20,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  mapNoteText: { fontSize: 12.5, fontWeight: '600', color: Skin.onInk },
+  map: { height: 170, borderRadius: round(16), overflow: 'hidden', borderWidth: 1 },
+  mapNote: {
+    position: 'absolute',
+    left: 12,
+    top: 12,
+    backgroundColor: 'rgba(11,19,20,0.85)',
+    borderRadius: round(999),
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  mapNoteText: { fontSize: 12.5, fontWeight: '600', color: '#FFFFFF' },
   root: { flex: 1 },
   fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: 12 },
   plus: {
     width: 56,
     height: 56,
-    borderRadius: 20,
+    borderRadius: round(20),
     borderWidth: 2.5,
-    borderColor: Skin.ink,
+    borderColor: Skin.onPress,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
@@ -238,13 +246,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    borderRadius: 99,
+    borderRadius: round(99),
     backgroundColor: Skin.card,
     paddingVertical: 8,
     paddingLeft: 8,
     paddingRight: 16,
   },
-  menuIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
+  menuIcon: { width: 34, height: 34, borderRadius: round(17), backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   menuText: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
   turned: { transform: [{ rotate: '45deg' }] },
   content: { paddingTop: 4 },
@@ -262,7 +270,7 @@ const styles = StyleSheet.create({
     minWidth: 17,
     height: 17,
     paddingHorizontal: 4,
-    borderRadius: 9,
+    borderRadius: round(9),
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Skin.no,
@@ -272,7 +280,7 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     height: 40,
-    borderRadius: 20,
+    borderRadius: round(20),
     borderWidth: 1,
     borderColor: Skin.line,
     backgroundColor: Skin.card,

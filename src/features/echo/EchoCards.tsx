@@ -7,12 +7,12 @@ import { AppText } from '@/components/ui/app-text';
 import { currentLanguage, currentLocale } from '@/i18n';
 import type { PendingAction, Reminder } from '@/services/api/echo';
 import type { DigestSpot, Job, SeasonPhase } from '@/services/api/plan-types';
-import { Skin, useTheme } from '@/theme';
+import { Skin, useTheme, round } from '@/theme';
 import { EchoAvatar } from './EchoAvatar';
 
 export const PHASE_COLOR: Record<SeasonPhase, string> = {
   early: Skin.blue,
-  peak: Skin.ink,
+  peak: Skin.main,
   late: Skin.unsure,
   closed: Skin.no,
   off_season: '#A3A6B2',
@@ -57,7 +57,7 @@ export function EcButton({ label, onPress, kind }: { label: string; onPress: () 
         pressed && { opacity: 0.8 },
       ]}
     >
-      <AppText style={[styles.btnText, kind === 'primary' && { color: Skin.onInk }, kind === 'ghost' && { color: colors.textSecondary }]}>{label}</AppText>
+      <AppText style={[styles.btnText, kind === 'primary' && { color: Skin.onMain }, kind === 'ghost' && { color: colors.textSecondary }]}>{label}</AppText>
     </Pressable>
   );
 }
@@ -175,25 +175,33 @@ const styles = StyleSheet.create({
   msgBody: { flex: 1, minWidth: 0 },
   meta: { fontSize: 12, lineHeight: 19, marginBottom: 6 },
   metaName: { fontSize: 12, lineHeight: 19, fontWeight: '600' },
-  btn: { minHeight: 32, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: Skin.line, alignItems: 'center', justifyContent: 'center' },
+  btn: {
+    minHeight: 32,
+    paddingHorizontal: 14,
+    borderRadius: round(999),
+    borderWidth: 1,
+    borderColor: Skin.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ghost: { borderColor: 'transparent', paddingHorizontal: 8 },
   btnText: { fontSize: 13, fontWeight: '600' },
-  card: { backgroundColor: Skin.card, borderRadius: 20, paddingVertical: 12, paddingHorizontal: 14 },
+  card: { backgroundColor: Skin.card, borderRadius: round(20), paddingVertical: 12, paddingHorizontal: 14 },
   ask: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.card },
   cardTitle: { fontWeight: '600', fontSize: 15 },
   cardText: { fontSize: 14, color: Skin.ink, marginTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   digest: { gap: 10 },
   kicker: { fontSize: 12, lineHeight: 19, letterSpacing: 1, color: Skin.ink, fontWeight: '700' },
-  headline: { fontSize: 20, fontWeight: '900', lineHeight: 24 },
-  row: { padding: 12, borderRadius: 20, backgroundColor: Skin.card, borderWidth: 1.5, borderColor: Skin.card },
-  news: { borderColor: Skin.ink },
+  headline: { fontSize: 20, fontWeight: Skin.heavy, lineHeight: 24 },
+  row: { padding: 12, borderRadius: round(20), backgroundColor: Skin.card, borderWidth: 1.5, borderColor: Skin.card },
+  news: { borderColor: Skin.outline },
   gone: { opacity: 0.5 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   name: { fontWeight: '600', fontSize: 14, lineHeight: 22, flexShrink: 1 },
-  phase: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  phase: { borderWidth: 1, borderRadius: round(999), paddingHorizontal: 8, paddingVertical: 2 },
   phaseText: { fontSize: 12, lineHeight: 19 },
-  goneTag: { borderWidth: 1, borderColor: Skin.line, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, marginLeft: 'auto' },
+  goneTag: { borderWidth: 1, borderColor: Skin.line, borderRadius: round(8), paddingHorizontal: 6, paddingVertical: 1, marginLeft: 'auto' },
   goneText: { fontSize: 11 },
   line: { fontSize: 14, color: Skin.ink, marginTop: 6, lineHeight: 20 },
   go: { marginTop: 8, fontSize: 13, lineHeight: 20, color: Skin.ink },

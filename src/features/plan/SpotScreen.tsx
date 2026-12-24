@@ -16,7 +16,7 @@ import { echoPicturesApi } from '@/services/api/echo-pictures';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job, PlanTab } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
-import { Skin, Spacing, useTheme } from '@/theme';
+import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
 import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, FoundReports, ProgressView, UserBubble } from './components/JobViews';
@@ -173,17 +173,17 @@ export function SpotScreen() {
 
   if (error && !conversation)
     return (
-      <View style={[styles.fill, { backgroundColor: colors.background }]}>
+      <Backdrop style={[styles.fill]}>
         <NavHeader title="" />
         <ErrorView message={error} onRetry={load} />
-      </View>
+      </Backdrop>
     );
   if (!arranged || !conversation)
     return (
-      <View style={[styles.fill, { backgroundColor: colors.background }]}>
+      <Backdrop style={[styles.fill]}>
         <NavHeader title="" />
         <LoadingView />
-      </View>
+      </Backdrop>
     );
 
   const trip = latest?.state.trip ?? {};
@@ -215,7 +215,7 @@ export function SpotScreen() {
   };
 
   return (
-    <View style={[styles.fill, { backgroundColor: colors.background }]}>
+    <Backdrop style={[styles.fill]}>
       <NavHeader
         title={primary?.name || trip.waterbody || trip.location || conversation.title}
         subtitle={[primary ? trip.waterbody || trip.location : '', trip.species].filter(Boolean).join(' · ')}
@@ -225,9 +225,9 @@ export function SpotScreen() {
               onPress={toggleFollow}
               accessibilityRole="button"
               accessibilityState={{ selected: !!following }}
-              style={[styles.follow, following && { backgroundColor: Skin.ink }]}
+              style={[styles.follow, following && { backgroundColor: Skin.main }]}
             >
-              <AppText style={[styles.followText, following && { color: Skin.onInk }]}>{t(following ? 'spot.following' : 'spot.follow')}</AppText>
+              <AppText style={[styles.followText, following && { color: Skin.onMain }]}>{t(following ? 'spot.following' : 'spot.follow')}</AppText>
             </Pressable>
           ) : undefined
         }
@@ -286,10 +286,7 @@ export function SpotScreen() {
       </KeyboardChatScrollView>
 
       {/* The composer (spot page): questions to ask, the box with Send, the AI note. Moves with the keyboard. */}
-      <KeyboardStickyView
-        offset={{ opened: insets.bottom }}
-        style={[styles.composer, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}
-      >
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.composer, { paddingBottom: insets.bottom + 8, backgroundColor: Skin.dock }]}>
         <Composer
           state={composer}
           hints={runningId ? [] : arranged.nextQuestions}
@@ -302,7 +299,7 @@ export function SpotScreen() {
           {Constants.expoConfig?.version ? <AppText style={[styles.note, styles.build]}>{`  v${Constants.expoConfig.version}`}</AppText> : null}
         </AppText>
       </KeyboardStickyView>
-    </View>
+    </Backdrop>
   );
 }
 
@@ -314,7 +311,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: Skin.line,
-    borderRadius: 11,
+    borderRadius: round(11),
     backgroundColor: Skin.soft,
     fontSize: 13,
     lineHeight: 20,
@@ -323,10 +320,10 @@ const styles = StyleSheet.create({
   early: { fontSize: 12, lineHeight: 18, letterSpacing: 0.3, color: Skin.ink },
   fill: { flex: 1 },
   content: { paddingTop: 14, paddingHorizontal: 12, gap: Spacing.md, paddingBottom: 20 },
-  follow: { borderWidth: 1, borderColor: Skin.ink, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9 },
+  follow: { borderWidth: 1, borderColor: Skin.ink, borderRadius: round(14), paddingHorizontal: 14, paddingVertical: 9 },
   followText: { color: Skin.ink, fontWeight: '700', fontSize: 14 },
-  older: { borderWidth: 1, borderColor: Skin.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
-  composer: { borderTopWidth: 1, borderTopColor: Skin.page, paddingHorizontal: 10, paddingTop: 8 },
+  older: { borderWidth: 1, borderColor: Skin.line, borderRadius: round(12), paddingVertical: 10, paddingHorizontal: 14 },
+  composer: { borderTopWidth: 1, borderTopColor: 'transparent', paddingHorizontal: 10, paddingTop: 8 },
   note: { textAlign: 'center', fontSize: 10, lineHeight: 15, color: Skin.grey, marginTop: 6 },
   build: { opacity: 0.7 },
 });

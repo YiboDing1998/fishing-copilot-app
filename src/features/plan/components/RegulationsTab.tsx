@@ -7,7 +7,7 @@ import type { Candidate, JobState, Regulation } from '@/services/api/plan-types'
 import { useAuthStore } from '@/stores/authStore';
 import { Bullets, Clamp, DASH, Fold, Heading, IntelCard, KeyValue, LinkText, Muted, Note, Quote, StatusBadge } from './bits';
 import { plainRule } from './OverviewTab';
-import { Skin } from '@/theme';
+import { Skin, round } from '@/theme';
 
 /* The Regulations tab, as the web app's dashboard.js regulations(): every spot checked against the official rules
    for its exact reach on the trip date: the answer first (open, closed, not confirmed), then the rules and their
@@ -214,9 +214,9 @@ function HowChecked({ r }: { r: Regulation }) {
 }
 
 const LAW = {
-  ok: { box: Skin.go, color: Skin.ink },
-  warn: { box: Skin.unsure, color: Skin.ink },
-  bad: { box: Skin.no, color: Skin.onInk },
+  ok: { box: Skin.go, color: Skin.onGo },
+  warn: { box: Skin.unsure, color: Skin.onUnsure },
+  bad: { box: Skin.no, color: Skin.onNo },
 } as const;
 const DOT = {
   ok: { bg: Skin.soft, color: DASH.lime },
@@ -227,19 +227,19 @@ const DOT = {
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   flex: { flex: 1, minWidth: 0 },
-  law: { borderRadius: 20, padding: 16, marginTop: 4 },
+  law: { borderRadius: round(20), padding: 16, marginTop: 4 },
   lawHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  ring: { width: 50, height: 50, borderRadius: 25, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  ring: { width: 50, height: 50, borderRadius: round(25), borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   ringMark: { fontSize: 21, lineHeight: 26, fontWeight: '800' },
-  season: { fontSize: 28, lineHeight: 34, fontWeight: '900' },
+  season: { fontSize: 28, lineHeight: 34, fontWeight: Skin.heavy },
   on: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  number: { flexGrow: 1, flexBasis: 90, backgroundColor: Skin.card, borderRadius: 14, padding: 10 },
+  number: { flexGrow: 1, flexBasis: 90, backgroundColor: Skin.card, borderRadius: round(14), padding: 10 },
   numberValue: { fontSize: 18, lineHeight: 22, fontWeight: '800' },
   numberLabel: { fontSize: 11.5, lineHeight: 18, color: Skin.grey },
   lead: { color: Skin.ink },
   rule: { flexDirection: 'row', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: DASH.line },
-  dot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  dot: { width: 22, height: 22, borderRadius: round(11), alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   dotText: { fontSize: 12, lineHeight: 16, fontWeight: '800' },
   ruleTitle: { fontSize: 14, lineHeight: 22, fontWeight: '600' },
   ruleText: { fontSize: 13, lineHeight: 21, color: Skin.grey },
