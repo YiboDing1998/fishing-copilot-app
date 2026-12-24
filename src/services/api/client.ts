@@ -3,11 +3,12 @@
  *
  * - Sign-in is the server's session cookie. Native fetch keeps it in the platform cookie store
  *   (NSHTTPCookieStorage / OkHttp), so nothing auth-related is stored by the app itself.
- * - Errors become ApiError with the server's `error` sentence.
+ * - Errors become ApiError with the server's `error` sentence, in the app's language (server-text).
  * - A 401 on any call except the sign-in calls means the session ended: the registered handler signs the app out.
  * - Accept-Language picks the language of species names in catalog, catch and card responses.
  */
-import { currentLanguage } from '@/i18n';
+import i18n, { currentLanguage } from '@/i18n';
+import { serverText } from '@/i18n/server-text';
 import { ApiError } from './api-error';
 
 export { ApiError };
@@ -64,7 +65,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
       options.signal?.aborted
         ? 'Cancelled.'
         : // In development the phone's own reason is added (12/14: an upload failed with only this line to go on).
-          `Could not reach the server. Check your connection and try again.${__DEV__ ? ` [${timedOut ? 'timeout' : String(err)} ${options.method ?? 'GET'} ${path}]` : ''}`,
+          `${i18n.t('common.unreachable')}${__DEV__ ? ` [${timedOut ? 'timeout' : String(err)} ${options.method ?? 'GET'} ${path}]` : ''}`,
       0,
       options.signal?.aborted ? 'cancelled' : 'network',
     );
@@ -77,7 +78,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     const body = (data ?? {}) as { error?: unknown; code?: unknown };
     if (response.status === 401 && !NO_SIGN_OUT_ON_401.has(path)) onUnauthorized?.();
     throw new ApiError(
-      typeof body.error === 'string' && body.error ? body.error : `Request failed (${response.status})`,
+      typeof body.error === 'string' && body.error ? serverText(body.error) : i18n.t('common.requestFailed', { status: response.status }),
       response.status,
       typeof body.code === 'string' ? body.code : undefined,
     );

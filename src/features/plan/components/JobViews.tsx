@@ -11,6 +11,7 @@ import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
+import { useAuthStore } from '@/stores/authStore';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
@@ -111,6 +112,7 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const secs = useElapsed(started);
+  const admin = useAuthStore((st) => st.admin);
   const s = job.state;
   const chat = s.mode === 'chat' || s.phase === 'intake' || s.phase === 'chat';
   if (chat) {
@@ -181,13 +183,16 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
               ))}
           </View>
         ) : null}
-        <View style={styles.log}>
-          {job.events.slice(-6).map((e, i) => (
-            <AppText key={i} style={styles.logLine}>
-              {short(e.message)}
-            </AppText>
-          ))}
-        </View>
+        {/* Owner 12/19: the server's own step log (in English) is for admins; anglers see the translated steps above. */}
+        {admin ? (
+          <View style={styles.log}>
+            {job.events.slice(-6).map((e, i) => (
+              <AppText key={i} style={styles.logLine}>
+                {short(e.message)}
+              </AppText>
+            ))}
+          </View>
+        ) : null}
         <AppText style={styles.elapsed}>
           {t('chat.elapsed', { time: `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`, reports: (s.reports ?? []).length, read })}
         </AppText>
@@ -295,7 +300,7 @@ export function AnswerView({
   plans: showPlan = () => true,
 }: {
   job: Job;
-  onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean }) => void;
+  onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean; from?: string }) => void;
   label?: string;
   feedback?: boolean;
   /** Which of the plans this answer mentions get their card here (Echo shows each plan once). */
@@ -322,7 +327,7 @@ export function AnswerView({
           variant="secondary"
           small
           label={t('chat.makePlan', { label: o.label })}
-          onPress={() => onSend(o.request, { plan: true, anyway: !!o.anyway })}
+          onPress={() => onSend(o.request, { plan: true, anyway: !!o.anyway, from: job.id })}
         />
       ))}
       {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}

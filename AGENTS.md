@@ -40,9 +40,9 @@ wall and a pond. It talks to the Flask server in `LuyangG42/fishing-copilot-v2`;
 ### 账号数据与隐私
 
 - 登录状态是服务器的 session cookie，由系统 cookie 存储保管；App 自己不存任何凭据。退出登录时即使离线也要清掉手机上的 cookie（`clearSessionCookie`）。
-- `src/storage` 只放设备偏好（语言、主题、单位、信息来源）和服务器数据缓存（`cacheStorage`，由 `src/services/query.ts` 写入），不放凭据。
+- `src/storage` 只放设备偏好（语言、主题、单位）和服务器数据缓存（`cacheStorage`，由 `src/services/query.ts` 写入），不放凭据。
 - 登录、退出登录、删除账户时清掉上一个账号的数据：内存里的 store 和手机上的缓存（`authStore` 调 `clearServerCache` 统一清理）。
-- 用户可见文案全部走 i18n（`en.json` 和 `zh.json` 一起改）。服务器返回的错误句子原样显示。
+- 用户可见文案全部走 i18n（`en.json` 和 `zh.json` 一起改）。服务器返回的英文句子（错误、状态、提示）用 `serverText` 按界面语言显示，词典 `server-zh.ts` 由 `npm run i18n:server` 从网页版生成，不手改。
 - 不用 `console.*`（lint 报错）。
 
 ### 测试

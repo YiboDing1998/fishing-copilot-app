@@ -34,8 +34,6 @@ export function toJob(raw: unknown): Job {
 export type ResearchRequest = {
   message: string;
   conversationId?: string | null;
-  sources: string[];
-  social: string[];
   state?: string;
   location?: string;
   species?: string;
@@ -45,6 +43,20 @@ export type ResearchRequest = {
   /** The answer a plan grows from: the plan keeps what it found (copilot/handoff.py). */
   fromJob?: string;
   language: 'en' | 'zh';
+};
+
+/** Every source is read on every run (owner 12/18): the web app's list in index.html #sources, in the server's words. */
+const ALL_SOURCES = {
+  sources: [
+    'State agency fishing reports and stocking',
+    'Reddit community reports',
+    'Local fishing forums',
+    'Fishing blogs and guide reports',
+    'YouTube fishing videos',
+    'X posts',
+    'Facebook fishing groups',
+  ],
+  social: ['reddit', 'youtube', 'x', 'facebook'],
 };
 
 export const plansApi = {
@@ -80,8 +92,7 @@ export const plansApi = {
         message: body.message,
         conversation_id: body.conversationId ?? undefined,
         sidebar: {
-          sources: body.sources,
-          social: body.social,
+          ...ALL_SOURCES,
           state: body.state,
           location: body.location,
           species: body.species,
@@ -116,9 +127,8 @@ export const plansApi = {
   refresh(
     jobId: string,
     date: string,
-    sidebar: { sources: string[]; social: string[] },
     language: 'en' | 'zh',
   ): Promise<{ conversation_id: string; job_id: string }> {
-    return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar, language } });
+    return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar: ALL_SOURCES, language } });
   },
 };

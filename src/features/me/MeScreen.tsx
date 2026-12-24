@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, BookOpen, Check, CircleX, Globe, ListFilter, LogOut, Map as MapIcon, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
+import { Bell, BookOpen, Check, CircleX, Globe, LogOut, Map as MapIcon, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
@@ -22,7 +22,6 @@ import { serverUrl } from '@/services/api/client';
 import { pushApi } from '@/services/api/push';
 import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
-import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
@@ -39,7 +38,6 @@ export function MeScreen() {
   const admin = useAuthStore((s) => s.admin);
   const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const queryClient = useQueryClient();
-  const sourcesOn = useResearchPrefs((s) => s.enabled.length);
   const [memory, setMemory] = useState<MemoryState | null>(null);
   const [memoryError, setMemoryError] = useState<string | null>(null);
   const [newFact, setNewFact] = useState('');
@@ -255,12 +253,6 @@ export function MeScreen() {
           onValueChange={(v) => {
             if (!pushBusy) void switchPush(v);
           }}
-        />
-        <RowItem
-          icon={<ListFilter size={18} color={colors.accentText} />}
-          title={t('sources.title')}
-          subtitle={t('sources.summary', { count: sourcesOn })}
-          onPress={() => router.push('/sources')}
         />
         <RowItem
           icon={<MapIcon size={18} color={colors.accentText} />}

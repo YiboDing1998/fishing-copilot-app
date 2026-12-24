@@ -77,10 +77,15 @@ export const echoApi = {
   },
 };
 
+/** A tapped notification about one of Echo's cards ("/#/today/r<reminder id>", reminders.tap_url) → that reminder's id. */
+export function reminderOf(link: string | undefined): string | null {
+  return (link ?? '').match(/#\/today\/r([0-9a-f]+)$/)?.[1] ?? null;
+}
+
 /** A web link inside the app ("#/c/<id>", "/#/p/<id>") → the route it opens here, or null. */
 export function appRoute(link: string | undefined): { pathname: string; id: string } | null {
   const m = (link ?? '').match(/#\/(c|p|u|post|today)\/([^/?#]+)/);
-  if (!m) return null;
+  if (!m || reminderOf(link)) return null;
   const path = { c: '/spot/[id]', p: '/post/[id]', u: '/user/[id]', post: '/spot/[id]', today: '/spot/[id]' }[m[1] as 'c'];
   return { pathname: path, id: decodeURIComponent(m[2]) };
 }

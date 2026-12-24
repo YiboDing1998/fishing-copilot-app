@@ -18,7 +18,9 @@
     "yesterday": "昨天",
     "save": "保存",
     "locale": "zh-CN",
-    "tomorrow": "明天"
+    "tomorrow": "明天",
+    "unreachable": "连不上服务器。请检查网络后再试。",
+    "requestFailed": "请求失败（{{status}}）"
   },
   "auth": {
     "betaNote": "测试版：你的提问和结果会被保存，用于改进应用。",
@@ -92,40 +94,6 @@
     "restarts": "被系统关过 {{times}} 次",
     "failed": "没打开：{{reason}}"
   },
-  "sources": {
-    "title": "信息来源",
-    "intro": "研究时去哪里找鱼讯。官方规定和天气每次都会查。",
-    "summary_other": "已开启 {{count}} 个来源",
-    "agency": {
-      "title": "州政府鱼讯",
-      "sub": "渔获统计、放流和孵化场消息"
-    },
-    "reddit": {
-      "title": "Reddit",
-      "sub": "本地钓鱼版块的帖子和评论"
-    },
-    "forums": {
-      "title": "论坛",
-      "sub": "本地钓鱼论坛"
-    },
-    "blogs": {
-      "title": "博客和向导",
-      "sub": "向导鱼讯和教程文章"
-    },
-    "youtube": {
-      "title": "YouTube",
-      "sub": "近期钓鱼视频和评论"
-    },
-    "facebook": {
-      "title": "Facebook",
-      "sub": "公开钓鱼小组（较慢）"
-    },
-    "short": {
-      "reddit": "Reddit",
-      "youtube": "YouTube",
-      "facebook": "Facebook"
-    }
-  },
   "spot": {
     "ask": "问问这个钓点或这次出钓的任何问题",
     "earlier_other": "更早的 {{count}} 条消息",
@@ -197,7 +165,6 @@
     "updateDay": "按这天更新",
     "updateNote": "大约一分钟。只查会变的：法规、紧急规定、天气、新鱼讯。",
     "bestTime": "最佳时段",
-    "readFrom": "读取新帖：",
     "season": "鱼汛阶段",
     "fishNow": "鱼现在在：{{where}}",
     "stage": {

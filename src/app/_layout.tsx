@@ -11,7 +11,7 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
-import { appRoute } from '@/services/api/echo';
+import { appRoute, reminderOf } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
@@ -51,14 +51,15 @@ function RootStack() {
   useEffect(() => {
     if (!restoring) void runBoot();
   }, [restoring, runBoot]);
-  // Notifications: this device follows the account signed in now, and a tapped one opens its plan (or Echo).
+  // Notifications: this device follows the account signed in now, and a tapped one opens its plan, or Echo at the card it is about.
   useEffect(() => {
     if (status !== 'signedIn') return;
     push.sync().catch(() => undefined); // the switch in Me shows the real state
     return push.onOpen((link) => {
       const to = appRoute(link);
       if (to) router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } });
-      else router.navigate('/');
+      // at: the same card tapped twice is shown twice
+      else router.navigate({ pathname: '/', params: { focus: reminderOf(link) ?? '', at: String(Date.now()) } });
     });
   }, [status]);
   const boot = () => {
@@ -100,7 +101,6 @@ function RootStack() {
             options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
           />
           <Stack.Screen dangerouslySingular name="post/[id]" />
-          <Stack.Screen dangerouslySingular name="sources" />
           <Stack.Screen dangerouslySingular name="map-trial" options={{ gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/cards" />
           <Stack.Screen dangerouslySingular name="me/gear" />

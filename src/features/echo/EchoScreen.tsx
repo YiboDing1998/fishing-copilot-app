@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +10,12 @@ import { AppText } from '@/components/ui/app-text';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
+import { serverText } from '@/i18n/server-text';
 import { echoApi, type EchoState, type Reminder } from '@/services/api/echo';
 import type { Job, Message } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
-import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Spacing, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, AssistantBlock, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
@@ -27,7 +27,7 @@ import { HeroArt } from './HeroArt';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
-type Row = { at: number; key: string; node: React.ReactNode };
+type Row = { at: number; key: string; reminder?: string; node: React.ReactNode };
 
 /**
  * Echo, the app's agent and home, laid out as the web app's echo.js: the top bar (Plans drawer, Echo, New plan), the
@@ -41,7 +41,6 @@ export function EchoScreen() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const lift = tabSpace - Spacing.sm; // how far the composer sits above the keyboard's top when the keyboard is down
-  const chosen = useResearchPrefs((s) => s.chosen);
   const scroll = useRef<ScrollViewInstance>(null);
   const input = useRef<TextInputInstance>(null);
   const [data, setData] = useState<Loaded | null>(null);
@@ -51,6 +50,14 @@ export function EchoScreen() {
   const [pending, setPending] = useState<string | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+
+  // A tapped notification: the thread opens at its reminder's card (focus = the reminder's id) instead of the end,
+  // until the user asks something or leaves Echo.
+  const { focus, at } = useLocalSearchParams<{ focus?: string; at?: string }>();
+  const cardY = useRef<Record<string, number>>({});
+  const left = useRef<string | undefined>(undefined);
+  const shown = useRef<Loaded | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
 
   const [intro, setIntro] = useState(false);
   const load = useCallback(async () => {
@@ -75,7 +82,10 @@ export function EchoScreen() {
   useFocusEffect(
     useCallback(() => {
       void load();
-    }, [load]),
+      return () => {
+        left.current = at;
+      };
+    }, [load, at]),
   );
 
   const { job: live, started } = useJobPolling(runningId, () => {
@@ -83,19 +93,34 @@ export function EchoScreen() {
     void load();
   });
   useEffect(() => {
-    const id = setTimeout(() => scroll.current?.scrollToEnd({ animated: !!data }), 80);
+    const onCard = !!focus && at !== left.current && !!data?.reminders.some((r) => r.id === focus);
+    if (onCard && shown.current === data) return;
+    const id = setTimeout(
+      () => {
+        if (!onCard) return scroll.current?.scrollToEnd({ animated: !!data });
+        shown.current = data;
+        scroll.current?.scrollTo({ y: Math.max(0, (cardY.current[focus] ?? 0) - 12), animated: true });
+        setFlash(focus);
+      },
+      onCard ? 300 : 80, // the whole thread is laid out before a card in the middle of it has its place
+    );
     return () => clearTimeout(id);
-  }, [data, pending, live]);
+  }, [data, pending, live, focus, at]);
+  useEffect(() => {
+    if (!flash) return;
+    const id = setTimeout(() => setFlash(null), 2400);
+    return () => clearTimeout(id);
+  }, [flash]);
 
   const ask = async (text: string) => {
     const message = text.trim();
     if (!message || runningId || !data) return;
+    left.current = at;
     setDraft('');
     setPending(message);
     setSendError(null);
     try {
-      const { sources, social } = chosen();
-      const res = await plansApi.start({ message, conversationId: data.echo.conversation_id, sources, social, language: currentLanguage() });
+      const res = await plansApi.start({ message, conversationId: data.echo.conversation_id, language: currentLanguage() });
       setRunningId(res.job_id);
     } catch (err) {
       setPending(null);
@@ -104,10 +129,9 @@ export function EchoScreen() {
   };
 
   // A plan Echo offers starts its own conversation and opens as its own page.
-  const startPlan = async (text: string, fromJob: string, anyway?: boolean) => {
+  const startPlan = async (text: string, fromJob?: string, anyway?: boolean) => {
     try {
-      const { sources, social } = chosen();
-      const res = await plansApi.start({ message: text, sources, social, forcePlan: true, planAnyway: anyway, fromJob, language: currentLanguage() });
+      const res = await plansApi.start({ message: text, forcePlan: true, planAnyway: anyway, fromJob, language: currentLanguage() });
       router.push({ pathname: '/spot/[id]', params: { id: res.conversation_id } });
     } catch (err) {
       setSendError((err as Error).message);
@@ -117,8 +141,7 @@ export function EchoScreen() {
   // After a trip: go over the day in the spot's own conversation, where the plan is.
   const lookBack = async (cid: string, when: string) => {
     try {
-      const { sources, social } = chosen();
-      await plansApi.start({ message: t('echo.lookBackAsk', { when }), conversationId: cid, sources, social, language: currentLanguage() });
+      await plansApi.start({ message: t('echo.lookBackAsk', { when }), conversationId: cid, language: currentLanguage() });
     } catch {
       // The spot page shows the conversation either way.
     }
@@ -180,7 +203,7 @@ export function EchoScreen() {
             label="Echo"
             feedback={job.id === lastAnswer}
             plans={(id) => planCardAt.get(id) === job.id}
-            onSend={(text, o) => (o?.plan ? startPlan(text, job.id, o.anyway) : ask(text))}
+            onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))}
           />
         ),
       });
@@ -190,7 +213,7 @@ export function EchoScreen() {
         key,
         node: (
           <AssistantBlock label="Echo">
-            <AppText tone="bad">{t('chat.failed', { error: job.error || '?' })}</AppText>
+            <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
           </AssistantBlock>
         ),
       });
@@ -201,6 +224,7 @@ export function EchoScreen() {
       rows.push({
         at: r.created,
         key: `r${r.id}`,
+        reminder: r.id,
         node: (
           <EchoSaid at={r.created}>
             <ReminderCard item={r} onDone={() => void act(() => echoApi.dismissReminder(r.id))} onLookBack={lookBack} onOpenLink={openLink} />
@@ -277,7 +301,15 @@ export function EchoScreen() {
             </View>
           ) : null}
           {rows.map((r) => (
-            <View key={r.key}>{r.node}</View>
+            <View
+              key={r.key}
+              onLayout={(e) => {
+                if (r.reminder) cardY.current[r.reminder] = e.nativeEvent.layout.y;
+              }}
+              style={r.reminder && r.reminder === flash ? [styles.flash, { backgroundColor: colors.accentSoft }] : null}
+            >
+              {r.node}
+            </View>
           ))}
           {urgent ? (
             <EchoSaid>
@@ -363,6 +395,7 @@ export function EchoScreen() {
 const LINE = '#1A2B28';
 
 const styles = StyleSheet.create({
+  flash: { borderRadius: 12 },
   fill: { flex: 1 },
   // The web app's phone sizes (shell.css @media (max-width: 750px))
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },

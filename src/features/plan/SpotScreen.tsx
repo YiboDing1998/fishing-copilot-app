@@ -10,10 +10,10 @@ import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { currentLanguage } from '@/i18n';
+import { serverText } from '@/i18n/server-text';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
-import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
@@ -22,7 +22,7 @@ import { PlanDashboard } from './components/PlanDashboard';
 import { VerdictCard } from './components/VerdictCard';
 import { useJobPolling } from './useJobPolling';
 
-type SendOptions = { plan?: boolean; anyway?: boolean };
+type SendOptions = { plan?: boolean; anyway?: boolean; from?: string };
 
 /** One spot (#/c/<conversation> on the web): the latest plan's verdict and tabs, earlier plans, then questions. */
 export function SpotScreen() {
@@ -30,7 +30,6 @@ export function SpotScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const chosen = useResearchPrefs((s) => s.chosen);
   const [conversation, setConversation] = useState<Conversation | null>(null);
   const [arranged, setArranged] = useState<Arranged | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -82,14 +81,12 @@ export function SpotScreen() {
       setPending(message);
       setSendError(null);
       try {
-        const { sources, social } = chosen();
         const res = await plansApi.start({
           message,
           conversationId: id,
-          sources,
-          social,
           forcePlan: opts?.plan,
           planAnyway: opts?.anyway,
+          fromJob: opts?.from,
           language: currentLanguage(),
         });
         setRunningId(res.job_id);
@@ -97,22 +94,21 @@ export function SpotScreen() {
         setSendError((err as Error).message);
       }
     },
-    [chosen, id, runningId],
+    [id, runningId],
   );
 
   const update = useCallback(
-    async (date: string, social: string[]) => {
+    async (date: string) => {
       const latest = arranged?.latest;
       if (!latest) return;
       try {
-        // An update re-reads only the community sources still ticked on the card; other sources are not searched again.
-        await plansApi.refresh(latest.id, date, { sources: chosen().sources, social }, currentLanguage());
+        await plansApi.refresh(latest.id, date, currentLanguage());
         await load();
       } catch (err) {
         setSendError((err as Error).message);
       }
     },
-    [arranged, chosen, load],
+    [arranged, load],
   );
 
   const toggleFollow = async () => {
@@ -154,7 +150,7 @@ export function SpotScreen() {
     if (job.status === 'failed' && !job.state.candidates?.length)
       return (
         <AssistantBlock>
-          <AppText tone="bad">{t('chat.failed', { error: job.error || '?' })}</AppText>
+          <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
         </AssistantBlock>
       );
     return (

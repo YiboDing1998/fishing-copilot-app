@@ -9,7 +9,7 @@ import { FcBadge, IntelCard, KeyValue, LinkText, Muted, Quote } from './bits';
    sources searched, then the dated catch reports with a filter by age. Labels are the web app's, in its dictionary. */
 
 const CATEGORY: Record<string, string> = { recent: 'Recent (≤14 days)', this_season: 'This season', historical: 'Historical', undated: 'Undated' };
-const PLATFORM: Record<string, string> = { reddit: 'Reddit', youtube: 'YouTube', facebook: 'Facebook', web: 'Web' };
+const PLATFORM: Record<string, string> = { reddit: 'Reddit', youtube: 'YouTube', facebook: 'Facebook', x: 'X', web: 'Web' };
 const OUTCOME = { success: 'ok', failure: 'bad', mixed: 'warn' } as const;
 const outcomeTone = (o?: string) => (o && o in OUTCOME ? OUTCOME[o as keyof typeof OUTCOME] : 'muted');
 
@@ -81,7 +81,7 @@ export function ReportsTab({ state }: { state: JobState }) {
       ) : null}
       {Object.keys(social).length ? (
         <IntelCard title={tr('Community sources searched')}>
-          {(['reddit', 'youtube', 'facebook'] as const)
+          {(['reddit', 'youtube', 'facebook', 'x'] as const)
             .filter((n) => social[n])
             .map((n, i, list) => {
               const c = social[n];

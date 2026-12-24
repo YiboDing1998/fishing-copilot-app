@@ -8,8 +8,13 @@ import { plansApi } from '@/services/api/plans';
 export async function logFromPlan(conversationId: string): Promise<void> {
   const params: Record<string, string> = { conversation_id: conversationId };
   try {
-    const { jobs } = await plansApi.get(conversationId);
-    const job = Object.values(jobs).find((j) => j.status === 'done' && j.state.recommendation);
+    const { conversation, jobs } = await plansApi.get(conversationId);
+    // The latest finished plan: with an earlier one's date the catch would not count as logged for the trip, and Echo
+    // would ask for it again (server trip_cycle.recorded).
+    const job = conversation.messages
+      .map((m) => jobs[m.job_id ?? ''])
+      .filter((j) => j?.status === 'done' && j.state.recommendation)
+      .at(-1);
     if (job) {
       const s = job.state;
       const trip = s.trip ?? {};

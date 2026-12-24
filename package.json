@@ -64,7 +64,8 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "expo:config": "expo config --type public >/dev/null",
-    "ci": "npm run typecheck && npm run lint && npm run expo:config && npm test -- --ci"
+    "ci": "npm run typecheck && npm run lint && npm run expo:config && npm test -- --ci",
+    "i18n:server": "node scripts/server-zh.mjs"
   },
   "private": true
 }

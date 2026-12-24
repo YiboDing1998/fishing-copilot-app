@@ -19,7 +19,9 @@
     "yesterday": "Yesterday",
     "save": "Save",
     "locale": "en-US",
-    "tomorrow": "Tomorrow"
+    "tomorrow": "Tomorrow",
+    "unreachable": "Could not reach the server. Check your connection and try again.",
+    "requestFailed": "Request failed ({{status}})"
   },
   "auth": {
     "betaNote": "Beta: your questions and results are saved to improve the app.",
@@ -94,41 +96,6 @@
     "restarts": "Closed by the system {{times}} times",
     "failed": "Did not open: {{reason}}"
   },
-  "sources": {
-    "title": "Sources",
-    "intro": "Where research looks for reports. Official rules and weather are always checked.",
-    "summary_one": "{{count}} source on",
-    "summary_other": "{{count}} sources on",
-    "agency": {
-      "title": "State agency reports",
-      "sub": "Creel reports, stocking and hatchery news"
-    },
-    "reddit": {
-      "title": "Reddit",
-      "sub": "Local fishing subreddits, posts and comments"
-    },
-    "forums": {
-      "title": "Forums",
-      "sub": "Local fishing forums"
-    },
-    "blogs": {
-      "title": "Blogs and guides",
-      "sub": "Guide reports and how-to articles"
-    },
-    "youtube": {
-      "title": "YouTube",
-      "sub": "Recent fishing videos and their comments"
-    },
-    "facebook": {
-      "title": "Facebook",
-      "sub": "Public fishing groups (slower)"
-    },
-    "short": {
-      "reddit": "Reddit",
-      "youtube": "YouTube",
-      "facebook": "Facebook"
-    }
-  },
   "spot": {
     "ask": "Ask anything about this spot or trip",
     "earlier_one": "{{count}} earlier message",
@@ -202,7 +169,6 @@
     "updateDay": "Update for this day",
     "updateNote": "About a minute. Only what changes: rules, emergency rules, weather, new reports.",
     "bestTime": "Best time",
-    "readFrom": "Read new posts from",
     "season": "Season",
     "fishNow": "Fish now: {{where}}",
     "stage": {

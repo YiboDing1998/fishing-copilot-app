@@ -4,15 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLocale } from '@/i18n';
 import type { Job } from '@/services/api/plan-types';
-import { SOURCES, useResearchPrefs } from '@/stores/researchPrefsStore';
 import { addDays, dayLabel, isoDate } from '@/utils/dates';
 import { openLink } from '../Markdown';
 import { Bullets } from './bits';
 
 type Props = {
   job: Job;
-  /** "Get the latest intel" for a date with the community sources to read again; omitted when it cannot update. */
-  onUpdate?: (date: string, social: string[]) => Promise<void>;
+  /** "Get the latest intel" for a date; omitted when it cannot update. */
+  onUpdate?: (date: string) => Promise<void>;
 };
 
 const VERDICT: Record<string, { key: string; tone: 'go' | 'scout' | 'no' }> = {
@@ -26,8 +25,7 @@ const STAGE: Record<string, string> = { early: 'verdict.stage.early', peak: 'ver
 
 /**
  * The verdict at the top of a spot page (the web app's pages.js verdictCard): the day, the verdict, the summary, the
- * season stage, the best time, what changed since the last plan, then "Get the latest intel" / "Pick another day" with
- * the community sources to read again.
+ * season stage, the best time, what changed since the last plan, then "Get the latest intel" / "Pick another day".
  */
 export function VerdictCard({ job, onUpdate }: Props) {
   const { t } = useTranslation();
@@ -101,11 +99,8 @@ function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> 
 }
 
 /** "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
-function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date: string, social: string[]) => Promise<void> }) {
+function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date: string) => Promise<void> }) {
   const { t } = useTranslation();
-  const enabled = useResearchPrefs((s) => s.enabled);
-  const community = SOURCES.filter((src) => 'social' in src);
-  const [picks, setPicks] = useState(() => community.filter((c) => enabled.includes(c.key)).map((c) => c.social as string));
   const past = !planDate || planDate < isoDate(new Date());
   const [days, setDays] = useState(past);
   const [picked, setPicked] = useState<string | null>(null);
@@ -114,7 +109,7 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date:
     if (busy) return;
     setBusy(which);
     try {
-      await onUpdate(date, picks);
+      await onUpdate(date);
     } finally {
       setBusy(null);
     }
@@ -161,25 +156,6 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date:
           </Pressable>
         </View>
       ) : null}
-      <View style={styles.sources}>
-        <AppText tone="secondary" style={styles.sourcesLabel}>
-          {t('verdict.readFrom')}
-        </AppText>
-        {community.map((c) => {
-          const on = picks.includes(c.social as string);
-          return (
-            <Pressable
-              key={c.key}
-              onPress={() => setPicks(on ? picks.filter((x) => x !== c.social) : [...picks, c.social as string])}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              style={[styles.source, on && styles.sourceOn]}
-            >
-              <AppText style={[styles.sourceText, on ? { color: '#B5EA79' } : styles.struck]}>{`${on ? '✓ ' : ''}${t(`sources.short.${c.key}`)}`}</AppText>
-            </Pressable>
-          );
-        })}
-      </View>
       <AppText tone="secondary" style={styles.note}>
         {t('verdict.updateNote')}
       </AppText>
@@ -225,11 +201,5 @@ const styles = StyleSheet.create({
   dayOn: { borderColor: '#B5EA79', backgroundColor: '#21361F' },
   dayName: { fontSize: 13 },
   dayDate: { fontSize: 11 },
-  sources: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 12 },
-  sourcesLabel: { fontSize: 12, marginRight: 2 },
-  source: { paddingVertical: 5, paddingHorizontal: 11, borderWidth: 1, borderColor: '#30473E', borderRadius: 99 },
-  sourceOn: { borderColor: '#5D8A46', backgroundColor: '#1A2E1F' },
-  sourceText: { fontSize: 12, color: '#97AAA4' },
-  struck: { textDecorationLine: 'line-through' },
   note: { marginTop: 6, fontSize: 12 },
 });
