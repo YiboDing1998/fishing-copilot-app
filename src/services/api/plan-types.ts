@@ -226,6 +226,8 @@ export type RigComponent = {
 };
 
 export type Setup = {
+  /** needs_recheck: the plan changed since the rig was chosen. */
+  validity?: { status?: string };
   /** The way of fishing this rig is for, on a day the weather allows (the trip's own day is not safe). */
   weather_hold?: string;
   rig_name?: string;

@@ -24,6 +24,8 @@ describe('request', () => {
   it('says why a plan was refused, so a guest is sent to sign up', async () => {
     globalThis.fetch = reply(402, { error: 'Sign up for more.', quota: { status: 'signup_required' } }) as unknown as typeof fetch;
     await expect(request('/api/research', { method: 'POST', body: {} })).rejects.toMatchObject({ code: 'signup_required' });
+    globalThis.fetch = reply(402, { error: 'Sign up for more.', quota: 'signup_required' }) as unknown as typeof fetch; // identifying a fish
+    await expect(request('/api/fish/identify', { method: 'POST' })).rejects.toMatchObject({ code: 'signup_required' });
   });
 
   it('says the server could not be reached when the network is down', async () => {

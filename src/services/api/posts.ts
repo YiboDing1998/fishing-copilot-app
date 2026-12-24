@@ -1,5 +1,7 @@
 /** Community posts: feeds, a post, likes, comments, reports, my log (copilot/posts_routes.py, posts_social.py). */
+import type { LearningInput } from './catch-records';
 import { request, serverUrl } from './client';
+import type { QuotaStop } from './quota';
 
 export type PostPhoto = { id: string; width: number; height: number; video?: boolean; duration?: number; ready?: boolean };
 
@@ -45,6 +47,8 @@ export type Post = {
   conversation_id?: string;
   exact?: boolean;
   species_ai?: FishGuess;
+  /** My own catch in the species catalog: choose = the name fits several fish, not_listed = none. */
+  collection?: { status: 'in' | 'choose' | 'not_listed'; choices?: { code: string; name: string }[] } | null;
 };
 
 export type Comment = {
@@ -66,6 +70,8 @@ export type Upload = {
   width: number;
   height: number;
   guess: FishGuess;
+  /** Why the fish was not identified, when the allowance is the reason; the photo is saved anyway. */
+  quota?: QuotaStop | null;
   video?: boolean;
   duration?: number;
   meta?: { time?: string; lat?: number; lon?: number };
@@ -97,6 +103,8 @@ export type PostDraft = {
   weight_lb: string;
   meta?: Record<string, string>;
 };
+/** client_id: one per draft, so that a second try never makes a second catch. learning: only the angler ever reads it. */
+export type NewCatch = PostDraft & { client_id: string; tz: string; learning: LearningInput };
 
 /** The weather, water, tide and moon at the hour and spot of a catch (copilot/catch_conditions.py). */
 export type Moment = {
@@ -165,28 +173,34 @@ export const postsApi = {
   async setPersonalize(personalize: boolean): Promise<{ personalize: boolean }> {
     return { personalize: (await request<{ personalize?: boolean }>('/api/posts/settings', { method: 'POST', body: { personalize } })).personalize !== false };
   },
-  /** Uploads one photo; the server keeps it unattached until a post takes it, and says what fish it sees. */
-  uploadPhoto(file: PickedFile, hint: string): Promise<Upload> {
+  /** Uploads one photo; the server keeps it unattached until a post takes it, and says what fish it sees when asked (that uses the allowance). */
+  uploadPhoto(file: PickedFile, hint: string, identify: boolean): Promise<Upload> {
     const form = new FormData();
     form.append('photo', file);
     form.append('hint', hint);
+    if (!identify) form.append('identify', '0');
     return request<Upload>('/api/posts/photo', { method: 'POST', form, timeoutMs: 120_000 });
   },
   /** One video per post, up to the server's limit; the answer has its poster frame's size and the file's time and place. */
-  uploadVideo(file: PickedFile, hint: string): Promise<Upload> {
+  uploadVideo(file: PickedFile, hint: string, identify: boolean): Promise<Upload> {
     const form = new FormData();
     form.append('video', file);
     form.append('hint', hint);
+    if (!identify) form.append('identify', '0');
     return request<Upload>('/api/posts/video', { method: 'POST', form, timeoutMs: 15 * 60_000 });
   },
   deletePhoto(id: string) {
     return request(`/api/posts/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
-  async create(draft: PostDraft): Promise<Post> {
+  async create(draft: NewCatch): Promise<Post> {
     return toPost((await request<{ item: Partial<Post> }>('/api/posts', { method: 'POST', body: { ...draft, count: 1 } })).item);
   },
   async update(id: string, draft: PostDraft & { count: number }): Promise<Post> {
     return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft })).item);
+  },
+  /** Which fish of the catalog it is, or 'none' of the ones offered. */
+  async pickSpecies(id: string, species_code: string): Promise<Post> {
+    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: { species_code } })).item);
   },
   async conditions(q: { lat: number; lon: number; time: string; water: string }): Promise<Moment> {
     const qs = `lat=${q.lat}&lon=${q.lon}&time=${encodeURIComponent(q.time)}&water=${encodeURIComponent(q.water)}`;

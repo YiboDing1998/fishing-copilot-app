@@ -197,6 +197,7 @@ export const ZH: Record<string, string> = {
   "Late community posts could not be summarized.": "新的社区帖子没能总结。",
   "Community posts could not be summarized.": "社区帖子没能总结。",
   "Water quality could not be checked.": "水质没能检查。",
+  "Winter road closures could not be checked.": "冬季封路没能检查。",
   "Setup could not be generated.": "钓组没能生成。",
   "Extra search for rigs failed.": "补充搜索钓组没有完成。",
   "Something went wrong during the research. Saved findings are kept; please try again.": "调研过程中出了点问题，已找到的内容都保留了，请再试一次。",
@@ -691,6 +692,8 @@ export const ZH: Record<string, string> = {
 };
 
 export const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^Using what Echo already checked: (.+)$/, (m, parts) => `沿用 Echo 刚查过的：${parts.split(', ').map(p => ({ rules: '法规', reports: '渔讯', rig: '钓组' }[p] || p)).join('、')}`],
+  [/^May be out of date: (.+)$/, (m, tabs) => `可能已过时：${tabs.split(', ').map(t => ({ rules: '法规', 'weather and water': '水情天气', reports: '渔讯', rig: '钓组' }[t] || t)).join('、')}`],
   [/^Updating (.+) for (\d{4}-\d{2}-\d{2})$/, (m, tabs, day) => `正在更新${tabs.split(', ').map(t => ({ conditions: '水情天气', reports: '渔讯', regulations: '法规', setup: '钓组' }[t] || t)).join('、')}（${day}）`],
   [/^At most (\d+) pictures in one message\.$/, "一条消息最多 $1 张图片。"],
   [/^Heavy rain forecast \(([\d.]+) in on the trip day\)\.$/, "预报出钓当天有大雨（$1 英寸）。"],

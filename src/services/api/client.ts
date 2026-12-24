@@ -75,9 +75,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   if (response.status === 204) return undefined as T;
   const data: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    // A refused plan names its reason in quota.status, other refusals in code (server docs/QUOTA.md)
-    const body = (data ?? {}) as { error?: unknown; code?: unknown; quota?: { status?: unknown } };
-    const code = body.code ?? body.quota?.status;
+    // A refused plan names its reason in quota.status, identifying a fish in quota, other refusals in code
+    // (server docs/QUOTA.md, docs/API_CATCH_LOOP.md)
+    const body = (data ?? {}) as { error?: unknown; code?: unknown; quota?: string | { status?: unknown } };
+    const code = body.code ?? (typeof body.quota === 'string' ? body.quota : body.quota?.status);
     if (response.status === 401 && !NO_SIGN_OUT_ON_401.has(path)) onUnauthorized?.();
     throw new ApiError(
       typeof body.error === 'string' && body.error ? serverText(body.error) : i18n.t('common.requestFailed', { status: response.status }),

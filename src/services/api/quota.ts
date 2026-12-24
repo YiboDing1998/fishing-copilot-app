@@ -5,12 +5,13 @@ import type { PlanTab } from './plan-types';
  * What is left of the usage allowance (server docs/QUOTA.md). enforced false: only counted. status says what stops a new
  * plan; safety_limit (a lot spent in one day) can stop one even when nothing is enforced.
  */
+export type QuotaStop = 'signup_required' | 'subscription_required' | 'safety_limit';
 export type Quota = {
   remaining_percent: number;
   plans_left: number;
   unlimited: boolean;
   enforced: boolean;
-  status: 'ok' | 'signup_required' | 'subscription_required' | 'safety_limit';
+  status: 'ok' | QuotaStop;
 };
 /** A membership on offer. dashboards: about how many full plans it covers. The numbers are the server's and may change. */
 export type MembershipPlan = { id: string; price_usd: number; days: number; dashboards: number };

@@ -4,25 +4,30 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
+import * as Crypto from 'expo-crypto';
 import * as Location from 'expo-location';
 import { Camera, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { queryClient } from '@/services/query';
 import { needsAccount, showError } from '@/components/app/show-error';
+import { useVoiceInput } from '@/components/app/voice-input';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
+import type { Learning } from '@/services/api/catch-records';
 import { placeOf, watersNear } from '@/services/api/geo';
 import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDraft } from '@/services/api/posts';
+import type { QuotaStop } from '@/services/api/quota';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { momentNumbers, nice } from '../community/post-text';
 import { guessMethod, methodLabel, METHODS } from './methods';
 import { uploadFile } from '@/services/upload-file';
 import { exifPoint, exifTime, localNow } from './picked';
+import { TellBox } from './TellBox';
 import { PinMap, type PinMapHandle } from './PinMap';
 import { TimeField } from './TimeField';
 
@@ -89,6 +94,12 @@ export function LogCatchScreen() {
   const [moment, setMoment] = useState<Moment | null>(null);
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const [clientId] = useState(() => Crypto.randomUUID());
+  // The allowance is used up: the photo is in, the angler names the fish.
+  const [noGuess, setNoGuess] = useState<QuotaStop | null>(null);
+  const [words, setWords] = useState('');
+  const [kept, setKept] = useState<Learning['kept']>(null);
+  const voice = useVoiceInput('catch', (said) => setWords((old) => [old.trim(), said].filter(Boolean).join(' ')));
 
   // Editing: the same steps, filled in from the saved post.
   useEffect(() => {
@@ -146,10 +157,12 @@ export function LogCatchScreen() {
     const video = a.type === 'video';
     if (video && shots.some((s) => s.video)) return setMsg(t('log.oneVideo'));
     setMsg('');
-    setBusy(video ? t('log.uploadingVideo') : t('log.looking'));
+    const identify = !ai.species; // once is enough: every look uses the allowance
+    setBusy(video ? t('log.uploadingVideo') : t(identify ? 'log.looking' : 'log.uploading'));
     try {
       const file = await uploadFile(a);
-      const up = video ? await postsApi.uploadVideo(file, params.species ?? '') : await postsApi.uploadPhoto(file, params.species ?? '');
+      const up = video ? await postsApi.uploadVideo(file, params.species ?? '', identify) : await postsApi.uploadPhoto(file, params.species ?? '', identify);
+      setNoGuess(up.quota ?? null);
       const first = !shots.length && !editing;
       const uri = video ? (photoUrl({ id: up.id, width: 1, height: 1, video: true }, true) ?? a.uri) : a.uri;
       setShots((all) => [...all, { id: up.id, uri, video, duration: up.duration }]);
@@ -212,7 +225,14 @@ export function LogCatchScreen() {
     setSaving(true);
     setMsg('');
     try {
-      const item = editing ? await postsApi.update(editing.id, { ...draft(), count: Math.max(1, editing.count || 1) }) : await postsApi.create(draft());
+      const item = editing
+        ? await postsApi.update(editing.id, { ...draft(), count: Math.max(1, editing.count || 1) })
+        : await postsApi.create({
+            ...draft(),
+            client_id: clientId,
+            tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            learning: { transcript: words.trim(), kept },
+          });
       void queryClient.invalidateQueries({ queryKey: ['posts'] });
       void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });
@@ -377,11 +397,13 @@ export function LogCatchScreen() {
             <AppText variant="h3">{t('log.whatFish')}</AppText>
             {shots.length ? (
               <AppText variant="caption" tone="secondary">
-                {ai.fish_visible && ai.species
-                  ? t('log.looksLike', { species: nice(ai.species) })
-                  : ai.fish_visible === false
-                    ? t('log.noFishSeen')
-                    : t('log.notRecognised')}
+                {noGuess
+                  ? t(`log.noGuess.${noGuess}`)
+                  : ai.fish_visible && ai.species
+                    ? t('log.looksLike', { species: nice(ai.species) })
+                    : ai.fish_visible === false
+                      ? t('log.noFishSeen')
+                      : t('log.notRecognised')}
               </AppText>
             ) : null}
             <View style={styles.chips}>
@@ -491,6 +513,12 @@ export function LogCatchScreen() {
               <Num value={length} onChange={setLength} placeholder={t('log.length')} unit="in" />
               <Num value={weight} onChange={setWeight} placeholder={t('log.weight')} unit="lb" />
             </View>
+            {editing ? null : (
+              <>
+                <Label text={t('tell.title')} />
+                <TellBox words={words} onWords={setWords} kept={kept} onKept={setKept} voice={voice} />
+              </>
+            )}
             <Label text={t('log.gear')} />
             <View style={styles.chips}>
               {METHODS.map((m) => (
@@ -537,6 +565,7 @@ export function LogCatchScreen() {
               />
               <Row label={t('log.privacy')} value={t(exact ? 'log.exactShared' : 'log.secretShort')} onEdit={() => go(1)} />
               {gear ? <Row label={t('log.gear')} value={gear} onEdit={() => go(2)} /> : null}
+              {words ? <Row label={t('tell.title')} value={words} onEdit={() => go(2)} /> : null}
               {note ? <Row label={t('log.line')} value={note} onEdit={() => go(2)} /> : null}
               <View style={styles.cond}>
                 <AppText variant="h3">{t('log.conditionsThen')}</AppText>
@@ -609,7 +638,7 @@ export function LogCatchScreen() {
             label={step < STEPS.length - 1 ? t('log.next') : editing ? t('log.saveChanges') : t('log.save')}
             onPress={() => (step < STEPS.length - 1 ? go(step + 1) : void save())}
             loading={saving}
-            disabled={!!busy}
+            disabled={!!busy || !!voice.bar}
             style={styles.flex}
           />
         </View>

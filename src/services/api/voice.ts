@@ -1,6 +1,6 @@
 import { request } from './client';
 
-export type VoicePurpose = 'echo' | 'feedback';
+export type VoicePurpose = 'echo' | 'catch' | 'feedback';
 export const MAX_SECONDS = 180;
 
 export const voiceApi = {

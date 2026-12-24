@@ -27,7 +27,8 @@ export async function logFromPlan(conversationId: string): Promise<void> {
         species: trip.species ?? '',
         date: (trip.date ?? '').slice(0, 10),
         state: trip.state ?? '',
-        rig: [s.setup?.rig_name, parts.join(', ')].filter(Boolean).join(': ').slice(0, 1500),
+        // not a rig that may no longer fit the plan: what was really used is the angler's to say
+        rig: s.setup?.validity?.status === 'needs_recheck' ? '' : [s.setup?.rig_name, parts.join(', ')].filter(Boolean).join(': ').slice(0, 1500),
         ...(point ? { lat: String(point.latitude), lon: String(point.longitude) } : {}),
       });
     }

@@ -703,7 +703,13 @@
     "needPhoto": "Add a photo of the catch.",
     "needFish": "Say what fish it is.",
     "notSet": "Not set",
-    "edit": "Edit"
+    "edit": "Edit",
+    "noGuess": {
+      "signup_required": "The guest allowance is used up, so the fish was not identified. Choose or type it. Sign up to have fish identified again.",
+      "subscription_required": "The allowance is used up, so the fish was not identified. Choose or type it; the catch is saved as usual.",
+      "safety_limit": "A lot was used today, so the fish was not identified. Choose or type it; the catch is saved as usual."
+    },
+    "uploading": "Uploading…"
   },
   "fishId": {
     "title": "Identify a fish",
@@ -1077,5 +1083,40 @@
     "lead": "Memberships are not open yet, so there is nothing to buy. The price and what it covers may change.",
     "price": "${{price}} / {{days}} days",
     "covers": "Covers about {{count}} full plans with a rig picture."
+  },
+  "tell": {
+    "title": "How you fished",
+    "ask": "When did you start and stop? Which rod, and which bait or lure? About how deep? Anything else to remember?",
+    "hint": "Tap the microphone and talk, or type. It is sorted out after saving.",
+    "private": "Only you can see this.",
+    "kept": "Kept",
+    "released": "Released",
+    "parsing": "Sorting out what you said…",
+    "failed": "This could not be sorted out. Your words are saved.",
+    "waiting": "Not enough allowance to sort this out. Your words are saved, and you can fill in the rest with Edit.",
+    "edit": "Edit",
+    "add": "Tell how you fished",
+    "start": "Start",
+    "end": "End",
+    "set": "Set",
+    "clear": "Clear",
+    "order": "The end must be after the start.",
+    "time": "Time",
+    "gear": "Gear",
+    "bait": "Bait or lure",
+    "depth": "Depth",
+    "depthFrom": "Shallowest (ft)",
+    "depthTo": "Deepest (ft)",
+    "fate": "The fish",
+    "note": "Private note",
+    "words": "Your words"
+  },
+  "trip": {
+    "which": "Which trip was this from?",
+    "why": "Tap it to tie this catch to your plan.",
+    "tied": "Part of a trip",
+    "untie": "Untie",
+    "fish": "Which fish in the catalog?",
+    "noneOfThese": "None of these"
   }
 }

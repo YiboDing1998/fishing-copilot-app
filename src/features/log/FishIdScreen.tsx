@@ -5,6 +5,7 @@ import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { NavHeader } from '@/components/ui/nav-header';
@@ -35,6 +36,7 @@ export function FishIdScreen() {
       setGuess(await postsApi.identify(await uploadFile(a)));
     } catch (err) {
       setError((err as Error).message);
+      if (needsAccount(err)) showError(err);
     }
   };
   const again = () => {

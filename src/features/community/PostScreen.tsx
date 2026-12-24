@@ -16,6 +16,7 @@ import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/post
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
+import { CatchRecordCards } from '../log/CatchRecordCards';
 import { methodLabel } from '../log/methods';
 import { postMenu } from './PostMenu';
 import { PostWords } from './PostWords';
@@ -221,6 +222,7 @@ export function PostScreen() {
             {meta}
           </AppText>
           <PlaceCard post={post} />
+          {post.mine && !post.sample ? <CatchRecordCards post={post} onChanged={() => void load()} /> : null}
         </View>
         <View style={styles.comments}>
           <AppText tone="secondary" style={styles.count}>

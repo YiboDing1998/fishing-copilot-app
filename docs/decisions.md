@@ -257,3 +257,10 @@ own error offline until they move to the query cache.
   recognition on the phone needs a native build. The words go into the box to be checked; nothing is sent by itself.
 - A picture is uploaded when it is picked and its id goes with the message. The ＋ of the composer now asks: take a photo,
   choose photos, or a new plan (what it opened before). Only Echo's own chat takes pictures for now, not a plan's page.
+
+## Decision (2026-12-24): catches use the server's catch loop (server `docs/API_CATCH_LOOP.md`)
+
+- "How you fished" is said or typed while logging, and sorted out by the server after saving; the angler corrects it on the
+  catch's own page. It is private: it stays in the page's state and is never written to the phone's cache.
+- A catch is tied to a trip only when the angler taps the trip.
+- Not in the app yet: choosing gear from the gear wall for a catch, the pond question and the Fish Card (Yibo's pages).
