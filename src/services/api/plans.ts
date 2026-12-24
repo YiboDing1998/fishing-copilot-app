@@ -42,6 +42,8 @@ export type ResearchRequest = {
   planAnyway?: boolean;
   /** The answer a plan grows from: the plan keeps what it found (copilot/handoff.py). */
   fromJob?: string;
+  /** Uploaded pictures (api/echo-pictures.ts), in their order; the message may then be empty. Not with forcePlan. */
+  pictures?: string[];
   language: 'en' | 'zh';
 };
 
@@ -101,6 +103,7 @@ export const plansApi = {
         force_plan: !!body.forcePlan,
         plan_anyway: !!body.planAnyway,
         from_job: body.fromJob ?? '',
+        picture_ids: body.pictures,
         language: body.language,
       },
     });

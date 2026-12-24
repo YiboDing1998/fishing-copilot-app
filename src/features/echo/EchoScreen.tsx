@@ -7,6 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { needsAccount, showError } from '@/components/app/show-error';
+import { useVoiceInput } from '@/components/app/voice-input';
+import { menu } from '@/components/ui/menu';
+import { echoPicturesApi } from '@/services/api/echo-pictures';
+import { PictureTray } from './PictureTray';
+import { usePictures, type Picture } from './usePictures';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
@@ -28,7 +33,7 @@ import { HeroArt } from './HeroArt';
 import { useOpeningQuestions } from './useOpeningQuestions';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
-type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
+type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job>; pictures: Record<string, string[]> };
 type Row = { at: number; key: string; reminder?: string; node: React.ReactNode };
 
 /**
@@ -49,9 +54,11 @@ export function EchoScreen() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [inputHeight, setInputHeight] = useState(38);
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ text: string; pictures: string[] } | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  const { pictures, setPictures, add, upload, remove } = usePictures(setSendError);
+  const voice = useVoiceInput('echo', (text) => setDraft((d) => [d.trim(), text].filter(Boolean).join(' ')));
 
   // A tapped notification: the thread opens at its reminder's card (focus = the reminder's id) instead of the end,
   // until the user asks something or leaves Echo.
@@ -66,8 +73,8 @@ export function EchoScreen() {
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
-      const conv = await plansApi.get(echo.conversation_id);
-      setData({ echo, today, reminders, messages: conv.conversation.messages, jobs: conv.jobs });
+      const [conv, pictures] = await Promise.all([plansApi.get(echo.conversation_id), echoPicturesApi.sent(echo.conversation_id).catch(() => ({}))]);
+      setData({ echo, today, reminders, messages: conv.conversation.messages, jobs: conv.jobs, pictures });
       // First run on this device or account: the reminders guide; later, the rough location once a day.
       echoApi.reminderPrefs().then(
         (r) => {
@@ -116,19 +123,26 @@ export function EchoScreen() {
     return () => clearTimeout(id);
   }, [flash]);
 
-  const ask = async (text: string) => {
+  const ask = async (text: string, withPictures: Picture[] = []) => {
     const message = text.trim();
-    if (!message || runningId || !data) return;
+    if ((!message && !withPictures.length) || runningId || !data) return;
     left.current = at;
     setDraft('');
-    setPending(message);
+    if (withPictures.length) setPictures([]);
+    setPending({ text: message, pictures: withPictures.map((p) => p.uri) });
     setSendError(null);
     try {
-      const res = await plansApi.start({ message, conversationId: data.echo.conversation_id, language: currentLanguage() });
+      const res = await plansApi.start({
+        message,
+        conversationId: data.echo.conversation_id,
+        pictures: withPictures.length ? withPictures.map((p) => p.id ?? '') : undefined,
+        language: currentLanguage(),
+      });
       setRunningId(res.job_id);
     } catch (err) {
       setPending(null);
       setDraft(text);
+      if (withPictures.length) setPictures(withPictures);
       if (needsAccount(err)) showError(err);
       else setSendError((err as Error).message);
     }
@@ -188,7 +202,7 @@ export function EchoScreen() {
   data.messages.forEach((m, i) => {
     const job = m.job_id ? data.jobs[m.job_id] : undefined;
     const key = `m${i}`;
-    if (m.role === 'user') rows.push({ at: m.created, key, node: <UserBubble text={m.content} /> });
+    if (m.role === 'user') rows.push({ at: m.created, key, node: <UserBubble text={m.content} pictures={m.job_id ? data.pictures[m.job_id] : undefined} /> });
     else if (job?.status === 'digest')
       rows.push({
         at: m.created,
@@ -243,7 +257,15 @@ export function EchoScreen() {
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
   const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
-  const canSend = !!draft.trim() && !runningId;
+  // A picture still on its way, or one that failed, holds the message back: it would go without it.
+  const canSend = (!!draft.trim() || !!pictures.length) && pictures.every((p) => p.id) && !runningId;
+  const pick = (fromCamera: boolean) => add(fromCamera).catch((err: Error) => setSendError(err.message));
+  const more = () =>
+    menu(t('echo.add'), [
+      { label: t('echo.takePhoto'), go: () => void pick(true) },
+      { label: t('echo.pickPhotos'), go: () => void pick(false) },
+      { label: t('echo.newPlan'), go: () => router.push('/new') },
+    ]);
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={!!intro} onDone={() => setIntro(false)} />
@@ -334,7 +356,7 @@ export function EchoScreen() {
               />
             </EchoSaid>
           ))}
-          {pending ? <UserBubble text={pending} /> : null}
+          {pending ? <UserBubble text={pending.text} pictures={pending.pictures} /> : null}
           {live ? (
             <EchoSaid>
               <ProgressView job={live} started={started} />
@@ -344,7 +366,7 @@ export function EchoScreen() {
         </KeyboardChatScrollView>
       </InEcho.Provider>
 
-      {/* The composer (echo.js): a few things to ask, then ＋ (new plan), the box and Send */}
+      {/* The composer (echo.js): a few things to ask, then ＋ (a photo, or a new plan), the box, the microphone and Send */}
       <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: colors.background }]}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints} keyboardShouldPersistTaps="handled">
           {hints.map((q) => (
@@ -353,45 +375,46 @@ export function EchoScreen() {
             </Pressable>
           ))}
         </ScrollView>
+        <PictureTray pictures={pictures} onRemove={remove} onRetry={(p) => void upload(p)} />
         <View style={styles.composer}>
-          <Pressable
-            onPress={() => router.push('/new')}
-            accessibilityRole="button"
-            accessibilityLabel={t('echo.newPlan')}
-            style={[styles.sq, { backgroundColor: '#1C2E2B' }]}
-          >
-            <Plus size={20} color={colors.text} strokeWidth={2.2} />
-          </Pressable>
-          <TextInput
-            ref={input}
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={t('echo.askPh')}
-            placeholderTextColor={colors.muted}
-            multiline
-            // The web draws a multiline box as a <textarea>, two rows tall and not growing: one row, grown to its text
-            // up to maxHeight (the web app's .ec-input), so it lines up with ＋ and Send.
-            rows={1}
-            onContentSizeChange={(e) => Platform.OS === 'web' && setInputHeight(e.nativeEvent.contentSize.height)}
-            onKeyPress={(e) => {
-              // The web preview: Enter sends, Shift+Enter makes a new line (as the web app).
-              const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-              if (k.key === 'Enter' && !k.shiftKey && Platform.OS === 'web') {
-                e.preventDefault();
-                void ask(draft);
-              }
-            }}
-            style={[styles.input, { color: colors.text }, Platform.OS === 'web' && { height: inputHeight }]}
-          />
-          <Pressable
-            onPress={() => void ask(draft)}
-            disabled={!canSend}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.send')}
-            style={[styles.sq, { backgroundColor: colors.accent }]}
-          >
-            <ArrowUp size={18} color="#142012" strokeWidth={2.2} />
-          </Pressable>
+          {voice.bar ?? (
+            <>
+              <Pressable onPress={more} accessibilityRole="button" accessibilityLabel={t('echo.add')} style={[styles.sq, { backgroundColor: '#1C2E2B' }]}>
+                <Plus size={20} color={colors.text} strokeWidth={2.2} />
+              </Pressable>
+              <TextInput
+                ref={input}
+                value={draft}
+                onChangeText={setDraft}
+                placeholder={t('echo.askPh')}
+                placeholderTextColor={colors.muted}
+                multiline
+                // The web draws a multiline box as a <textarea>, two rows tall and not growing: one row, grown to its text
+                // up to maxHeight (the web app's .ec-input), so it lines up with ＋ and Send.
+                rows={1}
+                onContentSizeChange={(e) => Platform.OS === 'web' && setInputHeight(e.nativeEvent.contentSize.height)}
+                onKeyPress={(e) => {
+                  // The web preview: Enter sends, Shift+Enter makes a new line (as the web app).
+                  const k = e.nativeEvent as { key: string; shiftKey?: boolean };
+                  if (k.key === 'Enter' && !k.shiftKey && Platform.OS === 'web') {
+                    e.preventDefault();
+                    if (canSend) void ask(draft, pictures);
+                  }
+                }}
+                style={[styles.input, { color: colors.text }, Platform.OS === 'web' && { height: inputHeight }]}
+              />
+              {voice.button}
+              <Pressable
+                onPress={() => void ask(draft, pictures)}
+                disabled={!canSend}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.send')}
+                style={[styles.sq, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+              >
+                <ArrowUp size={18} color="#142012" strokeWidth={2.2} />
+              </Pressable>
+            </>
+          )}
         </View>
       </KeyboardStickyView>
       <View style={{ height: tabSpace }} />

@@ -667,6 +667,7 @@ export const ZH: Record<string, string> = {
   "That is a lot of pictures for one day. Try again tomorrow.": "今天传的图片有点多了，明天再试吧。",
   "The pictures could not be read.": "图片没能读取。",
   "A picture is no longer there. Add it again.": "有一张图片已经不在了，请重新添加。",
+  "Send pictures in a chat with Echo, not with a plan request.": "图片请在和 Echo 的对话里发，做方案时不能带图片。",
   "That recording is too large.": "录音文件太大了。",
   "No recording arrived. Try again.": "没有收到录音，请重试。",
   "That recording could not be read. Try again or type it.": "这段录音打不开，请重试或直接打字。",
@@ -686,9 +687,13 @@ export const ZH: Record<string, string> = {
   "Create an account to comment.": "注册后才能评论。",
   "Create an account to send messages.": "注册后才能发私信。",
   "Too many attempts. Try again later.": "尝试次数太多，请稍后再试。",
+  "Checking the rules again": "正在重新核对法规",
+  "Checking weather and water again": "正在重新查水情天气",
+  "Looking for new community posts": "正在找新的社群帖子",
 };
 
 export const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
+  [/^Updating (.+) for (\d{4}-\d{2}-\d{2})$/, (m, tabs, day) => `正在更新${tabs.split(', ').map(t => ({ conditions: '水情天气', reports: '渔讯', regulations: '法规', setup: '钓组' }[t] || t)).join('、')}（${day}）`],
   [/^At most (\d+) pictures in one message\.$/, "一条消息最多 $1 张图片。"],
   [/^Heavy rain forecast \(([\d.]+) in on the trip day\)\.$/, "预报出钓当天有大雨（$1 英寸）。"],
   [/^Waves up to (\d+) ft around the (\d\d:\d\d) low tide([.:])(?: stay back from the surf and watch for sneaker waves\.)?$/, (m, a, b, c) => `${b} 低潮前后浪高最高 ${a} 英尺${c === ':' ? '：离浪远一点，小心突然打上来的大浪。' : '。'}`],

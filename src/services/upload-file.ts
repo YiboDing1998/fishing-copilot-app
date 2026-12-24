@@ -10,3 +10,8 @@ import { shrunkUri } from './upload-file-shrink';
 export async function uploadFile(a: ImagePickerAsset): Promise<Blob> {
   return new File(a.type === 'video' ? a.uri : await shrunkUri(a)) as unknown as Blob;
 }
+
+/** A file the app made on the phone (a recording), ready to upload. */
+export async function localFile(uri: string, _name: string): Promise<Blob> {
+  return new File(uri) as unknown as Blob;
+}

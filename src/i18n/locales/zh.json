@@ -502,7 +502,12 @@
     "unfollowed": "已取消关注",
     "status": "你的钓鱼助手",
     "followedSpots": "关注的钓点",
-    "emptyGo": "+ 做一份出钓方案"
+    "emptyGo": "+ 做一份出钓方案",
+    "add": "添加",
+    "takePhoto": "拍照",
+    "pickPhotos": "从相册选",
+    "removePicture": "移除图片",
+    "picturesFull": "一条消息最多 9 张图片。"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",
@@ -1040,5 +1045,12 @@
       "regulations": "更新法规",
       "setup": "重新设计钓组"
     }
+  },
+  "voice": {
+    "speak": "说话",
+    "working": "正在转成文字…",
+    "done": "说完了",
+    "type": "改用打字",
+    "noMic": "麦克风权限没开，请到设置里打开。"
   }
 }

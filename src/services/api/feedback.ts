@@ -9,9 +9,9 @@ export const FEEDBACK_MAX = 5000;
 
 export const feedbackApi = {
   /** request_id: the same for a retry of the same words, so the server keeps them once. */
-  send(text: string, entry: FeedbackEntry, request_id: string): Promise<{ ok: boolean }> {
+  send(text: string, via: 'text' | 'voice', entry: FeedbackEntry, request_id: string): Promise<{ ok: boolean }> {
     const app = `${Platform.OS} ${Constants.expoConfig?.version ?? ''}`.trim();
-    return request('/api/feedback', { method: 'POST', body: { text, via: 'text', entry, request_id, app } });
+    return request('/api/feedback', { method: 'POST', body: { text, via, entry, request_id, app } });
   },
   /** Asked each time the app opens. The tutorial it also reports has no pages yet, so the app does not read it. */
   async popup(): Promise<'feedback' | ''> {

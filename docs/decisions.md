@@ -250,3 +250,10 @@ own error offline until they move to the query cache.
 - A refusal the server marks `signup_required` (a guest who posts publicly, comments, writes to someone, or has used up the
   allowance) opens one dialog with the way to sign up (`components/app/show-error.ts`). Signing up as a guest keeps the
   account, so the page underneath stays open with what was typed on it.
+
+## Decision (2026-12-24): voice and pictures in Echo
+
+- Speech is recorded with `expo-audio` (runs in Expo Go) and turned into text by our server, not on the phone: speech
+  recognition on the phone needs a native build. The words go into the box to be checked; nothing is sent by itself.
+- A picture is uploaded when it is picked and its id goes with the message. The ＋ of the composer now asks: take a photo,
+  choose photos, or a new plan (what it opened before). Only Echo's own chat takes pictures for now, not a plan's page.

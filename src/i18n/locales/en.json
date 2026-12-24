@@ -515,7 +515,12 @@
     "unfollowed": "Unfollowed",
     "status": "Your fishing agent",
     "followedSpots": "Followed spots",
-    "emptyGo": "+ Make a fishing plan"
+    "emptyGo": "+ Make a fishing plan",
+    "add": "Add",
+    "takePhoto": "Take a photo",
+    "pickPhotos": "Choose photos",
+    "removePicture": "Remove picture",
+    "picturesFull": "At most 9 pictures in one message."
   },
   "posts": {
     "nearby": "Nearby · {{miles}} mi",
@@ -1058,5 +1063,12 @@
       "regulations": "Update rules",
       "setup": "Redesign the rig"
     }
+  },
+  "voice": {
+    "speak": "Speak",
+    "working": "Turning it into text…",
+    "done": "Done",
+    "type": "Type instead",
+    "noMic": "Microphone access is off. Turn it on in Settings."
   }
 }

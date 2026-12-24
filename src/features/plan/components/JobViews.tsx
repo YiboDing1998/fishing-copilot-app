@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { Image } from 'expo-image';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import { Button } from '@/components/ui/button';
@@ -44,12 +45,21 @@ function stamp(t: number) {
 }
 
 /** The angler's message on the right (shell.css .spot-thread .msg.user), its time above the text on a spot page. */
-export function UserBubble({ text, at }: { text: string; at?: number }) {
+/** What the angler sent. With pictures and no words the server stores "[图片]" or "[Pictures]" as the text: not shown. */
+export function UserBubble({ text, at, pictures = [] }: { text: string; at?: number; pictures?: string[] }) {
   const { colors } = useTheme();
+  const words = pictures.length && /^\[(图片|Pictures)\]$/.test(text) ? '' : text;
   return (
     <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
       {at ? <AppText style={styles.userTime}>{stamp(at)}</AppText> : null}
-      <AppText style={styles.userText}>{niceDates(text)}</AppText>
+      {pictures.length ? (
+        <View style={styles.userPictures}>
+          {pictures.map((uri) => (
+            <Image key={uri} source={uri} style={styles.userPicture} contentFit="cover" />
+          ))}
+        </View>
+      ) : null}
+      {words ? <AppText style={styles.userText}>{niceDates(words)}</AppText> : null}
     </View>
   );
 }
@@ -421,6 +431,8 @@ export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
 }
 
 const styles = StyleSheet.create({
+  userPictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
+  userPicture: { width: 88, height: 88, borderRadius: 10 },
   // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done
   notify: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 10 },
   notifyBtn: { paddingVertical: 9, paddingHorizontal: 14, borderWidth: 1, borderRadius: 99 },

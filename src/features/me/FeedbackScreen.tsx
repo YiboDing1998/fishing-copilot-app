@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Crypto from 'expo-crypto';
 import { useTranslation } from 'react-i18next';
+import { useVoiceInput } from '@/components/app/voice-input';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { dialog } from '@/components/ui/dialog';
@@ -21,13 +22,19 @@ export function FeedbackScreen() {
   // A retry of the same words has the same number; changed words are a new message.
   const last = useRef({ text: '', id: '' });
 
+  const spoken = useRef(false);
+  const voice = useVoiceInput('feedback', (words) => {
+    spoken.current = true;
+    setText((old) => [old.trim(), words].filter(Boolean).join(' '));
+  });
+
   const send = async () => {
     const words = text.trim();
     if (last.current.text !== words) last.current = { text: words, id: Crypto.randomUUID() };
     setBusy(true);
     setError(null);
     try {
-      await feedbackApi.send(words, entry, last.current.id);
+      await feedbackApi.send(words, spoken.current ? 'voice' : 'text', entry, last.current.id);
       router.back();
       dialog(t('feedback.thanks'));
     } catch (err) {
@@ -50,9 +57,10 @@ export function FeedbackScreen() {
         error={error ?? undefined}
         style={styles.text}
       />
+      <View style={styles.voice}>{voice.bar ?? voice.button}</View>
       <Button label={t('common.send')} onPress={() => void send()} loading={busy} disabled={!text.trim()} />
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({ text: { minHeight: 160, textAlignVertical: 'top' } });
+const styles = StyleSheet.create({ voice: { flexDirection: 'row' }, text: { minHeight: 160, textAlignVertical: 'top' } });

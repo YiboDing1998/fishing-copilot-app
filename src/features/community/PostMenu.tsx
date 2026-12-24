@@ -1,17 +1,15 @@
-import { ActionSheetIOS, Platform } from 'react-native';
 import { router } from 'expo-router';
 import i18n from '@/i18n';
 import { postsApi, type Post } from '@/services/api/posts';
 import { queryClient } from '@/services/query';
 import { showError as fail } from '@/components/app/show-error';
 import { dialog } from '@/components/ui/dialog';
-
-type Item = { label: string; go: () => void; danger?: boolean };
+import { menu, type MenuItem } from '@/components/ui/menu';
 
 /** The ⋯ menu of a post: Report for someone else's; Open the plan, Public/Private, Delete for my own. */
 export function postMenu(p: Post, after: (gone: boolean) => void) {
   const t = i18n.t.bind(i18n);
-  const items: Item[] = p.mine
+  const items: MenuItem[] = p.mine
     ? [
         { label: t('posts.edit'), go: () => router.push({ pathname: '/log', params: { edit: p.id } }) },
         ...(p.conversation_id
@@ -51,19 +49,5 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
             ]),
         },
       ];
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        options: [...items.map((i) => i.label), t('common.cancel')],
-        cancelButtonIndex: items.length,
-        destructiveButtonIndex: items.map((i, k) => (i.danger ? k : -1)).filter((k) => k >= 0),
-      },
-      (k) => items[k]?.go(),
-    );
-    return;
-  }
-  dialog(t('posts.more'), undefined, [
-    ...items.map((i) => ({ text: i.label, style: i.danger ? ('destructive' as const) : ('default' as const), onPress: i.go })),
-    { text: t('common.cancel'), style: 'cancel' as const },
-  ]);
+  menu(t('posts.more'), items);
 }
