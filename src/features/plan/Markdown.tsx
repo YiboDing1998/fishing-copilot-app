@@ -32,7 +32,8 @@ function Spans({ inline }: { inline: Inline[] }) {
   );
 }
 
-export function Markdown({ text }: { text: string }) {
+/** `plain` is Echo's thread: small headings, no line under them, white bullets. A spot page's answers have the bigger ones. */
+export function Markdown({ text, plain }: { text: string; plain?: boolean }) {
   const { colors } = useTheme();
   const blocks = useMemo(() => parseMarkdown(text), [text]);
   const base = [Typography.bodyRegular, styles.line, { color: colors.text }];
@@ -41,7 +42,7 @@ export function Markdown({ text }: { text: string }) {
       {blocks.map((b, i) => {
         if (b.type === 'heading')
           return (
-            <Text key={i} style={[base, styles.heading, b.level <= 2 && styles.h2, b.level === 3 && styles.h3]}>
+            <Text key={i} style={[base, styles.heading, !plain && b.level <= 2 && styles.h2, !plain && b.level === 3 && styles.h3]}>
               <Spans inline={b.inline} />
             </Text>
           );
@@ -50,7 +51,7 @@ export function Markdown({ text }: { text: string }) {
             <View key={i} style={styles.list}>
               {b.items.map((item, j) => (
                 <View key={j} style={styles.item}>
-                  <Text style={[base, { color: colors.accentText }]}>•</Text>
+                  <Text style={[base, plain ? null : { color: colors.accentText }]}>•</Text>
                   <Text style={[base, styles.flex]}>
                     <Spans inline={item} />
                   </Text>

@@ -190,7 +190,7 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
       <AppText tone="secondary" style={styles.note}>
         {t(parts.length ? 'verdict.partsNote' : 'verdict.updateNote')}
       </AppText>
-      <QuotaEstimate activity="tab_update" tabs={estimated} />
+      <QuotaEstimate left activity="tab_update" tabs={estimated} />
     </View>
   );
 }

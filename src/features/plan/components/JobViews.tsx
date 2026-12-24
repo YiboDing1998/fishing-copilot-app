@@ -355,7 +355,7 @@ export function AnswerView({
   const plans = planLinks(job).filter((p) => showPlan(p.id));
   return (
     <AssistantBlock label={label} at={at}>
-      <Markdown text={s.answer ?? ''} />
+      <Markdown text={s.answer ?? ''} plain={useContext(InEcho)} />
       {(s.echo?.done ?? []).map((a) => (
         <DoneAction key={a.text} text={a.text} link={a.link} />
       ))}
@@ -554,7 +554,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
   stage: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  cands: { gap: 6, marginTop: 4 },
+  cands: { gap: 10, marginTop: 4 },
   options: { gap: 2 },
   clarify: { borderWidth: 1, borderColor: '#29403C', borderRadius: 12, padding: 14, backgroundColor: '#111E1E' },
   sources: { gap: 6 },
