@@ -17,6 +17,7 @@ import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { methodLabel } from '../log/methods';
 import { postMenu } from './PostMenu';
+import { PostWords } from './PostWords';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
 import { dialog } from '@/components/ui/dialog';
 
@@ -183,14 +184,14 @@ export function PostScreen() {
         <View style={styles.text}>
           {!post.photos.length ? <CatchTag post={post} inline /> : null}
           <AppText style={styles.title}>{title}</AppText>
-          {post.note ? <AppText style={styles.note}>{post.note}</AppText> : null}
+          {post.note ? <PostWords post={post} part="note" style={styles.note} /> : null}
           {post.method || post.rig ? (
             <View style={[styles.rig, { backgroundColor: colors.surface }]}>
               <AppText tone="secondary" style={styles.small}>
                 {t('posts.caughtOn')}
               </AppText>
               {post.method ? <AppText style={styles.rigHow}>{methodLabel(post.method)}</AppText> : null}
-              {post.rig ? <AppText style={styles.rigText}>{post.rig}</AppText> : null}
+              {post.rig ? <PostWords post={post} part="rig" style={styles.rigText} /> : null}
             </View>
           ) : null}
           {nums.length ? (

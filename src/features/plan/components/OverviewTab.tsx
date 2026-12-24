@@ -7,6 +7,7 @@ import type { Candidate, JobState, Regulation } from '@/services/api/plan-types'
 import { Bullets, Heading, IntelCard, KeyValue, LinkText, Muted, Quote, StatusBadge } from './bits';
 import { FeasibilityCard, PlaceNote } from './FeasibilityCard';
 import { NoPlanCard } from './NoPlanCard';
+import { WaterNoteCard } from './WaterNoteCard';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
 export function plainRule(reg: Regulation, key: 'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements') {
@@ -105,6 +106,7 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
   return (
     <View style={styles.stack}>
       {main}
+      {primary ? <WaterNoteCard spot={primary} trip={state.trip} /> : null}
       {checked ? <FeasibilityCard candidate={checked} trip={state.trip} /> : null}
       {primary && alternatives.length ? (
         <IntelCard title={t('plan.alternatives')}>

@@ -514,7 +514,7 @@ export function LogCatchScreen() {
             ) : null}
             <TextField value={rig} onChangeText={setRig} placeholder={t('log.rigPh')} multiline />
             <Label text={t('log.line')} />
-            <TextField value={note} onChangeText={setNote} placeholder={t('log.notePh')} multiline maxLength={1000} />
+            <TextField value={note} onChangeText={setNote} placeholder={t('log.notePh')} multiline maxLength={3000} />
           </>
         ) : null}
 

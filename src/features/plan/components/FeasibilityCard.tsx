@@ -20,6 +20,8 @@ const HEAD = {
   unverified: { en: 'Not confirmed', zh: '无法确认可行', tone: 'warn' },
   infeasible: { en: 'Not possible on this date', zh: '这一天不可行', tone: 'bad' },
 } as const;
+/** What to check before going comes first, the confirmed last. */
+const FIRST = ['not_met', 'unverified', 'met'];
 const WAY: Record<string, [string, string]> = {
   bank: ['bank fishing', '岸钓'],
   wade: ['wading', '涉水钓'],
@@ -69,10 +71,12 @@ export function FeasibilityCard({ candidate, trip }: { candidate: Candidate; tri
   const f = candidate.feasibility;
   if (!f || !f.requirements?.length || f.verdict === 'unchecked') return null;
   const head = HEAD[f.verdict] ?? HEAD.unverified;
+  const met = f.requirements.filter((r) => r.verdict === 'met').length;
   const way = WAY[trip?.method ?? ''] ?? WAY.any;
   return (
     <IntelCard title={L(`Can you do ${way[0]} here?`, `这里能${way[1]}吗？`)} right={<FcBadge label={L(head.en, head.zh)} tone={head.tone} />}>
-      {f.requirements.map((r, i) => {
+      <Muted>{L(`${met} of ${f.requirements.length} confirmed`, `${f.requirements.length} 项中 ${met} 项已确认`)}</Muted>
+      {[...f.requirements].sort((a, b) => FIRST.indexOf(a.verdict) - FIRST.indexOf(b.verdict)).map((r, i) => {
         const v = MARK[r.verdict] ?? MARK.unverified;
         return (
           <View key={i} style={styles.req}>

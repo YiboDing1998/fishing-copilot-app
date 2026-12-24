@@ -20,9 +20,14 @@ import { arrangeConversation, type Arranged } from './arrange';
 import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, ProgressView, UserBubble } from './components/JobViews';
 import { PlanDashboard } from './components/PlanDashboard';
 import { VerdictCard } from './components/VerdictCard';
+import { usePlanInLanguage } from './plan-text';
 import { useJobPolling } from './useJobPolling';
 
 type SendOptions = { plan?: boolean; anyway?: boolean; from?: string };
+
+function PlanInLanguage({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
+  return <PlanDashboard state={usePlanInLanguage(job).state} jobId={job.id} onSend={onSend} />;
+}
 
 /** One spot (#/c/<conversation> on the web): the latest plan's verdict and tabs, earlier plans, then questions. */
 export function SpotScreen() {
@@ -64,6 +69,7 @@ export function SpotScreen() {
     }, [load]),
   );
 
+  const latest = usePlanInLanguage(arranged?.latest);
   const { job: live, started } = useJobPolling(runningId, () => {
     setRunningId(null);
     void load();
@@ -99,7 +105,6 @@ export function SpotScreen() {
 
   const update = useCallback(
     async (date: string) => {
-      const latest = arranged?.latest;
       if (!latest) return;
       try {
         await plansApi.refresh(latest.id, date, currentLanguage());
@@ -108,11 +113,10 @@ export function SpotScreen() {
         setSendError((err as Error).message);
       }
     },
-    [arranged, load],
+    [latest, load],
   );
 
   const toggleFollow = async () => {
-    const latest = arranged?.latest;
     if (!latest) return;
     try {
       if (following) await watchesApi.unfollow(following.id);
@@ -138,7 +142,6 @@ export function SpotScreen() {
       </View>
     );
 
-  const latest = arranged.latest;
   const trip = latest?.state.trip ?? {};
   const rec = latest?.state.recommendation ?? {};
   const primary = latest?.state.candidates?.find((c) => c.id === rec.primary_id);
@@ -156,7 +159,7 @@ export function SpotScreen() {
     return (
       <AssistantBlock>
         {job.status === 'stopped' ? <AppText tone="warn">{t('chat.stopped')}</AppText> : null}
-        <PlanDashboard state={job.state} jobId={job.id} onSend={send} />
+        <PlanInLanguage job={job} onSend={send} />
         <FeedbackBar job={job} plan />
       </AssistantBlock>
     );

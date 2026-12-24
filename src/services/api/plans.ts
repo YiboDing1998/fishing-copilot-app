@@ -115,6 +115,15 @@ export const plansApi = {
     return toJob(await request(`/api/jobs/${encodeURIComponent(id)}`));
   },
 
+  /** A finished plan's sentences in a language, {original: translated}; texts is null while the server is translating. */
+  async translate(id: string, language: 'en' | 'zh'): Promise<{ texts: Record<string, string> | null }> {
+    const res = await request<{ texts?: Record<string, string>; pending?: boolean }>(`/api/jobs/${encodeURIComponent(id)}/translate`, {
+      method: 'POST',
+      body: { language },
+    });
+    return { texts: res.pending ? null : (res.texts ?? {}) };
+  },
+
   stop(id: string): Promise<{ ok: boolean }> {
     return request(`/api/jobs/${encodeURIComponent(id)}/stop`, { method: 'POST' });
   },

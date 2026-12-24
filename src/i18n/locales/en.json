@@ -208,7 +208,34 @@
     "noWindowWhy": "The hourly data did not support a specific window.",
     "researchPath": "Research path",
     "researchLead": "Candidates in priority order and what each check found.",
-    "foundInstead": "Found here instead"
+    "foundInstead": "Found here instead",
+    "water": {
+      "title": {
+        "boat": "Wind and waves for the boat",
+        "kayak": "Wind and waves for a kayak",
+        "river": "River level",
+        "wade": "Water for wading"
+      },
+      "say": {
+        "noForecast": "No forecast for the date yet: check wind and waves the day before.",
+        "charterRough": "Rough water: the trip may be cancelled; ask the captain.",
+        "charterCare": "Some wind and chop: ask the captain if you get seasick.",
+        "boatRough": "Rough for a small boat: think about staying on shore or another day.",
+        "boatCare": "Choppy at times: stay near shore and watch the gusts.",
+        "calm": "Light wind and small waves.",
+        "flood": "A flood alert covers this area: do not wade.",
+        "noGaugeWade": "No river gauge nearby: check how fast and deep the water is before you step in.",
+        "noGauge": "No river gauge nearby: look at the current before you get close to the water.",
+        "risingWade": "The river is rising fast: wading is risky, stay on the bank.",
+        "rising": "The river is rising fast: keep back from the edge and do not wade.",
+        "steady": "Flow and level are steady this week."
+      },
+      "wind": "Wind {{range}} mph, gusts to {{gust}} mph",
+      "waves": "waves up to {{ft}} ft",
+      "flow": "Flow {{now}} cfs (week low {{low}})",
+      "level": "Level {{now}} ft, up {{up}} ft from the week low",
+      "captain": "The captain decides on the day whether the boat goes out."
+    }
   },
   "conditions": {
     "air": "Air",
@@ -592,7 +619,10 @@
     "tideFalling": "Falling",
     "moon": "Moon",
     "seeOnMap": "See on the map ›",
-    "theSpot": "The spot"
+    "theSpot": "The spot",
+    "translating": "Translating…",
+    "seeOriginal": "See original",
+    "seeTranslation": "See translation"
   },
   "people": {
     "follow": "Follow",
@@ -799,8 +829,6 @@
     "humidity": "Humidity",
     "rainPast": "Rain, past 3 days",
     "regionalPoint": "Regional forecast point",
-    "adviceCold": "A cold start: bring a warm layer and a waterproof shell.",
-    "adviceRain": "{{inches}} in of rain in the last 3 days: expect higher, colored water.",
     "adviceWindow": "The fishing window {{start}}–{{end}} is shaded on the charts.",
     "adviceNoWindow": "Compare the wind and rain trend with your arrival time.",
     "press": {
@@ -943,7 +971,31 @@
       "storm": "Thunderstorm",
       "stormHail": "Thunderstorm with hail",
       "unknown": "Weather unavailable"
-    }
+    },
+    "advice": {
+      "snowWindow": "Snow during your window: docks and rocks get slick. Wear boots with grip and keep your guides clear of ice.",
+      "snowWindowInches": "Snow during your window (about {{inches}} in): docks and rocks get slick. Wear boots with grip and keep your guides clear of ice.",
+      "snowDay": "Snow during the day: docks and rocks get slick. Wear boots with grip and keep your guides clear of ice.",
+      "snowDayInches": "Snow during the day (about {{inches}} in): docks and rocks get slick. Wear boots with grip and keep your guides clear of ice.",
+      "freezing": "Below freezing: line and guides can ice up. Bring gloves and hand warmers.",
+      "cold": "Cold: dress in layers and bring gloves and a hat.",
+      "cool": "Cool: bring a warm layer.",
+      "hot": "Hot: bring water and sun protection; fish shade and deeper water.",
+      "rainWindow": "Rain likely during your window: bring a waterproof shell.",
+      "rainDay": "Rain likely during the day: bring a waterproof shell.",
+      "showersWindow": "Showers possible during your window (up to {{chance}}%): pack a rain shell.",
+      "showersDay": "Showers possible during the day (up to {{chance}}%): pack a rain shell.",
+      "windy": "Windy (about {{wind}} mph): fish the shore the wind blows into, with heavier lures to cast against it.",
+      "calm": "Calm, flat water: fish spook easily. Use lighter line and longer casts.",
+      "fog": "Fog: visibility on the water may be low.",
+      "falling": "Pressure falling ahead of a front: fish often feed actively, a good time to be out.",
+      "rising": "Pressure rising fast after a front: bites can slow, so fish slower.",
+      "dark": "Your window is in the dark: bring a headlamp and check your footing in daylight.",
+      "pastSnow": "{{inches}} in of snow in the last 3 days: snowmelt keeps the water colder. Fish slower and deeper.",
+      "pastRain": "{{inches}} in of rain in the last 3 days: expect higher, colored water."
+    },
+    "rainSnowPast": "Rain & snow, past 3 days",
+    "snow": "Snow"
   },
   "planCard": {
     "plan": "Plan",

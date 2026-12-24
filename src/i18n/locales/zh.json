@@ -204,7 +204,34 @@
     "noWindowWhy": "逐小时数据不足以给出具体时段。",
     "researchPath": "调研过程",
     "researchLead": "按优先级排列的候选钓点及每一步的检查结果。",
-    "foundInstead": "这里有的鱼"
+    "foundInstead": "这里有的鱼",
+    "water": {
+      "title": {
+        "boat": "船钓：风浪提醒",
+        "kayak": "皮划艇：风浪提醒",
+        "river": "河流水位提醒",
+        "wade": "涉水：水位提醒"
+      },
+      "say": {
+        "noForecast": "这一天还没有天气预报，出发前一天看一下风浪。",
+        "charterRough": "风浪偏大，可能取消出海，先问一下船长。",
+        "charterCare": "有些风浪，容易晕船的话先问问船长。",
+        "boatRough": "对小船来说风浪偏大，考虑岸钓或换一天。",
+        "boatCare": "有时会起风浪，靠岸边走，留意阵风。",
+        "calm": "风小浪小。",
+        "flood": "这一带有洪水警报，不要涉水。",
+        "noGaugeWade": "附近没有水位站数据。下水前先看水流快不快、有多深，注意安全。",
+        "noGauge": "附近没有水位站数据。到了先看水流，靠近水边注意安全。",
+        "risingWade": "水位在快速上涨，涉水有危险，建议岸钓。",
+        "rising": "水位在快速上涨，离水边远一点，不要下水。",
+        "steady": "这一周流量和水位都平稳。"
+      },
+      "wind": "风 {{range}} mph，阵风最高 {{gust}} mph",
+      "waves": "浪高最高 {{ft}} 英尺",
+      "flow": "流量 {{now}} cfs（一周最低 {{low}}）",
+      "level": "水位 {{now}} ft，比一周最低高 {{up}} ft",
+      "captain": "包船是否出海由船长当天决定。"
+    }
   },
   "conditions": {
     "air": "气温",
@@ -578,7 +605,10 @@
     "tideFalling": "落潮",
     "moon": "月相",
     "seeOnMap": "在地图上看 ›",
-    "theSpot": "钓点"
+    "theSpot": "钓点",
+    "translating": "翻译中…",
+    "seeOriginal": "查看原文",
+    "seeTranslation": "查看翻译"
   },
   "people": {
     "follow": "关注",
@@ -783,8 +813,6 @@
     "humidity": "湿度",
     "rainPast": "前 3 天雨量",
     "regionalPoint": "区域预报点",
-    "adviceCold": "早上冷，带件保暖层和防水外套。",
-    "adviceRain": "前 3 天下了 {{inches}} 英寸雨，水位可能偏高、水色偏浑。",
     "adviceWindow": "图表里的阴影是钓鱼时段 {{start}}–{{end}}。",
     "adviceNoWindow": "对照你的到达时间看看风和雨的走势。",
     "press": {
@@ -926,7 +954,31 @@
       "storm": "雷暴",
       "stormHail": "雷暴伴冰雹",
       "unknown": "暂无天气"
-    }
+    },
+    "advice": {
+      "snowWindow": "钓窗内有雪：码头和石头会很滑，穿防滑鞋，留意导线环结冰。",
+      "snowWindowInches": "钓窗内有雪（约 {{inches}} 英寸）：码头和石头会很滑，穿防滑鞋，留意导线环结冰。",
+      "snowDay": "白天有雪：码头和石头会很滑，穿防滑鞋，留意导线环结冰。",
+      "snowDayInches": "白天有雪（约 {{inches}} 英寸）：码头和石头会很滑，穿防滑鞋，留意导线环结冰。",
+      "freezing": "体感低于冰点：鱼线和导线环可能结冰，带手套和暖宝宝。",
+      "cold": "天冷：穿多层衣服，带手套和帽子。",
+      "cool": "偏凉：带件保暖外层。",
+      "hot": "天热：带水和防晒，多钓阴凉处和深水。",
+      "rainWindow": "钓窗内很可能下雨：带防水外套。",
+      "rainDay": "白天很可能下雨：带防水外套。",
+      "showersWindow": "钓窗内可能有阵雨（最高 {{chance}}%）：带件雨衣。",
+      "showersDay": "白天可能有阵雨（最高 {{chance}}%）：带件雨衣。",
+      "windy": "风大（约 {{wind}} mph）：钓迎风岸，用重一点的饵逆风抛投。",
+      "calm": "无风水面平静：鱼容易受惊，用细一点的线、抛远一点。",
+      "fog": "有雾：水面能见度可能很低。",
+      "falling": "气压下降、锋面将至：鱼往往更积极觅食，是出钓的好时机。",
+      "rising": "锋面过后气压快速上升：咬口可能变慢，放慢节奏。",
+      "dark": "钓窗在天黑时：带头灯，天亮时先看好落脚的地方。",
+      "pastSnow": "过去 3 天下了 {{inches}} 英寸雪：融雪让水温更低，钓得慢一点、深一点。",
+      "pastRain": "过去 3 天下了 {{inches}} 英寸雨：水位可能偏高、水色偏浑。"
+    },
+    "rainSnowPast": "前 3 天雨雪",
+    "snow": "降雪"
   },
   "planCard": {
     "plan": "方案",

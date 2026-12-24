@@ -1,4 +1,4 @@
-import { layout, moonDay, pressureTrend, seriesTrend, solunar, tideAt } from './wx-logic';
+import { advice, layout, moonDay, pressureTrend, seriesTrend, solunar, tideAt } from './wx-logic';
 
 const h = (time: string, pressure_hpa: number) => ({ time, pressure_hpa });
 
@@ -41,6 +41,16 @@ describe('conditions logic', () => {
     expect(m?.rise !== null || m?.set !== null).toBe(true);
     expect(solunar(m).length).toBeLessThanOrEqual(4);
     expect(moonDay('2026-12-12', '-08:00')).toBeNull();
+  });
+
+  // Snow was shown as rain, and an afternoon trip got the "cold morning" tip.
+  it('gives tips for the hours of the trip and tells snow from rain', () => {
+    const at = (hh: string, more: object) => ({ time: `2026-12-20T${hh}:00-08:00`, wind_mph: 8, gust_mph: 12, ...more });
+    const hours = [at('06', { feels_f: 28, snow_in: 0.4, liquid_in: 0, rain_in: 0.04, rain_chance: 80 }), at('14', { feels_f: 58, rain_chance: 10 })];
+    const win = (a: string, b: string) => ({ start: Date.parse(`2026-12-20T${a}:00-08:00`), end: Date.parse(`2026-12-20T${b}:00-08:00`) });
+    const keys = (w: ReturnType<typeof win>) => advice(hours, w).map((x) => x.key);
+    expect(keys(win('14', '16'))).toEqual([]);
+    expect(keys(win('06', '08'))).toEqual(['snowWindowInches', 'freezing']);
   });
 
   it('leads a coast with tide and waves and opens the chart on wind', () => {

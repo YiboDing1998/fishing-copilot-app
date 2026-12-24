@@ -137,6 +137,10 @@ export const postsApi = {
   async get(id: string): Promise<Post> {
     return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`)).item);
   },
+  /** A post's rig or note in a language (kept by the server per text). */
+  async translate(id: string, part: 'rig' | 'note', language: 'en' | 'zh'): Promise<string> {
+    return (await request<{ text?: string }>(`/api/posts/${encodeURIComponent(id)}/translate`, { method: 'POST', body: { part, language } })).text ?? '';
+  },
   like(id: string) {
     return request<{ likes: number; liked: boolean; comments: number }>(`/api/posts/${encodeURIComponent(id)}/like`, { method: 'POST', body: {} });
   },

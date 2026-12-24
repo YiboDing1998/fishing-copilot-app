@@ -18,14 +18,16 @@ export async function logFromPlan(conversationId: string): Promise<void> {
     if (job) {
       const s = job.state;
       const trip = s.trip ?? {};
-      const point = s.candidates?.find((c) => c.id === s.recommendation?.primary_id)?.coordinates;
+      // The recommended spot, else the best-ranked one with a place (owner 12/22; the server's state.map_spot).
+      const placed = (s.candidates ?? []).filter((c) => c.coordinates).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
+      const point = (placed.find((c) => c.id === s.recommendation?.primary_id) ?? placed[0])?.coordinates;
       const parts = (s.setup?.components ?? []).filter((c) => !['rod', 'reel'].includes(c.placement ?? '')).map((c) => `${c.name} ${c.spec ?? ''}`.trim());
       Object.assign(params, {
         water: trip.waterbody || trip.location || '',
         species: trip.species ?? '',
         date: (trip.date ?? '').slice(0, 10),
         state: trip.state ?? '',
-        rig: [s.setup?.rig_name, parts.join(', ')].filter(Boolean).join(': ').slice(0, 600),
+        rig: [s.setup?.rig_name, parts.join(', ')].filter(Boolean).join(': ').slice(0, 1500),
         ...(point ? { lat: String(point.latitude), lon: String(point.longitude) } : {}),
       });
     }

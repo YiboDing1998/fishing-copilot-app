@@ -211,3 +211,12 @@ own error offline until they move to the query cache.
   `i18n/*.js`. Server errors go through it once, in `services/api/client.ts`.
 - The research step log (English, the server's own working) shows only to admins, as on the web app.
 - A tapped reminder notification (`/#/today/r<id>`) opens Echo at that reminder's card.
+
+## 2026-12-24 — A plan's content follows the web app's 12/15 to 12/21 changes; its look does not (owner)
+
+- For now the app is an MVP for testing the server; its design is settled later with Yibo. So the plan's tabs take over
+  what the web app says (rules open / closed / not confirmed, sources with nothing new / not read, why there is no rig,
+  weather tips for the hours of the trip, wind-and-wave and river reminders), not its new cards, folds and tiles.
+- A plan's English sentences are translated by the server once per plan and language (`features/plan/plan-text.ts`,
+  `POST /api/jobs/<id>/translate`): the plan is shown as written until the translation is there.
+- How rules were checked, why a source failed and what a run cost show to admins only.

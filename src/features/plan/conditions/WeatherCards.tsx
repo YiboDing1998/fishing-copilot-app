@@ -6,7 +6,7 @@ import { AppText } from '@/components/ui/app-text';
 import type { HourlyWeather } from '@/services/api/plan-types';
 import { Spacing, useTheme, withAlpha } from '@/theme';
 import { Bullets } from '../components/bits';
-import { pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
+import { advice, pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
 import { SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, wxStyles, type Ctx } from './wx';
 import { WxChart, type Series } from './WxChart';
 
@@ -35,11 +35,11 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
   const temps = hours.map((h) => kit.tv(h.temp_f)).filter(num);
   const days = (w.past_rain_days ?? []).filter((d) => num(d.rain_in));
   const window = ctx.state.recommendation?.window;
-  const advice = [
-    num(near.feels_f) && near.feels_f < 45 ? t('wx.adviceCold') : null,
-    num(w.past_72h_rain_in) && w.past_72h_rain_in >= 1 ? t('wx.adviceRain', { inches: w.past_72h_rain_in }) : null,
+  const tips = [
+    ...advice(hours, win, w).map((a) => t(`wx.advice.${a.key}`, a.values ?? {})),
     win && window ? t('wx.adviceWindow', { start: window.start, end: window.end }) : t('wx.adviceNoWindow'),
-  ].filter(Boolean);
+  ];
+  const snowed = num(w.past_72h_snow_in) && w.past_72h_snow_in > 0;
 
   return (
     <WxCard title={kit.time(hours[12]?.time ?? near.time, { weekday: 'short', month: 'short', day: 'numeric' })} right={toggle}>
@@ -73,7 +73,13 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
         {num(near.rain_chance) ? (
           <Stat label={t('wx.rainChance')} value={`${fmt(near.rain_chance)}%`} extra={num(near.humidity) ? `${t('wx.humidity')} ${fmt(near.humidity)}%` : ''} />
         ) : null}
-        {num(w.past_72h_rain_in) ? <Stat label={t('wx.rainPast')} value={`${fmt(w.past_72h_rain_in, 2)} in`} /> : null}
+        {num(w.past_72h_rain_in) ? (
+          <Stat
+            label={snowed ? t('wx.rainSnowPast') : t('wx.rainPast')}
+            value={`${fmt(w.past_72h_rain_in, 2)} in`}
+            extra={snowed ? `${t('wx.snow')} ${fmt(w.past_72h_snow_in, 1)} in` : ''}
+          />
+        ) : null}
       </View>
       {days.length ? <RainBars days={days as { day: string; rain_in: number }[]} ctx={ctx} /> : null}
       {c.point?.label ? (
@@ -84,7 +90,7 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
       <Bullets items={(c.hazards ?? []).map(kit.degText)} tone="bad" />
       <Bullets items={(c.cautions ?? []).map(kit.degText)} tone="warn" />
       <Bullets items={(c.alerts?.items ?? []).map((a) => `NWS ${a.event ?? ''}: ${a.headline ?? ''}`)} tone="bad" />
-      <AppText variant="small">{advice.join(' ')}</AppText>
+      <AppText variant="small">{tips.join(' ')}</AppText>
     </WxCard>
   );
 }

@@ -4,7 +4,9 @@
  * Nothing here makes up a reading: every value is computed from data already collected, or left out.
  */
 import { currentLocale } from '@/i18n';
-import type { HourlyWeather, JobState, TimedPoint } from '@/services/api/plan-types';
+import type { Conditions, HourlyWeather, JobState, TimedPoint } from '@/services/api/plan-types';
+
+type Weather = NonNullable<Conditions['weather']>;
 
 const RAD = Math.PI / 180;
 const DAY_MS = 86_400_000;
@@ -197,6 +199,57 @@ export function wxKit(unit: Unit, offset: string) {
       return new Date(ms + shift).toLocaleString(currentLocale(), { ...(options ?? { hour: 'numeric', minute: '2-digit' }), timeZone: 'UTC' });
     },
   };
+}
+
+const SNOW_CODES = [71, 73, 75, 77, 85, 86];
+const FOG_CODES = [45, 48];
+export type Advice = { key: string; values?: Record<string, number> };
+
+/**
+ * The tips under the weather summary (owner 12/20; the web app's wx_logic.js advice): they follow the hours the user
+ * will fish (the window, else daylight) and tell snow apart from rain. Copy keys under wx.advice, most important first.
+ */
+export function advice(hours: HourlyWeather[], win: { start: number; end: number } | null, weather: Weather = {}): Advice[] {
+  const at = (h: HourlyWeather) => Date.parse(h.time);
+  const rise = Date.parse(weather.sun?.sunrise ?? '');
+  const set = Date.parse(weather.sun?.sunset ?? '');
+  const inWin = win ? hours.filter((h) => at(h) >= win.start && at(h) < win.end) : [];
+  const day = hours.filter((h) => !(at(h) < rise || at(h) > set));
+  const span = inWin.length ? inWin : day.length ? day : hours;
+  const vals = (k: 'snow_in' | 'liquid_in' | 'rain_in' | 'rain_chance' | 'feels_f' | 'temp_f' | 'wind_mph' | 'gust_mph') => span.map((h) => h[k]).filter(num);
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  const when = inWin.length ? 'Window' : 'Day';
+  const out: Advice[] = [];
+
+  const snow = sum(vals('snow_in'));
+  const snowy = snow > 0 || span.some((h) => SNOW_CODES.includes(h.code ?? -1));
+  // Plans saved before 12/20 have no liquid_in: their rain_in counts snow too, so it says nothing on a snowy day.
+  const rain = vals('liquid_in').length ? sum(vals('liquid_in')) : snowy ? 0 : sum(vals('rain_in'));
+  const chance = Math.max(0, ...vals('rain_chance'));
+  const feels = Math.min(...vals('feels_f')); // Infinity without readings: no tip
+  const hot = Math.max(...vals('temp_f'));
+  const wind = vals('wind_mph').length ? sum(vals('wind_mph')) / vals('wind_mph').length : null;
+
+  if (snowy) out.push(snow >= 0.1 ? { key: `snow${when}Inches`, values: { inches: r1(snow) } } : { key: `snow${when}` });
+  if (feels <= 32) out.push({ key: 'freezing' });
+  else if (feels < 45) out.push({ key: 'cold' });
+  else if (feels < 55) out.push({ key: 'cool' });
+  else if (hot >= 85) out.push({ key: 'hot' });
+  if (rain >= 0.1 || (chance >= 60 && !snowy)) out.push({ key: `rain${when}` }); // on a snowy day the chance is the snow's
+  else if (chance >= 30 && !snowy) out.push({ key: `showers${when}`, values: { chance: Math.round(chance) } });
+  if (wind !== null && wind >= 15) out.push({ key: 'windy', values: { wind: Math.round(wind) } });
+  else if (wind !== null && wind <= 4 && Math.max(0, ...vals('gust_mph')) < 10) out.push({ key: 'calm' });
+  if (span.some((h) => FOG_CODES.includes(h.code ?? -1))) out.push({ key: 'fog' });
+  const trend = span.length ? pressureTrend(hours, at(span[0])) : null;
+  if (trend?.direction === 'falling') out.push({ key: 'falling' });
+  else if (trend?.direction === 'rising' && trend.size === 'fast') out.push({ key: 'rising' });
+  if (win && (win.start >= set || win.end <= rise)) out.push({ key: 'dark' });
+  const pastSnow = weather.past_72h_snow_in ?? 0;
+  const pastRain = weather.past_72h_rain_in ?? 0;
+  if (pastSnow >= 0.5) out.push({ key: 'pastSnow', values: { inches: r1(pastSnow) } });
+  else if (pastRain >= 1) out.push({ key: 'pastRain', values: { inches: pastRain } });
+  return out;
 }
 
 /** The fishing window on the trip day as epoch ms, using the forecast's own UTC offset. */

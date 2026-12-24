@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { serverText as tr } from '@/i18n/server-text';
 import type { JobState } from '@/services/api/plan-types';
+import { useAuthStore } from '@/stores/authStore';
 import { FcBadge, IntelCard, KeyValue, LinkText, Muted, Quote } from './bits';
 
 /* The Reports tab, as the web app's reports.js: what anglers are saying (every community post read), the community
@@ -22,6 +23,7 @@ function Platform({ name }: { name?: string }) {
 }
 
 export function ReportsTab({ state }: { state: JobState }) {
+  const admin = useAuthStore((st) => st.admin);
   const [filter, setFilter] = useState('all');
   const [more, setMore] = useState(false);
   const all = [...(state.reports ?? [])].sort((a, b) => String(b.posted_date).localeCompare(String(a.posted_date)));
@@ -85,28 +87,27 @@ export function ReportsTab({ state }: { state: JobState }) {
             .filter((n) => social[n])
             .map((n, i, list) => {
               const c = social[n];
+              // Owner 12/18: "searched, nothing new" is told apart from "could not be read"; the technical reason is for admins
+              const found = !c.posts
+                ? 'Searched: no new posts'
+                : !c.threads
+                  ? `${c.posts} posts found, none about this trip`
+                  : `${c.posts} posts found, ${c.threads} read in full`;
               const label =
-                {
-                  searched: `${c.posts} post${c.posts === 1 ? '' : 's'} · ${c.threads} thread${c.threads === 1 ? '' : 's'} read`,
-                  ready: 'Available, not searched',
-                  skipped: 'Skipped',
-                  error: 'Failed',
-                }[c.status ?? ''] ??
-                c.status ??
-                '';
-              const tone = ({ searched: 'ok', error: 'bad', skipped: 'muted' } as const)[c.status as 'searched'] ?? 'warn';
+                { searched: found, ready: 'Available, not searched', skipped: 'Skipped', error: 'Could not be read this time' }[c.status ?? ''] ?? c.status ?? '';
+              const tone = c.status === 'error' ? 'warn' : c.status === 'searched' && c.posts ? 'ok' : 'muted';
               return (
                 <View key={n} style={[styles.alt, i < list.length - 1 && styles.line]}>
                   <View style={styles.altHead}>
                     <AppText style={styles.altName}>{PLATFORM[n]}</AppText>
                     <FcBadge label={tr(label)} tone={tone} />
                   </View>
-                  {c.reason ? <Muted>{c.reason}</Muted> : null}
+                  {c.reason && admin ? <Muted>{c.reason}</Muted> : null}
                   {c.queries?.length ? <Muted>{`${tr('Queries:')} ${c.queries.join(' · ')}`}</Muted> : null}
                 </View>
               );
             })}
-          {state.monid_spent_usd !== undefined ? <Muted>{tr(`Monid cost this research: $${Number(state.monid_spent_usd).toFixed(5)}`)}</Muted> : null}
+          {state.monid_spent_usd !== undefined && admin ? <Muted>{tr(`Monid cost this research: $${Number(state.monid_spent_usd).toFixed(5)}`)}</Muted> : null}
         </IntelCard>
       ) : null}
       {!all.length ? (

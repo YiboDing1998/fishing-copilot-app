@@ -48,6 +48,8 @@ export type Regulation = {
   emergency_url?: string;
   reasoning?: string;
   issues?: string[];
+  /** The limits in a few words, numbers checked against the rules (rule_language.py glance). */
+  glance?: { daily_limit?: string; min_size?: string; gear?: string };
   in_language?: Partial<Record<'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements' | 'reasoning', string>>;
   emergency_review?: { state?: string; reason?: string; url?: string; pages_read?: number; matches?: { title?: string; url?: string; text?: string }[] };
   spot_in_reach?: string;
@@ -69,7 +71,10 @@ export type HourlyWeather = {
   gust_mph?: number;
   wind_dir?: number;
   rain_chance?: number;
+  /** All precipitation; snow_in and liquid_in tell snow apart from rain (server 12/20). */
   rain_in?: number;
+  snow_in?: number;
+  liquid_in?: number | null;
   humidity?: number;
   pressure_hpa?: number;
 };
@@ -90,7 +95,8 @@ export type Conditions = {
     sun?: { sunrise?: string; sunset?: string };
     moon?: { phase?: string; illumination?: number };
     past_72h_rain_in?: number;
-    past_rain_days?: { day: string; rain_in?: number }[];
+    past_72h_snow_in?: number;
+    past_rain_days?: { day: string; rain_in?: number; snow_in?: number }[];
   };
   river?: Sourced & {
     station?: string;
@@ -220,6 +226,8 @@ export type RigComponent = {
 };
 
 export type Setup = {
+  /** The way of fishing this rig is for, on a day the weather allows (the trip's own day is not safe). */
+  weather_hold?: string;
   rig_name?: string;
   summary?: string;
   components?: RigComponent[];
@@ -257,6 +265,8 @@ export type RigState = {
 };
 
 export type JobState = {
+  /** The language the plan was written in. */
+  language?: string;
   phase?: string;
   stage?: string;
   mode?: string;

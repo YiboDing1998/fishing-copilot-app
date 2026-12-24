@@ -73,10 +73,18 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
 
 export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
   const s = state.setup;
+  // Owner 12/21: with no confirmed spot no rig is designed; say so instead of "not generated yet"
+  const noSpot = ['none', 'species_absent'].includes(state.recommendation?.kind ?? '') && !!state.done_stages?.includes('setup');
   if (!s)
     return (
       <View style={styles.empty}>
-        <Muted>{tr('The setup has not been generated yet.')}</Muted>
+        <Muted>
+          {tr(
+            noSpot
+              ? 'No setup for this plan: no spot was confirmed for this day (see the summary above). Pick another day and the setup is made for that trip.'
+              : 'The setup has not been generated yet.',
+          )}
+        </Muted>
       </View>
     );
   const parts = s.components ?? [];
@@ -84,6 +92,11 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
   return (
     <View style={styles.stack}>
       <View style={styles.panel}>
+        {s.weather_hold ? (
+          <AppText tone="warn">
+            {tr(`For ${s.weather_hold} on a day the weather allows: on this date the conditions are not safe (see the summary above).`)}
+          </AppText>
+        ) : null}
         <AppText style={styles.rigName}>{s.rig_name}</AppText>
         {s.summary ? <Muted>{s.summary}</Muted> : null}
         {chk?.problems?.length ? (
