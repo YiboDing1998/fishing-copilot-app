@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { appRoute } from '@/services/api/echo';
-import { Spacing, Typography, useTheme } from '@/theme';
+import { Skin, Spacing, Typography, useTheme } from '@/theme';
 import { parseMarkdown, type Inline } from './markdown-parse';
 
 /** Opens http(s) links in the in-app browser and the server's web links (#/c/<id> plans...) as app screens. */
@@ -89,10 +89,10 @@ const styles = StyleSheet.create({
   // style.css .msg.assistant .answer at the phone's width
   box: { gap: 14 },
   line: { fontSize: 14, lineHeight: 24 },
-  heading: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: '#F0F8EF', marginTop: 8 },
+  heading: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: Skin.ink, marginTop: 8 },
   h3: { fontSize: 19, lineHeight: 26 },
-  h2: { fontSize: 20, lineHeight: 27, borderBottomWidth: 1, borderBottomColor: '#29403C', paddingBottom: 10 },
-  bold: { fontWeight: '700', color: '#FFFFFF' },
+  h2: { fontSize: 20, lineHeight: 27, borderBottomWidth: 1, borderBottomColor: Skin.line, paddingBottom: 10 },
+  bold: { fontWeight: '700', color: Skin.ink },
   list: { gap: 6 },
   item: { flexDirection: 'row', gap: Spacing.sm },
   flex: { flex: 1 },

@@ -1,17 +1,15 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance, type TextInputInstance } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, Plus } from 'lucide-react-native';
+import { Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
 import { needsAccount, showError } from '@/components/app/show-error';
-import { useVoiceInput } from '@/components/app/voice-input';
-import { menu } from '@/components/ui/menu';
 import { echoPicturesApi } from '@/services/api/echo-pictures';
-import { PictureTray } from './PictureTray';
-import { usePictures, type Picture } from './usePictures';
+import { Composer, useComposer } from './Composer';
+import type { Picture } from './usePictures';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
@@ -22,7 +20,7 @@ import type { Job, Message } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
-import { Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
@@ -49,16 +47,12 @@ export function EchoScreen() {
   const tabSpace = useTabBarSpace();
   const lift = tabSpace - Spacing.sm; // how far the composer sits above the keyboard's top when the keyboard is down
   const scroll = useRef<ScrollViewInstance>(null);
-  const input = useRef<TextInputInstance>(null);
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
-  const [inputHeight, setInputHeight] = useState(38);
   const [pending, setPending] = useState<{ text: string; pictures: string[] } | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
-  const { pictures, setPictures, add, upload, remove } = usePictures(setSendError);
-  const voice = useVoiceInput('echo', (text) => setDraft((d) => [d.trim(), text].filter(Boolean).join(' ')));
+  const composer = useComposer(setSendError);
 
   // A tapped notification: the thread opens at its reminder's card (focus = the reminder's id) instead of the end,
   // until the user asks something or leaves Echo.
@@ -127,8 +121,7 @@ export function EchoScreen() {
     const message = text.trim();
     if ((!message && !withPictures.length) || runningId || !data) return;
     left.current = at;
-    setDraft('');
-    if (withPictures.length) setPictures([]);
+    composer.clear();
     setPending({ text: message, pictures: withPictures.map((p) => p.uri) });
     setSendError(null);
     try {
@@ -141,8 +134,7 @@ export function EchoScreen() {
       setRunningId(res.job_id);
     } catch (err) {
       setPending(null);
-      setDraft(text);
-      if (withPictures.length) setPictures(withPictures);
+      composer.put(text, withPictures);
       if (needsAccount(err)) showError(err);
       else setSendError((err as Error).message);
     }
@@ -267,15 +259,6 @@ export function EchoScreen() {
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
   const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
 
-  // A picture still on its way, or one that failed, holds the message back: it would go without it.
-  const canSend = (!!draft.trim() || !!pictures.length) && pictures.every((p) => p.id) && !runningId;
-  const pick = (fromCamera: boolean) => add(fromCamera).catch((err: Error) => setSendError(err.message));
-  const more = () =>
-    menu(t('echo.add'), [
-      { label: t('echo.takePhoto'), go: () => void pick(true) },
-      { label: t('echo.pickPhotos'), go: () => void pick(false) },
-      { label: t('echo.newPlan'), go: () => router.push('/new') },
-    ]);
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <RemindersIntro visible={!!intro} onDone={() => setIntro(false)} />
@@ -299,7 +282,7 @@ export function EchoScreen() {
           </View>
         </View>
         <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.newBtn, { backgroundColor: colors.accent }]}>
-          <Plus size={16} color="#142012" strokeWidth={2.4} />
+          <Plus size={16} color={Skin.onInk} strokeWidth={2.4} />
           <AppText style={styles.newText}>{t('echo.newPlan')}</AppText>
         </Pressable>
       </View>
@@ -307,7 +290,7 @@ export function EchoScreen() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.stripBox, { borderBottomColor: LINE }]} contentContainerStyle={styles.strip}>
         {echo.tracking.map((x) => (
           <Pressable key={x.id} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: x.conversation_id } })} style={styles.chip}>
-            <View style={[styles.dot, { backgroundColor: PHASE_COLOR[x.phase] ?? '#5f7a72' }]} />
+            <View style={[styles.dot, { backgroundColor: PHASE_COLOR[x.phase] ?? Skin.grey }]} />
             <AppText style={styles.chipText}>{x.water}</AppText>
             {x.trip_date ? <AppText style={styles.chipDate}>{x.trip_date.slice(5).replace('-', '/')}</AppText> : null}
           </Pressable>
@@ -376,76 +359,36 @@ export function EchoScreen() {
         </KeyboardChatScrollView>
       </InEcho.Provider>
 
-      {/* The composer (echo.js): a few things to ask, then ＋ (a photo, or a new plan), the box, the microphone and Send */}
+      {/* The composer (echo.js); ＋ also starts a new plan */}
       <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: colors.background }]}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.hints} keyboardShouldPersistTaps="handled">
-          {hints.map((q) => (
-            <Pressable key={q} onPress={() => void ask(q)} style={styles.hint}>
-              <AppText style={styles.hintText}>{q}</AppText>
-            </Pressable>
-          ))}
-        </ScrollView>
-        <PictureTray pictures={pictures} onRemove={remove} onRetry={(p) => void upload(p)} />
-        <View style={styles.composer}>
-          {voice.bar ?? (
-            <>
-              <Pressable onPress={more} accessibilityRole="button" accessibilityLabel={t('echo.add')} style={[styles.sq, { backgroundColor: '#1C2E2B' }]}>
-                <Plus size={20} color={colors.text} strokeWidth={2.2} />
-              </Pressable>
-              <TextInput
-                ref={input}
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={t('echo.askPh')}
-                placeholderTextColor={colors.muted}
-                multiline
-                // The web draws a multiline box as a <textarea>, two rows tall and not growing: one row, grown to its text
-                // up to maxHeight (the web app's .ec-input), so it lines up with ＋ and Send.
-                rows={1}
-                onContentSizeChange={(e) => Platform.OS === 'web' && setInputHeight(e.nativeEvent.contentSize.height)}
-                onKeyPress={(e) => {
-                  // The web preview: Enter sends, Shift+Enter makes a new line (as the web app).
-                  const k = e.nativeEvent as { key: string; shiftKey?: boolean };
-                  if (k.key === 'Enter' && !k.shiftKey && Platform.OS === 'web') {
-                    e.preventDefault();
-                    if (canSend) void ask(draft, pictures);
-                  }
-                }}
-                style={[styles.input, { color: colors.text }, Platform.OS === 'web' && { height: inputHeight }]}
-              />
-              {voice.button}
-              <Pressable
-                onPress={() => void ask(draft, pictures)}
-                disabled={!canSend}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.send')}
-                style={[styles.sq, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
-              >
-                <ArrowUp size={18} color="#142012" strokeWidth={2.2} />
-              </Pressable>
-            </>
-          )}
-        </View>
+        <Composer
+          state={composer}
+          hints={hints}
+          placeholder={t('echo.askPh')}
+          busy={!!runningId}
+          onSend={(text, pics) => void ask(text, pics)}
+          more={[{ label: t('echo.newPlan'), go: () => router.push('/new') }]}
+        />
       </KeyboardStickyView>
       <View style={{ height: tabSpace }} />
     </View>
   );
 }
 
-const LINE = '#1A2B28';
+const LINE = Skin.page;
 
 const styles = StyleSheet.create({
   flash: { borderRadius: 12 },
   fill: { flex: 1 },
   // The web app's phone sizes (shell.css @media (max-width: 750px))
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },
-  iconBtn: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  iconBtn: { width: 42, height: 42, borderRadius: 15, backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
   who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
   name: { minWidth: 0 },
-  title: { fontSize: 17, fontWeight: '700' },
+  title: { fontSize: 20, fontWeight: '900' },
   status: { fontSize: 12, marginTop: 2 },
   newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: 999 },
-  newText: { fontSize: 13.5, fontWeight: '700', color: '#142012' },
+  newText: { fontSize: 13.5, fontWeight: '700', color: Skin.onInk },
   stripBox: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
   strip: { gap: 8, paddingVertical: 8, paddingHorizontal: 12 },
   chip: {
@@ -454,38 +397,21 @@ const styles = StyleSheet.create({
     gap: 7,
     height: 34,
     paddingHorizontal: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: '#233936',
-    backgroundColor: '#121F1D',
+    borderRadius: 12,
+    backgroundColor: Skin.card,
   },
   manage: { backgroundColor: 'transparent' },
   chipText: { fontSize: 13, fontWeight: '600' },
-  chipDate: { fontSize: 11.5, color: '#97AAA4', fontWeight: '500' },
+  chipDate: { fontSize: 11.5, color: Skin.grey, fontWeight: '500' },
   chev: { fontSize: 15 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   urgent: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4 },
   thread: { paddingVertical: 14, paddingHorizontal: 12, gap: 20 },
   text: { lineHeight: 24, fontSize: 15 },
   hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
-  heroTitle: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
-  heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: '#B9C9C2', textAlign: 'center' },
+  heroTitle: { fontSize: 22, fontWeight: '900', letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
+  heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: Skin.grey, textAlign: 'center' },
   heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: 14, alignItems: 'center' },
-  heroGoText: { fontSize: 15, fontWeight: '700', color: '#182515' },
+  heroGoText: { fontSize: 15, fontWeight: '700', color: Skin.onInk },
   dock: { paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, borderTopWidth: 1 },
-  hints: { gap: 6, paddingHorizontal: 2, paddingTop: 2, paddingBottom: 8 },
-  hint: { borderWidth: 1, borderColor: '#233936', borderRadius: 999, paddingVertical: 6, paddingHorizontal: 11 },
-  hintText: { fontSize: 12.5, color: '#C3D3CC' },
-  composer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-    padding: 5,
-    borderRadius: 16,
-    backgroundColor: '#152321',
-    borderWidth: 1,
-    borderColor: '#223633',
-  },
-  sq: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, maxHeight: 120, fontSize: 16, lineHeight: 22, paddingVertical: 8, paddingHorizontal: 4 },
 });

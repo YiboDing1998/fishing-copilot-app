@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { AppText } from './app-text';
 
 type Props = TextInputProps & { label?: string; error?: string };
@@ -43,6 +43,6 @@ export function TextField({ label, error, style, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: 7, flex: 1 },
-  label: { fontSize: 12, fontWeight: '600', color: '#C9D7D1' },
+  label: { fontSize: 12, fontWeight: '600', color: Skin.ink },
   input: { borderRadius: 9, borderWidth: 1, padding: 11, fontSize: 16 },
 });

@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { dialog } from '@/components/ui/dialog';
 import { MAX_SECONDS, voiceApi, type VoicePurpose } from '@/services/api/voice';
 import { localFile } from '@/services/upload-file';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { showError } from './show-error';
 
 type Take = { uri: string; id: string };
@@ -81,7 +81,7 @@ export function useVoiceInput(purpose: VoicePurpose, onText: (text: string) => v
         onPress={() => void start()}
         accessibilityRole="button"
         accessibilityLabel={t('voice.speak')}
-        style={[styles.mic, { backgroundColor: colors.surfaceRaised }]}
+        style={[styles.mic, { backgroundColor: Skin.press }]}
       >
         <Mic size={19} color={colors.text} />
       </Pressable>
@@ -109,7 +109,7 @@ export function useVoiceInput(purpose: VoicePurpose, onText: (text: string) => v
 }
 
 const styles = StyleSheet.create({
-  mic: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  mic: { width: 40, height: 40, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   bar: { flex: 1, minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   words: { flex: 1 },

@@ -2,14 +2,16 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
-import { Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { hue, nice, postTitle } from './post-text';
+
+/** Where a post has no photo: a flat block, the same one for the same fish. */
+const BLOCKS = [Skin.peri, Skin.pink, Skin.sky, Skin.soft];
 
 /** A post in a two-column feed: cover (or the fish in big letters), title, author, likes. */
 export function PostCard({ post, width }: { post: Post; width: number }) {
@@ -20,7 +22,6 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
   const ratio = cover ? Math.min(4 / 3, Math.max(3 / 4, cover.height / Math.max(1, cover.width))) : 1;
   // Owner 12/16: the first line the angler wrote (a sample's photo credit is on the next), else what was caught where
   const title = (post.note ?? '').split('\n')[0].trim() || postTitle(post);
-  const h = hue(post.species || post.water);
   const toggle = async () => {
     try {
       const r = await postsApi.like(post.id);
@@ -40,11 +41,9 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
         {cover ? (
           <Image source={photoUrl(cover, true)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
         ) : (
-          <LinearGradient colors={[`hsl(${h}, 32%, 26%)`, `hsl(${(h + 40) % 360}, 30%, 16%)`]} style={[StyleSheet.absoluteFill, styles.word]}>
-            <AppText style={styles.wordText}>
-              {post.count ? nice(post.species) || t('posts.catch') : t('posts.skunked')}
-            </AppText>
-          </LinearGradient>
+          <View style={[StyleSheet.absoluteFill, styles.word, { backgroundColor: BLOCKS[hue(post.species || post.water) % BLOCKS.length] }]}>
+            <AppText style={styles.wordText}>{post.count ? nice(post.species) || t('posts.catch') : t('posts.skunked')}</AppText>
+          </View>
         )}
         {cover?.video ? (
           <View style={styles.play}>
@@ -53,7 +52,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
         ) : null}
         {post.mine ? (
           <View style={styles.vis}>
-            <AppText style={[styles.visText, { color: post.visibility === 'public' ? colors.accent : '#A3ACFF' }]}>
+            <AppText style={[styles.visText, { color: post.visibility === 'public' ? Skin.onInk : Skin.peri }]}>
               {t(post.visibility === 'public' ? 'posts.public' : 'posts.private')}
             </AppText>
           </View>
@@ -88,7 +87,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
             accessibilityLabel={t('posts.like')}
             accessibilityState={{ selected: like.liked }}
           >
-            <AppText style={[styles.like, { color: like.liked ? '#FF6B81' : colors.textSecondary }]}>
+            <AppText style={[styles.like, { color: like.liked ? Skin.no : colors.textSecondary }]}>
               {like.liked ? '♥' : '♡'} {like.likes || ''}
             </AppText>
           </Pressable>
@@ -114,7 +113,7 @@ export function waterfall(posts: Post[]): [Post[], Post[]] {
 const styles = StyleSheet.create({
   card: { borderRadius: 12, overflow: 'hidden', marginBottom: Spacing.sm },
   word: { alignItems: 'center', justifyContent: 'center', padding: 14 },
-  wordText: { color: '#F4F7F2', textAlign: 'center', fontSize: 22, lineHeight: 28, fontWeight: '800' },
+  wordText: { color: Skin.ink, textAlign: 'center', fontSize: 22, lineHeight: 28, fontWeight: '800' },
   play: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 12, padding: 5 },
   vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(11,19,20,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   visText: { fontSize: 11, fontWeight: '700' },

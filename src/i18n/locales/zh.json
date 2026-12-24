@@ -86,14 +86,12 @@
     "save": "保存"
   },
   "spot": {
-    "ask": "问问这个钓点或这次出钓的任何问题",
-    "eg": "例如：",
+    "ask": "问问这个钓点…",
     "plan": "计划",
     "planFor": "{{date}}的计划",
     "questions": "关于这个钓点的问答",
     "follow": "☆ 关注",
     "following": "★ 已关注",
-    "send": "发送 ↗",
     "autoUpdate": "自动更新",
     "noChange": "没有新变化"
   },

@@ -8,6 +8,7 @@ import type { HourlyWeather } from '@/services/api/plan-types';
 import { advice, pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
 import { Advice, SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, WXK, type Ctx } from './wx';
 import { WxChart, type Series } from './WxChart';
+import { Skin } from '@/theme';
 
 /** The hour at the window start, or 7 AM, or the first hour. */
 export function nearHour({ win, hours }: Pick<Ctx, 'win' | 'hours'>) {
@@ -176,8 +177,8 @@ export function HourlyCard({ ctx }: { ctx: Ctx }) {
               <AppText style={[styles.cell, { height: ROWS[row], lineHeight: ROWS[row] }, style]}>{value}</AppText>
             );
             return (
-              <View key={h.time} style={[styles.col, on && { backgroundColor: '#1B3A2B' }]}>
-                {text(0, kit.time(h.time, { hour: 'numeric' }), [styles.label, on && { color: '#B5EA79' }])}
+              <View key={h.time} style={[styles.col, on && { backgroundColor: Skin.soft }]}>
+                {text(0, kit.time(h.time, { hour: 'numeric' }), [styles.label, on && { color: Skin.ink }])}
                 <View style={[styles.center, { height: ROWS[1] }]}>
                   <SkyIcon kind={sky.kind} label={t(sky.label)} />
                 </View>
@@ -248,25 +249,25 @@ export function TrendCard({ ctx, firstChart }: { ctx: Ctx; firstChart: ChartKind
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { backgroundColor: '#14302A', borderWidth: 1, borderColor: '#2B4D43', borderRadius: 18, padding: 14, gap: 10 },
+  hero: { backgroundColor: Skin.sky, borderRadius: 24, padding: 16, gap: 10 },
   heroHead: { flexDirection: 'row', alignItems: 'center', columnGap: 10 },
-  when: { fontSize: 13, lineHeight: 20, color: '#D9E8E0' },
+  when: { fontSize: 13, lineHeight: 20, color: Skin.ink },
   heroMuted: { fontSize: 13, lineHeight: 20, color: WXK.muted },
   heroMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  heroTemp: { fontSize: 56, lineHeight: 60, fontWeight: '300', letterSpacing: -2, color: WXK.text },
+  heroTemp: { fontSize: 56, lineHeight: 60, fontWeight: '900', letterSpacing: -2, color: WXK.text },
   heroSky: { fontSize: 17, lineHeight: 26, marginTop: 6, marginBottom: 2, color: WXK.text },
-  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, borderTopWidth: 1, borderTopColor: '#2B4D43', paddingTop: 12 },
+  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 12 },
   half: { width: '50%' },
   warning: { borderLeftWidth: 3, paddingVertical: 6, paddingHorizontal: 12, fontSize: 13, lineHeight: 21 },
-  hazard: { borderLeftColor: '#E07B6F', color: '#FFB4A5' },
-  caution: { borderLeftColor: '#E2B867', color: '#EDCE9B' },
+  hazard: { borderLeftColor: Skin.no, color: Skin.no },
+  caution: { borderLeftColor: Skin.unsure, color: Skin.unsureText },
   rainDays: { flexDirection: 'row', gap: 6, marginTop: 8, maxWidth: 150 },
   rainDay: { flex: 1, alignItems: 'center', gap: 3 },
-  rainValue: { fontSize: 10.5, lineHeight: 16, fontWeight: '500', color: '#C7D6CF' },
+  rainValue: { fontSize: 10.5, lineHeight: 16, fontWeight: '500', color: Skin.ink },
   rainName: { fontSize: 10, lineHeight: 15, color: WXK.muted },
-  rainTrack: { height: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end', borderBottomWidth: 1, borderBottomColor: '#2F4B43' },
+  rainTrack: { height: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end', borderBottomWidth: 1, borderBottomColor: Skin.line },
   rainBar: { width: 16, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: WXC.rain },
-  snowBar: { backgroundColor: '#E6EEF0' },
+  snowBar: { backgroundColor: Skin.peri },
   strip: { flexDirection: 'row', gap: 6 },
   labels: { borderRightWidth: 1, borderRightColor: WXK.line, paddingVertical: 6, paddingRight: 6, rowGap: 5 },
   col: { width: COL, alignItems: 'center', borderRadius: 12, paddingVertical: 6, rowGap: 5 },
@@ -277,5 +278,5 @@ const styles = StyleSheet.create({
   dim: { color: WXK.muted },
   center: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   key: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  swatch: { width: 14, height: 8, borderRadius: 2, backgroundColor: '#2C4A37' },
+  swatch: { width: 14, height: 8, borderRadius: 2, backgroundColor: Skin.soft },
 });

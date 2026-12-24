@@ -13,7 +13,7 @@ import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Radius, Skin, Spacing, useTheme } from '@/theme';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
@@ -148,11 +148,11 @@ function ThinkingView({ job, secs }: { job: Job; secs: number }) {
         <View style={styles.steps}>
           {searches.slice(-5).map((q, i) => (
             <AppText key={i} style={styles.step}>
-              <AppText style={[styles.step, { color: '#B5EA79' }]}>✓ </AppText>
+              <AppText style={[styles.step, { color: Skin.ink }]}>✓ </AppText>
               {serverText(`Searched “${q.query || 'the web'}”${q.sources ? ` · ${q.sources} sources` : ''}`)}
             </AppText>
           ))}
-          {searching ? <AppText style={[styles.step, { color: '#DFECE5' }]}>⌕ {serverText('Searching the web…')}</AppText> : null}
+          {searching ? <AppText style={[styles.step, { color: Skin.ink }]}>⌕ {serverText('Searching the web…')}</AppText> : null}
         </View>
       ) : null}
       {total ? <AppText style={styles.thinkingCount}>{serverText(`${total} sources collected`)}</AppText> : null}
@@ -187,7 +187,7 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   return (
     <AssistantBlock>
       {/* dashboard.css .research-progress */}
-      <LinearGradient colors={['#192e28', '#101e1b']} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.progress}>
+      <LinearGradient colors={[Skin.card, Skin.card]} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.progress}>
         <View style={styles.head}>
           <AppText style={styles.progressTitle}>{t('chat.researching')}</AppText>
           <StopButton jobId={job.id} plan />
@@ -198,8 +198,8 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
             const on = isDone || key === current;
             return (
               <View key={key} style={styles.stage}>
-                <AppText style={[styles.marker, { color: on ? colors.accent : '#91a69a' }]}>{isDone ? '✓' : key === current ? '●' : '○'}</AppText>
-                <AppText style={[styles.task, { color: on ? '#dce9de' : '#91a69a' }]}>{t(`stage.${key}`)}</AppText>
+                <AppText style={[styles.marker, { color: on ? colors.accent : Skin.grey }]}>{isDone ? '✓' : key === current ? '●' : '○'}</AppText>
+                <AppText style={[styles.task, { color: on ? Skin.ink : Skin.grey }]}>{t(`stage.${key}`)}</AppText>
               </View>
             );
           })}
@@ -263,7 +263,7 @@ function NotifyOffer() {
             (err: Error) => setState(err.message),
           )
         }
-        style={[styles.notifyBtn, { borderColor: '#3e5d52', backgroundColor: '#132220' }]}
+        style={[styles.notifyBtn, { borderColor: Skin.line, backgroundColor: Skin.card }]}
       >
         <AppText style={styles.notifyText}>{t('push.offer')}</AppText>
       </Pressable>
@@ -298,7 +298,7 @@ export function ClarifyCard({ job, onSend, at, picked }: { job: Job; onSend: (te
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: on }}
-                style={[styles.option, on && { backgroundColor: '#1f3127', borderColor: 'rgba(181,234,121,.6)' }, chosen !== null && !on && styles.notChosen]}
+                style={[styles.option, on && { backgroundColor: Skin.soft, borderColor: 'rgba(181,234,121,.6)' }, chosen !== null && !on && styles.notChosen]}
               >
                 <View style={[styles.radio, on ? { borderColor: colors.accent, backgroundColor: 'transparent' } : { borderColor: colors.muted }]}>
                   {on ? <AppText style={[styles.tick, { color: colors.accent }]}>✓</AppText> : null}
@@ -445,7 +445,7 @@ export function FeedbackBar({ job }: { job: Job }) {
             placeholder={serverText(
               rating < 0 ? 'What was wrong or missing? (e.g. wrong spot, rule looks wrong, too slow)' : 'Anything that was especially useful? (optional)',
             )}
-            placeholderTextColor="#7F948D"
+            placeholderTextColor={Skin.grey}
             maxLength={2000}
             multiline
             style={styles.rateInput}
@@ -474,30 +474,30 @@ const styles = StyleSheet.create({
   notifyText: { fontSize: 13 },
   notifySub: { fontSize: 12, marginTop: 10 },
   notifyDone: { fontSize: 13, marginTop: 10 },
-  rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#1F322F' },
+  rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: Skin.line },
   rateEcho: { borderTopWidth: 0, paddingTop: 0 },
   rateLabel: { fontSize: 13 },
-  rateBtn: { borderWidth: 1, borderColor: '#29403C', borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },
-  rateOn: { backgroundColor: '#24402F', borderColor: '#B5EA79' },
+  rateBtn: { borderWidth: 1, borderColor: Skin.line, borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },
+  rateOn: { backgroundColor: Skin.soft, borderColor: Skin.ink },
   rateEmoji: { fontSize: 15, lineHeight: 20 },
   rateNote: { flexDirection: 'row', gap: 8, width: '100%', alignItems: 'flex-end' },
   rateInput: {
     flex: 1,
     minWidth: 0,
-    backgroundColor: '#172624',
+    backgroundColor: Skin.soft,
     borderWidth: 1,
-    borderColor: '#365048',
+    borderColor: Skin.line,
     borderRadius: 10,
-    color: '#E7EEEA',
+    color: Skin.ink,
     fontSize: 13,
     padding: 9,
   },
-  rateSend: { backgroundColor: '#B5EA79', borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
-  rateSendText: { fontWeight: '700', color: '#183018' },
+  rateSend: { backgroundColor: Skin.ink, borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
+  rateSendText: { fontWeight: '700', color: Skin.onInk },
   user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
   userEcho: { maxWidth: '80%', borderRadius: 17, borderBottomRightRadius: 3, paddingHorizontal: 18, paddingVertical: 14 },
-  userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: 'rgba(231,238,234,.5)', marginBottom: 3 },
-  userText: { fontSize: 15, lineHeight: 23 },
+  userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: 'rgba(255,255,255,0.65)', marginBottom: 3 },
+  userText: { fontSize: 15, lineHeight: 23, fontWeight: '600', color: Skin.onInk },
   bubble: {
     alignSelf: 'flex-start',
     maxWidth: '88%',
@@ -506,14 +506,14 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 4,
     paddingVertical: 12,
     paddingHorizontal: 16,
-    backgroundColor: '#111e1e',
+    backgroundColor: Skin.card,
     gap: 6,
   },
   bubbleHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  bubbleTime: { fontSize: 11, lineHeight: 17, fontWeight: '500', color: '#97AAA4' },
+  bubbleTime: { fontSize: 11, lineHeight: 17, fontWeight: '500', color: Skin.grey },
   bubbleWho: { fontSize: 11, lineHeight: 17, letterSpacing: 1.2, fontWeight: '700', textTransform: 'uppercase' },
-  stopChat: { paddingVertical: 5, paddingHorizontal: 14, borderWidth: 1, borderColor: '#3A5148', borderRadius: 99 },
-  stopChatText: { color: '#A4B7AC', fontSize: 12, lineHeight: 18 },
+  stopChat: { paddingVertical: 5, paddingHorizontal: 14, borderWidth: 1, borderColor: Skin.line, borderRadius: 99 },
+  stopChatText: { color: Skin.grey, fontSize: 12, lineHeight: 18 },
   thinking: { gap: 10, alignSelf: 'stretch' },
   thinkingHead: {
     flexDirection: 'row',
@@ -523,31 +523,31 @@ const styles = StyleSheet.create({
     paddingLeft: 16,
     paddingRight: 12,
     borderWidth: 1,
-    borderColor: '#2A423B',
+    borderColor: Skin.line,
     borderRadius: 14,
-    backgroundColor: '#132220',
+    backgroundColor: Skin.card,
   },
-  thinkingTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: '#DFECE5' },
-  thinkingTime: { flex: 1, fontSize: 12, lineHeight: 18, color: '#7F948A' },
+  thinkingTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: Skin.ink },
+  thinkingTime: { flex: 1, fontSize: 12, lineHeight: 18, color: Skin.grey },
   dots: { flexDirection: 'row', gap: 4 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B5EA79' },
-  steps: { marginLeft: 4, paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: '#2C423A', gap: 5 },
-  step: { fontSize: 13, lineHeight: 20, color: '#B9CBC1' },
-  thinkingCount: { marginLeft: 4, fontSize: 12, lineHeight: 18, color: '#7F948A' },
-  stopPlan: { borderWidth: 1, borderColor: '#987367', borderRadius: 8, backgroundColor: '#2a2822', paddingVertical: 8, paddingHorizontal: 13 },
-  stopPlanText: { color: '#f4d0bf', fontSize: 12 },
-  progress: { borderWidth: 1, borderColor: '#385347', borderRadius: 15, padding: 23 },
-  progressTitle: { flex: 1, color: '#e9f7e9', fontSize: 17, fontWeight: '800' },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Skin.ink },
+  steps: { marginLeft: 4, paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: Skin.line, gap: 5 },
+  step: { fontSize: 13, lineHeight: 20, color: Skin.grey },
+  thinkingCount: { marginLeft: 4, fontSize: 12, lineHeight: 18, color: Skin.grey },
+  stopPlan: { borderRadius: 12, backgroundColor: Skin.noSoft, paddingVertical: 8, paddingHorizontal: 13 },
+  stopPlanText: { color: Skin.no, fontSize: 12 },
+  progress: { borderRadius: 24, padding: 23 },
+  progressTitle: { flex: 1, color: Skin.ink, fontSize: 17, fontWeight: '800' },
   tasks: { gap: 8, marginVertical: 16 },
   marker: { width: 15, textAlign: 'center', fontSize: 13 },
   task: { fontSize: 13 },
   log: { gap: 3 },
-  logLine: { fontSize: 12, lineHeight: 17, color: '#a9c1b3' },
-  elapsed: { borderTopWidth: 1, borderTopColor: '#30473c', paddingTop: 12, marginTop: 12, color: '#a4b7ac', fontSize: 11 },
+  logLine: { fontSize: 12, lineHeight: 17, color: Skin.grey },
+  elapsed: { borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 12, marginTop: 12, color: Skin.grey, fontSize: 11 },
   question: { fontSize: 15, lineHeight: 24, marginBottom: 6 },
   option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, borderRadius: 7, padding: 8, borderWidth: 1.5, borderColor: 'transparent' },
   notChosen: { opacity: 0.45 },
-  radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, backgroundColor: '#172625', alignItems: 'center', justifyContent: 'center' },
+  radio: { width: 16, height: 16, borderRadius: 8, borderWidth: 1, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   tick: { fontSize: 11, fontWeight: '700', lineHeight: 13 },
   optionText: { flex: 1, fontSize: 14.5, lineHeight: 22 },
   assistant: { gap: Spacing.sm },
@@ -556,19 +556,19 @@ const styles = StyleSheet.create({
   stage: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   cands: { gap: 10, marginTop: 4 },
   options: { gap: 2 },
-  clarify: { borderWidth: 1, borderColor: '#29403C', borderRadius: 12, padding: 14, backgroundColor: '#111E1E' },
+  clarify: { borderWidth: 1, borderColor: Skin.line, borderRadius: 12, padding: 14, backgroundColor: Skin.card },
   sources: { gap: 6 },
   offer: {
     alignSelf: 'flex-start',
     marginTop: 6,
     borderWidth: 1,
-    borderColor: '#4F7A52',
-    backgroundColor: '#1D3A2C',
+    borderColor: Skin.line,
+    backgroundColor: Skin.soft,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
-  offerText: { color: '#B5EA79', fontSize: 13, lineHeight: 20, fontWeight: '700' },
+  offerText: { color: Skin.ink, fontSize: 13, lineHeight: 20, fontWeight: '700' },
   done: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
   doneText: { fontWeight: '600' },
 });
@@ -593,9 +593,9 @@ export function FoundReports({ job }: { job: Job }) {
 
 const found = StyleSheet.create({
   box: { gap: 8 },
-  title: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', color: '#97AAA4' },
-  card: { gap: 4, paddingVertical: 11, paddingHorizontal: 13, borderWidth: 1, borderColor: '#263C36', borderRadius: 11, backgroundColor: '#132120' },
-  meta: { fontSize: 12, lineHeight: 18, color: '#97AAA4' },
+  title: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', color: Skin.grey },
+  card: { gap: 4, paddingVertical: 11, paddingHorizontal: 13, borderWidth: 1, borderColor: Skin.line, borderRadius: 11, backgroundColor: Skin.card },
+  meta: { fontSize: 12, lineHeight: 18, color: Skin.grey },
   text: { fontSize: 14, lineHeight: 21 },
-  quote: { fontSize: 13, lineHeight: 20, color: '#B7C8C0', fontStyle: 'italic' },
+  quote: { fontSize: 13, lineHeight: 20, color: Skin.grey, fontStyle: 'italic' },
 });

@@ -19,7 +19,7 @@ export function CoverFill({ p }: { p: Profile }) {
   const h = hue(p.name);
   return (
     <LinearGradient
-      colors={[`hsl(${h}, 40%, 24%)`, `hsl(${(h + 50) % 360}, 35%, 12%)`]}
+      colors={[`hsl(${h}, 75%, 84%)`, `hsl(${(h + 50) % 360}, 80%, 78%)`]}
       start={{ x: 0.2, y: 0 }}
       end={{ x: 0.8, y: 1 }}
       style={StyleSheet.absoluteFill}
@@ -50,7 +50,7 @@ export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; acti
   );
   const body = (
     <>
-      <View style={[styles.who, { marginTop: page ? -46 : -34 }]}>
+      <View style={[styles.who, { marginTop: page ? -46 : -22 }]}>
         {face}
         <View style={styles.names}>
           <AppText numberOfLines={1} style={styles.name}>
@@ -79,7 +79,7 @@ export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; acti
   );
   if (page) return <View style={styles.pageBody}>{body}</View>;
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.cover}>
         <CoverFill p={p} />
       </View>
@@ -151,7 +151,7 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
+  card: { borderRadius: 24, overflow: 'hidden' },
   cover: { height: 110 },
   cardBody: { paddingHorizontal: 16, paddingBottom: 16 },
   pageBody: { paddingHorizontal: 16 },

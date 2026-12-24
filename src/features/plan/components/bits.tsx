@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type TextStyle, type ViewS
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverText as tr } from '@/i18n/server-text';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { STATUS } from '../labels';
 import { openLink } from '../Markdown';
 
@@ -11,7 +11,7 @@ import { openLink } from '../Markdown';
    lines, the rest one tap away. */
 
 /** The Dashboard's own colors (dash.css .trip-dashboard); the rest of the palette is the theme's. */
-export const DASH = { card: '#111E1E', line: '#23372F', heroA: '#173A2E', heroB: '#0F2421', lime: '#B5EA79', warn: '#F3C86B', bad: '#FF8C80' };
+export const DASH = { card: Skin.card, line: Skin.line, lime: Skin.ink, warn: Skin.unsureText, bad: Skin.no };
 
 /** A Dashboard card (.intel-card): a title row with an optional rank before it and a badge after it, then its content. */
 export function IntelCard({
@@ -42,18 +42,18 @@ export function IntelCard({
 }
 
 const BADGE = {
-  ok: { color: '#B5EA79', border: '#5E8A4C' },
-  go: { color: '#132315', border: '#B5EA79', bg: '#B5EA79' },
-  bad: { color: '#FFABA2', border: '#A95C57' },
-  warn: { color: '#F3D89A', border: '#8A7A4A' },
-  muted: { color: '#9FB1A9', border: '#526256' },
+  ok: { color: Skin.ink, bg: Skin.soft },
+  go: { color: Skin.ink, bg: Skin.go },
+  bad: { color: Skin.onInk, bg: Skin.no },
+  warn: { color: Skin.ink, bg: Skin.unsure },
+  muted: { color: Skin.grey, bg: Skin.soft },
 } as const;
 
-/** A small outlined pill (.fc-badge): a spot's status, a verdict, a source. */
+/** A small filled pill (.fc-badge): a spot's status, a verdict, a source. */
 export function FcBadge({ label, tone = 'muted' }: { label: string; tone?: keyof typeof BADGE }) {
   const b = BADGE[tone];
   return (
-    <View style={[styles.badge, { borderColor: b.border, backgroundColor: 'bg' in b ? b.bg : 'transparent' }]}>
+    <View style={[styles.badge, { backgroundColor: b.bg }]}>
       <AppText style={[styles.badgeText, { color: b.color }]}>{label.toUpperCase()}</AppText>
     </View>
   );
@@ -111,7 +111,7 @@ export function LinkText({ url, label, small }: { url: string; label?: string; s
 export function Bullets({ items, tone }: { items?: (string | undefined)[]; tone?: 'warn' | 'bad' }) {
   const list = (items ?? []).filter(Boolean) as string[];
   if (!list.length) return null;
-  const color = tone === 'bad' ? '#FFB4A5' : tone === 'warn' ? '#F3D89A' : undefined;
+  const color = tone === 'bad' ? Skin.no : tone === 'warn' ? Skin.unsureText : undefined;
   return (
     <View style={styles.list}>
       {list.map((text, i) => (
@@ -160,7 +160,7 @@ export function Fold({ title, kind, first, children }: { title: string; kind?: '
         hitSlop={8}
         style={[styles.foldHead, small && styles.foldHeadSmall]}
       >
-        <AppText style={[styles.foldTitle, small && styles.foldTitleSmall, kind === 'warn' && { color: '#F3D89A' }]}>{title}</AppText>
+        <AppText style={[styles.foldTitle, small && styles.foldTitleSmall, kind === 'warn' && { color: Skin.unsureText }]}>{title}</AppText>
         <AppText tone="secondary" style={[styles.chevron, small && styles.chevronSmall, open && styles.chevronOpen]}>
           ›
         </AppText>
@@ -200,9 +200,9 @@ export function ShortList({ items, show, kind }: { items?: string[]; show: numbe
 }
 
 const NOTE = {
-  ok: { backgroundColor: '#1B3024', borderColor: '#33553C', color: '#B5EA79' },
-  warn: { backgroundColor: '#2A2418', borderColor: '#4D4128', color: '#F3D89A' },
-  bad: { backgroundColor: '#2E1C1A', borderColor: '#5A2F2A', color: '#FFB4A5' },
+  ok: { backgroundColor: Skin.soft, borderColor: Skin.soft, color: Skin.ink },
+  warn: { backgroundColor: Skin.unsureSoft, borderColor: Skin.unsure, color: Skin.ink },
+  bad: { backgroundColor: Skin.no, borderColor: Skin.no, color: Skin.onInk },
 };
 
 /** A sentence that must be read, in its own box (.fc-note). */
@@ -249,33 +249,33 @@ export function Muted({ children, style }: { children: React.ReactNode; style?: 
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: DASH.card, borderWidth: 1, borderColor: DASH.line, borderRadius: 20, padding: 15, gap: 8, minWidth: 0 },
+  card: { backgroundColor: DASH.card, borderRadius: 24, padding: 16, gap: 8, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  title: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '700' },
-  badge: { alignSelf: 'flex-start', borderRadius: 99, borderWidth: 1, paddingHorizontal: 9, paddingVertical: 3 },
-  badgeText: { fontSize: 10, letterSpacing: 0.5 },
-  kv: { gap: 4, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#22362F' },
+  title: { flex: 1, fontSize: 17, lineHeight: 23, fontWeight: '800' },
+  badge: { alignSelf: 'flex-start', borderRadius: 9, paddingHorizontal: 9, paddingVertical: 3 },
+  badgeText: { fontSize: 11.5, lineHeight: 16, fontWeight: '800' },
+  kv: { gap: 4, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: Skin.line },
   k: { fontSize: 12 },
-  v: { fontSize: 13, color: '#DFE9E3' },
-  quote: { borderLeftWidth: 3, borderLeftColor: '#B5EA79', marginVertical: 8, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: '#162824', gap: 5 },
-  quoteText: { color: '#D6E4DC', fontSize: 13, lineHeight: 20 },
+  v: { fontSize: 13, color: Skin.ink },
+  quote: { borderLeftWidth: 3, borderLeftColor: Skin.ink, marginVertical: 8, paddingVertical: 8, paddingHorizontal: 13, backgroundColor: Skin.soft, gap: 5 },
+  quoteText: { color: Skin.ink, fontSize: 13, lineHeight: 20 },
   list: { gap: 8, paddingLeft: 6 },
   item: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   bullet: { fontSize: 15, lineHeight: 24 },
   li: { flex: 1, fontSize: 15, lineHeight: 24 },
-  heading: { color: '#B5EA79', fontSize: 13, fontWeight: '700', marginTop: 8 },
+  heading: { color: Skin.ink, fontSize: 13, fontWeight: '700', marginTop: 8 },
   muted: { fontSize: 13, lineHeight: 20 },
   flex: { flex: 1, minWidth: 0 },
   clamp: { gap: 3 },
   clampText: { fontSize: 14, lineHeight: 22 },
   moreBtn: { alignSelf: 'flex-start', paddingVertical: 2 },
   more: { color: DASH.lime, fontSize: 12, lineHeight: 18, fontWeight: '600' },
-  fold: { borderTopWidth: 1, borderTopColor: '#29403C', paddingTop: 12, paddingBottom: 2 },
+  fold: { borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 12, paddingBottom: 2 },
   foldFirst: { borderTopWidth: 0, paddingTop: 0 },
   foldSmall: { paddingTop: 2 },
   foldHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   foldHeadSmall: { alignSelf: 'flex-start', gap: 6 },
-  foldTitle: { flexShrink: 1, fontSize: 14, lineHeight: 22, fontWeight: '700', color: '#DFE9E3' },
+  foldTitle: { flexShrink: 1, fontSize: 14, lineHeight: 22, fontWeight: '700', color: Skin.ink },
   foldTitleSmall: { fontSize: 12, lineHeight: 18, fontWeight: '600', color: DASH.lime },
   chevron: { marginLeft: 'auto', fontSize: 18, lineHeight: 22 },
   chevronSmall: { marginLeft: 0, fontSize: 14, lineHeight: 18 },
@@ -283,20 +283,20 @@ const styles = StyleSheet.create({
   foldBody: { paddingTop: 10, gap: 8 },
   short: { gap: 9 },
   row: { flexDirection: 'row', gap: 9 },
-  rowText: { fontSize: 13.5, lineHeight: 21, color: '#DBE6E0' },
-  reason: { gap: 10, borderRadius: 14, backgroundColor: '#132622', paddingVertical: 11, paddingHorizontal: 13 },
+  rowText: { fontSize: 13.5, lineHeight: 21, color: Skin.ink },
+  reason: { gap: 10, borderRadius: 14, backgroundColor: Skin.soft, paddingVertical: 11, paddingHorizontal: 13 },
   reasonText: { fontSize: 14, lineHeight: 22 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: DASH.lime, marginTop: 8, marginHorizontal: 2 },
-  mark: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#22422C' },
+  mark: { alignItems: 'center', justifyContent: 'center', backgroundColor: Skin.soft },
   reasons: { width: 20, height: 20, borderRadius: 7, marginTop: 1 },
-  steps: { width: 21, height: 21, borderRadius: 11, backgroundColor: '#1D3A2C' },
+  steps: { width: 21, height: 21, borderRadius: 11, backgroundColor: Skin.soft },
   checks: { width: 17, height: 17, borderRadius: 9, marginTop: 2 },
   markText: { color: DASH.lime, fontSize: 11, lineHeight: 15, fontWeight: '800' },
   checkText: { fontSize: 10, lineHeight: 13 },
-  note: { borderWidth: 1, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 11 },
-  noteText: { fontSize: 12.5, lineHeight: 19 },
-  rank: { width: 22, height: 22, borderRadius: 7, backgroundColor: '#22362F', alignItems: 'center', justifyContent: 'center' },
-  rankText: { color: '#CFE3D6', fontSize: 11.5, lineHeight: 15, fontWeight: '800' },
-  meta: { maxWidth: '100%', backgroundColor: '#162A26', borderWidth: 1, borderColor: '#29403C', borderRadius: 99, paddingVertical: 3, paddingHorizontal: 9 },
-  metaText: { fontSize: 11.5, lineHeight: 17, color: '#C7D6CF' },
+  note: { borderWidth: 2, borderRadius: 14, paddingVertical: 8, paddingHorizontal: 11 },
+  noteText: { fontSize: 14, lineHeight: 21, fontWeight: '600' },
+  rank: { width: 22, height: 22, borderRadius: 7, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
+  rankText: { color: Skin.ink, fontSize: 11.5, lineHeight: 15, fontWeight: '800' },
+  meta: { maxWidth: '100%', backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 99, paddingVertical: 3, paddingHorizontal: 9 },
+  metaText: { fontSize: 11.5, lineHeight: 17, color: Skin.ink },
 });

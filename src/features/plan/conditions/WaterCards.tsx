@@ -9,7 +9,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
 import type { TimedPoint } from '@/services/api/plan-types';
-import { withAlpha } from '@/theme';
+import { Skin, withAlpha } from '@/theme';
 import { Clamp, FcBadge, Fold, Muted, Quote } from '../components/bits';
 import { moonDay, seriesTrend, solunar, tideAt, type SeriesTrend, fmt, num } from './wx-logic';
 import { Advice, BigReading, MoonGlyph, SkyIcon, Small, Sources, Stat, Tabs, WxCard, WXC, WXK, wxStyles, type Ctx } from './wx';
@@ -122,12 +122,12 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
             <Answer
               label={t('wx.clarity')}
               value={t(`wx.clarityKind.${wq.clarity ?? 'unknown'}`, { defaultValue: wq.clarity })}
-              color={wq.clarity === 'clear' ? '#B5EA79' : wq.clarity === 'muddy' ? '#F3D89A' : '#C7D6CF'}
+              color={wq.clarity === 'clear' ? Skin.ink : wq.clarity === 'muddy' ? Skin.unsureText : Skin.ink}
             />
             <Answer
               label={t('wx.alerts')}
               value={wq.cautions?.length ? t('wx.alertsCount', { count: wq.cautions.length }) : t('wx.noneFound')}
-              color={wq.cautions?.length ? '#FFABA2' : '#B5EA79'}
+              color={wq.cautions?.length ? Skin.no : Skin.ink}
             />
           </View>
           <Clamp text={wq.summary} lines={2} style={styles.summary} />
@@ -156,7 +156,7 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
                   <Stat label={t(`wx.wq.${k}`, { defaultValue: k })} value={`${fmt(now, temp ? 0 : 1)} ${temp ? kit.deg : (r.unit ?? '')}`} />
                   {num(lo) && num(hi) && num(now) && hi > lo ? (
                     // where today sits in the last 7 days
-                    <LinearGradient colors={['#24433C', '#4F8F7C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.range}>
+                    <LinearGradient colors={[Skin.sky, Skin.peri]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.range}>
                       <View style={[styles.rangeDot, { left: `${Math.max(0, Math.min(100, ((now - lo) / (hi - lo)) * 100))}%` }]} />
                     </LinearGradient>
                   ) : null}
@@ -361,8 +361,8 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
         <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
           {width > 0 ? (
             <Svg width={width} height={64}>
-              {Number.isFinite(rise) ? <Rect x={0} y={4} width={Math.max(0, x(rise))} height={52} fill="#0A1414" /> : null}
-              {Number.isFinite(set) ? <Rect x={x(set)} y={4} width={Math.max(0, width - x(set))} height={52} fill="#0A1414" /> : null}
+              {Number.isFinite(rise) ? <Rect x={0} y={4} width={Math.max(0, x(rise))} height={52} fill={Skin.line} /> : null}
+              {Number.isFinite(set) ? <Rect x={x(set)} y={4} width={Math.max(0, width - x(set))} height={52} fill={Skin.line} /> : null}
               {win ? <Rect x={x(win.start)} y={4} width={Math.max(2, x(win.end) - x(win.start))} height={52} fill={WXK.band} /> : null}
               {periods.map((p, i) => (
                 <Rect
@@ -372,10 +372,10 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
                   width={Math.max(2, x(Math.min(start + DAY, p.end)) - x(Math.max(start, p.start)))}
                   height={5}
                   rx={2.5}
-                  fill={p.kind === 'major' ? '#8C78E6' : withAlpha('#8C78E6', 0.45)}
+                  fill={p.kind === 'major' ? '#6B4FD8' : withAlpha('#6B4FD8', 0.45)}
                 />
               ))}
-              <Line x1={0} x2={width} y1={40} y2={40} stroke="#35504A" />
+              <Line x1={0} x2={width} y1={40} y2={40} stroke={Skin.line} />
               <Path
                 d={moon.path.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(Math.max(-12, p.alt)).toFixed(1)}`).join(' ')}
                 stroke={WXC.moon}
@@ -431,15 +431,15 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
 
 const styles = StyleSheet.create({
   answers: { flexDirection: 'row', gap: 8 },
-  answer: { flex: 1, borderWidth: 1, borderColor: WXK.line, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: '#132422' },
+  answer: { flex: 1, borderWidth: 1, borderColor: WXK.line, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: Skin.soft },
   answerText: { fontSize: 17, lineHeight: 26, fontWeight: '600' },
   summary: { fontSize: 13, color: WXK.soft },
-  caution: { color: '#F3D89A', fontSize: 14, lineHeight: 22 },
+  caution: { color: Skin.unsureText, fontSize: 14, lineHeight: 22 },
   gauges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   gauge: {
     flexBasis: '47%',
     flexGrow: 1,
-    backgroundColor: '#0C1716',
+    backgroundColor: Skin.card,
     borderWidth: 1,
     borderColor: WXK.line,
     borderRadius: 14,
@@ -459,14 +459,14 @@ const styles = StyleSheet.create({
     backgroundColor: WXK.text,
   },
   findings: { gap: 12 },
-  finding: { gap: 6, borderTopWidth: 1, borderTopColor: '#22362F', paddingTop: 10 },
-  tideChip: { backgroundColor: '#0C1716', borderWidth: 1, borderColor: WXK.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  finding: { gap: 6, borderTopWidth: 1, borderTopColor: Skin.line, paddingTop: 10 },
+  tideChip: { backgroundColor: Skin.card, borderWidth: 1, borderColor: WXK.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
   fact: { fontSize: 12, lineHeight: 18 },
   skyTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18, rowGap: 6 },
   skyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   skyText: { fontSize: 13, lineHeight: 20, color: WXK.text },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  axisText: { fontSize: 10, lineHeight: 15, color: '#7F958E' },
+  axisText: { fontSize: 10, lineHeight: 15, color: Skin.grey },
   moonFacts: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 22, rowGap: 10 },
   moonPhase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   moonTimes: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
@@ -477,8 +477,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     paddingVertical: 3,
     paddingHorizontal: 10,
-    backgroundColor: '#1E1A33',
-    color: '#CFC6FF',
+    backgroundColor: Skin.soft,
+    color: '#4B34A8',
   },
-  minor: { backgroundColor: '#17152A', color: '#ACA3DD' },
+  minor: { backgroundColor: Skin.soft, color: Skin.grey },
 });

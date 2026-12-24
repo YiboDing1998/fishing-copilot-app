@@ -2,6 +2,7 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import { StyleSheet } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { WebView } from 'react-native-webview';
+import { Skin } from '@/theme';
 import { serverUrl } from '@/services/api/client';
 
 export type MapWebViewHandle = { run: (script: string) => void };
@@ -39,4 +40,4 @@ export const MapWebView = forwardRef<MapWebViewHandle, MapWebViewProps>(function
   );
 });
 
-const styles = StyleSheet.create({ web: { flex: 1, backgroundColor: '#0B1314' } });
+const styles = StyleSheet.create({ web: { flex: 1, backgroundColor: Skin.page } });

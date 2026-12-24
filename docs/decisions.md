@@ -277,3 +277,18 @@ own error offline until they move to the query cache.
 - Colors come from the theme, so the light theme still works; the web app is dark only.
 - Shared parts the collection pages use too (`NavHeader`, `TextField`, `Chip`, `Button`) keep their look; the web app's look
   is an option (`NavHeader line`) or a part of its own (`FormInput`, `LimeButton`).
+
+## Decision (2026-12-24): a sample in the "bait box" look (owner; branch `feat/bait-box-sample`)
+
+- The look of theme 5 of the UI designer's pictures, on the pages as they are: same pages, order and features. It is a sample
+  for trying the server with; the designer makes the final look. Pages in the old look stay on `feat/pwa-parity`.
+- All its colors are in `src/theme/skin.ts`; replace them there. The sample is light only. The Fish Card, pond and gear pages
+  keep their own look and the light/dark setting through `OwnLook` (`src/theme/provider.tsx`).
+- The big answer on top of a plan follows the rules found (`answerOf` in `src/features/plan/labels.ts`), each with its own
+  words and color: lime only when the fish is confirmed open, deep red when closed, amber when not confirmed. Do not use lime
+  for anything else that could read as "you may fish". Orange is only for buttons to press, with dark text on it.
+- The map keeps the web app's base map, layers and pins; only its buttons and cards are recolored (`LOOK` in
+  `src/features/map/page.ts`).
+- Every conversation with Echo takes pictures and speech, through one input (`src/features/echo/Composer.tsx`): Echo's home
+  and the conversation of a plan or a spot. Echo answers what is in the picture; the plan itself does not change. The New plan
+  form takes no pictures, because the server does not accept them with it.

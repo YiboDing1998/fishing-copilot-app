@@ -3,9 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Post } from '@/services/api/posts';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { methodLabel } from '../log/methods';
-import { TAG } from './CatchTag';
 import { PostWords } from './PostWords';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
 
@@ -96,12 +95,12 @@ const styles = StyleSheet.create({
   note: { fontSize: 15.5, lineHeight: 26 },
   small: { fontSize: 11.5, lineHeight: 17 },
   rig: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
-  rigHow: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: TAG },
+  rigHow: { fontSize: 15, lineHeight: 22, fontWeight: '700', color: Skin.ink },
   rigText: { fontSize: 14, lineHeight: 21 },
   nums: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 18 },
   numValue: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hash: { color: '#8FC7FF', fontSize: 14, lineHeight: 21 },
+  hash: { color: Skin.blue, fontSize: 14, lineHeight: 21 },
   size: { fontSize: 14, lineHeight: 21, fontWeight: '600' },
   meta: { fontSize: 12.5, lineHeight: 18 },
 });

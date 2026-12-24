@@ -1,4 +1,5 @@
 import { serverUrl } from '@/services/api/client';
+import { Skin } from '@/theme/skin';
 
 /**
  * The Map tab is the web app's own Mapbox map (map.js and its layers) in a web view (owner 2026-12-24). The page is
@@ -145,6 +146,26 @@ window.addEventListener('load', () => ['show', 'post'].forEach(name => {
 window.addEventListener('load', () => window.FishingMap ? tell({ kind: 'up' }) : failed(''));
 `;
 
+/** The app's look on the web map's buttons and cards. The base map, its layers and its pins stay the web app's. */
+const LOOK = `
+:root{--bg:${Skin.page};--panel:${Skin.card};--panel2:${Skin.soft};--line:${Skin.line};--txt:${Skin.ink};--muted:${Skin.grey};--accent:${Skin.ink}}
+.map-search input,.map-search-list,.map-panel,.map-card,.map-tbar,.map-legend,.map-locnote,.map-pop .mapboxgl-popup-content{background:${Skin.card};border:0;border-radius:20px}
+.map-search-btn,.map-layers-btn{background:${Skin.card};color:${Skin.ink};border-radius:15px}
+.map-layers-btn.on{background:${Skin.ink};color:${Skin.onInk}}
+.map-hint{background:${Skin.ink}}
+.mapboxgl-ctrl-group{background:${Skin.card}!important;border-radius:15px!important}
+.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:none}
+.map-pop .mapboxgl-popup-tip{border-top-color:${Skin.card};border-bottom-color:${Skin.card}}
+.map-card-pic{background:${Skin.sky};border-radius:14px}
+.map-card-actions button{border-radius:14px;border-color:${Skin.line};font-weight:800}
+.map-card-actions button.primary,.map-locnote button:not(.map-locnote-x){color:${Skin.onInk};border-radius:14px}
+.map-layer-tile.on .map-layer-pic::after{color:${Skin.onInk}}
+.map-search-list button{border-bottom-color:${Skin.line}}
+.mt-play,.mt-fill,.mt-thumb{background:${Skin.ink}}
+.mt-track::before{background:${Skin.line}}
+.mt-ticks i{background:${Skin.grey}}.mt-ticks i.now{background:${Skin.blue}}
+`;
+
 export function mapPage({ language, top, layers }: { language: 'en' | 'zh'; top: number; layers: string | null }): string {
   const at = (file: string) => serverUrl(`/static/${file}`);
   const text = (value: string) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -152,13 +173,13 @@ export function mapPage({ language, top, layers }: { language: 'en' | 'zh'; top:
   return `<!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 ${STYLES.map((f) => `<link rel="stylesheet" href="${at(f)}">`).join('\n')}
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#0b1314}
+<style>html,body{margin:0;height:100%;overflow:hidden;background:${Skin.page}}
 .map-view,.map-view .map-full{height:100%!important}
 .map-view .mapboxgl-ctrl-bottom-right{margin-bottom:12px}
 .map-view .map-search,.map-view .map-panel{top:${top + 12}px}
 .map-view .map-tools{margin-top:${top + 12}px!important}
 .map-view .map-locnote{top:${top + 66}px}
-.map-view .map-legend{top:${top + 70}px}</style>
+.map-view .map-legend{top:${top + 70}px}${LOOK}</style>
 <script>localStorage.setItem('fc-lang',${text(language)});${layers ? `localStorage.setItem('fc-map-layers',${text(layers)});` : ''}</script>
 <script>${BRIDGE}</script></head>
 <body><section class="view map-view"><div id="map-body" class="map-full"></div></section>

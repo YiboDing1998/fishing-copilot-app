@@ -17,14 +17,14 @@ export function Chip({ label, selected, onPress, icon, count }: Props) {
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? colors.accentSoft : colors.surfaceRaised,
-          borderColor: selected ? colors.accent : colors.border,
+          backgroundColor: selected ? colors.accent : colors.surfaceRaised,
+          borderColor: selected ? colors.accent : colors.surfaceRaised,
         },
         pressed && styles.pressed,
       ]}
     >
       {icon}
-      <AppText variant="caption" style={{ color: selected ? colors.accentText : colors.text }}>
+      <AppText variant="caption" style={{ color: selected ? colors.onAccent : colors.text }}>
         {label}
       </AppText>
       {count !== undefined ? (
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     gap: 6,
     minHeight: 36,
     paddingHorizontal: Spacing.sm + 6,
-    borderRadius: Radius.full,
+    borderRadius: Radius.md,
     borderWidth: 1,
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },

@@ -13,11 +13,11 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { mapboxToken } from '@/services/api/geo';
 import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
-import { Radius, useTheme } from '@/theme';
+import { Radius, Skin, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { CatchRecordCards } from '../log/CatchRecordCards';
-import { CatchTag, TAG } from './CatchTag';
+import { CatchTag } from './CatchTag';
 import { postMenu } from './PostMenu';
 import { PostText } from './PostText';
 import { WaterFill } from './WaterFill';
@@ -26,7 +26,7 @@ import { dialog } from '@/components/ui/dialog';
 
 const openPerson = (handle?: string) => handle && router.push({ pathname: '/user/[id]', params: { id: handle } });
 
-const LIKED = '#FF6B81';
+const LIKED = Skin.no;
 
 /** One post: photos to swipe, the catch, the rig, the day's numbers, comments, like. */
 export function PostScreen() {
@@ -324,12 +324,12 @@ const styles = StyleSheet.create({
   text: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 12 },
   where: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 2, padding: 8, borderWidth: 1, borderRadius: 14 },
   whereMap: { width: 100, height: 70, borderRadius: 10, backgroundColor: '#CFE3EE', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  approx: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: '#EF5B5F' },
+  approx: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: Skin.no },
   whereWords: { flex: 1, minWidth: 0, justifyContent: 'center', gap: 3 },
   whereName: { fontSize: 15, fontWeight: '700' },
   whereLine: { fontSize: 12.5 },
   whereGo: { fontSize: 13, fontWeight: '600' },
-  comments: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 24, borderTopWidth: 8, borderTopColor: '#0F1A19', marginTop: 10, gap: 16 },
+  comments: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 24, borderTopWidth: 8, borderTopColor: Skin.line, marginTop: 10, gap: 16 },
   count: { fontSize: 14, fontWeight: '600', marginTop: 6 },
   none: { fontSize: 14 },
   comment: { flexDirection: 'row', gap: 10 },
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
     fontSize: 10.5,
     lineHeight: 15,
     fontWeight: '700',
-    color: TAG,
+    color: Skin.ink,
     borderWidth: 1,
     borderColor: 'rgba(255,154,60,0.5)',
     borderRadius: 999,

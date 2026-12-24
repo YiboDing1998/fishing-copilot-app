@@ -12,7 +12,7 @@ export function TopBar() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingTop: insets.top + 8, backgroundColor: colors.tabBar, borderBottomColor: colors.divider }]}>
+    <View style={[styles.bar, { paddingTop: insets.top + 8, backgroundColor: colors.background, borderBottomColor: colors.background }]}>
       <View style={styles.brand}>
         <AppText style={[styles.mark, { color: colors.accent }]}>◈</AppText>
         <AppText style={styles.title}>{t('app.brand')}</AppText>
@@ -33,5 +33,5 @@ const styles = StyleSheet.create({
   },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   mark: { fontSize: 20, lineHeight: 22 },
-  title: { fontSize: 15, fontWeight: '700', letterSpacing: 0.3 },
+  title: { fontSize: 17, fontWeight: '900' },
 });

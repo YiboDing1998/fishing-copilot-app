@@ -36,7 +36,7 @@ import type { Learning } from '@/services/api/catch-records';
 import { placeOf, watersNear } from '@/services/api/geo';
 import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDraft } from '@/services/api/posts';
 import type { QuotaStop } from '@/services/api/quota';
-import { Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme } from '@/theme';
 import { Tag } from '../community/CatchTag';
 import { Numbers, PostText } from '../community/PostText';
 import { momentNumbers, nice } from '../community/post-text';
@@ -296,14 +296,14 @@ export function LogCatchScreen() {
           const done = i < step;
           return (
             <Pressable key={label} onPress={done ? () => go(i) : undefined} disabled={!done} style={styles.railItem} accessibilityRole="button">
-              <View style={[styles.railBar, { backgroundColor: on ? colors.accent : done ? '#6F9A4C' : '#233633' }]} />
+              <View style={[styles.railBar, { backgroundColor: on ? colors.accent : done ? Skin.ink : Skin.soft }]} />
               <View style={styles.railRow}>
-                <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? '#2C4423' : '#1B2B29' }]}>
-                  <AppText style={[styles.railNum, { color: on ? '#14220F' : done ? '#B5EA79' : colors.textSecondary }]}>{done ? '✓' : i + 1}</AppText>
+                <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? Skin.soft : Skin.soft }]}>
+                  <AppText style={[styles.railNum, { color: on ? Skin.onInk : done ? Skin.ink : colors.textSecondary }]}>{done ? '✓' : i + 1}</AppText>
                 </View>
                 <AppText
                   numberOfLines={1}
-                  style={[styles.railText, { color: on ? colors.text : done ? '#C9DCC0' : colors.textSecondary, fontWeight: on ? '700' : '400' }]}
+                  style={[styles.railText, { color: on ? colors.text : done ? Skin.ink : colors.textSecondary, fontWeight: on ? '700' : '400' }]}
                 >
                   {label}
                 </AppText>
@@ -448,7 +448,7 @@ export function LogCatchScreen() {
                   onPick={(lat, lon) => pickPoint(lat, lon, 'map')}
                 />
                 <Pressable onPress={() => void locate().catch(() => setMsg(t('log.noLocation')))} style={styles.locate} accessibilityRole="button">
-                  <LocateFixed size={16} color="#E7EEEA" />
+                  <LocateFixed size={16} color="#fff" />
                   <AppText style={styles.locateText}>{t('log.myLocation')}</AppText>
                 </Pressable>
               </View>
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     backgroundColor: 'rgba(11,19,20,0.85)',
   },
-  locateText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#E7EEEA' },
+  locateText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: Skin.onInk },
   water: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   priv: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
   privIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },

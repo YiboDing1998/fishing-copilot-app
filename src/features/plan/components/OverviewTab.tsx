@@ -9,6 +9,7 @@ import { FeasibilityCard } from './FeasibilityCard';
 import { NoPlanCard } from './NoPlanCard';
 import { Facts, GlanceTiles, SpotCard, WindowHero } from './SpotCards';
 import { WaterNoteCard } from './WaterNoteCard';
+import { Skin } from '@/theme';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
 export function plainRule(reg: Regulation, key: 'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements') {
@@ -147,16 +148,16 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
 
 const styles = StyleSheet.create({
   stack: { gap: 12 },
-  absent: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: '#9FCF7A' },
+  absent: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: Skin.ink },
   p: { fontSize: 15, lineHeight: 23 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#314B43', backgroundColor: '#1A2B29', borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
-  chipText: { fontSize: 12, color: '#D2E5DB' },
+  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
+  chipText: { fontSize: 12, color: Skin.ink },
   alt: { paddingVertical: 6, gap: 4 },
-  line: { borderBottomWidth: 1, borderBottomColor: '#22362F' },
+  line: { borderBottomWidth: 1, borderBottomColor: Skin.line },
   altHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   altName: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '700' },
-  altNote: { fontSize: 12.5, lineHeight: 20, color: '#97AAA4' },
+  altNote: { fontSize: 12.5, lineHeight: 20, color: Skin.grey },
   path: { paddingVertical: 8, gap: 8 },
   pathName: { fontSize: 13, fontWeight: '600' },
   chain: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },

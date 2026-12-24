@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLocale } from '@/i18n';
 import type { TabStatus } from '@/services/api/plan-types';
+import { Skin } from '@/theme';
 
 /** On top of a tab: when it was last checked, and what is wrong with it if anything. Updating is in the card on top of the plan (owner 12/24). */
 export function TabChecked({ status, rig }: { status: TabStatus; rig: boolean }) {
@@ -27,4 +28,4 @@ export function TabChecked({ status, rig }: { status: TabStatus; rig: boolean })
   );
 }
 
-const styles = StyleSheet.create({ box: { gap: 2 }, warn: { color: '#F3D89A' } });
+const styles = StyleSheet.create({ box: { gap: 2 }, warn: { color: Skin.unsureText } });

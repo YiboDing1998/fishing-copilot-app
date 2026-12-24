@@ -31,7 +31,7 @@ export function Pick({ label, small, on, lime, onPress }: { label: string; small
     >
       <AppText style={[styles.pickText, { color: ink }, on ? styles.bold : null]}>
         {label}
-        {small ? <AppText style={[styles.pickSmall, { color: on ? '#4A5A56' : colors.textSecondary }]}>{`  ${small}`}</AppText> : null}
+        {small ? <AppText style={[styles.pickSmall, { color: on ? ink : colors.textSecondary }]}>{`  ${small}`}</AppText> : null}
       </AppText>
     </Pressable>
   );

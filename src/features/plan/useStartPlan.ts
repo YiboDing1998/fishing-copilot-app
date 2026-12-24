@@ -8,20 +8,17 @@ type Extra = { state?: string; location?: string; species?: string; date?: strin
 
 /** Starts research in a new conversation and opens its spot page, where progress shows. */
 export function useStartPlan() {
-  return useCallback(
-    async (message: string, extra: Extra = {}) => {
-      try {
-        const res = await plansApi.start({ message, language: currentLanguage(), ...extra });
-        // From the New plan sheet the plan replaces the sheet, so Back goes to Echo (as the web app). Replaced, not
-        // dismissed then pushed: pushed while the sheet was still closing, the plan opened inside the sheet's modal
-        // (12/14, iPhone: the plan page drawn as a card that slides down).
-        const to = { pathname: '/spot/[id]', params: { id: res.conversation_id } } as const;
-        if (router.canDismiss()) router.replace(to);
-        else router.push(to);
-      } catch (err) {
-        showError(err);
-      }
-    },
-    [],
-  );
+  return useCallback(async (message: string, extra: Extra = {}) => {
+    try {
+      const res = await plansApi.start({ message, language: currentLanguage(), ...extra });
+      // From the New plan sheet the plan replaces the sheet, so Back goes to Echo (as the web app). Replaced, not
+      // dismissed then pushed: pushed while the sheet was still closing, the plan opened inside the sheet's modal
+      // (12/14, iPhone: the plan page drawn as a card that slides down).
+      const to = { pathname: '/spot/[id]', params: { id: res.conversation_id } } as const;
+      if (router.canDismiss()) router.replace(to);
+      else router.push(to);
+    } catch (err) {
+      showError(err);
+    }
+  }, []);
 }

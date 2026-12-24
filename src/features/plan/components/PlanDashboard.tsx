@@ -11,6 +11,7 @@ import { ReportsTab } from './ReportsTab';
 import { RunSummary } from './RunSummary';
 import { SetupTab } from './SetupTab';
 import { TabChecked } from './TabChecked';
+import { Skin } from '@/theme';
 
 const TABS = ['overview', 'conditions', 'reports', 'regulations', 'setup'] as const;
 type Tab = (typeof TABS)[number];
@@ -51,11 +52,11 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
 
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
-  // One segmented control (dash.css .dashboard-tabs); it scrolls when the labels are wider than the phone.
-  bar: { backgroundColor: '#0F1A19', borderRadius: 14, overflow: 'hidden', marginTop: 4 },
-  tabs: { flexGrow: 1, gap: 4, padding: 4 },
-  tab: { flexGrow: 1, alignItems: 'center', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 },
-  on: { backgroundColor: '#20352E' },
-  tabText: { fontSize: 13, lineHeight: 20, color: '#97AAA4' },
-  onText: { color: '#E7EEEA', fontWeight: '600' },
+  // One segmented control of separate blocks; it scrolls when the labels are wider than the phone.
+  bar: { marginTop: 4, marginHorizontal: -12 },
+  tabs: { flexGrow: 1, gap: 6, paddingHorizontal: 12 },
+  tab: { flexGrow: 1, alignItems: 'center', borderRadius: 15, paddingVertical: 11, paddingHorizontal: 13, backgroundColor: Skin.card },
+  on: { backgroundColor: Skin.ink },
+  tabText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: Skin.ink },
+  onText: { color: Skin.onInk },
 });

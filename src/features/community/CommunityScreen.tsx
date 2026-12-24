@@ -14,7 +14,7 @@ import { mapboxToken } from '@/services/api/geo';
 import { messagesApi } from '@/services/api/messages';
 import { LOCAL_MILES, postsApi, type Post } from '@/services/api/posts';
 import { useFeed, useRefreshOnFocus } from '@/services/queries';
-import { Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme } from '@/theme';
 import { PostGrid } from './PostGrid';
 
 const TABS = ['explore', 'nearby', 'following'] as const;
@@ -200,13 +200,13 @@ function AddButton() {
       ) : null}
       <Pressable
         onPress={() => setOpen(!open)}
-        style={[styles.plus, { backgroundColor: colors.accent }]}
+        style={[styles.plus, { backgroundColor: Skin.press }]}
         accessibilityRole="button"
         accessibilityLabel={t('posts.add')}
         accessibilityState={{ expanded: open }}
       >
         <View style={open && styles.turned}>
-          <Plus size={26} color={colors.onAccent} />
+          <Plus size={26} color={Skin.ink} />
         </View>
       </Pressable>
     </View>
@@ -216,13 +216,15 @@ function AddButton() {
 const styles = StyleSheet.create({
   map: { height: 170, borderRadius: 16, overflow: 'hidden', borderWidth: 1 },
   mapNote: { position: 'absolute', left: 12, top: 12, backgroundColor: 'rgba(11,19,20,0.85)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  mapNoteText: { fontSize: 12.5, fontWeight: '600' },
+  mapNoteText: { fontSize: 12.5, fontWeight: '600', color: Skin.onInk },
   root: { flex: 1 },
   fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: 12 },
   plus: {
     width: 56,
     height: 56,
-    borderRadius: 28,
+    borderRadius: 20,
+    borderWidth: 2.5,
+    borderColor: Skin.ink,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,
@@ -237,12 +239,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     borderRadius: 99,
-    backgroundColor: '#172624',
+    backgroundColor: Skin.card,
     paddingVertical: 8,
     paddingLeft: 8,
     paddingRight: 16,
   },
-  menuIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#1D3A2C', alignItems: 'center', justifyContent: 'center' },
+  menuIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: Skin.soft, alignItems: 'center', justifyContent: 'center' },
   menuText: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
   turned: { transform: [{ rotate: '45deg' }] },
   content: { paddingTop: 4 },
@@ -263,10 +265,20 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#EF5B5F',
+    backgroundColor: Skin.no,
   },
   badgeText: { color: '#fff', fontSize: 10.5, lineHeight: 14, fontWeight: '700' },
-  search: { flex: 1, minWidth: 0, height: 40, borderRadius: 20, borderWidth: 1, borderColor: '#23372F', backgroundColor: '#111E1E', fontSize: 16, paddingHorizontal: 16 },
+  search: {
+    flex: 1,
+    minWidth: 0,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: Skin.line,
+    backgroundColor: Skin.card,
+    fontSize: 16,
+    paddingHorizontal: 16,
+  },
   cancel: { paddingVertical: 8, paddingHorizontal: 4 },
   cancelText: { fontSize: 15 },
 });

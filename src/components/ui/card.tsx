@@ -30,7 +30,7 @@ export function Card({ title, right, children, onPress, style, accessibilityLabe
       {children}
     </>
   );
-  const surface = [styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, style];
+  const surface = [styles.card, { backgroundColor: colors.surface }, style];
   if (!onPress) return <View style={surface}>{body}</View>;
   return (
     <Pressable
@@ -45,7 +45,7 @@ export function Card({ title, right, children, onPress, style, accessibilityLabe
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
+  card: { borderRadius: Radius.xxl, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   title: { flexShrink: 1 },
   pressed: { opacity: 0.85 },

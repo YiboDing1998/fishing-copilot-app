@@ -10,7 +10,7 @@ import { SheetPage } from '@/components/ui/sheet-page';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
 import { prefs } from '@/storage';
-import { useTheme, withAlpha } from '@/theme';
+import { Skin, useTheme, withAlpha } from '@/theme';
 import { addDays, isoDate } from '@/utils/dates';
 import { useStartPlan } from './useStartPlan';
 
@@ -124,12 +124,12 @@ export function NewPlanScreen() {
                 accessibilityState={{ checked: on }}
                 style={[
                   styles.stateChip,
-                  { borderColor: missing === 'state' ? '#C9623F' : on ? colors.accent : colors.fieldBorder },
-                  { backgroundColor: on ? withAlpha(colors.accent, 0.18) : '#0F1916' },
+                  { borderColor: missing === 'state' ? Skin.no : on ? colors.accent : colors.fieldBorder },
+                  { backgroundColor: on ? withAlpha(colors.accent, 0.18) : Skin.card },
                 ]}
               >
                 <AppText style={styles.stateName}>{t(`states.${s.name}`)}</AppText>
-                <AppText style={[styles.agency, { color: on ? colors.text : '#7F948A' }]}>{s.agency}</AppText>
+                <AppText style={[styles.agency, { color: on ? colors.text : Skin.grey }]}>{s.agency}</AppText>
               </Pressable>
             );
           })}
@@ -166,7 +166,7 @@ export function NewPlanScreen() {
               void run(message, { forcePlan: true }, name);
             }}
             accessibilityRole="button"
-            style={[styles.example, { borderColor: '#314B43', backgroundColor: '#1A2B29' }]}
+            style={[styles.example, { borderColor: Skin.line, backgroundColor: Skin.soft }]}
           >
             <AppText style={styles.exampleText}>{`${water} · ${t(`fishNames.${f}`)} ↗`}</AppText>
           </Pressable>
@@ -209,13 +209,13 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        style={[styles.dpButton, { backgroundColor: '#0F1916', borderColor: open ? colors.accent : colors.fieldBorder }]}
+        style={[styles.dpButton, { backgroundColor: Skin.card, borderColor: open ? colors.accent : colors.fieldBorder }]}
       >
         <AppText style={styles.dpText}>{short(value)}</AppText>
         <ChevronDown size={18} color={colors.textSecondary} />
       </Pressable>
       {open ? (
-        <View style={[styles.dpPanel, { backgroundColor: '#16231F', borderColor: '#365048' }]}>
+        <View style={[styles.dpPanel, { backgroundColor: Skin.soft, borderColor: Skin.line }]}>
           {days.map((d, i) => {
             const iso = isoDate(d);
             const on = iso === value;
@@ -233,12 +233,12 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
                 <View style={styles.dpName}>
                   <AppText style={[styles.dpRowText, on && { color: colors.onAccent, fontWeight: '700' }]}>{name}</AppText>
                   {weekend ? (
-                    <View style={[styles.weekend, { borderColor: on ? '#4F7A3C' : '#3F6235' }]}>
-                      <AppText style={[styles.weekendText, { color: on ? '#24402A' : '#9FCF7A' }]}>{t('newPlan.weekend')}</AppText>
+                    <View style={[styles.weekend, { borderColor: on ? Skin.ink : Skin.line }]}>
+                      <AppText style={[styles.weekendText, { color: on ? Skin.onInk : Skin.ink }]}>{t('newPlan.weekend')}</AppText>
                     </View>
                   ) : null}
                 </View>
-                <AppText style={[styles.dpWhen, { color: on ? '#24402A' : '#A4B7AC' }]}>
+                <AppText style={[styles.dpWhen, { color: on ? Skin.onInk : Skin.grey }]}>
                   {d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric' })}
                 </AppText>
               </Pressable>
@@ -252,9 +252,9 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
 
 const styles = StyleSheet.create({
   form: { gap: 12 },
-  kicker: { fontSize: 10, lineHeight: 16, fontWeight: '700', letterSpacing: 1.8, color: '#A9BBB1' },
+  kicker: { fontSize: 10, lineHeight: 16, fontWeight: '700', letterSpacing: 1.8, color: Skin.grey },
   states: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
-  stateLabel: { fontSize: 12, fontWeight: '500', color: '#A9BBB1', marginRight: 2 },
+  stateLabel: { fontSize: 12, fontWeight: '500', color: Skin.grey, marginRight: 2 },
   stateChip: { flexDirection: 'row', alignItems: 'baseline', gap: 6, borderWidth: 1, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 14 },
   stateName: { fontSize: 14 },
   agency: { fontSize: 11 },
@@ -262,10 +262,10 @@ const styles = StyleSheet.create({
   go: { marginTop: 0 },
   examples: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, marginTop: 18 },
   example: { borderWidth: 1, borderRadius: 30, paddingVertical: 10, paddingHorizontal: 13 },
-  exampleText: { fontSize: 12, color: '#D2E5DB' },
+  exampleText: { fontSize: 12, color: Skin.ink },
   dp: { flex: 1, gap: 7 },
-  label: { fontSize: 12, lineHeight: 19, fontWeight: '500', color: '#A9BBB1' },
-  input: { height: 44, paddingVertical: 0, backgroundColor: '#0F1916' },
+  label: { fontSize: 12, lineHeight: 19, fontWeight: '500', color: Skin.grey },
+  input: { height: 44, paddingVertical: 0, backgroundColor: Skin.card },
   dpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 9, height: 44, paddingHorizontal: 12 },
   dpText: { fontSize: 14, fontWeight: '500' },
   dpPanel: {

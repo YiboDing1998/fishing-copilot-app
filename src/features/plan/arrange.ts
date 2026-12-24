@@ -1,7 +1,7 @@
 import type { Job, Message } from '@/services/api/plan-types';
 
 export type ThreadItem =
-  | { kind: 'user'; key: string; text: string; at?: number }
+  | { kind: 'user'; key: string; text: string; at?: number; jobId?: string | null }
   /** picked: what the angler said next, for a question already answered. */
   | { kind: 'job'; key: string; job: Job; at?: number; picked?: string }
   | { kind: 'text'; key: string; text: string; at?: number };
@@ -37,14 +37,14 @@ export function arrangeConversation(messages: Message[], jobs: Record<string, Jo
     const key = `${i}`;
     if (m.role === 'user') {
       if (m.job_id && !answered.has(m.job_id)) {
-        thread.push({ kind: 'user', key, text: m.content, at: m.created });
+        thread.push({ kind: 'user', key, text: m.content, at: m.created, jobId: m.job_id });
         if (job && ACTIVE.has(job.status)) running = m.job_id;
         else if (job) thread.push({ kind: 'job', key: `${key}j`, job });
         return;
       }
       const next = messages[i + 1];
       if (next && next.role === 'assistant' && next.job_id && isPlan(jobs[next.job_id])) return;
-      thread.push({ kind: 'user', key, text: m.content, at: m.created });
+      thread.push({ kind: 'user', key, text: m.content, at: m.created, jobId: m.job_id });
       return;
     }
     if (isPlan(job)) return;

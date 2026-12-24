@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Post } from '@/services/api/posts';
 import { nice } from './post-text';
+import { Skin } from '@/theme';
 
 /** The orange of a catch, on its tag and its lure (the web app's --tag). */
-export const TAG = '#FF9A3C';
-const TAG_INK = '#2A1606';
+const TAG = Skin.peri;
+const TAG_INK = Skin.ink;
 
 /** The tag over a photo. `guess` is the model's name for the fish, not confirmed yet. */
 export function Tag({ name, count, look = 'catch', bottom = 14 }: { name: string; count?: number; look?: 'catch' | 'none' | 'guess'; bottom?: number }) {
@@ -49,7 +50,7 @@ const styles = StyleSheet.create({
   catch: { backgroundColor: TAG, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 9, shadowOffset: { width: 0, height: 6 } },
   none: { backgroundColor: '#D9E2DE' },
   guess: { backgroundColor: 'rgba(11,19,20,0.72)', borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.7)' },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(42,22,6,0.85)' },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: Skin.ink },
   name: { fontSize: 18, lineHeight: 24, fontWeight: '800', letterSpacing: -0.2, flexShrink: 1 },
   count: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
 });

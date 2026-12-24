@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,15 +12,18 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { t as translate } from 'i18next';
 import { currentLanguage, currentLocale } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
+import { echoPicturesApi } from '@/services/api/echo-pictures';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job, PlanTab } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
-import { Spacing, useTheme } from '@/theme';
+import { Skin, Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
 import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, FoundReports, ProgressView, UserBubble } from './components/JobViews';
 import { PlanDashboard } from './components/PlanDashboard';
 import { PlanHeader } from './components/PlanHeader';
+import { Composer, useComposer } from '../echo/Composer';
+import type { Picture } from '../echo/usePictures';
 import { Fold } from './components/bits';
 import { VerdictCard } from './components/VerdictCard';
 import { usePlanInLanguage } from './plan-text';
@@ -73,19 +76,25 @@ export function SpotScreen() {
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Watch | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
-  const [pending, setPending] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ text: string; pictures: string[] } | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
-  const [draft, setDraft] = useState('');
+  const [sent, setSent] = useState<Record<string, string[]>>({}); // pictures, by the job they were sent with
+  const composer = useComposer(setSendError);
   const scroll = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
     try {
-      const [data, watches] = await Promise.all([plansApi.get(id), watchesApi.list().catch(() => [] as Watch[])]);
+      const [data, watches, pictures] = await Promise.all([
+        plansApi.get(id),
+        watchesApi.list().catch(() => [] as Watch[]),
+        echoPicturesApi.sent(id).catch(() => ({})),
+      ]);
       const next = arrangeConversation(data.conversation.messages, data.jobs);
       setConversation(data.conversation);
       setArranged(next);
       setRunningId(next.running);
+      setSent(pictures);
       setPending(null);
       setError(null);
       const trip = next.latest?.state.trip;
@@ -111,32 +120,32 @@ export function SpotScreen() {
     if (pending || live) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
   }, [pending, live]);
 
-  const send = useCallback(
-    async (text: string, opts?: SendOptions) => {
-      const message = text.trim();
-      if (!message || runningId || !id) return;
-      setDraft('');
-      setPending(message);
-      setSendError(null);
-      try {
-        const res = await plansApi.start({
-          message,
-          conversationId: id,
-          forcePlan: opts?.plan,
-          planAnyway: opts?.anyway,
-          fromJob: opts?.from,
-          language: currentLanguage(),
-        });
-        setRunningId(res.job_id);
-      } catch (err) {
-        setPending(null);
-        setDraft(message);
-        if (needsAccount(err)) showError(err);
-        else setSendError((err as Error).message);
-      }
-    },
-    [id, runningId],
-  );
+  // With pictures Echo answers, looking at this plan; the plan itself does not change. They cannot start a plan.
+  const ask = async (text: string, withPictures: Picture[] = [], opts?: SendOptions) => {
+    const message = text.trim();
+    if ((!message && !withPictures.length) || runningId || !id) return;
+    composer.clear();
+    setPending({ text: message, pictures: withPictures.map((p) => p.uri) });
+    setSendError(null);
+    try {
+      const res = await plansApi.start({
+        message,
+        conversationId: id,
+        forcePlan: opts?.plan,
+        planAnyway: opts?.anyway,
+        fromJob: opts?.from,
+        pictures: withPictures.length ? withPictures.map((p) => p.id ?? '') : undefined,
+        language: currentLanguage(),
+      });
+      setRunningId(res.job_id);
+    } catch (err) {
+      setPending(null);
+      composer.put(text, withPictures);
+      if (needsAccount(err)) showError(err);
+      else setSendError((err as Error).message);
+    }
+  };
+  const send = (text: string, opts?: SendOptions) => ask(text, [], opts);
 
   const update = useCallback(
     async (date: string, tabs?: PlanTab[]) => {
@@ -216,9 +225,9 @@ export function SpotScreen() {
               onPress={toggleFollow}
               accessibilityRole="button"
               accessibilityState={{ selected: !!following }}
-              style={[styles.follow, following && { backgroundColor: '#253A30' }]}
+              style={[styles.follow, following && { backgroundColor: Skin.ink }]}
             >
-              <AppText style={styles.followText}>{t(following ? 'spot.following' : 'spot.follow')}</AppText>
+              <AppText style={[styles.followText, following && { color: Skin.onInk }]}>{t(following ? 'spot.following' : 'spot.follow')}</AppText>
             </Pressable>
           ) : undefined
         }
@@ -256,7 +265,7 @@ export function SpotScreen() {
         {arranged.thread.length && latest ? <AppText style={styles.threadTitle}>{t('spot.questions')}</AppText> : null}
         {arranged.thread.map((item) =>
           item.kind === 'user' ? (
-            <UserBubble key={item.key} text={item.text} at={item.at} />
+            <UserBubble key={item.key} text={item.text} at={item.at} pictures={item.jobId ? sent[item.jobId] : undefined} />
           ) : item.kind === 'job' ? (
             <View key={item.key}>{renderJob(item.job, item.at, item.picked)}</View>
           ) : (
@@ -265,7 +274,7 @@ export function SpotScreen() {
             </AssistantBlock>
           ),
         )}
-        {pending ? <UserBubble text={pending} /> : null}
+        {pending ? <UserBubble text={pending.text} pictures={pending.pictures} /> : null}
         {live && !live.state.refresh ? (
           <>
             <ProgressView job={live} started={started} />
@@ -281,35 +290,13 @@ export function SpotScreen() {
         offset={{ opened: insets.bottom }}
         style={[styles.composer, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}
       >
-        {arranged.nextQuestions.length && !runningId ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest} keyboardShouldPersistTaps="handled">
-            {arranged.nextQuestions.map((q) => (
-              <Pressable key={q} onPress={() => send(q)} style={styles.chip}>
-                <AppText numberOfLines={1} style={styles.chipText}>
-                  {q}
-                </AppText>
-              </Pressable>
-            ))}
-          </ScrollView>
-        ) : null}
-        <View style={styles.form}>
-          <TextInput
-            value={draft}
-            onChangeText={setDraft}
-            placeholder={arranged.nextQuestions[0] ? `${t('spot.eg')} ${arranged.nextQuestions[0]}` : t('spot.ask')}
-            placeholderTextColor="#7F948D"
-            multiline
-            style={[styles.input, { color: colors.text }]}
-          />
-          <Pressable
-            onPress={() => send(draft)}
-            disabled={!draft.trim() || !!runningId}
-            accessibilityRole="button"
-            style={[styles.send, { opacity: runningId ? 0.4 : 1 }]}
-          >
-            <AppText style={styles.sendText}>{t('spot.send')}</AppText>
-          </Pressable>
-        </View>
+        <Composer
+          state={composer}
+          hints={runningId ? [] : arranged.nextQuestions}
+          placeholder={t('spot.ask')}
+          busy={!!runningId}
+          onSend={(text, pics) => void ask(text, pics)}
+        />
         <AppText style={styles.note}>
           {t('chat.disclaimer')}
           {Constants.expoConfig?.version ? <AppText style={[styles.note, styles.build]}>{`  v${Constants.expoConfig.version}`}</AppText> : null}
@@ -321,41 +308,25 @@ export function SpotScreen() {
 
 const styles = StyleSheet.create({
   threadLine: { height: 1, marginTop: 10, marginBottom: 4 },
-  threadTitle: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: '#97AAA4', marginTop: 10 },
+  threadTitle: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: Skin.grey, marginTop: 10 },
   banner: {
     paddingVertical: 9,
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: '#243A33',
+    borderColor: Skin.line,
     borderRadius: 11,
-    backgroundColor: '#14231F',
+    backgroundColor: Skin.soft,
     fontSize: 13,
     lineHeight: 20,
-    color: '#B5EA79',
+    color: Skin.ink,
   },
-  early: { fontSize: 12, lineHeight: 18, letterSpacing: 0.3, color: '#B5EA79' },
+  early: { fontSize: 12, lineHeight: 18, letterSpacing: 0.3, color: Skin.ink },
   fill: { flex: 1 },
   content: { paddingTop: 14, paddingHorizontal: 12, gap: Spacing.md, paddingBottom: 20 },
-  follow: { borderWidth: 1, borderColor: '#66864E', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 9 },
-  followText: { color: '#B5EA79', fontWeight: '700', fontSize: 14 },
-  older: { borderWidth: 1, borderColor: '#243A34', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
-  composer: { borderTopWidth: 1, borderTopColor: '#233935', paddingHorizontal: 10, paddingTop: 8 },
-  suggest: { gap: 6, paddingBottom: 8 },
-  chip: { paddingVertical: 7, paddingHorizontal: 12, borderWidth: 1, borderColor: '#30473E', borderRadius: 99, maxWidth: 320 },
-  chipText: { fontSize: 13 },
-  form: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 8,
-    padding: 6,
-    borderWidth: 1,
-    borderColor: '#365048',
-    borderRadius: 14,
-    backgroundColor: '#172624',
-  },
-  input: { flex: 1, minHeight: 44, maxHeight: 160, fontSize: 16, lineHeight: 22, paddingVertical: 9, paddingHorizontal: 8 },
-  send: { backgroundColor: '#B5EA79', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 16 },
-  sendText: { color: '#183018', fontWeight: '700', fontSize: 15 },
-  note: { textAlign: 'center', fontSize: 10, lineHeight: 15, color: '#71867F', marginTop: 6 },
+  follow: { borderWidth: 1, borderColor: Skin.ink, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 9 },
+  followText: { color: Skin.ink, fontWeight: '700', fontSize: 14 },
+  older: { borderWidth: 1, borderColor: Skin.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
+  composer: { borderTopWidth: 1, borderTopColor: Skin.page, paddingHorizontal: 10, paddingTop: 8 },
+  note: { textAlign: 'center', fontSize: 10, lineHeight: 15, color: Skin.grey, marginTop: 6 },
   build: { opacity: 0.7 },
 });

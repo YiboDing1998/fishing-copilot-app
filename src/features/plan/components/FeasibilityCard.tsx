@@ -4,6 +4,7 @@ import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import type { Candidate, Requirement, Trip } from '@/services/api/plan-types';
 import { DASH, FcBadge, IntelCard, LinkText, Muted } from './bits';
+import { Skin } from '@/theme';
 
 /* The way of fishing (owner 12/11), as the web app's feasibility_view.js: what the place is for this way of fishing
    (a spot, an access onto the ice, a launch, a charter operator with its contacts) and the feasibility check
@@ -11,9 +12,9 @@ import { DASH, FcBadge, IntelCard, LinkText, Muted } from './bits';
 
 const L = (en: string, zh: string) => (currentLanguage() === 'zh' ? zh : en);
 const MARK = {
-  met: { mark: '✓', en: 'Met', zh: '满足', bg: '#22422C', color: '#B5EA79', state: '#9FCF7A', bar: '#8FD65B' },
-  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: '#4A2420', color: '#FF8C80', state: '#F0A097', bar: '#E07B6F' },
-  unverified: { mark: '?', en: 'Not confirmed', zh: '无法确认', bg: '#3E3318', color: '#F3C86B', state: '#E6C77F', bar: '#D9B25C' },
+  met: { mark: '✓', en: 'Met', zh: '满足', bg: Skin.soft, color: Skin.ink, state: Skin.ink, bar: Skin.ink },
+  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: Skin.noSoft, color: Skin.no, state: Skin.no, bar: Skin.no },
+  unverified: { mark: '?', en: 'Not confirmed', zh: '无法确认', bg: Skin.unsureSoft, color: Skin.unsureText, state: Skin.unsureText, bar: Skin.unsure },
 } as const;
 const HEAD = {
   feasible: { en: 'Can be done', zh: '可行', tone: 'ok' },
@@ -132,11 +133,11 @@ function Need({ r }: { r: Requirement }) {
 
 const styles = StyleSheet.create({
   contact: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8, marginVertical: 6 },
-  phone: { color: '#B5EA79', fontSize: 13 },
+  phone: { color: Skin.ink, fontSize: 13 },
   ask: { fontSize: 12.5, lineHeight: 19 },
   meter: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   bar: { flex: 1, height: 6, borderRadius: 3 },
-  count: { marginLeft: 6, fontSize: 11.5, lineHeight: 17, color: '#C7D6CF' },
+  count: { marginLeft: 6, fontSize: 11.5, lineHeight: 17, color: Skin.ink },
   req: { borderTopWidth: 1, borderTopColor: DASH.line },
   reqHead: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12 },
   reqBody: { marginLeft: 34, marginBottom: 12, gap: 6 },
@@ -147,5 +148,5 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0, gap: 3 },
   need: { fontSize: 14, lineHeight: 21, fontWeight: '700' },
   small: { fontSize: 12.5, lineHeight: 19 },
-  quote: { fontSize: 12, lineHeight: 18, color: '#C6D5CE', borderLeftWidth: 2, borderLeftColor: '#30433D', paddingLeft: 8 },
+  quote: { fontSize: 12, lineHeight: 18, color: Skin.ink, borderLeftWidth: 2, borderLeftColor: Skin.line, paddingLeft: 8 },
 });

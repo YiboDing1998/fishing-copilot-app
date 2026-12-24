@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { agoWords } from '@/utils/dates';
 import { openLink } from '../Markdown';
 import { Clamp, DASH, FcBadge, Fold, IntelCard, LinkText, MetaItem, Muted, Quote } from './bits';
+import { Skin } from '@/theme';
 
 /* The Reports tab, as the web app's reports.js: what anglers are saying (every community post read), the dated catch
    reports with a filter by age, then the community sources searched. Labels are the web app's, in its dictionary. */
@@ -18,7 +19,7 @@ const OUTCOME = { success: 'ok', failure: 'bad', mixed: 'warn' } as const;
 const outcomeTone = (o?: string) => (o && o in OUTCOME ? OUTCOME[o as keyof typeof OUTCOME] : 'muted');
 
 /** The platform as a coloured edge and name (shell.css .fc-pf-*). */
-const EDGE: Record<string, string> = { reddit: '#FF7A3D', youtube: '#FF5B52', facebook: '#5B8DEF', x: '#D9DEE0', web: '#8FD65B' };
+const EDGE: Record<string, string> = { reddit: '#FF7A3D', youtube: '#FF5B52', facebook: '#5B8DEF', x: Skin.ink, web: Skin.grey };
 const edge = (platform?: string) => EDGE[platform ?? 'web'] ?? EDGE.web;
 
 export function ReportsTab({ state }: { state: JobState }) {
@@ -77,7 +78,7 @@ function Digest({ digest, posts }: { digest: NonNullable<JobState['social_digest
   return (
     <IntelCard title={tr('What anglers are saying')}>
       {digest.overall ? (
-        <LinearGradient colors={['#18302A', '#112320']} style={styles.say}>
+        <LinearGradient colors={[Skin.pink, Skin.pink]} style={styles.say}>
           <AppText style={styles.sayMark}>“</AppText>
           <View style={styles.flex}>
             <Clamp text={digest.overall} lines={4} style={styles.sayText} />
@@ -208,7 +209,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   say: { flexDirection: 'row', gap: 6, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16 },
   sayMark: { fontSize: 36, lineHeight: 40, height: 26, color: DASH.lime, opacity: 0.6, fontFamily: 'Georgia' },
-  sayText: { fontSize: 15, lineHeight: 25, color: '#DCEAE2' },
+  sayText: { fontSize: 15, lineHeight: 25, color: Skin.ink },
   post: {
     borderWidth: 1,
     borderLeftWidth: 3,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     paddingVertical: 12,
     paddingHorizontal: 14,
-    backgroundColor: '#0F1C1B',
+    backgroundColor: Skin.card,
     gap: 6,
   },
   postHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingRight: 26 },
@@ -227,17 +228,17 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   more: { color: DASH.lime, fontSize: 13, lineHeight: 20 },
   otherRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  report: { borderLeftWidth: 3, borderRadius: 18, backgroundColor: '#0F1C1B' },
-  method: { fontSize: 13, lineHeight: 21, color: '#CFDCD5' },
+  report: { borderLeftWidth: 3, borderRadius: 18, backgroundColor: Skin.card },
+  method: { fontSize: 13, lineHeight: 21, color: Skin.ink },
   alt: { paddingVertical: 10, gap: 4 },
-  line: { borderBottomWidth: 1, borderBottomColor: '#22362F' },
+  line: { borderBottomWidth: 1, borderBottomColor: Skin.line },
   altHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   altName: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
   queries: { fontSize: 11.5, lineHeight: 18 },
-  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: '#29403C', borderRadius: 12 },
+  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: 12 },
   section: { fontSize: 17, lineHeight: 25, fontWeight: '700', marginTop: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderWidth: 1, borderColor: '#314B43', backgroundColor: '#1A2B29', borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
-  chipOn: { backgroundColor: '#284238', borderColor: '#4F7A52' },
-  chipText: { fontSize: 12, lineHeight: 18, color: '#D2E5DB' },
+  chip: { borderWidth: 1, borderColor: Skin.line, backgroundColor: Skin.soft, borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
+  chipOn: { backgroundColor: Skin.soft, borderColor: Skin.line },
+  chipText: { fontSize: 12, lineHeight: 18, color: Skin.ink },
 });

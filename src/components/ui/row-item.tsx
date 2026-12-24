@@ -54,7 +54,7 @@ function Toggle({ on }: { on: boolean }) {
   const { colors } = useTheme();
   return (
     <View style={[styles.track, { backgroundColor: on ? colors.accent : colors.switchOff }]}>
-      <View style={[styles.knob, { backgroundColor: on ? colors.onAccent : '#E8EFE9', transform: [{ translateX: on ? 18 : 0 }] }]} />
+      <View style={[styles.knob, { backgroundColor: on ? colors.onAccent : colors.onAccent, transform: [{ translateX: on ? 18 : 0 }] }]} />
     </View>
   );
 }

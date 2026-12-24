@@ -10,23 +10,24 @@ import { AppText } from '@/components/ui/app-text';
 import type { Candidate, HourlyWeather, JobState, Source } from '@/services/api/plan-types';
 import { LinkText } from '../components/bits';
 import { num, type Kit } from './wx-logic';
+import { Skin } from '@/theme';
 
 /** One color per measured thing, the same in both themes (as on the web). */
 export const WXC = {
-  temp: '#F2B866',
-  wind: '#62D3C1',
-  press: '#AB9FF2',
-  rain: '#6CB8F0',
-  flow: '#5FB2FF',
-  tide: '#4CC7DC',
-  wave: '#82A6FF',
-  swell: '#B8C8FF',
-  sun: '#FFD27A',
-  moon: '#CBD5FF',
+  temp: '#D9480F',
+  wind: '#0B7A75',
+  press: '#6B4FD8',
+  rain: Skin.blue,
+  flow: Skin.blue,
+  tide: '#0A7F9C',
+  wave: '#3D63E0',
+  swell: '#8090D8',
+  sun: '#B86E00',
+  moon: '#5A63A8',
 };
 
 /** The cards' own colors (conditions.css .wx-pane). */
-export const WXK = { card: '#101D1C', line: '#243936', text: '#E9F0EC', muted: '#93A8A1', soft: '#CFDCD5', band: 'rgba(44,74,55,0.5)' };
+export const WXK = { card: Skin.card, line: Skin.line, text: Skin.ink, muted: Skin.grey, soft: Skin.ink, band: 'rgba(169,183,255,0.35)' };
 
 /** What every card gets for one spot. win = the fishing window as epoch ms; ymd / offset = the forecast's local day. */
 export type Ctx = {
@@ -88,8 +89,8 @@ export function skyOf(hour: HourlyWeather, sun?: { sunrise?: string; sunset?: st
 
 const CLOUD = 'M6 17a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5-1.5A4.8 4.8 0 0 1 18 17Z';
 const CLOUD_LOW = 'M8 20a4 4 0 0 1 0-8 5 5 0 0 1 9.4-.6A4.3 4.3 0 0 1 18 20Z';
-const LINE = '#C7D6CF';
-const CLOUDY = '#D5E0DB';
+const LINE = Skin.grey;
+const CLOUDY = Skin.ink;
 /** The web app's own line drawings (wx_draw.js icon): each path with its color. */
 const ICONS: Record<SkyKind | 'sunrise' | 'sunset', [string, string][]> = {
   sun: [['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5', WXC.sun]],
@@ -109,7 +110,7 @@ const ICONS: Record<SkyKind | 'sunrise' | 'sunset', [string, string][]> = {
   ],
   snow: [
     [CLOUD, CLOUDY],
-    ['M8 20v3M6.7 20.7l2.6 1.6M9.3 20.7l-2.6 1.6M17 20v3M15.7 20.7l2.6 1.6M18.3 20.7l-2.6 1.6', '#E8F1FF'],
+    ['M8 20v3M6.7 20.7l2.6 1.6M9.3 20.7l-2.6 1.6M17 20v3M15.7 20.7l2.6 1.6M18.3 20.7l-2.6 1.6', Skin.blue],
   ],
   fog: [
     [CLOUD, CLOUDY],
@@ -157,7 +158,7 @@ export function MoonGlyph({ illumination, phase, size = 34 }: { illumination?: n
   const terminator = f > 0.5 ? side : 1 - side;
   return (
     <Svg viewBox="-12 -12 24 24" width={size} height={size}>
-      <Circle r={r} fill="#1F2B33" />
+      <Circle r={r} fill={Skin.ink} />
       <Path d={`M0 ${-r} A${r} ${r} 0 0 ${side} 0 ${r} A${k} ${r} 0 0 ${terminator} 0 ${-r}Z`} fill="#E9ECF7" />
     </Svg>
   );
@@ -190,9 +191,9 @@ export function Stat({ label, value, extra, half, children }: { label: string; v
 }
 
 const PILL = {
-  rising: { backgroundColor: '#16324A', color: '#9FD2FF' },
-  falling: { backgroundColor: '#28391B', color: '#C4EA8F' },
-  steady: { backgroundColor: '#262E2D', color: '#CFDCD5' },
+  rising: { backgroundColor: Skin.soft, color: Skin.blue },
+  falling: { backgroundColor: Skin.soft, color: Skin.ink },
+  steady: { backgroundColor: Skin.soft, color: Skin.ink },
 };
 
 /** A big reading with its unit and an optional trend pill (river, tide). */
@@ -219,7 +220,7 @@ export function Tabs<K extends string>({ options, value, onPick, small }: { opti
           accessibilityState={{ selected: key === value }}
           style={[styles.tab, !small && styles.tabWide, key === value && styles.tabOn]}
         >
-          <AppText style={[styles.tabText, key === value && { color: WXK.text }]} numberOfLines={1}>
+          <AppText style={[styles.tabText, key === value && { color: Skin.onInk }]} numberOfLines={1}>
             {label}
           </AppText>
         </Pressable>
@@ -254,25 +255,25 @@ export const wxStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: WXK.card, borderWidth: 1, borderColor: WXK.line, borderRadius: 18, padding: 14, gap: 10 },
+  card: { backgroundColor: WXK.card, borderRadius: 24, padding: 16, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
-  title: { fontSize: 13, lineHeight: 20, fontWeight: '600', letterSpacing: 0.2, color: WXK.muted },
+  title: { fontSize: 15, lineHeight: 22, fontWeight: '800', color: WXK.text },
   note: { flexShrink: 1, textAlign: 'right' },
   small: { fontSize: 11, lineHeight: 17, color: WXK.muted },
   half: { width: '50%', paddingRight: 8 },
   statLabel: { fontSize: 11, lineHeight: 17, color: WXK.muted, marginBottom: 2 },
   statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statText: { fontSize: 18, lineHeight: 26, fontWeight: '600', letterSpacing: -0.3, color: WXK.text },
-  statExtra: { fontSize: 11, lineHeight: 17, color: '#B9CBC3', marginTop: 2 },
+  statText: { fontSize: 20, lineHeight: 28, fontWeight: '800', letterSpacing: -0.3, color: WXK.text },
+  statExtra: { fontSize: 11, lineHeight: 17, color: Skin.grey, marginTop: 2 },
   big: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
-  bigText: { fontSize: 32, lineHeight: 36, fontWeight: '400', letterSpacing: -1, color: WXK.text },
+  bigText: { fontSize: 40, lineHeight: 44, fontWeight: '900', letterSpacing: -1, color: WXK.text },
   bigUnit: { fontSize: 13, lineHeight: 20, color: WXK.muted },
   pill: { fontSize: 11, lineHeight: 17, borderRadius: 11, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', backgroundColor: '#0B1515', borderRadius: 10, padding: 3, gap: 4 },
+  tabs: { flexDirection: 'row', backgroundColor: Skin.page, borderRadius: 12, padding: 3, gap: 4 },
   tabsSmall: { alignSelf: 'flex-start' },
-  tab: { alignItems: 'center', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10 },
+  tab: { alignItems: 'center', borderRadius: 10, paddingVertical: 6, paddingHorizontal: 10 },
   tabWide: { flex: 1 },
-  tabOn: { backgroundColor: '#21362F' },
+  tabOn: { backgroundColor: Skin.ink },
   tabText: { fontSize: 12, lineHeight: 18, color: WXK.muted },
   advice: { fontSize: 13, lineHeight: 22, color: WXK.soft },
   sources: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 4, marginTop: 2 },

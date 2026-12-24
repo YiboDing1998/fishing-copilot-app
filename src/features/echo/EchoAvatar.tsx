@@ -1,22 +1,22 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { G, Path } from 'react-native-svg';
+import { Skin } from '@/theme';
 
-/** Echo's mark as in the web app (.ec-avatar): a lime-to-teal core and two rings that ping outwards in turn. */
+/** Echo's mark as in the web app (.ec-avatar), drawn as a float: two rings ping outwards in turn. */
 export function EchoAvatar({ size = 24 }: { size?: number }) {
   return (
     <View style={{ width: size, height: size }} aria-hidden>
       <Ring size={size} delay={0} />
       <Ring size={size} delay={1400} />
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id="ec-core" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#C9F39A" />
-            <Stop offset="1" stopColor="#3FAE8C" />
-          </RadialGradient>
-        </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size * 0.2} fill="url(#ec-core)" />
+      <Svg width={size} height={size} viewBox="0 0 30 30" style={StyleSheet.absoluteFill}>
+        <G transform="rotate(18 15 15)" stroke={Skin.ink} strokeWidth={1.8} strokeLinecap="round">
+          <Path d="M15 2.5v5M15 23v4.5" />
+          <Path d="M9 15a6 7.5 0 0 1 12 0z" fill={Skin.press} />
+          <Path d="M9 15h12c0 5.5-3 8.2-6 8.2s-6-2.7-6-8.2z" fill={Skin.card} />
+          <Path d="M11 18.5h8" stroke={Skin.blue} />
+        </G>
       </Svg>
     </View>
   );
@@ -36,5 +36,5 @@ function Ring({ size, delay }: { size: number; delay: number }) {
 }
 
 const styles = StyleSheet.create({
-  ring: { position: 'absolute', borderColor: '#6FD3B0' },
+  ring: { position: 'absolute', borderColor: Skin.blue },
 });

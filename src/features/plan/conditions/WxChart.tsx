@@ -3,7 +3,7 @@ import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } 
 import { useTranslation } from 'react-i18next';
 import Svg, { Line, Path, Rect, Circle, Text as SvgText } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
-import { withAlpha } from '@/theme';
+import { Skin, withAlpha } from '@/theme';
 import { WXK } from './wx';
 import { fmt, num, type Kit } from './wx-logic';
 
@@ -79,7 +79,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
       .join(' ');
   const inspect = (e: GestureResponderEvent) => setTouched(minX + ((e.nativeEvent.locationX - l) / (width - l - r)) * (maxX - minX));
   const ticks = width < 340 ? 4 : 6;
-  const axis = { fill: '#7F958E', fontSize: 10 };
+  const axis = { fill: Skin.grey, fontSize: 10 };
 
   return (
     <View style={styles.block}>
@@ -114,7 +114,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
             ) : null}
             {[lo, (lo + hi) / 2, hi].map((v, i) => (
               <React.Fragment key={i}>
-                <Line x1={l} x2={width - r} y1={y(v)} y2={y(v)} stroke="#1F3330" strokeWidth={1} />
+                <Line x1={l} x2={width - r} y1={y(v)} y2={y(v)} stroke={Skin.line} strokeWidth={1} />
                 <SvgText x={width - r + 6} y={y(v) + 4} {...axis}>
                   {fmt(v, digits)}
                 </SvgText>
@@ -133,8 +133,8 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
               if (!(at >= minX && at <= maxX)) return null;
               return (
                 <React.Fragment key={i}>
-                  <Line x1={x(at)} x2={x(at)} y1={top} y2={height - b} stroke="#3F5A54" strokeDasharray="2 3" />
-                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill="#A9BDB6" fontSize={10}>
+                  <Line x1={x(at)} x2={x(at)} y1={top} y2={height - b} stroke={Skin.grey} strokeDasharray="2 3" />
+                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill={Skin.grey} fontSize={10}>
                     {m.label}
                   </SvgText>
                 </React.Fragment>
@@ -162,7 +162,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
                   fill="none"
                 />
               ))}
-            <Line x1={x(point.x)} x2={x(point.x)} y1={top} y2={height - b} stroke="#5B716B" strokeDasharray="2 3" />
+            <Line x1={x(point.x)} x2={x(point.x)} y1={top} y2={height - b} stroke={Skin.grey} strokeDasharray="2 3" />
             <Circle cx={x(point.x)} cy={y(point.v)} r={4.5} fill={main.color} stroke={WXK.card} strokeWidth={2} />
           </Svg>
         ) : null}
@@ -175,6 +175,6 @@ const styles = StyleSheet.create({
   block: { gap: 4 },
   read: { flexDirection: 'row', alignItems: 'baseline', gap: 5, minHeight: 30 },
   readValue: { fontSize: 22, lineHeight: 30, fontWeight: '500', letterSpacing: -0.4, color: WXK.text },
-  readUnit: { flex: 1, fontSize: 12, lineHeight: 18, color: '#C7D6CF' },
+  readUnit: { flex: 1, fontSize: 12, lineHeight: 18, color: Skin.ink },
   when: { fontSize: 11, lineHeight: 17, color: WXK.muted },
 });

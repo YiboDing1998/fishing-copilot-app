@@ -11,7 +11,7 @@ import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
@@ -137,7 +137,7 @@ export function ChatScreen() {
 }
 
 /** My own bubble (.dm-msg.mine). */
-const MINE = '#2C4A3B';
+const MINE = Skin.ink;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
   said: { fontSize: 15, lineHeight: 22.5 },
-  mineText: { color: '#E7EEEA' },
+  mineText: { color: Skin.onInk },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1 },
   input: { flex: 1, minWidth: 0, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
   send: { borderRadius: 21, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },

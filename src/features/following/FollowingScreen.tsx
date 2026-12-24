@@ -7,7 +7,7 @@ import { AppText } from '@/components/ui/app-text';
 import { SheetPage } from '@/components/ui/sheet-page';
 import { ErrorView } from '@/components/ui/state-views';
 import { watchesApi, type TodayData, type Watch } from '@/services/api/watches';
-import { useTheme } from '@/theme';
+import { Skin, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { openLink } from '../plan/Markdown';
 
@@ -69,7 +69,7 @@ function WatchItem({ w, onOpen, onUnfollow }: { w: Watch; onOpen: () => void; on
   const water = w.trip.waterbody || w.trip.location || '';
   const day = w.last_date ? dayLabel(w.last_date, { month: 'short', day: 'numeric' }) : '';
   return (
-    <View style={[styles.item, { borderColor: '#263C36', backgroundColor: '#132120' }]}>
+    <View style={[styles.item, { borderColor: Skin.line, backgroundColor: Skin.card }]}>
       <Pressable onPress={onOpen} accessibilityRole="button" style={styles.open}>
         <AppText numberOfLines={1} style={styles.name}>
           {w.primary || water}
@@ -115,7 +115,7 @@ function Rules({ data, onOpen }: { data: TodayData; onOpen: (cid: string) => voi
       <View style={styles.rulesHead}>
         <AppText style={styles.rulesTitle}>{t('following.rules')}</AppText>
         {data.rules.length ? (
-          <View style={[styles.metaPill, { backgroundColor: '#172624' }]}>
+          <View style={[styles.metaPill, { backgroundColor: Skin.soft }]}>
             <AppText tone="secondary" style={styles.meta}>
               {data.rules.map((r) => r.state).join(' · ')}
             </AppText>
@@ -124,9 +124,9 @@ function Rules({ data, onOpen }: { data: TodayData; onOpen: (cid: string) => voi
       </View>
       {rows.length ? (
         rows.map((r) => (
-          <Pressable key={r.key} onPress={r.go} accessibilityRole="button" style={[styles.ruleRow, { backgroundColor: '#15140F' }]}>
-            <View style={[styles.ruleIcon, { backgroundColor: '#2A2414' }]}>
-              <TriangleAlert size={18} color="#F3D89A" />
+          <Pressable key={r.key} onPress={r.go} accessibilityRole="button" style={[styles.ruleRow, { backgroundColor: Skin.unsureSoft }]}>
+            <View style={[styles.ruleIcon, { backgroundColor: Skin.unsureSoft }]}>
+              <TriangleAlert size={18} color={Skin.unsureText} />
             </View>
             <View style={styles.flex}>
               <AppText numberOfLines={1} style={styles.name}>

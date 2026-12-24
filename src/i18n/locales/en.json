@@ -90,14 +90,12 @@
     "save": "Save"
   },
   "spot": {
-    "ask": "Ask anything about this spot or trip",
-    "eg": "e.g.",
+    "ask": "Ask about this spot…",
     "plan": "Plan",
     "planFor": "Plan for {{date}}",
     "questions": "Questions about this spot",
     "follow": "☆ Follow",
     "following": "★ Following",
-    "send": "Send ↗",
     "autoUpdate": "Auto update",
     "noChange": "No change"
   },

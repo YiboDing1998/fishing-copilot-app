@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import { serverText as tr } from '@/i18n/server-text';
@@ -8,6 +7,7 @@ import type { Candidate, JobState, Regulation } from '@/services/api/plan-types'
 import { useAuthStore } from '@/stores/authStore';
 import { Bullets, Clamp, DASH, Fold, Heading, IntelCard, KeyValue, LinkText, Muted, Note, Quote, StatusBadge } from './bits';
 import { plainRule } from './OverviewTab';
+import { Skin } from '@/theme';
 
 /* The Regulations tab, as the web app's dashboard.js regulations(): every spot checked against the official rules
    for its exact reach on the trip date: the answer first (open, closed, not confirmed), then the rules and their
@@ -90,14 +90,14 @@ function SpotRules({ c, date }: { c: Candidate; date?: string }) {
       ) : null}
       {r.shellfish ? <Shellfish s={r.shellfish} /> : null}
       {/* The answer first (owner 12/15): open or not on the date, big, with the limits in a few words under it */}
-      <LinearGradient colors={LAW[season.tone].box} style={styles.law}>
+      <View style={[styles.law, { backgroundColor: LAW[season.tone].box }]}>
         <View style={styles.lawHead}>
           <View style={[styles.ring, { borderColor: LAW[season.tone].color }]}>
-            <AppText style={[styles.ringMark, { color: LAW[season.tone].color }]}>{{ ok: '✓', bad: '✗', warn: '!' }[season.tone]}</AppText>
+            <AppText style={[styles.ringMark, { color: LAW[season.tone].color }]}>{{ ok: '✓', bad: '✗', warn: '?' }[season.tone]}</AppText>
           </View>
           <View style={styles.flex}>
-            <AppText style={styles.season}>{tr(season.label)}</AppText>
-            <AppText style={styles.on}>{tr(`On ${date ?? ''}`)}</AppText>
+            <AppText style={[styles.season, { color: LAW[season.tone].color }]}>{tr(season.label)}</AppText>
+            <AppText style={[styles.on, { color: LAW[season.tone].color }]}>{tr(`On ${date ?? ''}`)}</AppText>
           </View>
         </View>
         {numbers.length ? (
@@ -110,7 +110,7 @@ function SpotRules({ c, date }: { c: Candidate; date?: string }) {
             ))}
           </View>
         ) : null}
-      </LinearGradient>
+      </View>
       <Clamp text={plainRule(r, 'species_rule_summary')} lines={2} style={styles.lead} />
       <View>
         <RuleRow mark={calm ? '✓' : '!'} tone={calm ? 'ok' : 'warn'} title="Emergency rules" text={tr(emergency)} />
@@ -214,14 +214,14 @@ function HowChecked({ r }: { r: Regulation }) {
 }
 
 const LAW = {
-  ok: { box: [DASH.heroA, DASH.heroB], color: DASH.lime },
-  warn: { box: ['#3A3418', '#1F1D12'], color: DASH.warn },
-  bad: { box: ['#43211D', '#1F1211'], color: DASH.bad },
+  ok: { box: Skin.go, color: Skin.ink },
+  warn: { box: Skin.unsure, color: Skin.ink },
+  bad: { box: Skin.no, color: Skin.onInk },
 } as const;
 const DOT = {
-  ok: { bg: '#22422C', color: DASH.lime },
-  warn: { bg: '#3E3318', color: DASH.warn },
-  muted: { bg: '#1D302B', color: '#CFE3D6' },
+  ok: { bg: Skin.soft, color: DASH.lime },
+  warn: { bg: Skin.unsureSoft, color: DASH.warn },
+  muted: { bg: Skin.soft, color: Skin.ink },
 };
 
 const styles = StyleSheet.create({
@@ -231,19 +231,19 @@ const styles = StyleSheet.create({
   lawHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   ring: { width: 50, height: 50, borderRadius: 25, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   ringMark: { fontSize: 21, lineHeight: 26, fontWeight: '800' },
-  season: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
-  on: { fontSize: 12.5, lineHeight: 19, color: '#A9CDB5' },
+  season: { fontSize: 28, lineHeight: 34, fontWeight: '900' },
+  on: { fontSize: 13, lineHeight: 19, fontWeight: '600' },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  number: { flexGrow: 1, flexBasis: 90, backgroundColor: 'rgba(0,0,0,.22)', borderRadius: 14, padding: 10 },
+  number: { flexGrow: 1, flexBasis: 90, backgroundColor: Skin.card, borderRadius: 14, padding: 10 },
   numberValue: { fontSize: 18, lineHeight: 22, fontWeight: '800' },
-  numberLabel: { fontSize: 11.5, lineHeight: 18, color: '#9FBFAF' },
-  lead: { color: '#D6E3DC' },
+  numberLabel: { fontSize: 11.5, lineHeight: 18, color: Skin.grey },
+  lead: { color: Skin.ink },
   rule: { flexDirection: 'row', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: DASH.line },
   dot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   dotText: { fontSize: 12, lineHeight: 16, fontWeight: '800' },
   ruleTitle: { fontSize: 14, lineHeight: 22, fontWeight: '600' },
-  ruleText: { fontSize: 13, lineHeight: 21, color: '#97AAA4' },
+  ruleText: { fontSize: 13, lineHeight: 21, color: Skin.grey },
   em: { gap: 4 },
   emTitle: { fontWeight: '700' },
-  emText: { fontSize: 13, lineHeight: 20, color: '#97AAA4' },
+  emText: { fontSize: 13, lineHeight: 20, color: Skin.grey },
 });

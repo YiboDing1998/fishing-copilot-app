@@ -1,9 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Check, Droplet, Fish, MapPin, PencilLine, Ruler, Send, Thermometer, Wind } from 'lucide-react-native';
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Candidate, JobState, Recommendation, Trip } from '@/services/api/plan-types';
@@ -12,6 +11,7 @@ import { glance, hourOf, type Tile } from '../glance';
 import { openLink } from '../Markdown';
 import { Clamp, DASH, IntelCard, Note, StatusBadge } from './bits';
 import { PlaceNote } from './FeasibilityCard';
+import { Skin } from '@/theme';
 
 /* The recommended (or scouting) spot, read like a weather app (the web app's dashboard.js primaryCard and
    overview_cards.js): the spot with its two map buttons, the best window as the big answer, tiles of short answers. */
@@ -51,15 +51,15 @@ function MapButtons({ spot, at, water }: { spot: Candidate; at: NonNullable<Cand
   return (
     <View style={styles.go}>
       <Pressable onPress={showOnMap} accessibilityRole="button" style={[styles.goBtn, styles.goOwn]}>
-        <MapPin size={16} color="#10200F" />
-        <AppText style={[styles.goText, { color: '#10200F' }]}>{t(water ? 'plan.ownMapWater' : 'plan.ownMap')}</AppText>
+        <MapPin size={16} color={Skin.onInk} />
+        <AppText style={[styles.goText, { color: Skin.onInk }]}>{t(water ? 'plan.ownMapWater' : 'plan.ownMap')}</AppText>
       </Pressable>
       <Pressable
         onPress={() => openLink(`https://www.google.com/maps/search/?api=1&query=${query}`)}
         accessibilityRole="link"
         style={[styles.goBtn, styles.goGoogle]}
       >
-        <Send size={16} color="#E7EEEA" />
+        <Send size={16} color={Skin.ink} />
         <AppText style={styles.goText}>{t(water ? 'plan.findWater' : 'plan.googleMaps')}</AppText>
       </Pressable>
     </View>
@@ -71,23 +71,14 @@ export function WindowHero({ rec, sun }: { rec: Recommendation; sun?: { sunrise?
   const { t } = useTranslation();
   const win = rec.window;
   return (
-    <LinearGradient colors={[DASH.heroA, DASH.heroB]} start={{ x: 0.4, y: 0 }} end={{ x: 0.6, y: 1 }} style={styles.hero}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <RadialGradient id="glow" cx="90%" cy="-10%" rx="77%" ry="60%">
-            <Stop offset="0" stopColor="#2C5A3C" stopOpacity={1} />
-            <Stop offset="1" stopColor="#2C5A3C" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#glow)" />
-      </Svg>
+    <View style={styles.hero}>
       <AppText style={styles.heroLabel}>{t('plan.bestWindow')}</AppText>
       <AppText style={[styles.heroBig, !win && styles.heroNone]} adjustsFontSizeToFit numberOfLines={1}>
         {win ? `${win.start}–${win.end}` : t('plan.noWindow')}
       </AppText>
       {win ? <DayBar start={win.start} end={win.end} sunrise={sun?.sunrise} sunset={sun?.sunset} /> : null}
       <Clamp text={win ? win.reason : t('plan.noWindowWhy')} lines={2} style={styles.heroWhy} />
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -114,7 +105,11 @@ function DayBar({ start, end, sunrise, sunset }: { start: string; end: string; s
 }
 
 const TILE_ICON = { air: Thermometer, wind: Wind, rain: Droplet, legal: Ruler, reports: Fish, doable: Check };
-const TILE_TONE = { ok: DASH.lime, warn: DASH.warn, bad: DASH.bad };
+const TILE_TONE = {
+  ok: { box: undefined, color: Skin.ink },
+  warn: { box: { backgroundColor: Skin.unsure }, color: Skin.ink },
+  bad: { box: { backgroundColor: Skin.no }, color: Skin.onInk },
+};
 
 /** Tiles of short answers, three to a row (.fc-tiles). */
 export function GlanceTiles({ state, spot, rec }: { state: JobState; spot: Candidate; rec: Recommendation }) {
@@ -125,15 +120,17 @@ export function GlanceTiles({ state, spot, rec }: { state: JobState; spot: Candi
     <View style={styles.tiles}>
       {glance(state, spot, rec, agoWords).map((tile) => {
         const Icon = TILE_ICON[tile.id];
+        const tone = TILE_TONE[tile.tone ?? 'ok'];
+        const quiet = tile.tone === 'warn' || tile.tone === 'bad' ? tone.color : Skin.grey;
         return (
           <View key={tile.id} style={styles.cell}>
-            <View style={styles.tile}>
+            <View style={[styles.tile, tone.box]}>
               <View style={styles.tileHead}>
-                <Icon size={13} color="#97AAA4" />
-                <AppText style={styles.tileLabel}>{t(`plan.glance.${tile.id}`)}</AppText>
+                <Icon size={13} color={quiet} />
+                <AppText style={[styles.tileLabel, { color: quiet }]}>{t(`plan.glance.${tile.id}`)}</AppText>
               </View>
-              <AppText style={[styles.tileValue, tile.tone && { color: TILE_TONE[tile.tone] }]}>{text(tile.value)}</AppText>
-              <AppText style={styles.tileCaption}>{tile.caption.map(words).join(' · ')}</AppText>
+              <AppText style={[styles.tileValue, { color: tone.color }]}>{text(tile.value)}</AppText>
+              <AppText style={[styles.tileCaption, { color: quiet }]}>{tile.caption.map(words).join(' · ')}</AppText>
             </View>
           </View>
         );
@@ -178,47 +175,43 @@ export function Facts({ items }: { items: { id: keyof typeof FACT_ICON; value?: 
 
 const styles = StyleSheet.create({
   kick: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 99, paddingVertical: 4, paddingHorizontal: 10, backgroundColor: '#22381C' },
-  pillWarn: { backgroundColor: '#3A3016' },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 99, paddingVertical: 4, paddingHorizontal: 10, backgroundColor: Skin.soft },
+  pillWarn: { backgroundColor: Skin.unsureSoft },
   pillDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: DASH.lime },
   pillText: { fontSize: 12, lineHeight: 18, fontWeight: '600', color: DASH.lime },
   name: { fontSize: 26, lineHeight: 31, fontWeight: '800', letterSpacing: -0.4, marginTop: 2 },
-  description: { fontSize: 13.5, color: '#97AAA4' },
+  description: { fontSize: 13.5, color: Skin.grey },
   go: { flexDirection: 'row', gap: 8, marginTop: 6 },
   goBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 44, borderRadius: 14, paddingHorizontal: 12 },
   goOwn: { backgroundColor: DASH.lime },
-  goGoogle: { backgroundColor: '#18292A', borderWidth: 1, borderColor: DASH.line },
+  goGoogle: { backgroundColor: Skin.soft, borderWidth: 1, borderColor: DASH.line },
   goText: { flexShrink: 1, fontSize: 13.5, lineHeight: 17, fontWeight: '600' },
-  hero: { borderRadius: 24, overflow: 'hidden', paddingTop: 18, paddingHorizontal: 18, paddingBottom: 14 },
-  heroLabel: { fontSize: 12.5, lineHeight: 18, fontWeight: '500', color: '#A9CDB5' },
+  hero: { borderRadius: 24, backgroundColor: Skin.blue, overflow: 'hidden', paddingTop: 18, paddingHorizontal: 18, paddingBottom: 14 },
+  heroLabel: { fontSize: 12.5, lineHeight: 18, fontWeight: '700', color: Skin.onInk },
   heroBig: {
-    fontSize: 36,
-    lineHeight: 40,
-    fontWeight: '800',
+    fontSize: 42,
+    lineHeight: 46,
+    fontWeight: '900',
     letterSpacing: -1.5,
-    color: DASH.lime,
+    color: Skin.onInk,
     marginTop: 4,
     marginBottom: 14,
     fontVariant: ['tabular-nums'],
   },
-  heroNone: { fontSize: 30, letterSpacing: 0, color: '#CFE3D6' },
-  heroWhy: { color: '#D4E6DB' },
+  heroNone: { fontSize: 30, letterSpacing: 0 },
+  heroWhy: { color: Skin.onInk },
   day: { marginBottom: 10 },
-  track: { height: 10, borderRadius: 6, backgroundColor: '#0A1816' },
-  light: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: '#2B5240' },
+  track: { height: 14, borderRadius: 7, backgroundColor: 'rgba(0,0,0,0.3)' },
+  light: { position: 'absolute', top: 0, bottom: 0, borderRadius: 2, backgroundColor: Skin.peri },
   win: {
     position: 'absolute',
     top: -4,
     bottom: -4,
-    borderRadius: 6,
-    backgroundColor: DASH.lime,
-    shadowColor: DASH.lime,
-    shadowOpacity: 0.6,
-    shadowRadius: 7,
-    shadowOffset: { width: 0, height: 0 },
+    borderRadius: 8,
+    backgroundColor: Skin.card,
   },
   marks: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  mark: { fontSize: 11, lineHeight: 16, color: '#8FB09F' },
+  mark: { fontSize: 11, lineHeight: 16, fontWeight: '600', color: Skin.onInk },
   markEnd: { marginLeft: 'auto' },
   sun: { position: 'absolute', width: 60, marginLeft: -30, textAlign: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', margin: -4 },
@@ -226,20 +219,18 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     backgroundColor: DASH.card,
-    borderWidth: 1,
-    borderColor: DASH.line,
-    borderRadius: 18,
+    borderRadius: 20,
     paddingTop: 11,
     paddingHorizontal: 12,
     paddingBottom: 12,
   },
   tileHead: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  tileLabel: { fontSize: 11.5, lineHeight: 17, color: '#97AAA4' },
-  tileValue: { fontSize: 22, lineHeight: 26, fontWeight: '700', letterSpacing: -0.4, marginTop: 6, marginBottom: 2 },
-  tileCaption: { fontSize: 11.5, lineHeight: 15.5, color: '#A9BBB4' },
+  tileLabel: { fontSize: 11.5, lineHeight: 17, color: Skin.grey },
+  tileValue: { fontSize: 24, lineHeight: 28, fontWeight: '900', letterSpacing: -0.4, marginTop: 6, marginBottom: 2 },
+  tileCaption: { fontSize: 11.5, lineHeight: 15.5, color: Skin.grey },
   half: { width: '50%', padding: 4 },
   whole: { width: '100%', padding: 4 },
-  fact: { flex: 1, gap: 4, backgroundColor: '#132622', borderWidth: 1, borderColor: '#29403C', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
-  factLabel: { fontSize: 11, lineHeight: 16, letterSpacing: 0.3, color: '#97AAA4' },
-  factText: { fontSize: 13, lineHeight: 20, color: '#E3ECE7' },
+  fact: { flex: 1, gap: 4, backgroundColor: Skin.soft, borderWidth: 1, borderColor: Skin.line, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 12 },
+  factLabel: { fontSize: 11, lineHeight: 16, letterSpacing: 0.3, color: Skin.grey },
+  factText: { fontSize: 13, lineHeight: 20, color: Skin.ink },
 });

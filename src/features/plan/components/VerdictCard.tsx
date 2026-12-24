@@ -8,7 +8,9 @@ import { currentLocale } from '@/i18n';
 import type { Job, PlanTab } from '@/services/api/plan-types';
 import { addDays, dayLabel, isoDate } from '@/utils/dates';
 import { openLink } from '../Markdown';
+import { ANSWER_LOOK, answerOf } from '../labels';
 import { Bullets } from './bits';
+import { Skin } from '@/theme';
 
 type Props = {
   job: Job;
@@ -20,13 +22,6 @@ type Props = {
 
 const PARTS: PlanTab[] = ['conditions', 'reports', 'regulations', 'setup'];
 
-const VERDICT: Record<string, { key: string; tone: 'go' | 'scout' | 'no' }> = {
-  fishing: { key: 'verdict.go', tone: 'go' },
-  scouting: { key: 'verdict.scouting', tone: 'scout' },
-  none: { key: 'verdict.none', tone: 'no' },
-  species_absent: { key: 'verdict.absent', tone: 'no' },
-};
-const DOT = { go: '#B5EA79', scout: '#E3C27A', no: '#E98C7D' };
 const STAGE: Record<string, string> = { early: 'verdict.stage.early', peak: 'verdict.stage.peak', late: 'verdict.stage.late', over: 'verdict.stage.over' };
 
 /**
@@ -38,34 +33,41 @@ export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
   const s = job.state;
   const rec = s.recommendation ?? {};
   const trip = s.trip ?? {};
-  const v = VERDICT[rec.kind ?? ''] ?? { key: 'verdict.unknown', tone: 'no' as const };
+  const v = answerOf(s);
+  const look = ANSWER_LOOK[v.answer];
   // Owner 12/10: a day that is unsafe or closed can be checked again or for another day too, when the plan found spots.
   const updatable = rec.kind === 'fishing' || rec.kind === 'scouting' || (rec.kind === 'none' && (s.candidates ?? []).length > 0);
   const phase = s.run_phase;
   return (
-    <View style={[styles.card, v.tone === 'go' && styles.goCard]}>
-      <View style={styles.top}>
-        <AppText tone="secondary" style={styles.date}>
-          {trip.date ? dayLabel(trip.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
-        </AppText>
-        {s.refresh ? <AppText style={styles.age}>{t('verdict.quickUpdate')}</AppText> : null}
-      </View>
-      <View style={styles.big}>
-        <View style={[styles.dot, { backgroundColor: DOT[v.tone] }]} />
-        <AppText style={styles.bigText}>{t(v.key)}</AppText>
-      </View>
-      {rec.summary ? <AppText style={styles.summary}>{rec.summary}</AppText> : null}
-      {phase?.phase && STAGE[phase.phase] ? <SeasonStage phase={phase} /> : null}
-      {rec.window ? (
-        <View style={styles.window}>
-          <AppText tone="secondary" style={styles.k}>
-            {t('verdict.bestTime')}
+    <View style={styles.wrap}>
+      <View style={[styles.hero, { backgroundColor: look.bg }]}>
+        <View style={styles.top}>
+          <AppText style={[styles.date, { color: look.ink }]}>
+            {trip.date ? dayLabel(trip.date, { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
           </AppText>
-          <AppText style={styles.v}>{`${rec.window.start}–${rec.window.end}`}</AppText>
+          {s.refresh ? <AppText style={[styles.date, { color: look.ink }]}>{t('verdict.quickUpdate')}</AppText> : null}
         </View>
-      ) : null}
-      <Changes state={s} />
-      {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} status={s.tab_status} suggested={suggested.split(',')} /> : null}
+        <View style={styles.big}>
+          <AppText style={[styles.bigText, v.answer !== 'go' && styles.bigLong, { color: look.ink }]}>{t(v.key)}</AppText>
+          <View style={[styles.mark, { borderColor: look.ink }]}>
+            <AppText style={[styles.markText, { color: look.ink }]}>{look.mark}</AppText>
+          </View>
+        </View>
+        {rec.summary ? <AppText style={[styles.summary, { color: look.ink }]}>{rec.summary}</AppText> : null}
+      </View>
+      <View style={styles.card}>
+        {phase?.phase && STAGE[phase.phase] ? <SeasonStage phase={phase} /> : null}
+        {rec.window ? (
+          <View style={styles.window}>
+            <AppText tone="secondary" style={styles.k}>
+              {t('verdict.bestTime')}
+            </AppText>
+            <AppText style={styles.v}>{`${rec.window.start}–${rec.window.end}`}</AppText>
+          </View>
+        ) : null}
+        <Changes state={s} />
+        {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} status={s.tab_status} suggested={suggested.split(',')} /> : null}
+      </View>
     </View>
   );
 }
@@ -86,14 +88,13 @@ export function Changes({ state }: { state: Job['state'] }) {
 function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const color = phase.phase === 'peak' ? '#B5EA79' : phase.phase === 'late' || phase.phase === 'over' ? '#F3D89A' : '#E7EEEA';
   return (
     <View style={styles.season}>
       <Pressable onPress={() => setOpen(!open)} style={styles.seasonHead} accessibilityRole="button" accessibilityState={{ expanded: open }}>
         <AppText tone="secondary" style={styles.k}>
           {t('verdict.season')}
         </AppText>
-        <AppText style={[styles.seasonName, { color }]}>{t(STAGE[phase.phase ?? ''])}</AppText>
+        <AppText style={styles.seasonName}>{t(STAGE[phase.phase ?? ''])}</AppText>
         {phase.fish_now_at?.length ? <AppText style={styles.where}>{t('verdict.fishNow', { where: phase.fish_now_at.join(', ') })}</AppText> : null}
       </Pressable>
       {open ? (
@@ -154,7 +155,7 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
             <AppText style={styles.goText}>{t(parts.length ? 'verdict.updateParts' : 'verdict.latest')}</AppText>
           </Pressable>
           <Pressable onPress={() => setDays(!days)} accessibilityState={{ expanded: days }} style={[styles.other, days && styles.otherOn]}>
-            <AppText style={[styles.otherText, days && { color: '#B5EA79' }]}>{t('verdict.otherDay')}</AppText>
+            <AppText style={[styles.otherText, days && { color: Skin.ink }]}>{t('verdict.otherDay')}</AppText>
           </Pressable>
         </View>
       ) : (
@@ -168,7 +169,7 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
               const on = picked === iso;
               return (
                 <Pressable key={iso} onPress={() => setPicked(iso)} style={[styles.day, on && styles.dayOn]}>
-                  <AppText style={[styles.dayName, on && { color: '#B5EA79' }]}>
+                  <AppText style={[styles.dayName, on && { color: Skin.ink }]}>
                     {i === 0 && iso === isoDate(new Date()) ? t('common.today') : d.toLocaleDateString(currentLocale(), { weekday: 'short' })}
                   </AppText>
                   <AppText tone="secondary" style={styles.dayDate}>
@@ -196,52 +197,54 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
 }
 
 const styles = StyleSheet.create({
-  outdated: { fontSize: 13, lineHeight: 19, color: '#F3D89A', marginTop: 4 },
+  outdated: { fontSize: 13, lineHeight: 19, color: Skin.unsureText, marginTop: 4 },
   parts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 14 },
-  card: { padding: 16, borderWidth: 1, borderColor: '#2A423B', borderRadius: 16, backgroundColor: '#132220' },
-  goCard: { borderColor: '#3F6A3A' },
+  wrap: { gap: 8 },
+  hero: { borderRadius: 28, paddingVertical: 18, paddingHorizontal: 18 },
+  card: { paddingHorizontal: 16, paddingVertical: 14, borderRadius: 24, backgroundColor: Skin.card },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },
-  date: { fontSize: 13 },
-  age: { fontSize: 13, color: '#B5EA79' },
-  big: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6, marginBottom: 4 },
-  dot: { width: 12, height: 12, borderRadius: 6 },
-  bigText: { fontSize: 22, fontWeight: '700', letterSpacing: -0.5 },
-  summary: { marginTop: 6, marginBottom: 10, color: '#C8D6CF', lineHeight: 23, fontSize: 15 },
+  date: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  big: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 4 },
+  bigText: { flex: 1, fontSize: 56, lineHeight: 66, fontWeight: '900', letterSpacing: -2 },
+  bigLong: { fontSize: 36, lineHeight: 44, letterSpacing: -1 },
+  mark: { width: 54, height: 54, borderRadius: 27, borderWidth: 4, alignItems: 'center', justifyContent: 'center' },
+  markText: { fontSize: 26, lineHeight: 32, fontWeight: '900' },
+  summary: { marginTop: 6, lineHeight: 23, fontSize: 15.5, fontWeight: '600' },
   window: { flexDirection: 'row', gap: 10, alignItems: 'baseline' },
   k: { fontSize: 14 },
-  v: { fontSize: 14, fontWeight: '700', color: '#B5EA79' },
+  v: { fontSize: 17, fontWeight: '900', color: Skin.ink },
   changes: {
     marginTop: 14,
     gap: 4,
     paddingVertical: 10,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#66864E',
+    borderColor: Skin.ink,
     borderRadius: 10,
-    backgroundColor: '#16261F',
+    backgroundColor: Skin.soft,
   },
-  changesTitle: { fontSize: 11, lineHeight: 17, letterSpacing: 1, fontWeight: '700', color: '#B5EA79' },
+  changesTitle: { fontSize: 11, lineHeight: 17, letterSpacing: 1, fontWeight: '700', color: Skin.ink },
   season: { marginTop: 4, marginBottom: 10 },
   seasonHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },
   seasonName: { fontWeight: '700', fontSize: 14 },
-  where: { color: '#C8D6CF', fontSize: 13 },
-  why: { marginTop: 8, marginBottom: 4, color: '#C8D6CF', lineHeight: 21 },
+  where: { color: Skin.ink, fontSize: 13 },
+  why: { marginTop: 8, marginBottom: 4, color: Skin.ink, lineHeight: 21 },
   quote: { fontSize: 13, marginTop: 4 },
-  link: { color: '#B5EA79', fontSize: 13 },
-  update: { marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#243A34' },
+  link: { color: Skin.ink, fontSize: 13 },
+  update: { marginTop: 10 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 },
-  go: { paddingVertical: 10, paddingHorizontal: 18, borderRadius: 10, backgroundColor: '#B5EA79', alignSelf: 'flex-start' },
+  go: { paddingVertical: 12, paddingHorizontal: 18, borderRadius: 14, backgroundColor: Skin.ink, alignSelf: 'flex-start' },
   goDay: { marginTop: 10 },
   off: { opacity: 0.45 },
-  goText: { color: '#182515', fontWeight: '700', fontSize: 15 },
-  other: { paddingVertical: 10, paddingHorizontal: 14, borderWidth: 1, borderColor: '#30473E', borderRadius: 10 },
-  otherOn: { borderColor: '#B5EA79' },
+  goText: { color: Skin.onInk, fontWeight: '800', fontSize: 15 },
+  other: { paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Skin.soft, borderWidth: 1.5, borderColor: Skin.soft, borderRadius: 14 },
+  otherOn: { borderColor: Skin.ink },
   otherText: { fontSize: 14 },
-  title: { fontSize: 13, fontWeight: '600' },
+  title: { fontSize: 15, fontWeight: '800' },
   days: { marginTop: 12 },
   dayChips: { gap: 6, paddingBottom: 4 },
-  day: { alignItems: 'center', minWidth: 56, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 1, borderColor: '#30473E', borderRadius: 10 },
-  dayOn: { borderColor: '#B5EA79', backgroundColor: '#21361F' },
+  day: { alignItems: 'center', minWidth: 56, paddingVertical: 7, paddingHorizontal: 8, borderWidth: 1, borderColor: Skin.line, borderRadius: 10 },
+  dayOn: { borderColor: Skin.ink, backgroundColor: Skin.soft },
   dayName: { fontSize: 13 },
   dayDate: { fontSize: 11 },
   note: { marginTop: 6, fontSize: 12 },

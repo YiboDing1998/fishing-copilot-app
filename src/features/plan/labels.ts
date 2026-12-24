@@ -1,4 +1,5 @@
-import type { VerdictKind } from '@/services/api/plan-types';
+import type { JobState } from '@/services/api/plan-types';
+import { Skin } from '@/theme/skin';
 
 type Tone = 'go' | 'ok' | 'warn' | 'bad' | 'muted';
 
@@ -16,20 +17,37 @@ export const STATUS: Record<string, { key: string; tone: Tone }> = {
   recommended: { key: 'status.recommended', tone: 'go' },
 };
 
-export function verdictOf(kind: VerdictKind | '' | undefined): { key: string; tone: Tone } {
-  switch (kind) {
-    case 'fishing':
-      return { key: 'verdict.go', tone: 'go' };
-    case 'scouting':
-      return { key: 'verdict.scouting', tone: 'warn' };
-    case 'species_absent':
-      return { key: 'verdict.absent', tone: 'bad' };
-    case 'none':
-      return { key: 'verdict.none', tone: 'bad' };
-    default:
-      return { key: 'verdict.unknown', tone: 'muted' };
-  }
-}
-
 /** Research steps in the order the server runs them. */
 export const STAGES = ['intake', 'discovery', 'rank', 'regulation', 'conditions', 'setup', 'recommend'] as const;
+
+export type Answer = 'go' | 'unsure' | 'no' | 'none';
+
+/**
+ * The answer on top of a plan and on its card in Echo: the words and which color. Lime only when a spot is confirmed
+ * open for the day; closed or dangerous, and not confirmed, each say so in their own words and color.
+ */
+export function answerOf(state: JobState): { key: string; answer: Answer } {
+  const rec = state.recommendation ?? {};
+  const spot = state.candidates?.find((c) => c.id === rec.primary_id);
+  if (rec.kind === 'fishing') {
+    if (spot?.status === 'closed' || spot?.regulation?.status === 'closed') return { key: 'noPlan.all_closed', answer: 'no' };
+    if (spot?.status === 'conditions_risk') return { key: 'noPlan.hazardous', answer: 'no' };
+    if (spot?.status === 'unresolved' || spot?.regulation?.status === 'unresolved') return { key: 'noPlan.unresolved', answer: 'unsure' };
+    return { key: 'verdict.go', answer: 'go' };
+  }
+  if (rec.kind === 'scouting') return { key: 'verdict.scouting', answer: 'unsure' };
+  if (rec.kind === 'species_absent') return { key: 'verdict.absent', answer: 'none' };
+  if (rec.kind === 'none') {
+    if (rec.case === 'all_closed' || rec.case === 'hazardous') return { key: `noPlan.${rec.case}`, answer: 'no' };
+    if (rec.case === 'unresolved') return { key: 'noPlan.unresolved', answer: 'unsure' };
+    return { key: 'verdict.none', answer: 'none' };
+  }
+  return { key: 'verdict.unknown', answer: 'none' };
+}
+
+export const ANSWER_LOOK = {
+  go: { bg: Skin.go, ink: Skin.ink, mark: '✓' },
+  unsure: { bg: Skin.unsure, ink: Skin.ink, mark: '?' },
+  no: { bg: Skin.no, ink: Skin.onInk, mark: '✗' },
+  none: { bg: Skin.card, ink: Skin.ink, mark: '–' },
+} as const;

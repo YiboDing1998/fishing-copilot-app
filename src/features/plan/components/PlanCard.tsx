@@ -9,18 +9,17 @@ import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Candidate, HourlyWeather, Job } from '@/services/api/plan-types';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Radius, Skin, Spacing, useTheme, withAlpha } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { SkyIcon, skyOf } from '../conditions/wx';
 import { nearHour } from '../conditions/WeatherCards';
 import { bearing, fmt, num, windowMs, wxKit } from '../conditions/wx-logic';
-import { STAGES, STATUS, verdictOf } from '../labels';
+import { ANSWER_LOOK, answerOf, STAGES, STATUS } from '../labels';
 import { useJobPolling } from '../useJobPolling';
 import { plainRule } from './OverviewTab';
 
 const NOT_PLAN = new Set(['answered', 'clarify', 'digest']);
 const ACTIVE = new Set(['queued', 'running']);
-const HERO = ['#2c6a4c', '#0f2a24', '#07130f'] as const;
 const byRank = (a: Candidate, b: Candidate) => (a.rank ?? 99) - (b.rank ?? 99);
 
 /** The plan behind a "#/c/<id>" link: its latest research job, followed while it runs. */
@@ -63,9 +62,9 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
 
   if (plan.state === 'loading')
     return (
-      <LinearGradient colors={HERO} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={[styles.card, styles.loading]}>
-        <ActivityIndicator color="#c8f59a" />
-      </LinearGradient>
+      <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
+        <ActivityIndicator color={Skin.ink} />
+      </View>
     );
   if (plan.state === 'none')
     return (
@@ -88,7 +87,7 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
     const making = ACTIVE.has(job.status);
     return (
       <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <LinearGradient colors={HERO} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={[styles.hero, styles.heroAlone]}>
+        <View style={[styles.hero, styles.heroAlone, { backgroundColor: Skin.sky }]}>
           <Text style={styles.kicker}>{[making ? t('planCard.making') : t('planCard.unfinished'), date].filter(Boolean).join(' · ')}</Text>
           <Text style={styles.big} numberOfLines={2}>
             {where || t('planCard.newPlan')}
@@ -98,17 +97,17 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
             {STAGES.map((k) => (
               <View
                 key={k}
-                style={[styles.stepBar, { backgroundColor: done.has(k) ? '#b5ea79' : k === current && making ? '#ffffff' : 'rgba(255,255,255,0.14)' }]}
+                style={[styles.stepBar, { backgroundColor: done.has(k) ? Skin.ink : k === current && making ? Skin.blue : 'rgba(20,20,26,0.15)' }]}
               />
             ))}
           </View>
           {making ? (
             <View style={styles.row}>
-              <ActivityIndicator color="#c8f59a" size="small" />
+              <ActivityIndicator color={Skin.ink} size="small" />
               <Text style={styles.line}>{t('planCard.step', { n: step, total: STAGES.length, stage: t(`stage.${current ?? 'intake'}`) })}</Text>
             </View>
           ) : null}
-        </LinearGradient>
+        </View>
         <OpenButton label={making ? t('planCard.watch') : t('planCard.open')} onPress={open} />
       </View>
     );
@@ -123,8 +122,9 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
   const unit = useResearchPrefs((p) => p.tempUnit);
   const s = job.state;
   const rec = s.recommendation ?? {};
-  const v = verdictOf(rec.kind);
-  const tone = { go: colors.go, ok: colors.ok, warn: colors.warn, bad: colors.bad, muted: colors.muted }[v.tone];
+  const v = answerOf(s);
+  const look = ANSWER_LOOK[v.answer];
+  const ink = { color: look.ink };
   const cands = [...(s.candidates ?? [])].sort(byRank);
   const primary = cands.find((c) => c.id === rec.primary_id);
   const spots = (primary ? [primary, ...cands.filter((c) => c !== primary)] : cands).slice(0, 3);
@@ -159,28 +159,32 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
   return (
     <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${t(v.key)} ${where}`}>
-        <LinearGradient colors={HERO} locations={[0, 0.5, 1]} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={styles.hero}>
+        <View style={[styles.hero, { backgroundColor: look.bg }]}>
           <View style={styles.row}>
             <View style={styles.flex}>
-              <Text style={styles.kicker} numberOfLines={1}>
+              <Text style={[styles.kicker, ink]} numberOfLines={1}>
                 {[t('planCard.plan'), date, s.trip?.species].filter(Boolean).join(' · ')}
               </Text>
               <View style={[styles.row, { marginTop: 4 }]}>
-                <View style={[styles.dot, { backgroundColor: tone }]} />
-                <Text style={styles.big}>{t(v.key)}</Text>
+                <Text style={[styles.big, ink]}>{look.mark}</Text>
+                <Text style={[styles.big, ink]}>{t(v.key)}</Text>
               </View>
-              <Text style={styles.line}>{rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}</Text>
+              <Text style={[styles.line, ink]}>{rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}</Text>
             </View>
-            {near ? <SkyIcon kind={skyOf(near, c.weather?.sun).kind} size={44} /> : null}
+            {near ? (
+              <View style={styles.sky}>
+                <SkyIcon kind={skyOf(near, c.weather?.sun).kind} size={34} />
+              </View>
+            ) : null}
           </View>
           {stats.length ? (
             <View style={styles.stats}>
               {stats.map((x, i) => (
                 <View key={x.label} style={[styles.stat, i ? styles.statRule : null]}>
-                  <Text style={styles.statValue} numberOfLines={1}>
+                  <Text style={[styles.statValue, ink]} numberOfLines={1}>
                     {x.value}
                   </Text>
-                  <Text style={styles.statLabel} numberOfLines={1}>
+                  <Text style={[styles.statLabel, ink]} numberOfLines={1}>
                     {x.label}
                   </Text>
                 </View>
@@ -196,25 +200,21 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
                   return (
                     <View
                       key={h.time}
-                      style={[
-                        styles.bar,
-                        { height: `${25 + (75 * ((h.temp_f ?? lo) - lo)) / span}%` },
-                        lit ? styles.barLit : { backgroundColor: 'rgba(255,255,255,0.22)' },
-                      ]}
+                      style={[styles.bar, { height: `${25 + (75 * ((h.temp_f ?? lo) - lo)) / span}%` }, { backgroundColor: look.ink, opacity: lit ? 1 : 0.22 }]}
                     />
                   );
                 })}
               </View>
               <View style={styles.axis}>
                 {[5, 9, 13, 17, 21].map((hr) => (
-                  <Text key={hr} style={styles.axisText}>
+                  <Text key={hr} style={[styles.axisText, ink]}>
                     {hourLabel(hr)}
                   </Text>
                 ))}
               </View>
             </>
           ) : null}
-        </LinearGradient>
+        </View>
       </Pressable>
 
       <View style={styles.body}>
@@ -307,10 +307,10 @@ function OpenButton({ label, onPress }: { label: string; onPress: () => void }) 
   const { colors } = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
-      <LinearGradient colors={['#d9f7b4', colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openFill}>
+      <View style={[styles.openFill, { backgroundColor: colors.accent }]}>
         <Text style={[styles.openText, { color: colors.onAccent }]}>{label}</Text>
         <ChevronRight size={17} color={colors.onAccent} strokeWidth={2.6} />
-      </LinearGradient>
+      </View>
     </Pressable>
   );
 }
@@ -423,28 +423,25 @@ const styles = StyleSheet.create({
   simple: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.sm + 4 },
   hero: { padding: 14, paddingBottom: 12, gap: 2 },
   heroAlone: { marginBottom: Spacing.sm },
-  kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.2, color: '#a9d79a' },
-  big: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5, color: '#ffffff' },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  line: { fontSize: 12.5, fontWeight: '600', color: '#d3e6d8' },
+  kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.2, color: Skin.ink },
+  big: { fontSize: 30, fontWeight: '900', letterSpacing: -0.5, color: Skin.ink },
+  sky: { width: 48, height: 48, borderRadius: 16, backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
+  line: { fontSize: 12.5, fontWeight: '600', color: Skin.ink },
   stats: {
     flexDirection: 'row',
     marginTop: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(20,20,26,0.07)',
     borderRadius: 16,
     paddingVertical: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
   },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
-  statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.08)' },
-  statValue: { fontSize: 14, fontWeight: '800', color: '#ffffff' },
-  statLabel: { marginTop: 1, fontSize: 10.5, fontWeight: '600', color: '#a9c2b3' },
+  statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(20,20,26,0.15)' },
+  statValue: { fontSize: 15, fontWeight: '900' },
+  statLabel: { marginTop: 1, fontSize: 10.5, fontWeight: '600' },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 28, marginTop: 10 },
   bar: { flex: 1, borderRadius: 3 },
-  barLit: { backgroundColor: '#e9ffd0', shadowColor: '#c8f59a', shadowOpacity: 0.9, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } },
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  axisText: { fontSize: 10, fontWeight: '600', color: '#a9c2b3' },
+  axisText: { fontSize: 10, fontWeight: '600', color: Skin.grey },
   steps: { flexDirection: 'row', gap: 4, marginTop: 12, marginBottom: 8 },
   stepBar: { flex: 1, height: 5, borderRadius: 3, transform: [{ skewX: '-20deg' }] },
 
@@ -461,8 +458,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     fontSize: 11,
     fontWeight: '700',
-    color: '#eaf6ee',
-    backgroundColor: 'rgba(6,22,18,0.6)',
+    color: Skin.onInk,
+    backgroundColor: 'rgba(20,20,26,0.7)',
   },
   alert: {
     flexDirection: 'row',

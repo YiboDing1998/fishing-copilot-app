@@ -7,15 +7,15 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { echoApi } from '@/services/api/echo';
 import { prefs } from '@/storage';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Radius, Skin, Spacing, useTheme } from '@/theme';
 
 /** Per device as well as per account: a reinstalled app asks again (the web app's rule). */
 export const INTRO_SEEN = 'reminders.introSeen';
 const KINDS = [
-  { key: 'spot', color: '#B5EA79' },
-  { key: 'license', color: '#F3D89A' },
-  { key: 'season', color: '#8CC8FF' },
-  { key: 'trip', color: '#D6B8FF' },
+  { key: 'spot', color: Skin.ink },
+  { key: 'license', color: Skin.unsureText },
+  { key: 'season', color: Skin.blue },
+  { key: 'trip', color: '#6B4FD8' },
 ] as const;
 
 /** Sends the rough location the reminders use, when the phone already allows it; silent otherwise. */

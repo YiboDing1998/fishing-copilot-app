@@ -7,6 +7,7 @@ import type { JobState, RigComponent } from '@/services/api/plan-types';
 import { openLink } from '../Markdown';
 import { Bullets, Clamp, DASH, FcBadge, Fold, Heading, IntelCard, Muted, Quote, ShortList } from './bits';
 import { RigExtras } from './RigExtras';
+import { Skin } from '@/theme';
 
 /* The Setup tab, as the web app's dashboard.js setup(): the rig with its check, the drawn rig (rod tip → hook) and the
    numbered parts, then how to rig it, how to fish it, the gear rules check and the local evidence. */
@@ -57,7 +58,7 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
   const main = pos.filter((p) => p.parent === undefined);
   return (
     <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`} style={styles.rig}>
-      {main.length > 1 ? <Line x1={60} y1={main[0].y} x2={60} y2={main[main.length - 1].y} stroke="#9FB1A9" strokeWidth={2} /> : null}
+      {main.length > 1 ? <Line x1={60} y1={main[0].y} x2={60} y2={main[main.length - 1].y} stroke={Skin.grey} strokeWidth={2} /> : null}
       {pos.map((p, i) => {
         if (p.parent === undefined) return null;
         const from = pos[p.parent];
@@ -65,7 +66,7 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
           <Path
             key={`l${i}`}
             d={`M${from.x} ${from.y} C${from.x + 30} ${from.y} ${p.x - 30} ${p.y} ${p.x} ${p.y}`}
-            stroke="#9FB1A9"
+            stroke={Skin.grey}
             strokeWidth={p.kind === 'dropper' ? 2 : 1.5}
             strokeDasharray={p.kind === 'dropper' ? undefined : '4 3'}
             fill="none"
@@ -77,15 +78,15 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
         const local = c.basis === 'local_source';
         return (
           <React.Fragment key={i}>
-            <Circle cx={x} cy={y} r={11} fill={local ? '#B5EA79' : '#142320'} stroke="#B5EA79" strokeWidth={2} />
-            <SvgText x={x} y={y + 4} textAnchor="middle" fill={local ? '#132315' : '#E7EEEA'} fontSize={11} fontWeight="700">
+            <Circle cx={x} cy={y} r={11} fill={local ? Skin.ink : Skin.onInk} stroke={Skin.ink} strokeWidth={2} />
+            <SvgText x={x} y={y + 4} textAnchor="middle" fill={local ? Skin.onInk : Skin.ink} fontSize={11} fontWeight="700">
               {String(i + 1)}
             </SvgText>
-            <SvgText x={x + 22} y={y + 1} fill="#E7EEEA" fontSize={13} fontWeight="700">
+            <SvgText x={x + 22} y={y + 1} fill={Skin.ink} fontSize={13} fontWeight="700">
               {c.name}
             </SvgText>
             {wrap(c.spec ?? '', w - x - 28, 3).map((line, n) => (
-              <SvgText key={n} x={x + 22} y={y + 18 + n * 13} fill="#9FB1A9" fontSize={11}>
+              <SvgText key={n} x={x + 22} y={y + 18 + n * 13} fill={Skin.grey} fontSize={11}>
                 {line}
               </SvgText>
             ))}
@@ -220,17 +221,17 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
 const styles = StyleSheet.create({
   stack: { gap: 12 },
   flex: { flex: 1, minWidth: 0 },
-  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: '#29403C', borderRadius: 12 },
+  empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: Skin.line, borderRadius: 12 },
   rigName: { fontSize: 21, lineHeight: 30, fontWeight: '700' },
-  summary: { fontSize: 13, lineHeight: 21, color: '#97AAA4' },
-  why: { borderWidth: 1, borderColor: '#6F6243', backgroundColor: '#2A2620', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
-  whyTitle: { color: '#F3D89A', fontWeight: '700' },
+  summary: { fontSize: 13, lineHeight: 21, color: Skin.grey },
+  why: { borderWidth: 1, borderColor: Skin.unsure, backgroundColor: Skin.unsureSoft, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
+  whyTitle: { color: Skin.unsureText, fontWeight: '700' },
   ok: { color: DASH.lime, fontSize: 13, lineHeight: 20 },
   visual: {
-    backgroundColor: '#132622',
+    backgroundColor: Skin.soft,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#2F4A40',
+    borderColor: Skin.line,
     borderRadius: 16,
     padding: 19,
     alignItems: 'center',
@@ -239,37 +240,37 @@ const styles = StyleSheet.create({
   rig: { maxWidth: 340 },
   legend: { textAlign: 'center' },
   part: { flexDirection: 'row', gap: 10, paddingVertical: 8 },
-  partLine: { borderBottomWidth: 1, borderBottomColor: '#22362F' },
+  partLine: { borderBottomWidth: 1, borderBottomColor: Skin.line },
   num: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: DASH.lime, alignItems: 'center', justifyContent: 'center' },
   numText: { color: DASH.lime, fontSize: 11, lineHeight: 15, fontWeight: '700' },
   partTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 4 },
-  partName: { fontSize: 14, lineHeight: 21, fontWeight: '700', color: '#EEF4F0' },
-  spec: { flexShrink: 1, color: '#AEBFB7', fontSize: 12.5, lineHeight: 18 },
+  partName: { fontSize: 14, lineHeight: 21, fontWeight: '700', color: Skin.ink },
+  spec: { flexShrink: 1, color: Skin.grey, fontSize: 12.5, lineHeight: 18 },
   local: {
     fontSize: 10,
     lineHeight: 14,
     letterSpacing: 0.5,
     color: DASH.lime,
     borderWidth: 1,
-    borderColor: '#5D7E4C',
+    borderColor: Skin.ink,
     borderRadius: 99,
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  conn: { marginTop: 2, color: '#7F948D', fontSize: 11.5, lineHeight: 16 },
+  conn: { marginTop: 2, color: Skin.grey, fontSize: 11.5, lineHeight: 16 },
   bait: {
     flexDirection: 'row',
     gap: 8,
     borderWidth: 1,
-    borderColor: '#3E5D52',
-    backgroundColor: '#132622',
+    borderColor: Skin.line,
+    backgroundColor: Skin.soft,
     borderRadius: 14,
     paddingVertical: 9,
     paddingHorizontal: 12,
   },
   baitText: { fontSize: 13, lineHeight: 21 },
-  gear: { fontSize: 13.5, lineHeight: 22, color: '#CFDCD5' },
+  gear: { fontSize: 13.5, lineHeight: 22, color: Skin.ink },
   note: { gap: 4, paddingVertical: 8 },
-  noteLine: { borderTopWidth: 1, borderTopColor: '#22362F' },
+  noteLine: { borderTopWidth: 1, borderTopColor: Skin.line },
 });
