@@ -83,6 +83,17 @@
     "renameTitle": "Rename conversation",
     "save": "Save"
   },
+  "mapTrial": {
+    "title": "Map trial",
+    "sub": "The web map inside the app, removed after the test",
+    "opening": "Opening",
+    "opened": "Opened in {{seconds}} s",
+    "fps": "{{fps}} frames a second",
+    "signedIn": "Signed in",
+    "signedOut": "Sign-in did not come along",
+    "restarts": "Closed by the system {{times}} times",
+    "failed": "Did not open: {{reason}}"
+  },
   "sources": {
     "title": "Sources",
     "intro": "Where research looks for reports. Official rules and weather are always checked.",
