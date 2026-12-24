@@ -1057,24 +1057,16 @@
     "estimate": "Uses about {{percent}}% of your allowance",
     "safety": "A lot was used in the last day. Try again in a few hours."
   },
-  "tabUpdate": {
-    "checked": "Checked {{at}}",
-    "maybe_outdated": "May need a new design: {{reason}}",
-    "unverified": "Not confirmed: {{reason}}",
-    "go": {
-      "conditions": "Update conditions",
-      "reports": "Update reports",
-      "regulations": "Update rules",
-      "setup": "Redesign the rig"
-    },
-    "pickDay": "Which day?",
-    "past": "This plan’s day has passed: you pick a new one, and conditions and rules are checked again too."
-  },
   "voice": {
     "speak": "Speak",
     "working": "Turning it into text…",
     "done": "Done",
     "type": "Type instead",
     "noMic": "Microphone access is off. Turn it on in Settings."
+  },
+  "tabChecked": {
+    "at": "Checked {{at}}",
+    "maybe_outdated": "May need a new design: {{reason}}",
+    "unverified": "Not confirmed: {{reason}}"
   }
 }

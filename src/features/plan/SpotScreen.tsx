@@ -191,7 +191,7 @@ export function SpotScreen() {
         {latest ? (
           <>
             <VerdictCard job={latest} onUpdate={latest.status === 'done' ? update : undefined} />
-            <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} onUpdate={latest.status === 'done' && !runningId ? update : undefined} />
+            <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} />
             {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} plan /> : null}
           </>
         ) : null}
