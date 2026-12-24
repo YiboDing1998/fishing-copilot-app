@@ -3,10 +3,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { JobState } from '@/services/api/plan-types';
+import { useAuthStore } from '@/stores/authStore';
 import { ConditionsTab } from './ConditionsTab';
 import { OverviewTab } from './OverviewTab';
 import { RegulationsTab } from './RegulationsTab';
 import { ReportsTab } from './ReportsTab';
+import { RunSummary } from './RunSummary';
 import { SetupTab } from './SetupTab';
 import { TabChecked } from './TabChecked';
 
@@ -17,6 +19,7 @@ type Tab = (typeof TABS)[number];
 export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId: string; onSend: (text: string) => void }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('overview');
+  const admin = useAuthStore((s) => s.admin);
   const checked = state.tab_status?.[tab];
   return (
     <View style={styles.wrap}>
@@ -41,6 +44,7 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
       {tab === 'reports' ? <ReportsTab state={state} /> : null}
       {tab === 'regulations' ? <RegulationsTab state={state} /> : null}
       {tab === 'setup' ? <SetupTab state={state} jobId={jobId} /> : null}
+      {admin && state.run_summary ? <RunSummary run={state.run_summary} /> : null}
     </View>
   );
 }

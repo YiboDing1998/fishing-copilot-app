@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { ChevronDown } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { QuotaEstimate } from '@/components/app/quota-estimate';
 import { AppText } from '@/components/ui/app-text';
@@ -110,7 +111,7 @@ export function NewPlanScreen() {
   return (
     <SheetPage tall title={t('echo.newPlan')}>
       <View style={styles.form}>
-        <AppText style={[styles.kicker, { color: colors.accentText }]}>{t('newPlan.planTrip').toUpperCase()}</AppText>
+        <AppText style={styles.kicker}>{t('newPlan.planTrip').toUpperCase()}</AppText>
         <View style={styles.states} accessibilityRole="radiogroup">
           <AppText style={styles.stateLabel}>{t('newPlan.state')}</AppText>
           {STATES.map((s) => {
@@ -124,7 +125,7 @@ export function NewPlanScreen() {
                 style={[
                   styles.stateChip,
                   { borderColor: missing === 'state' ? '#C9623F' : on ? colors.accent : colors.fieldBorder },
-                  { backgroundColor: on ? withAlpha(colors.accent, 0.18) : colors.background },
+                  { backgroundColor: on ? withAlpha(colors.accent, 0.18) : '#0F1916' },
                 ]}
               >
                 <AppText style={styles.stateName}>{t(`states.${s.name}`)}</AppText>
@@ -133,7 +134,7 @@ export function NewPlanScreen() {
             );
           })}
         </View>
-        <TextField
+        <Field
           label={t('newPlan.where')}
           placeholder={t('newPlan.wherePh', { place })}
           value={location}
@@ -142,7 +143,7 @@ export function NewPlanScreen() {
           autoComplete="off"
         />
         <View style={styles.grid}>
-          <TextField
+          <Field
             label={t('newPlan.fish')}
             placeholder={t('newPlan.fishPh', { fish: t(`fishNames.${fish}`), en: t(`fishNames.${fish}`, { lng: 'en' }) })}
             value={species}
@@ -175,7 +176,17 @@ export function NewPlanScreen() {
   );
 }
 
-/** "明天" / "Tomorrow", or the weekday: how the trip day is named in the request (datepicker.js label()). */
+/** A box of this form (.new-trip label): a quiet label over a darker box than the app's other forms. */
+function Field({ label, ...rest }: React.ComponentProps<typeof TextField>) {
+  return (
+    <View style={styles.dp}>
+      <AppText style={styles.label}>{label}</AppText>
+      <TextField {...rest} accessibilityLabel={label} style={styles.input} />
+    </View>
+  );
+}
+
+/** "明天" / "Tomorro", or the weekday: how the trip day is named in the request (datepicker.js label()). */
 function dateWords(iso: string, t: (k: string) => string) {
   const today = isoDate(new Date());
   if (iso === today) return t('common.today');
@@ -193,15 +204,15 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
   const days = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i));
   return (
     <View style={styles.dp}>
-      <AppText style={styles.dpLabel}>{t('newPlan.when')}</AppText>
+      <AppText style={styles.label}>{t('newPlan.when')}</AppText>
       <Pressable
         onPress={() => setOpen(!open)}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        style={[styles.dpButton, { backgroundColor: colors.fieldBg, borderColor: open ? colors.accent : colors.fieldBorder }]}
+        style={[styles.dpButton, { backgroundColor: '#0F1916', borderColor: open ? colors.accent : colors.fieldBorder }]}
       >
         <AppText style={styles.dpText}>{short(value)}</AppText>
-        <AppText tone="secondary">⌄</AppText>
+        <ChevronDown size={18} color={colors.textSecondary} />
       </Pressable>
       {open ? (
         <View style={[styles.dpPanel, { backgroundColor: '#16231F', borderColor: '#365048' }]}>
@@ -241,7 +252,7 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
 
 const styles = StyleSheet.create({
   form: { gap: 12 },
-  kicker: { fontSize: 10, fontWeight: '700', letterSpacing: 2 },
+  kicker: { fontSize: 10, lineHeight: 16, fontWeight: '700', letterSpacing: 1.8, color: '#A9BBB1' },
   states: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   stateLabel: { fontSize: 12, fontWeight: '500', color: '#A9BBB1', marginRight: 2 },
   stateChip: { flexDirection: 'row', alignItems: 'baseline', gap: 6, borderWidth: 1, borderRadius: 999, paddingVertical: 7, paddingHorizontal: 14 },
@@ -253,9 +264,10 @@ const styles = StyleSheet.create({
   example: { borderWidth: 1, borderRadius: 30, paddingVertical: 10, paddingHorizontal: 13 },
   exampleText: { fontSize: 12, color: '#D2E5DB' },
   dp: { flex: 1, gap: 7 },
-  dpLabel: { fontSize: 12, fontWeight: '600', color: '#C9D7D1' },
-  dpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 9, padding: 11 },
-  dpText: { fontSize: 13 },
+  label: { fontSize: 12, lineHeight: 19, fontWeight: '500', color: '#A9BBB1' },
+  input: { height: 44, paddingVertical: 0, backgroundColor: '#0F1916' },
+  dpButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderRadius: 9, height: 44, paddingHorizontal: 12 },
+  dpText: { fontSize: 14, fontWeight: '500' },
   dpPanel: {
     position: 'absolute',
     top: '100%',

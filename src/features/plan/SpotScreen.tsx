@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next';
 import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import Constants from 'expo-constants';
-import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { currentLanguage } from '@/i18n';
+import { t as translate } from 'i18next';
+import { currentLanguage, currentLocale } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job, PlanTab } from '@/services/api/plan-types';
@@ -18,16 +18,47 @@ import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
 import { Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
-import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, ProgressView, UserBubble } from './components/JobViews';
+import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, FoundReports, ProgressView, UserBubble } from './components/JobViews';
 import { PlanDashboard } from './components/PlanDashboard';
+import { PlanHeader } from './components/PlanHeader';
+import { Fold } from './components/bits';
 import { VerdictCard } from './components/VerdictCard';
 import { usePlanInLanguage } from './plan-text';
 import { useJobPolling } from './useJobPolling';
 
 type SendOptions = { plan?: boolean; anyway?: boolean; from?: string };
 
+/** A plan inside the chat: an earlier one, or one still being made. */
 function PlanInLanguage({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
-  return <PlanDashboard state={usePlanInLanguage(job).state} jobId={job.id} onSend={onSend} />;
+  const { state } = usePlanInLanguage(job);
+  return (
+    <>
+      <PlanHeader state={state} />
+      <PlanDashboard state={state} jobId={job.id} onSend={onSend} />
+    </>
+  );
+}
+
+/** A plan's daily update in one line: when, and what changed (spot.js updateLine). */
+function updateLine(job: Job) {
+  const at = new Date((job.updated ?? job.created ?? 0) * 1000);
+  const when = at.toLocaleString(currentLocale(), { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const change = (job.state.changes ?? []).find((c) => !/没有相关的新帖|no new posts/i.test(c));
+  return `${translate('spot.autoUpdate')} · ${when} · ${change ?? translate('spot.noChange')}`;
+}
+
+/** Results as they arrive (jobs.js preview): once spots are found, the plan so far shows under the progress. */
+function EarlyResults({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
+  const s = job.state;
+  if (s.mode === 'chat' || s.refresh || !s.done_stages?.includes('discovery') || !s.candidates?.length) return null;
+  const state = { ...s, gaps: [] }; // what could not be verified is not final either
+  return (
+    <AssistantBlock>
+      <AppText style={styles.early}>{serverText('Early results · still checking — this fills in as each step finishes.')}</AppText>
+      <PlanHeader state={state} running />
+      <PlanDashboard state={state} jobId={job.id} onSend={onSend} />
+    </AssistantBlock>
+  );
 }
 
 /** One spot (#/c/<conversation> on the web): the latest plan's verdict and tabs, earlier plans, then questions. */
@@ -45,7 +76,6 @@ export function SpotScreen() {
   const [pending, setPending] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
-  const [openOlder, setOpenOlder] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
 
   const load = useCallback(async () => {
@@ -152,18 +182,23 @@ export function SpotScreen() {
   const primary = latest?.state.candidates?.find((c) => c.id === rec.primary_id);
   // A plan with no spot open today can be followed too (owner 12/9): Echo keeps an eye on it until it is fishable.
   const canFollow = latest?.status === 'done' && !!trip.species && (rec.kind === 'fishing' || rec.kind === 'scouting' || rec.kind === 'none');
-  const renderJob = (job: Job) => {
-    if (job.status === 'clarify') return <ClarifyCard job={job} onSend={send} />;
-    if (job.status === 'answered') return <AnswerView job={job} onSend={send} />;
+  const renderJob = (job: Job, at?: number, picked?: string) => {
+    if (job.status === 'clarify') return <ClarifyCard job={job} onSend={send} at={at} picked={picked} />;
+    if (job.status === 'answered') return <AnswerView job={job} onSend={send} at={at} />;
     if (job.status === 'failed' && !job.state.candidates?.length)
       return (
-        <AssistantBlock>
+        <AssistantBlock at={at}>
           <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
         </AssistantBlock>
       );
     return (
-      <AssistantBlock>
-        {job.status === 'stopped' ? <AppText tone="warn">{t('chat.stopped')}</AppText> : null}
+      <AssistantBlock at={at}>
+        {job.status === 'stopped' ? (
+          <AppText tone="warn">{serverText('Research was stopped. Findings saved so far are shown. Send “continue” to resume.')}</AppText>
+        ) : null}
+        {job.status === 'failed' ? (
+          <AppText tone="bad">{`${serverText('Research hit an error; findings saved so far are shown.')} ${serverText(job.error)}`}</AppText>
+        ) : null}
         <PlanInLanguage job={job} onSend={send} />
         <FeedbackBar job={job} />
       </AssistantBlock>
@@ -189,6 +224,8 @@ export function SpotScreen() {
         }
       />
       <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {live?.state.refresh ? <ProgressView job={live} started={started} /> : null}
+        {latest?.state.auto_update ? <AppText style={styles.banner}>{updateLine(latest)}</AppText> : null}
         {latest ? (
           <>
             <VerdictCard key={suggested} job={latest} suggested={suggested} onUpdate={latest.status === 'done' ? update : undefined} />
@@ -199,36 +236,43 @@ export function SpotScreen() {
 
         {arranged.older.length ? (
           <View style={styles.older}>
-            <AppText variant="h3">{t('spot.earlier', { count: arranged.older.length })}</AppText>
-            {arranged.older.map((job) => (
-              <View key={job.id}>
-                <Chip
-                  label={job.state.trip?.date ? t('spot.planFor', { date: dayLabel(job.state.trip.date) }) : t('spot.plan')}
-                  selected={openOlder === job.id}
-                  onPress={() => setOpenOlder((o) => (o === job.id ? null : job.id))}
-                />
-                {openOlder === job.id ? <View style={styles.olderBody}>{renderJob(job)}</View> : null}
-              </View>
-            ))}
+            <Fold first title={`${serverText('Earlier plans')} (${arranged.older.length})`}>
+              {arranged.older.map((job) => (
+                <Fold
+                  key={job.id}
+                  title={
+                    job.state.auto_update ? updateLine(job) : job.state.trip?.date ? t('spot.planFor', { date: dayLabel(job.state.trip.date) }) : t('spot.plan')
+                  }
+                >
+                  {renderJob(job)}
+                </Fold>
+              ))}
+            </Fold>
           </View>
         ) : null}
 
         {/* shell.css .spot-thread: a line between the plan and the chat under it */}
         {arranged.thread.length || pending || live ? <View style={[styles.threadLine, { backgroundColor: colors.border }]} /> : null}
-        {arranged.thread.length && latest ? <AppText variant="h2">{t('spot.questions')}</AppText> : null}
+        {arranged.thread.length && latest ? <AppText style={styles.threadTitle}>{t('spot.questions')}</AppText> : null}
         {arranged.thread.map((item) =>
           item.kind === 'user' ? (
             <UserBubble key={item.key} text={item.text} at={item.at} />
           ) : item.kind === 'job' ? (
-            <View key={item.key}>{renderJob(item.job)}</View>
+            <View key={item.key}>{renderJob(item.job, item.at, item.picked)}</View>
           ) : (
-            <AssistantBlock key={item.key}>
+            <AssistantBlock key={item.key} at={item.at}>
               <AppText>{item.text}</AppText>
             </AssistantBlock>
           ),
         )}
         {pending ? <UserBubble text={pending} /> : null}
-        {live ? <ProgressView job={live} started={started} /> : null}
+        {live && !live.state.refresh ? (
+          <>
+            <ProgressView job={live} started={started} />
+            {live.state.mode !== 'chat' ? <FoundReports job={live} /> : null}
+            <EarlyResults job={live} onSend={send} />
+          </>
+        ) : null}
         {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
       </KeyboardChatScrollView>
 
@@ -277,12 +321,24 @@ export function SpotScreen() {
 
 const styles = StyleSheet.create({
   threadLine: { height: 1, marginTop: 10, marginBottom: 4 },
+  threadTitle: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.6, textTransform: 'uppercase', color: '#97AAA4', marginTop: 10 },
+  banner: {
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: '#243A33',
+    borderRadius: 11,
+    backgroundColor: '#14231F',
+    fontSize: 13,
+    lineHeight: 20,
+    color: '#B5EA79',
+  },
+  early: { fontSize: 12, lineHeight: 18, letterSpacing: 0.3, color: '#B5EA79' },
   fill: { flex: 1 },
-  content: { padding: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xl },
+  content: { paddingTop: 14, paddingHorizontal: 12, gap: Spacing.md, paddingBottom: 20 },
   follow: { borderWidth: 1, borderColor: '#66864E', borderRadius: 9, paddingHorizontal: 14, paddingVertical: 9 },
   followText: { color: '#B5EA79', fontWeight: '700', fontSize: 14 },
-  older: { gap: Spacing.sm },
-  olderBody: { marginTop: Spacing.sm },
+  older: { borderWidth: 1, borderColor: '#243A34', borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 },
   composer: { borderTopWidth: 1, borderTopColor: '#233935', paddingHorizontal: 10, paddingTop: 8 },
   suggest: { gap: 6, paddingBottom: 8 },
   chip: { paddingVertical: 7, paddingHorizontal: 12, borderWidth: 1, borderColor: '#30473E', borderRadius: 99, maxWidth: 320 },

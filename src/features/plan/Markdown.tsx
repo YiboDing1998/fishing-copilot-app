@@ -41,7 +41,7 @@ export function Markdown({ text }: { text: string }) {
       {blocks.map((b, i) => {
         if (b.type === 'heading')
           return (
-            <Text key={i} style={[base, Typography.h3, { color: colors.text }]}>
+            <Text key={i} style={[base, styles.heading, b.level <= 2 && styles.h2, b.level === 3 && styles.h3]}>
               <Spans inline={b.inline} />
             </Text>
           );
@@ -85,10 +85,14 @@ export function Markdown({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  box: { gap: Spacing.sm },
-  line: { lineHeight: 23 },
-  bold: { fontWeight: '700' },
-  list: { gap: 4 },
+  // style.css .msg.assistant .answer at the phone's width
+  box: { gap: 14 },
+  line: { fontSize: 14, lineHeight: 24 },
+  heading: { fontSize: 16, lineHeight: 22, fontWeight: '700', color: '#F0F8EF', marginTop: 8 },
+  h3: { fontSize: 19, lineHeight: 26 },
+  h2: { fontSize: 20, lineHeight: 27, borderBottomWidth: 1, borderBottomColor: '#29403C', paddingBottom: 10 },
+  bold: { fontWeight: '700', color: '#FFFFFF' },
+  list: { gap: 6 },
   item: { flexDirection: 'row', gap: Spacing.sm },
   flex: { flex: 1 },
   table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, overflow: 'hidden' },

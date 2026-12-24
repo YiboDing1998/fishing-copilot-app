@@ -15,8 +15,9 @@ export function useMyPosts() {
  * A community feed: Everyone, or Nearby around where the phone is (empty with noLocation when location is off). The
  * community tabs and the map's catches layer share it.
  */
-export function useFeed(scope: FeedScope) {
+export function useFeed(scope: FeedScope, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['posts', 'feed', scope],
     queryFn: async () => {
       if (scope === 'national') return { posts: await postsApi.feed(scope), noLocation: false, at: null };

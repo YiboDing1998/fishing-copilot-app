@@ -24,5 +24,5 @@ export function LanguageSwitch() {
 
 const styles = StyleSheet.create({
   pill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: Radius.sm, borderWidth: 1 },
-  text: { fontSize: 13 },
+  text: { fontSize: 13, lineHeight: 20 },
 });

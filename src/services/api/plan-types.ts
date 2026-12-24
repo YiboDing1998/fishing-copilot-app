@@ -268,6 +268,21 @@ export type RigState = {
   image?: RigImage;
 };
 
+export type RunSummary = {
+  seconds?: number;
+  tokens: number;
+  input: number;
+  cached: number;
+  output: number;
+  calls: number;
+  web_searches?: number;
+  cost_usd: number;
+  billed?: boolean;
+  estimated_later?: boolean;
+  models?: Record<string, string>;
+  stages?: { stage: string; seconds?: number }[];
+};
+
 export type JobState = {
   /** The language the plan was written in. */
   language?: string;
@@ -290,6 +305,10 @@ export type JobState = {
   gaps?: string[];
   changes?: string[];
   refresh?: { date?: string; from_date?: string };
+  /** Made by the daily update of a followed spot (copilot/reminder_trips.py), not asked for. */
+  auto_update?: unknown;
+  /** What the run took; shown to admins only. */
+  run_summary?: RunSummary;
   /** When each tab was last checked; a plan made before the server kept it has none. */
   tab_status?: Partial<Record<PlanTab | 'overview', TabStatus>>;
   run_phase?: {
@@ -325,6 +344,8 @@ export type Job = {
   status: JobStatus;
   state: JobState;
   events: JobEvent[];
+  created?: number;
+  updated?: number;
   error?: string;
   feedback?: { rating: 1 | -1; comment: string } | null;
 };

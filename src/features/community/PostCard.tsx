@@ -17,7 +17,9 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
   const { colors } = useTheme();
   const [like, setLike] = useState({ liked: post.liked, likes: post.likes });
   const cover = post.photos[0];
-  const ratio = cover ? Math.min(1.4, Math.max(0.75, cover.height / Math.max(1, cover.width))) : 1;
+  const ratio = cover ? Math.min(4 / 3, Math.max(3 / 4, cover.height / Math.max(1, cover.width))) : 1;
+  // Owner 12/16: the first line the angler wrote (a sample's photo credit is on the next), else what was caught where
+  const title = (post.note ?? '').split('\n')[0].trim() || postTitle(post);
   const h = hue(post.species || post.water);
   const toggle = async () => {
     try {
@@ -39,7 +41,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
           <Image source={photoUrl(cover, true)} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
         ) : (
           <LinearGradient colors={[`hsl(${h}, 32%, 26%)`, `hsl(${(h + 40) % 360}, 30%, 16%)`]} style={[StyleSheet.absoluteFill, styles.word]}>
-            <AppText variant="h2" style={styles.white}>
+            <AppText style={styles.wordText}>
               {post.count ? nice(post.species) || t('posts.catch') : t('posts.skunked')}
             </AppText>
           </LinearGradient>
@@ -59,7 +61,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
       </View>
       <View style={styles.body}>
         <AppText numberOfLines={2} style={styles.title}>
-          {postTitle(post)}
+          {title}
         </AppText>
         <View style={styles.foot}>
           <Pressable
@@ -111,17 +113,17 @@ export function waterfall(posts: Post[]): [Post[], Post[]] {
 
 const styles = StyleSheet.create({
   card: { borderRadius: 12, overflow: 'hidden', marginBottom: Spacing.sm },
-  word: { alignItems: 'center', justifyContent: 'center', padding: Spacing.sm },
-  white: { color: '#fff', textAlign: 'center' },
+  word: { alignItems: 'center', justifyContent: 'center', padding: 14 },
+  wordText: { color: '#F4F7F2', textAlign: 'center', fontSize: 22, lineHeight: 28, fontWeight: '800' },
   play: { position: 'absolute', top: 8, right: 8, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 12, padding: 5 },
   vis: { position: 'absolute', top: 8, left: 8, backgroundColor: 'rgba(11,19,20,0.8)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   visText: { fontSize: 11, fontWeight: '700' },
-  body: { paddingTop: 10, paddingHorizontal: 10, paddingBottom: 10 },
+  body: { paddingTop: 8, paddingHorizontal: 10, paddingBottom: 10 },
   title: { fontSize: 14.5, fontWeight: '600', lineHeight: 20, marginBottom: 8 },
-  footText: { fontSize: 12 },
+  footText: { fontSize: 12, lineHeight: 19 },
   sample: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 6 },
-  sampleText: { fontSize: 10.5, fontWeight: '700' },
-  like: { fontSize: 14 },
+  sampleText: { fontSize: 10.5, lineHeight: 16, fontWeight: '700' },
+  like: { fontSize: 14, lineHeight: 22 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   by: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   flex: { flex: 1 },

@@ -4,11 +4,11 @@ import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import {
   Bell,
-  BookOpen,
   Check,
   CircleX,
   Gauge,
   Globe,
+  Image as ImageIcon,
   LogOut,
   MessageCircle,
   MessageSquarePlus,
@@ -168,7 +168,7 @@ export function MeScreen() {
       ) : null}
       <RowGroup>
         <RowItem
-          icon={<BookOpen size={18} color={colors.accentText} />}
+          icon={<ImageIcon size={18} color={colors.accentText} />}
           title={t('me.myPosts')}
           subtitle={t('me.myPostsSub', { count: publicPosts })}
           onPress={() => router.push('/me/posts')}

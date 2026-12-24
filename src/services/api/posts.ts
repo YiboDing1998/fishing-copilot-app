@@ -139,6 +139,13 @@ export const postsApi = {
     const where = scope === 'local' && at ? `&lat=${at.lat}&lon=${at.lon}` : '';
     return posts((await request<{ items?: unknown }>(`/api/posts/feed?scope=${scope}${where}`)).items);
   },
+  /** Public posts of the anglers I follow. */
+  async following(): Promise<Post[]> {
+    return posts((await request<{ items?: unknown }>('/api/posts/following')).items);
+  },
+  async search(q: string): Promise<Post[]> {
+    return posts((await request<{ items?: unknown }>(`/api/posts/search?q=${encodeURIComponent(q)}`)).items);
+  },
   async mine(): Promise<Post[]> {
     return posts((await request<{ items?: unknown }>('/api/posts/mine')).items);
   },

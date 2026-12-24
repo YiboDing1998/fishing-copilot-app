@@ -106,7 +106,7 @@ export function DigestView({ job, followed }: { job: Job; followed?: Set<string>
             {(r.changes ?? [])
               .filter((c) => c.text !== r.line)
               .map((c) => (
-                <AppText key={c.id} style={[styles.line, c.level === 'important' && styles.important]}>{`· ${c.text}`}</AppText>
+                <AppText key={c.id} style={styles.line}>{`· ${c.text}`}</AppText>
               ))}
             {r.unread_text ? <AppText style={styles.line}>{`· ${r.unread_text}`}</AppText> : null}
             <AppText
@@ -173,8 +173,8 @@ export function ReminderCard({
 const styles = StyleSheet.create({
   msg: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   msgBody: { flex: 1, minWidth: 0 },
-  meta: { fontSize: 12, marginBottom: 6 },
-  metaName: { fontSize: 12, fontWeight: '600' },
+  meta: { fontSize: 12, lineHeight: 19, marginBottom: 6 },
+  metaName: { fontSize: 12, lineHeight: 19, fontWeight: '600' },
   btn: { minHeight: 32, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: '#2C4440', alignItems: 'center', justifyContent: 'center' },
   ghost: { borderColor: 'transparent', paddingHorizontal: 8 },
   btnText: { fontSize: 13, fontWeight: '600' },
@@ -184,18 +184,17 @@ const styles = StyleSheet.create({
   cardText: { fontSize: 14, color: '#C3D3CC', marginTop: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   digest: { gap: 10 },
-  kicker: { fontSize: 12, letterSpacing: 1, color: '#B5EA79', fontWeight: '700' },
+  kicker: { fontSize: 12, lineHeight: 19, letterSpacing: 1, color: '#B5EA79', fontWeight: '700' },
   headline: { fontSize: 18, fontWeight: '700', lineHeight: 24 },
   row: { padding: 12, borderRadius: 14, backgroundColor: '#14231F', borderWidth: 1, borderColor: '#243A33' },
   news: { borderColor: '#4B7A3A' },
   gone: { opacity: 0.5 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  name: { fontWeight: '600', fontSize: 14, flexShrink: 1 },
+  name: { fontWeight: '600', fontSize: 14, lineHeight: 22, flexShrink: 1 },
   phase: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  phaseText: { fontSize: 12 },
+  phaseText: { fontSize: 12, lineHeight: 19 },
   goneTag: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, marginLeft: 'auto' },
   goneText: { fontSize: 11 },
   line: { fontSize: 14, color: '#CFDCD6', marginTop: 6, lineHeight: 20 },
-  important: { color: '#F3D89A' },
-  go: { marginTop: 8, fontSize: 13, color: '#B5EA79' },
+  go: { marginTop: 8, fontSize: 13, lineHeight: 20, color: '#B5EA79' },
 });

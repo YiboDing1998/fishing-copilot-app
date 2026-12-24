@@ -64,13 +64,20 @@ export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
           <AppText style={styles.v}>{`${rec.window.start}–${rec.window.end}`}</AppText>
         </View>
       ) : null}
-      {s.changes?.length ? (
-        <View style={styles.changes}>
-          <AppText style={styles.changesTitle}>{t('verdict.since', { date: s.refresh?.from_date ?? '' })}</AppText>
-          <Bullets items={s.changes} />
-        </View>
-      ) : null}
+      <Changes state={s} />
       {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} status={s.tab_status} suggested={suggested.split(',')} /> : null}
+    </View>
+  );
+}
+
+/** What changed since the plan this one updates (.fc-changes). */
+export function Changes({ state }: { state: Job['state'] }) {
+  const { t } = useTranslation();
+  if (!state.changes?.length) return null;
+  return (
+    <View style={styles.changes}>
+      <AppText style={styles.changesTitle}>{t('verdict.since', { date: state.refresh?.from_date ?? '' })}</AppText>
+      <Bullets items={state.changes} />
     </View>
   );
 }
@@ -203,8 +210,17 @@ const styles = StyleSheet.create({
   window: { flexDirection: 'row', gap: 10, alignItems: 'baseline' },
   k: { fontSize: 14 },
   v: { fontSize: 14, fontWeight: '700', color: '#B5EA79' },
-  changes: { marginTop: 14, gap: 6 },
-  changesTitle: { fontSize: 13, fontWeight: '600' },
+  changes: {
+    marginTop: 14,
+    gap: 4,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: '#66864E',
+    borderRadius: 10,
+    backgroundColor: '#16261F',
+  },
+  changesTitle: { fontSize: 11, lineHeight: 17, letterSpacing: 1, fontWeight: '700', color: '#B5EA79' },
   season: { marginTop: 4, marginBottom: 10 },
   seasonHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 },
   seasonName: { fontWeight: '700', fontSize: 14 },

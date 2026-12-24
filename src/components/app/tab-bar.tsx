@@ -31,7 +31,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
       {routes.map((route, index) => {
         const tab = TABS[route.name as keyof typeof TABS];
         const focused = index === active;
-        const color = focused ? colors.accentText : colors.text;
+        const color = focused ? colors.accentText : '#B9C9C2';
         const Icon = tab.icon;
         const onPress = () => {
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -41,7 +41,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
         return (
           <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} style={styles.item}>
             <Icon size={22} color={color} strokeWidth={focused ? 2.1 : 1.8} />
-            <AppText numberOfLines={1} style={[styles.label, { color, fontWeight: '600' }]}>
+            <AppText numberOfLines={1} style={[styles.label, { color }]}>
               {t(tab.label)}
             </AppText>
           </Pressable>
@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  item: { flex: 1, height: TAB_BAR_HEIGHT - 12, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  label: { fontSize: 11 },
+  item: { flex: 1, height: TAB_BAR_HEIGHT - 9, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  label: { fontSize: 11, lineHeight: 17, fontWeight: '500' },
 });

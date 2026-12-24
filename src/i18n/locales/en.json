@@ -91,31 +91,27 @@
   },
   "spot": {
     "ask": "Ask anything about this spot or trip",
-    "earlier_one": "{{count}} earlier message",
-    "earlier_other": "{{count}} earlier messages",
     "eg": "e.g.",
     "plan": "Plan",
     "planFor": "Plan for {{date}}",
     "questions": "Questions about this spot",
     "follow": "☆ Follow",
     "following": "★ Following",
-    "send": "Send ↗"
+    "send": "Send ↗",
+    "autoUpdate": "Auto update",
+    "noChange": "No change"
   },
   "chat": {
     "who": "Fishing Copilot",
     "disclaimer": "Fishing Copilot is AI and can make mistakes. Check the official state rules and in-season changes for your exact spot and date, and judge water and weather on site before you fish.",
     "elapsed": "Elapsed {{time}} · reports {{reports}} · sources read {{read}}",
     "failed": "Research failed: {{error}}",
-    "makePlan": "Plan: {{label}}",
     "quickQuestion": "A quick question",
     "researching": "Researching your trip",
-    "searched": "Searched: {{query}}",
     "sources_one": "{{count}} source",
     "sources_other": "{{count}} sources",
     "stop": "Stop",
-    "stopped": "Stopped.",
-    "stopping": "Stopping…",
-    "thinking": "Thinking…"
+    "stopping": "Stopping…"
   },
   "feedback": {
     "title": "Send feedback",
@@ -565,12 +561,10 @@
     "updateParts": "Update {{parts}} ›"
   },
   "posts": {
-    "nearby": "Nearby · {{miles}} mi",
-    "everyone": "Everyone",
     "needLocation": "Your location is needed",
-    "needLocationText": "Allow location to see catches within 50 miles, or see Everyone.",
-    "emptyTitle": "No posts here yet",
-    "emptyText": "Public catches from anglers show up here.",
+    "needLocationText": "Allow location to see catches within 50 miles, or see Explore.",
+    "emptyTitle": "No public catches here yet",
+    "emptyText": "Post one publicly and be the first.",
     "titleCatch": "{{species}} at {{water}}",
     "titleSkunk": "Skunked at {{water}}",
     "theWater": "the water",
@@ -620,7 +614,17 @@
     "theSpot": "The spot",
     "translating": "Translating…",
     "seeOriginal": "See original",
-    "seeTranslation": "See translation"
+    "seeTranslation": "See translation",
+    "explore": "Explore",
+    "nearby": "Nearby",
+    "following": "Following",
+    "followingEmpty": "No posts from anglers you follow",
+    "followingEmptyText": "Follow anglers from their posts or pages to see their catches here.",
+    "search": "Search posts",
+    "searchHint": "Search waters, species, methods or anglers",
+    "searchText": "Type a water, a species, a method or an angler's name.",
+    "noneFound": "No posts found",
+    "noneFoundText": "Try another word, like a water or a species."
   },
   "people": {
     "follow": "Follow",
@@ -1154,5 +1158,24 @@
     "untie": "Untie",
     "fish": "Which fish in the catalog?",
     "noneOfThese": "None of these"
+  },
+  "run": {
+    "time": "Time",
+    "minutes": "{{m}} min {{s}} s",
+    "tokens": "Tokens",
+    "tokenParts": "{{total}} (in {{input}}, {{cached}} cached; out {{output}})",
+    "calls": "Model calls",
+    "searches": "Web searches",
+    "inCost": "included in the cost",
+    "cost": "Cost",
+    "estimated": "Est. cost",
+    "models": "Models",
+    "stages": "By stage",
+    "model": {
+      "discovery": "Spots",
+      "regulation": "Rules",
+      "writer": "Writing",
+      "light": "Summaries"
+    }
   }
 }

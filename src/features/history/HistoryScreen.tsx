@@ -128,9 +128,7 @@ export function HistoryScreen() {
                   <AppText numberOfLines={1} style={styles.title}>
                     {item.title}
                   </AppText>
-                  <AppText tone="secondary" style={styles.when}>
-                    {when(item.updated)}
-                  </AppText>
+                  <AppText style={styles.when}>{when(item.updated)}</AppText>
                 </Pressable>
                 <Pressable
                   onPress={() => {
@@ -174,13 +172,13 @@ export function HistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  search: { borderWidth: 1, borderRadius: 10, paddingVertical: 11, paddingHorizontal: 12, fontSize: 16 },
-  group: { marginTop: 22, marginBottom: 6, fontSize: 11, fontWeight: '700', letterSpacing: 1.6, color: '#A9BBB1' },
+  search: { borderWidth: 1, borderRadius: 10, height: 49, paddingHorizontal: 12, fontSize: 16, marginBottom: 14 },
+  group: { marginTop: 22, marginBottom: 6, fontSize: 11, lineHeight: 17, fontWeight: '700', letterSpacing: 1.6, color: '#A9BBB1' },
   rows: { gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  item: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 9, paddingHorizontal: 10, borderRadius: 8 },
-  title: { fontSize: 14, fontWeight: '700', lineHeight: 19, color: '#E5EEE7' },
-  when: { fontSize: 12 },
+  item: { flex: 1, minWidth: 0, gap: 3, paddingVertical: 13, paddingHorizontal: 15, borderRadius: 10 },
+  title: { fontSize: 14.5, fontWeight: '600', lineHeight: 20, color: '#E5EEE7' },
+  when: { fontSize: 11.5, lineHeight: 16, color: '#A9BBB1' },
   icon: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   status: { marginTop: 14, fontSize: 13 },
 });

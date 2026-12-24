@@ -24,7 +24,7 @@ import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { Spacing, useTheme } from '@/theme';
 import { openLink } from '../plan/Markdown';
-import { AnswerView, AssistantBlock, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
+import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
@@ -213,19 +213,29 @@ export function EchoScreen() {
           </EchoSaid>
         ),
       });
-    else if (job?.status === 'clarify') rows.push({ at: m.created, key, node: <ClarifyCard job={job} onSend={ask} /> });
+    else if (job?.status === 'clarify')
+      rows.push({
+        at: m.created,
+        key,
+        node: (
+          <EchoSaid at={m.created}>
+            <ClarifyCard job={job} onSend={ask} />
+          </EchoSaid>
+        ),
+      });
     else if (job?.status === 'answered')
       rows.push({
         at: m.created,
         key,
         node: (
-          <AnswerView
-            job={job}
-            label="Echo"
-            feedback={job.id === lastAnswer}
-            plans={(id) => planCardAt.get(id) === job.id}
-            onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))}
-          />
+          <EchoSaid at={m.created}>
+            <AnswerView
+              job={job}
+              feedback={job.id === lastAnswer}
+              plans={(id) => planCardAt.get(id) === job.id}
+              onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))}
+            />
+          </EchoSaid>
         ),
       });
     else if (job?.status === 'failed')
@@ -233,9 +243,9 @@ export function EchoScreen() {
         at: m.created,
         key,
         node: (
-          <AssistantBlock label="Echo">
+          <EchoSaid at={m.created}>
             <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
-          </AssistantBlock>
+          </EchoSaid>
         ),
       });
   });

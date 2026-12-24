@@ -1,6 +1,10 @@
 import type { Job, Message } from '@/services/api/plan-types';
 
-export type ThreadItem = { kind: 'user'; key: string; text: string; at?: number } | { kind: 'job'; key: string; job: Job } | { kind: 'text'; key: string; text: string };
+export type ThreadItem =
+  | { kind: 'user'; key: string; text: string; at?: number }
+  /** picked: what the angler said next, for a question already answered. */
+  | { kind: 'job'; key: string; job: Job; at?: number; picked?: string }
+  | { kind: 'text'; key: string; text: string; at?: number };
 
 export type Arranged = {
   latest: Job | null;
@@ -44,7 +48,9 @@ export function arrangeConversation(messages: Message[], jobs: Record<string, Jo
       return;
     }
     if (isPlan(job)) return;
-    thread.push(job ? { kind: 'job', key, job } : { kind: 'text', key, text: m.content });
+    const after = messages[i + 1];
+    if (job) thread.push({ kind: 'job', key, job, at: m.created, picked: after?.role === 'user' ? after.content : undefined });
+    else thread.push({ kind: 'text', key, text: m.content, at: m.created });
   });
 
   let nextQuestions: string[] = [];

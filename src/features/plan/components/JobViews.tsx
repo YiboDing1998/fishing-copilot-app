@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check } from 'lucide-react-native';
@@ -8,7 +8,6 @@ import { Image } from 'expo-image';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
-import { Button } from '@/components/ui/button';
 import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { plansApi } from '@/services/api/plans';
@@ -20,9 +19,8 @@ import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
 import { PlanCard } from './PlanCard';
 import { planLinks } from '../plan-links';
-import { EchoAvatar } from '@/features/echo/EchoAvatar';
 
-/** Inside Echo's thread (Echo's own mark and name) rather than a spot page's chat (bubbles). */
+/** Inside Echo's thread (EchoSaid around each answer) rather than a spot page's chat (bubbles). */
 export const InEcho = createContext(false);
 
 const WEEK_ZH = '日一二三四五六';
@@ -48,9 +46,10 @@ function stamp(t: number) {
 /** What the angler sent. With pictures and no words the server stores "[图片]" or "[Pictures]" as the text: not shown. */
 export function UserBubble({ text, at, pictures = [] }: { text: string; at?: number; pictures?: string[] }) {
   const { colors } = useTheme();
+  const inEcho = useContext(InEcho);
   const words = pictures.length && /^\[(图片|Pictures)\]$/.test(text) ? '' : text;
   return (
-    <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
+    <View style={[styles.user, inEcho && styles.userEcho, { backgroundColor: colors.userBubble }]}>
       {at ? <AppText style={styles.userTime}>{stamp(at)}</AppText> : null}
       {pictures.length ? (
         <View style={styles.userPictures}>
@@ -64,27 +63,17 @@ export function UserBubble({ text, at, pictures = [] }: { text: string; at?: num
   );
 }
 
-/** An answer. On a spot page a bubble on the left with FISHING COPILOT over it (shell.css .spot-thread .msg.assistant);
- *  in Echo, Echo's mark and name on one line, then the content at full width. */
-export function AssistantBlock({ children, label }: { children: React.ReactNode; label?: string }) {
-  const { t } = useTranslation();
+/** An answer: on a spot page a bubble on the left with FISHING COPILOT and the time over it (shell.css .spot-thread
+ *  .msg.assistant); in Echo only the content, since EchoSaid has Echo's mark, name and time around it. */
+export function AssistantBlock({ children, label, at }: { children: React.ReactNode; label?: string; at?: number }) {
   const { colors } = useTheme();
-  if (useContext(InEcho)) {
-    return (
-      <View style={styles.assistant}>
-        <View style={styles.head}>
-          <EchoAvatar size={22} />
-          <AppText variant="caption" style={styles.who}>
-            {label ?? t('chat.who')}
-          </AppText>
-        </View>
-        {children}
-      </View>
-    );
-  }
+  if (useContext(InEcho)) return <View style={styles.assistant}>{children}</View>;
   return (
     <View style={[styles.bubble, { borderColor: colors.border }]}>
-      <AppText style={[styles.bubbleWho, { color: colors.accent }]}>{label ?? 'FISHING COPILOT'}</AppText>
+      <View style={styles.bubbleHead}>
+        <AppText style={[styles.bubbleWho, { color: colors.accent }]}>{label ?? 'FISHING COPILOT'}</AppText>
+        {at ? <AppText style={styles.bubbleTime}>{stamp(at)}</AppText> : null}
+      </View>
       {children}
     </View>
   );
@@ -99,7 +88,8 @@ function useElapsed(started: number) {
   return Math.max(0, Math.round((now - started) / 1000));
 }
 
-/** Stop: the plan's progress box has the web app's warm outlined button (.research-stop), a chat answer the light one. */
+/** Stop: the plan's progress box has the web app's warm outlined button (.research-stop), a chat answer a quiet pill
+ *  (.thinking-stop). */
 function StopButton({ jobId, plan }: { jobId: string; plan?: boolean }) {
   const { t } = useTranslation();
   const [stopping, setStopping] = useState(false);
@@ -114,7 +104,60 @@ function StopButton({ jobId, plan }: { jobId: string; plan?: boolean }) {
       </Pressable>
     );
   }
-  return <Button small variant="secondary" label={stopping ? t('chat.stopping') : t('chat.stop')} disabled={stopping} onPress={press} />;
+  return (
+    <Pressable onPress={press} disabled={stopping} accessibilityRole="button" hitSlop={8} style={styles.stopChat}>
+      <AppText style={styles.stopChatText}>{stopping ? t('chat.stopping') : t('chat.stop')}</AppText>
+    </Pressable>
+  );
+}
+
+/** Three dots that light up in turn (.thinking-dots). */
+function Dots() {
+  const [phase] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(phase, { toValue: 3, duration: 1200, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' }));
+    loop.start();
+    return () => loop.stop();
+  }, [phase]);
+  return (
+    <View style={styles.dots}>
+      {[0, 1, 2].map((i) => (
+        <Animated.View
+          key={i}
+          style={[styles.dot, { opacity: phase.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0.3, 1, 0.3], extrapolate: 'clamp' }) }]}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** A chat answer on its way (jobs.js thinkingView): the clock, Stop, the searches so far and how much they found. */
+function ThinkingView({ job, secs }: { job: Job; secs: number }) {
+  const searches = job.state.searches ?? [];
+  const searching = job.events[job.events.length - 1]?.message === 'Searching the web';
+  const total = searches.reduce((n, q) => n + (q.sources ?? 0), 0);
+  return (
+    <View style={styles.thinking}>
+      <View style={styles.thinkingHead}>
+        <Dots />
+        <AppText style={styles.thinkingTitle}>{serverText('Thinking')}</AppText>
+        <AppText style={styles.thinkingTime}>{secs}s</AppText>
+        <StopButton jobId={job.id} />
+      </View>
+      {searches.length || searching ? (
+        <View style={styles.steps}>
+          {searches.slice(-5).map((q, i) => (
+            <AppText key={i} style={styles.step}>
+              <AppText style={[styles.step, { color: '#B5EA79' }]}>✓ </AppText>
+              {serverText(`Searched “${q.query || 'the web'}”${q.sources ? ` · ${q.sources} sources` : ''}`)}
+            </AppText>
+          ))}
+          {searching ? <AppText style={[styles.step, { color: '#DFECE5' }]}>⌕ {serverText('Searching the web…')}</AppText> : null}
+        </View>
+      ) : null}
+      {total ? <AppText style={styles.thinkingCount}>{serverText(`${total} sources collected`)}</AppText> : null}
+    </View>
+  );
 }
 
 /** While a job runs: a light "Thinking" view for chat answers, the step list for a trip plan. */
@@ -126,26 +169,9 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   const s = job.state;
   const chat = s.mode === 'chat' || s.phase === 'intake' || s.phase === 'chat';
   if (chat) {
-    const searches = (s.searches ?? []).slice(-4);
     return (
       <AssistantBlock>
-        <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          <View style={styles.head}>
-            <ActivityIndicator color={colors.accent} size="small" />
-            <AppText variant="body" style={styles.flex}>
-              {t('chat.thinking')}
-            </AppText>
-            <AppText variant="small" tone="secondary">
-              {secs}s
-            </AppText>
-            <StopButton jobId={job.id} />
-          </View>
-          {searches.map((q, i) => (
-            <AppText key={i} variant="small" tone="secondary">
-              ✓ {t('chat.searched', { query: q.query || 'the web' })}
-            </AppText>
-          ))}
-        </View>
+        <ThinkingView job={job} secs={secs} />
       </AssistantBlock>
     );
   }
@@ -248,35 +274,40 @@ function NotifyOffer() {
 
 /** A question before the work starts (jobs.js clarification): each answer a row with a round mark; the pick is ticked
  *  and the others fade. */
-export function ClarifyCard({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
+export function ClarifyCard({ job, onSend, at, picked }: { job: Job; onSend: (text: string) => void; at?: number; picked?: string }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const [chosen, setChosen] = useState<string | null>(null);
+  const inEcho = useContext(InEcho);
+  const [tapped, setChosen] = useState<string | null>(null);
+  // Answered before: the pick stays ticked; an answer typed instead leaves none ticked (jobs.js chosen)
+  const chosen = picked?.trim() ?? tapped;
   return (
-    <AssistantBlock label={t('chat.quickQuestion')}>
-      <AppText style={styles.question}>{niceDates(job.state.question ?? '')}</AppText>
-      <View style={styles.options}>
-        {(job.state.options ?? []).map((o) => {
-          const on = chosen === o;
-          return (
-            <Pressable
-              key={o}
-              disabled={!!chosen}
-              onPress={() => {
-                setChosen(o);
-                onSend(o);
-              }}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              style={[styles.option, on && { backgroundColor: '#1f3127', borderColor: 'rgba(181,234,121,.6)' }, chosen && !on && styles.notChosen]}
-            >
-              <View style={[styles.radio, on ? { borderColor: colors.accent, backgroundColor: 'transparent' } : { borderColor: colors.muted }]}>
-                {on ? <AppText style={[styles.tick, { color: colors.accent }]}>✓</AppText> : null}
-              </View>
-              <AppText style={styles.optionText}>{niceDates(o)}</AppText>
-            </Pressable>
-          );
-        })}
+    <AssistantBlock label={t('chat.quickQuestion')} at={at}>
+      <View style={inEcho && styles.clarify}>
+        <AppText style={styles.question}>{niceDates(job.state.question ?? '')}</AppText>
+        <View style={styles.options}>
+          {(job.state.options ?? []).map((o) => {
+            const on = chosen === o.trim();
+            return (
+              <Pressable
+                key={o}
+                disabled={chosen !== null}
+                onPress={() => {
+                  setChosen(o);
+                  onSend(o);
+                }}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: on }}
+                style={[styles.option, on && { backgroundColor: '#1f3127', borderColor: 'rgba(181,234,121,.6)' }, chosen !== null && !on && styles.notChosen]}
+              >
+                <View style={[styles.radio, on ? { borderColor: colors.accent, backgroundColor: 'transparent' } : { borderColor: colors.muted }]}>
+                  {on ? <AppText style={[styles.tick, { color: colors.accent }]}>✓</AppText> : null}
+                </View>
+                <AppText style={styles.optionText}>{niceDates(o)}</AppText>
+              </Pressable>
+            );
+          })}
+        </View>
       </View>
     </AssistantBlock>
   );
@@ -306,23 +337,24 @@ export function AnswerView({
   job,
   onSend,
   label,
+  at,
   feedback = true,
   plans: showPlan = () => true,
 }: {
   job: Job;
   onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean; from?: string }) => void;
   label?: string;
+  at?: number;
   feedback?: boolean;
   /** Which of the plans this answer mentions get their card here (Echo shows each plan once). */
   plans?: (id: string) => boolean;
 }) {
-  const { t } = useTranslation();
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
   const plans = planLinks(job).filter((p) => showPlan(p.id));
   return (
-    <AssistantBlock label={label}>
+    <AssistantBlock label={label} at={at}>
       <Markdown text={s.answer ?? ''} />
       {(s.echo?.done ?? []).map((a) => (
         <DoneAction key={a.text} text={a.text} link={a.link} />
@@ -332,13 +364,14 @@ export function AnswerView({
       ))}
       {sources.length ? <SourcesList sources={sources} /> : null}
       {offers.map((o) => (
-        <Button
+        <Pressable
           key={o.label}
-          variant="secondary"
-          small
-          label={t('chat.makePlan', { label: o.label })}
           onPress={() => onSend(o.request, { plan: true, anyway: !!o.anyway, from: job.id })}
-        />
+          accessibilityRole="button"
+          style={styles.offer}
+        >
+          <AppText style={styles.offerText}>{`⌁  ${serverText('Generate dashboard')}: ${o.label}`}</AppText>
+        </Pressable>
       ))}
       {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}
     </AssistantBlock>
@@ -365,6 +398,7 @@ function DoneAction({ text, link }: { text: string; link?: string }) {
 
 /** "Was this helpful?" with 👍 / 👎 and a note (the web app's jobs.js feedbackBar). */
 export function FeedbackBar({ job }: { job: Job }) {
+  const inEcho = useContext(InEcho);
   const { t } = useTranslation();
   const [rating, setRating] = useState<0 | 1 | -1>(job.feedback?.rating ?? 0);
   const [note, setNote] = useState(job.feedback?.comment ?? '');
@@ -381,7 +415,7 @@ export function FeedbackBar({ job }: { job: Job }) {
     }
   };
   return (
-    <View style={styles.rateBar}>
+    <View style={[styles.rateBar, inEcho && styles.rateEcho]}>
       <AppText tone="secondary" style={styles.rateLabel}>
         {label}
       </AppText>
@@ -440,7 +474,8 @@ const styles = StyleSheet.create({
   notifyText: { fontSize: 13 },
   notifySub: { fontSize: 12, marginTop: 10 },
   notifyDone: { fontSize: 13, marginTop: 10 },
-  rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 14 },
+  rateBar: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#1F322F' },
+  rateEcho: { borderTopWidth: 0, paddingTop: 0 },
   rateLabel: { fontSize: 13 },
   rateBtn: { borderWidth: 1, borderColor: '#29403C', borderRadius: 20, paddingVertical: 4, paddingHorizontal: 11 },
   rateOn: { backgroundColor: '#24402F', borderColor: '#B5EA79' },
@@ -460,6 +495,7 @@ const styles = StyleSheet.create({
   rateSend: { backgroundColor: '#B5EA79', borderRadius: 9, paddingVertical: 9, paddingHorizontal: 14 },
   rateSendText: { fontWeight: '700', color: '#183018' },
   user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  userEcho: { maxWidth: '80%', borderRadius: 17, borderBottomRightRadius: 3, paddingHorizontal: 18, paddingVertical: 14 },
   userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: 'rgba(231,238,234,.5)', marginBottom: 3 },
   userText: { fontSize: 15, lineHeight: 23 },
   bubble: {
@@ -473,7 +509,31 @@ const styles = StyleSheet.create({
     backgroundColor: '#111e1e',
     gap: 6,
   },
-  bubbleWho: { fontSize: 11, letterSpacing: 1.2, fontWeight: '700', textTransform: 'uppercase' },
+  bubbleHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
+  bubbleTime: { fontSize: 11, lineHeight: 17, fontWeight: '500', color: '#97AAA4' },
+  bubbleWho: { fontSize: 11, lineHeight: 17, letterSpacing: 1.2, fontWeight: '700', textTransform: 'uppercase' },
+  stopChat: { paddingVertical: 5, paddingHorizontal: 14, borderWidth: 1, borderColor: '#3A5148', borderRadius: 99 },
+  stopChatText: { color: '#A4B7AC', fontSize: 12, lineHeight: 18 },
+  thinking: { gap: 10, alignSelf: 'stretch' },
+  thinkingHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
+    borderWidth: 1,
+    borderColor: '#2A423B',
+    borderRadius: 14,
+    backgroundColor: '#132220',
+  },
+  thinkingTitle: { fontSize: 15, lineHeight: 22, fontWeight: '600', color: '#DFECE5' },
+  thinkingTime: { flex: 1, fontSize: 12, lineHeight: 18, color: '#7F948A' },
+  dots: { flexDirection: 'row', gap: 4 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#B5EA79' },
+  steps: { marginLeft: 4, paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: '#2C423A', gap: 5 },
+  step: { fontSize: 13, lineHeight: 20, color: '#B9CBC1' },
+  thinkingCount: { marginLeft: 4, fontSize: 12, lineHeight: 18, color: '#7F948A' },
   stopPlan: { borderWidth: 1, borderColor: '#987367', borderRadius: 8, backgroundColor: '#2a2822', paddingVertical: 8, paddingHorizontal: 13 },
   stopPlanText: { color: '#f4d0bf', fontSize: 12 },
   progress: { borderWidth: 1, borderColor: '#385347', borderRadius: 15, padding: 23 },
@@ -491,17 +551,51 @@ const styles = StyleSheet.create({
   tick: { fontSize: 11, fontWeight: '700', lineHeight: 13 },
   optionText: { flex: 1, fontSize: 14.5, lineHeight: 22 },
   assistant: { gap: Spacing.sm },
-  panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
   stage: { flexDirection: 'row', alignItems: 'center', gap: 9 },
   cands: { gap: 6, marginTop: 4 },
   options: { gap: 2 },
+  clarify: { borderWidth: 1, borderColor: '#29403C', borderRadius: 12, padding: 14, backgroundColor: '#111E1E' },
   sources: { gap: 6 },
-  feedback: { gap: Spacing.sm, marginTop: Spacing.xs },
-  rate: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.8, transform: [{ scale: 0.94 }] },
-  who: { fontWeight: '700' },
+  offer: {
+    alignSelf: 'flex-start',
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: '#4F7A52',
+    backgroundColor: '#1D3A2C',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  offerText: { color: '#B5EA79', fontSize: 13, lineHeight: 20, fontWeight: '700' },
   done: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
   doneText: { fontWeight: '600' },
+});
+
+/** Catches found while the plan is still being made (pages.js foundReports), the newest first. */
+export function FoundReports({ job }: { job: Job }) {
+  const reports = (job.state.reports ?? []).slice(-4).reverse();
+  if (!reports.length) return null;
+  return (
+    <View style={found.box}>
+      <AppText style={found.title}>{serverText('Reports found so far')}</AppText>
+      {reports.map((r, i) => (
+        <View key={i} style={found.card}>
+          <AppText style={found.meta}>{[r.posted_date, r.location, r.outcome].filter(Boolean).join(' · ')}</AppText>
+          {r.technique ? <AppText style={found.text}>{r.technique}</AppText> : null}
+          {r.quote ? <AppText style={found.quote}>{`“${r.quote.slice(0, 160)}”`}</AppText> : null}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const found = StyleSheet.create({
+  box: { gap: 8 },
+  title: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.4, textTransform: 'uppercase', color: '#97AAA4' },
+  card: { gap: 4, paddingVertical: 11, paddingHorizontal: 13, borderWidth: 1, borderColor: '#263C36', borderRadius: 11, backgroundColor: '#132120' },
+  meta: { fontSize: 12, lineHeight: 18, color: '#97AAA4' },
+  text: { fontSize: 14, lineHeight: 21 },
+  quote: { fontSize: 13, lineHeight: 20, color: '#B7C8C0', fontStyle: 'italic' },
 });

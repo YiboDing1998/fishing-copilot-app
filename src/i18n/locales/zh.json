@@ -87,29 +87,26 @@
   },
   "spot": {
     "ask": "问问这个钓点或这次出钓的任何问题",
-    "earlier_other": "更早的 {{count}} 条消息",
     "eg": "例如：",
     "plan": "计划",
     "planFor": "{{date}}的计划",
     "questions": "关于这个钓点的问答",
     "follow": "☆ 关注",
     "following": "★ 已关注",
-    "send": "发送 ↗"
+    "send": "发送 ↗",
+    "autoUpdate": "自动更新",
+    "noChange": "没有新变化"
   },
   "chat": {
     "who": "钓鱼助手",
     "disclaimer": "钓鱼助手由 AI 生成，可能出错。出钓前请核对你所在钓点和日期的州官方法规及临时变更，并在现场判断水情和天气。",
     "elapsed": "已用时 {{time}} · 鱼讯 {{reports}} · 已读来源 {{read}}",
     "failed": "研究失败：{{error}}",
-    "makePlan": "做计划：{{label}}",
     "quickQuestion": "想先确认一下",
     "researching": "正在调研你的行程",
-    "searched": "搜索了：{{query}}",
     "sources_other": "{{count}} 个来源",
     "stop": "停止",
-    "stopped": "已停止。",
-    "stopping": "正在停止…",
-    "thinking": "思考中…"
+    "stopping": "正在停止…"
   },
   "feedback": {
     "title": "提建议",
@@ -547,12 +544,10 @@
     "updateParts": "去更新{{parts}} ›"
   },
   "posts": {
-    "nearby": "附近 {{miles}} 英里",
-    "everyone": "全国",
     "needLocation": "需要你的位置",
-    "needLocationText": "允许定位后能看到 50 英里内的渔获，或者先看「全国」。",
-    "emptyTitle": "这里还没有帖子",
-    "emptyText": "钓友公开的渔获会出现在这里。",
+    "needLocationText": "允许定位后能看到 50 英里内的渔获，或者先看「探索」。",
+    "emptyTitle": "这里还没有公开的渔获",
+    "emptyText": "发一条公开记录，做第一个分享的人。",
     "titleCatch": "{{water}} 上鱼：{{species}}",
     "titleSkunk": "{{water}} 空军",
     "theWater": "今天",
@@ -601,7 +596,17 @@
     "theSpot": "钓点",
     "translating": "翻译中…",
     "seeOriginal": "查看原文",
-    "seeTranslation": "查看翻译"
+    "seeTranslation": "查看翻译",
+    "explore": "探索",
+    "nearby": "附近",
+    "following": "关注",
+    "followingEmpty": "关注的钓友还没有公开帖子",
+    "followingEmptyText": "在帖子或钓友主页点「关注」，他们的新帖会出现在这里。",
+    "search": "搜索帖子",
+    "searchHint": "搜水域、鱼种、钓法或钓友",
+    "searchText": "输入水域、鱼种、钓法或钓友的名字。",
+    "noneFound": "没有找到相关帖子",
+    "noneFoundText": "换个词试试，比如水域名或鱼种。"
   },
   "people": {
     "follow": "关注",
@@ -1131,5 +1136,24 @@
     "untie": "取消关联",
     "fish": "图鉴里是哪一种？",
     "noneOfThese": "都不是"
+  },
+  "run": {
+    "time": "用时",
+    "minutes": "{{m}} 分 {{s}} 秒",
+    "tokens": "Token 合计",
+    "tokenParts": "{{total}}（输入 {{input}}，其中缓存 {{cached}}；输出 {{output}}）",
+    "calls": "模型调用",
+    "searches": "网页搜索",
+    "inCost": "含在费用里",
+    "cost": "实际费用",
+    "estimated": "估计费用",
+    "models": "模型",
+    "stages": "各步用时",
+    "model": {
+      "discovery": "找钓点",
+      "regulation": "法规",
+      "writer": "写作",
+      "light": "总结"
+    }
   }
 }
