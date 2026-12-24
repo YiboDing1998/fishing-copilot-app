@@ -3,8 +3,9 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { QuotaEstimate } from '@/components/app/quota-estimate';
 import { AppText } from '@/components/ui/app-text';
+import { Chip } from '@/components/ui/chip';
 import { currentLocale } from '@/i18n';
-import type { Job } from '@/services/api/plan-types';
+import type { Job, PlanTab } from '@/services/api/plan-types';
 import { addDays, dayLabel, isoDate } from '@/utils/dates';
 import { openLink } from '../Markdown';
 import { Bullets } from './bits';
@@ -12,8 +13,10 @@ import { Bullets } from './bits';
 type Props = {
   job: Job;
   /** "Get the latest intel" for a date; omitted when it cannot update. */
-  onUpdate?: (date: string) => Promise<void>;
+  onUpdate?: (date: string, tabs?: PlanTab[]) => Promise<void>;
 };
+
+const PARTS: PlanTab[] = ['conditions', 'reports', 'regulations', 'setup'];
 
 const VERDICT: Record<string, { key: string; tone: 'go' | 'scout' | 'no' }> = {
   fishing: { key: 'verdict.go', tone: 'go' },
@@ -99,29 +102,40 @@ function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> 
   );
 }
 
-/** "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
-function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date: string) => Promise<void> }) {
+/** What to update (everything, or some of the tabs) and for which day. "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
+function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: NonNullable<Props['onUpdate']> }) {
   const { t } = useTranslation();
   const past = !planDate || planDate < isoDate(new Date());
   const [days, setDays] = useState(past);
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [parts, setParts] = useState<PlanTab[]>([]); // none picked: everything
+  const toggle = (part: PlanTab) => setParts((old) => PARTS.filter((p) => (p === part) !== old.includes(p)));
   const run = async (which: string, date: string) => {
     if (busy) return;
     setBusy(which);
     try {
-      await onUpdate(date);
+      await onUpdate(date, parts.length ? parts : undefined);
     } finally {
       setBusy(null);
     }
   };
+  // A new day checks the conditions and the rules again whatever was picked (server plan_tabs.expand).
+  const estimated = parts.length && (past || (days && picked)) ? PARTS.filter((p) => parts.includes(p) || p === 'conditions' || p === 'regulations') : parts;
   const choices = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i)).filter((d) => isoDate(d) !== planDate);
   return (
     <View style={styles.update}>
+      <AppText style={styles.title}>{t('verdict.what')}</AppText>
+      <View style={styles.parts}>
+        <Chip label={t('verdict.all')} selected={!parts.length} onPress={() => setParts([])} />
+        {PARTS.map((p) => (
+          <Chip key={p} label={t(`plan.tab.${p}`)} selected={parts.includes(p)} onPress={() => toggle(p)} />
+        ))}
+      </View>
       {!past ? (
         <View style={styles.actions}>
           <Pressable onPress={() => planDate && void run('latest', planDate)} disabled={!!busy} style={[styles.go, busy && styles.off]}>
-            <AppText style={styles.goText}>{t('verdict.latest')}</AppText>
+            <AppText style={styles.goText}>{t(parts.length ? 'verdict.updateParts' : 'verdict.latest')}</AppText>
           </Pressable>
           <Pressable onPress={() => setDays(!days)} accessibilityState={{ expanded: days }} style={[styles.other, days && styles.otherOn]}>
             <AppText style={[styles.otherText, days && { color: '#B5EA79' }]}>{t('verdict.otherDay')}</AppText>
@@ -158,14 +172,15 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date:
         </View>
       ) : null}
       <AppText tone="secondary" style={styles.note}>
-        {t('verdict.updateNote')}
+        {t(parts.length ? 'verdict.partsNote' : 'verdict.updateNote')}
       </AppText>
-      <QuotaEstimate activity="tab_update" />
+      <QuotaEstimate activity="tab_update" tabs={estimated} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  parts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 14 },
   card: { padding: 16, borderWidth: 1, borderColor: '#2A423B', borderRadius: 16, backgroundColor: '#132220' },
   goCard: { borderColor: '#3F6A3A' },
   top: { flexDirection: 'row', justifyContent: 'space-between', gap: 10 },

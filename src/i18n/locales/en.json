@@ -163,7 +163,11 @@
       "peak": "Peak of the run",
       "late": "Late in the run",
       "over": "Run is over"
-    }
+    },
+    "what": "What to update:",
+    "all": "Everything",
+    "updateParts": "⟳ Update these parts",
+    "partsNote": "Only the parts you picked. For a new day, conditions and rules are checked again too."
   },
   "plan": {
     "tab": {
