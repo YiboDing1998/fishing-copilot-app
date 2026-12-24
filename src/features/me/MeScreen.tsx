@@ -2,7 +2,7 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, BookOpen, Check, CircleX, Globe, LogOut, Map as MapIcon, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
+import { Bell, BookOpen, Check, CircleX, Globe, LogOut, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
@@ -253,12 +253,6 @@ export function MeScreen() {
           onValueChange={(v) => {
             if (!pushBusy) void switchPush(v);
           }}
-        />
-        <RowItem
-          icon={<MapIcon size={18} color={colors.accentText} />}
-          title={t('mapTrial.title')}
-          subtitle={t('mapTrial.sub')}
-          onPress={() => router.push('/map-trial')}
         />
         <RowItem
           icon={<Globe size={18} color={colors.accentText} />}

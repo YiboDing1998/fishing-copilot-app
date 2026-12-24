@@ -85,17 +85,6 @@
     "renameTitle": "Rename conversation",
     "save": "Save"
   },
-  "mapTrial": {
-    "title": "Map trial",
-    "sub": "The web map inside the app, removed after the test",
-    "opening": "Opening",
-    "opened": "Opened in {{seconds}} s",
-    "fps": "{{fps}} frames a second",
-    "signedIn": "Signed in",
-    "signedOut": "Sign-in did not come along",
-    "restarts": "Closed by the system {{times}} times",
-    "failed": "Problem: {{reason}}"
-  },
   "spot": {
     "ask": "Ask anything about this spot or trip",
     "earlier_one": "{{count}} earlier message",
@@ -477,45 +466,9 @@
   },
   "map": {
     "title": "Map",
-    "locate": "Show where I am",
     "webNote": "The map shows in the phone app.",
-    "layers": "Layers",
-    "base": "Base map",
-    "layerList": "Map layers",
-    "bases": {
-      "streets": "Streets",
-      "satellite": "Satellite",
-      "night": "Night"
-    },
-    "layer": {
-      "contours": "Depth contours",
-      "launches": "Boat launches",
-      "spots": "Fishing spots",
-      "chart": "NOAA nautical chart (channels, buoys, soundings)",
-      "mine": "My spots",
-      "mycatches": "My catches",
-      "catches": "Others' catches"
-    },
-    "place": {
-      "launch": "Boat launch",
-      "access": "Put-in",
-      "pier": "Fishing pier",
-      "fishing": "Fishing spot"
-    },
-    "zoomPlaces": "Zoom in to see launches and spots",
-    "zoomContours": "Zoom in for depth contours",
-    "locationNote": "Turn on location and the map starts where you are, with the spots and catches around you.",
-    "myCatch": "My catch",
-    "seePost": "See the post",
-    "openPlan": "Open the plan",
-    "search": "Search a place",
-    "searchPh": "Search a lake, river, town…",
-    "nothingFound": "Nothing found",
-    "locationRefused": "Location is off. Turn it on for Fishing Copilot (the browser, in the web preview) in Settings, and the map starts where you are.",
-    "turnOnLocation": "Turn on location",
-    "noToken": "The map needs a Mapbox token. The local server's .env has no MAPBOX_TOKEN yet (or the token is not allowed on localhost). Add it and restart the server.",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out"
+    "failed": "The map did not open.",
+    "locationRefused": "Location is off. Turn it on for Fishing Copilot (the browser, in the web preview) in Settings, and the map starts where you are."
   },
   "echo": {
     "subtitle": "Your fishing agent",

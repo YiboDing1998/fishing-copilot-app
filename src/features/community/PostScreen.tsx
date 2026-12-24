@@ -331,7 +331,7 @@ function PlaceCard({ post }: { post: Post }) {
     : '';
   return (
     <Pressable
-      onPress={() => router.push({ pathname: '/map', params: { lat: String(post.lat), lon: String(post.lon), post: post.id } })}
+      onPress={() => router.push({ pathname: '/map', params: { post: post.id, at: String(Date.now()) } })}
       accessibilityRole="button"
       style={[styles.where, { borderColor: colors.border, backgroundColor: colors.surface }]}
     >

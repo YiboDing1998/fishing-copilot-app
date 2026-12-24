@@ -1,7 +1,7 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { StyleSheet, View, type ViewInstance } from 'react-native';
 import { mapboxToken } from '@/services/api/geo';
-import { gl, onTokenRefused, styleOf, type GLMap } from '../map/mapbox-web';
+import { gl, onTokenRefused, streetStyle, type GLMap } from './mapbox-web';
 import { MILES, ring } from './radar';
 import type { RadarMapHandle, RadarMapProps } from './radar-types';
 
@@ -95,7 +95,7 @@ export const RadarMap = forwardRef<RadarMapHandle, RadarMapProps>(function Radar
         const { center, bottom } = latest.current;
         const m = new mapboxgl.Map({
           container: el,
-          style: styleOf('streets', key),
+          style: streetStyle(key),
           center: [center.lon, center.lat],
           zoom: 8,
           attributionControl: false,

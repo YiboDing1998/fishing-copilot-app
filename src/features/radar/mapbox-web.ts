@@ -1,7 +1,6 @@
 /* Mapbox GL JS for the web preview (the web app's map.js), loaded from the server's own copy (/static/vendor/mapbox-gl):
-   no extra package. Shared by the Map tab (MapCanvas.web.tsx) and the catch radar (RadarMap.web.tsx). */
+   no extra package. For the catch radar (RadarMap.web.tsx). */
 import { serverUrl } from '@/services/api/client';
-import type { BaseMap } from './map-types';
 
 export type GL = {
   accessToken: string;
@@ -48,7 +47,7 @@ export function gl(): Promise<GL> {
     const look = w.document.createElement('style');
     look.textContent =
       '.mapboxgl-ctrl-attrib{font-size:9.5px}.mapboxgl-ctrl-group{background:rgba(16,28,27,.9)!important;border-radius:12px!important}' +
-      '.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:invert(1)}.fc-map-tab .mapboxgl-ctrl-bottom-right{margin-bottom:76px}';
+      '.mapboxgl-ctrl-group button .mapboxgl-ctrl-icon{filter:invert(1)}';
     w.document.head.append(look);
     const js = w.document.createElement('script');
     js.src = serverUrl('/static/vendor/mapbox-gl/mapbox-gl.js') ?? '';
@@ -70,20 +69,14 @@ export function onTokenRefused(m: GLMap, then: () => void) {
   });
 }
 
-// [Mapbox style, Standard settings, the Esri tiles used when the server has no Mapbox token] (map.js BASES)
-export const BASE: Record<BaseMap, [string, Record<string, unknown> | null, string]> = {
-  streets: ['streets-v12', null, 'World_Street_Map'],
-  satellite: ['standard-satellite', { lightPreset: 'day' }, 'World_Imagery'],
-  night: ['standard', { lightPreset: 'night' }, 'Canvas/World_Dark_Gray_Base'],
-};
-export function styleOf(base: BaseMap, key: string) {
-  const [st, , esri] = BASE[base];
-  if (key) return `mapbox://styles/mapbox/${st}`;
+/** The street map (map.js BASES); Esri's tiles when the server has no Mapbox token. */
+export function streetStyle(key: string) {
+  if (key) return 'mapbox://styles/mapbox/streets-v12';
   return {
     version: 8,
     glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
     sources: {
-      esri: { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [`https://server.arcgisonline.com/ArcGIS/rest/services/${esri}/MapServer/tile/{z}/{y}/{x}`] },
+      esri: { type: 'raster', tileSize: 256, maxzoom: 16, tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'] },
     },
     layers: [{ id: 'esri', type: 'raster', source: 'esri' }],
   };

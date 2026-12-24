@@ -220,3 +220,18 @@ own error offline until they move to the query cache.
 - A plan's English sentences are translated by the server once per plan and language (`features/plan/plan-text.ts`,
   `POST /api/jobs/<id>/translate`): the plan is shown as written until the translation is there.
 - How rules were checked, why a source failed and what a run cost show to admins only.
+
+## 2026-12-24 — The Map tab is the web app's Mapbox map in a web view (owner)
+
+- Apple Maps (react-native-maps) cannot animate precipitation: every opacity change removes and adds all overlays. The
+  owner tried the web app's map in a web view on an iPhone (56 to 60 frames a second) and chose it for the Map tab. A
+  native Mapbox SDK does not run in Expo Go.
+- `features/map/page.ts` writes the page and loads the web app's own map scripts from the server, so a change of the web
+  map reaches the app without a release, and one that renames what the page uses (`FishingMap.page`, `focus`,
+  `fcLastMap`, the layer ids `fc-mine`, `fc-mycatches`, `fc-catches`) breaks it.
+- The page has no session (react-native-webview on iOS copies no cookies for a page given as HTML). The app makes its
+  reads (`services/api/map.ts`, an allow list), gives it the followed spots and catches from the query cache, the
+  phone's position, and catch photos as data: addresses, and keeps its layers in the phone's preferences.
+- The map needs the network to open; before, the pins of the last visit showed on Apple Maps without it. It says so and
+  offers a retry.
+- Log a catch's pin map and the catch radar still use react-native-maps on the phone.

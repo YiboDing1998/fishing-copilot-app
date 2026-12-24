@@ -101,7 +101,6 @@ function RootStack() {
             options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }}
           />
           <Stack.Screen dangerouslySingular name="post/[id]" />
-          <Stack.Screen dangerouslySingular name="map-trial" options={{ gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/cards" />
           <Stack.Screen dangerouslySingular name="me/gear" />
           <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade' }} />
