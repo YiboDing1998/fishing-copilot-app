@@ -8,10 +8,10 @@ import { quotaApi, type Activity } from '@/services/api/quota';
 import { useQuota } from '@/services/queries';
 
 /** Under a button that costs quota: about how much of it (V3 ON-02). Nothing for accounts without a limit. */
-export function QuotaEstimate({ activity, tab }: { activity: Activity; tab?: PlanTab }) {
+export function QuotaEstimate({ activity, tabs = [] }: { activity: Activity; tabs?: PlanTab[] }) {
   const { t } = useTranslation();
   const { data: quota } = useQuota();
-  const { data: percent } = useQuery({ queryKey: ['quota', 'estimate', activity, tab ?? ''], queryFn: () => quotaApi.estimate(activity, tab) });
+  const { data: percent } = useQuery({ queryKey: ['quota', 'estimate', activity, ...tabs], queryFn: () => quotaApi.estimate(activity, tabs) });
   if (!quota || quota.unlimited || percent == null) return null;
   return (
     <AppText variant="small" tone="secondary" style={styles.line}>

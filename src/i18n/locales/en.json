@@ -1062,7 +1062,9 @@
       "reports": "Update reports",
       "regulations": "Update rules",
       "setup": "Redesign the rig"
-    }
+    },
+    "pickDay": "Which day?",
+    "past": "This plan’s day has passed: you pick a new one, and conditions and rules are checked again too."
   },
   "voice": {
     "speak": "Speak",

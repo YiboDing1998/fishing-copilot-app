@@ -19,8 +19,8 @@ export const quotaApi = {
     return request('/api/quota');
   },
   /** The share of the allowance an action is expected to take; a plan and a new rig include the rig picture. */
-  async estimate(activity: Activity, tab?: PlanTab): Promise<number> {
-    const images = activity === 'dashboard' || tab === 'setup' ? 1 : 0;
-    return (await request<{ percent: number }>(`/api/quota/estimate?activity=${activity}&tabs=${tab ?? ''}&images=${images}`)).percent;
+  async estimate(activity: Activity, tabs: PlanTab[] = []): Promise<number> {
+    const images = activity === 'dashboard' || tabs.includes('setup') ? 1 : 0;
+    return (await request<{ percent: number }>(`/api/quota/estimate?activity=${activity}&tabs=${tabs.join(',')}&images=${images}`)).percent;
   },
 };

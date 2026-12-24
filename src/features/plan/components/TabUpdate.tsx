@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { QuotaEstimate } from '@/components/app/quota-estimate';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { menu } from '@/components/ui/menu';
 import { currentLocale } from '@/i18n';
 import type { JobState, PlanTab } from '@/services/api/plan-types';
-import { isoDate } from '@/utils/dates';
+import { addDays, dayLabel, isoDate } from '@/utils/dates';
 
 type Props = { tab: PlanTab; state: JobState; onUpdate?: (date: string, tabs: PlanTab[]) => Promise<void> };
 
@@ -16,17 +17,23 @@ export function TabUpdate({ tab, state, onUpdate }: Props) {
   const [busy, setBusy] = useState(false);
   const status = state.tab_status?.[tab];
   const date = state.trip?.date;
-  const update = onUpdate && date && date >= isoDate(new Date()) ? () => onUpdate(date, [tab]) : null;
-  if (!status && !update) return null;
+  const past = !date || date < isoDate(new Date());
+  if (!status && !onUpdate) return null;
   const at = status?.checked_at
     ? new Date(status.checked_at * 1000).toLocaleString(currentLocale(), { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
     : '';
-  const run = async () => {
-    if (!update) return;
+  const run = async (day: string) => {
+    if (!onUpdate) return;
     setBusy(true);
-    await update();
+    await onUpdate(day, [tab]);
     setBusy(false);
   };
+  // A plan whose day has passed is updated for a new one, and the server then checks the rules and the water again too.
+  const pickDay = () =>
+    menu(
+      t('tabUpdate.pickDay'),
+      Array.from({ length: 7 }, (_, i) => isoDate(addDays(new Date(), i))).map((day) => ({ label: dayLabel(day), go: () => void run(day) })),
+    );
   return (
     <View style={styles.box}>
       <View style={styles.row}>
@@ -42,9 +49,16 @@ export function TabUpdate({ tab, state, onUpdate }: Props) {
             </AppText>
           ) : null}
         </View>
-        {update ? <Button small variant="secondary" label={t(`tabUpdate.go.${tab}`)} onPress={() => void run()} loading={busy} /> : null}
+        {onUpdate ? (
+          <Button small variant="secondary" label={t(`tabUpdate.go.${tab}`)} onPress={() => (past ? pickDay() : void run(date))} loading={busy} />
+        ) : null}
       </View>
-      {update ? <QuotaEstimate activity="tab_update" tab={tab} /> : null}
+      {onUpdate && past ? (
+        <AppText variant="small" tone="secondary">
+          {t('tabUpdate.past')}
+        </AppText>
+      ) : null}
+      {onUpdate ? <QuotaEstimate activity="tab_update" tabs={past ? [...new Set<PlanTab>([tab, 'conditions', 'regulations'])] : [tab]} /> : null}
     </View>
   );
 }
