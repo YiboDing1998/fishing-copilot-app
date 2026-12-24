@@ -167,7 +167,8 @@
     "what": "What to update:",
     "all": "Everything",
     "updateParts": "⟳ Update these parts",
-    "partsNote": "Only the parts you picked. For a new day, conditions and rules are checked again too."
+    "partsNote": "Only the parts you picked. For a new day, conditions and rules are checked again too.",
+    "outdated": "{{part}} may be out of date: {{reason}}"
   },
   "plan": {
     "tab": {
@@ -524,7 +525,8 @@
     "takePhoto": "Take a photo",
     "pickPhotos": "Choose photos",
     "removePicture": "Remove picture",
-    "picturesFull": "At most 9 pictures in one message."
+    "picturesFull": "At most 9 pictures in one message.",
+    "updateParts": "Update {{parts}} ›"
   },
   "posts": {
     "nearby": "Nearby · {{miles}} mi",
@@ -1066,7 +1068,8 @@
   },
   "tabChecked": {
     "at": "Checked {{at}}",
-    "maybe_outdated": "May need a new design: {{reason}}",
-    "unverified": "Not confirmed: {{reason}}"
+    "maybe_outdated": "May be out of date: {{reason}}",
+    "unverified": "Not confirmed: {{reason}}",
+    "rig": "May need a new design: {{reason}}"
   }
 }

@@ -287,7 +287,7 @@ export type JobState = {
   changes?: string[];
   refresh?: { date?: string; from_date?: string };
   /** When each tab was last checked; a plan made before the server kept it has none. */
-  tab_status?: Partial<Record<PlanTab, TabStatus>>;
+  tab_status?: Partial<Record<PlanTab | 'overview', TabStatus>>;
   run_phase?: {
     phase?: string;
     reasoning?: string;
@@ -302,7 +302,8 @@ export type JobState = {
   sources?: Source[] | Record<string, { state?: string }>;
   plan_offers?: { label: string; request: string; anyway?: boolean }[];
   /** Echo's daily briefing (copilot/digest.py), on a job whose status is digest. */
-  digest?: { date?: string; headline?: string; spots?: DigestSpot[] };
+  /** note: why part of the briefing is missing (the allowance is used up). */
+  digest?: { date?: string; headline?: string; spots?: DigestSpot[]; note?: string };
   /** What Echo did for the user while answering (copilot/echo_tools.py), each with the page it links to. */
   echo?: { done?: { text: string; link?: string }[] };
   plan_offer?: { label: string; request: string; anyway?: boolean };
@@ -339,6 +340,10 @@ export type DigestSpot = {
   news?: boolean;
   line?: string;
   conversation_id: string;
+  /** What Echo found different from the plan today, what it could not check, and the tabs worth updating (server docs/S1_TRACKING.md 2.7). */
+  changes?: { id: string; level: 'important' | 'update'; text: string }[];
+  unread_text?: string;
+  suggest?: PlanTab[];
 };
 
 /** The tabs that can be updated on their own (server docs/S1_TRACKING.md 3.4); the Overview follows them. */

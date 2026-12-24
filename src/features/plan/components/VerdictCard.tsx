@@ -14,6 +14,8 @@ type Props = {
   job: Job;
   /** "Get the latest intel" for a date; omitted when it cannot update. */
   onUpdate?: (date: string, tabs?: PlanTab[]) => Promise<void>;
+  /** Parts picked from the start, from the briefing that led here. */
+  suggested?: string;
 };
 
 const PARTS: PlanTab[] = ['conditions', 'reports', 'regulations', 'setup'];
@@ -31,7 +33,7 @@ const STAGE: Record<string, string> = { early: 'verdict.stage.early', peak: 'ver
  * The verdict at the top of a spot page (the web app's pages.js verdictCard): the day, the verdict, the summary, the
  * season stage, the best time, what changed since the last plan, then "Get the latest intel" / "Pick another day".
  */
-export function VerdictCard({ job, onUpdate }: Props) {
+export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
   const { t } = useTranslation();
   const s = job.state;
   const rec = s.recommendation ?? {};
@@ -68,7 +70,7 @@ export function VerdictCard({ job, onUpdate }: Props) {
           <Bullets items={s.changes} />
         </View>
       ) : null}
-      {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} /> : null}
+      {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} status={s.tab_status} suggested={suggested.split(',')} /> : null}
     </View>
   );
 }
@@ -102,14 +104,16 @@ function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> 
   );
 }
 
+type UpdateProps = { planDate?: string; onUpdate: NonNullable<Props['onUpdate']>; status: Job['state']['tab_status']; suggested: string[] };
+
 /** What to update (everything, or some of the tabs) and for which day. "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
-function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: NonNullable<Props['onUpdate']> }) {
+function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
   const { t } = useTranslation();
   const past = !planDate || planDate < isoDate(new Date());
   const [days, setDays] = useState(past);
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [parts, setParts] = useState<PlanTab[]>([]); // none picked: everything
+  const [parts, setParts] = useState<PlanTab[]>(() => PARTS.filter((p) => suggested.includes(p))); // none picked: everything
   const toggle = (part: PlanTab) => setParts((old) => PARTS.filter((p) => (p === part) !== old.includes(p)));
   const run = async (which: string, date: string) => {
     if (busy) return;
@@ -126,6 +130,11 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: NonNul
   return (
     <View style={styles.update}>
       <AppText style={styles.title}>{t('verdict.what')}</AppText>
+      {PARTS.filter((p) => status?.[p]?.status === 'maybe_outdated').map((p) => (
+        <AppText key={p} style={styles.outdated}>
+          {t('verdict.outdated', { part: t(`plan.tab.${p}`), reason: status?.[p]?.reason })}
+        </AppText>
+      ))}
       <View style={styles.parts}>
         <Chip label={t('verdict.all')} selected={!parts.length} onPress={() => setParts([])} />
         {PARTS.map((p) => (
@@ -180,6 +189,7 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: NonNul
 }
 
 const styles = StyleSheet.create({
+  outdated: { fontSize: 13, lineHeight: 19, color: '#F3D89A', marginTop: 4 },
   parts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8, marginBottom: 14 },
   card: { padding: 16, borderWidth: 1, borderColor: '#2A423B', borderRadius: 16, backgroundColor: '#132220' },
   goCard: { borderColor: '#3F6A3A' },

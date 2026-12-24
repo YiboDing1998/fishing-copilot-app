@@ -32,7 +32,8 @@ function PlanInLanguage({ job, onSend }: { job: Job; onSend: (text: string) => v
 
 /** One spot (#/c/<conversation> on the web): the latest plan's verdict and tabs, earlier plans, then questions. */
 export function SpotScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // update: the parts a daily briefing found out of date ("conditions,reports"), picked already in the card on top
+  const { id, update: suggested } = useLocalSearchParams<{ id: string; update?: string }>();
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -190,7 +191,7 @@ export function SpotScreen() {
       <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {latest ? (
           <>
-            <VerdictCard job={latest} onUpdate={latest.status === 'done' ? update : undefined} />
+            <VerdictCard key={suggested} job={latest} suggested={suggested} onUpdate={latest.status === 'done' ? update : undefined} />
             <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} />
             {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} plan /> : null}
           </>

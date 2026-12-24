@@ -103,12 +103,26 @@ export function DigestView({ job, followed }: { job: Job; followed?: Set<string>
               ) : null}
             </View>
             {r.line ? <AppText style={styles.line}>{r.line}</AppText> : null}
-            <AppText style={styles.go} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
-              {zh ? '回到这个钓点的方案 ›' : 'Open this spot’s plan ›'}
+            {(r.changes ?? [])
+              .filter((c) => c.text !== r.line)
+              .map((c) => (
+                <AppText key={c.id} style={[styles.line, c.level === 'important' && styles.important]}>{`· ${c.text}`}</AppText>
+              ))}
+            {r.unread_text ? <AppText style={styles.line}>{`· ${r.unread_text}`}</AppText> : null}
+            <AppText
+              style={styles.go}
+              onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id, update: r.suggest?.join(',') ?? '' } })}
+            >
+              {r.suggest?.length
+                ? t('echo.updateParts', { parts: r.suggest.map((p) => t(`plan.tab.${p}`)).join(zh ? '、' : ', ') })
+                : zh
+                  ? '回到这个钓点的方案 ›'
+                  : 'Open this spot’s plan ›'}
             </AppText>
           </View>
         );
       })}
+      {d.note ? <AppText style={styles.line}>{d.note}</AppText> : null}
     </View>
   );
 }
@@ -182,5 +196,6 @@ const styles = StyleSheet.create({
   goneTag: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 1, marginLeft: 'auto' },
   goneText: { fontSize: 11 },
   line: { fontSize: 14, color: '#CFDCD6', marginTop: 6, lineHeight: 20 },
+  important: { color: '#F3D89A' },
   go: { marginTop: 8, fontSize: 13, color: '#B5EA79' },
 });

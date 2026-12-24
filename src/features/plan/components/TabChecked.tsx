@@ -6,7 +6,7 @@ import { currentLocale } from '@/i18n';
 import type { TabStatus } from '@/services/api/plan-types';
 
 /** On top of a tab: when it was last checked, and what is wrong with it if anything. Updating is in the card on top of the plan (owner 12/24). */
-export function TabChecked({ status }: { status: TabStatus }) {
+export function TabChecked({ status, rig }: { status: TabStatus; rig: boolean }) {
   const { t } = useTranslation();
   const at = status.checked_at
     ? new Date(status.checked_at * 1000).toLocaleString(currentLocale(), { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
@@ -20,7 +20,7 @@ export function TabChecked({ status }: { status: TabStatus }) {
       ) : null}
       {status.status !== 'current' ? (
         <AppText variant="small" style={styles.warn}>
-          {t(`tabChecked.${status.status}`, { reason: status.reason })}
+          {t(rig && status.status === 'maybe_outdated' ? 'tabChecked.rig' : `tabChecked.${status.status}`, { reason: status.reason })}
         </AppText>
       ) : null}
     </View>

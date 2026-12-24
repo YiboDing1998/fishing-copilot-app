@@ -163,7 +163,8 @@
     "what": "更新哪些部分：",
     "all": "全部",
     "updateParts": "⟳ 更新选中的部分",
-    "partsNote": "只更新选中的部分。换了日期时，水情和法规会一起重查。"
+    "partsNote": "只更新选中的部分。换了日期时，水情和法规会一起重查。",
+    "outdated": "{{part}}可能已过时：{{reason}}"
   },
   "plan": {
     "tab": {
@@ -511,7 +512,8 @@
     "takePhoto": "拍照",
     "pickPhotos": "从相册选",
     "removePicture": "移除图片",
-    "picturesFull": "一条消息最多 9 张图片。"
+    "picturesFull": "一条消息最多 9 张图片。",
+    "updateParts": "去更新{{parts}} ›"
   },
   "posts": {
     "nearby": "附近 {{miles}} 英里",
@@ -1048,7 +1050,8 @@
   },
   "tabChecked": {
     "at": "{{at}} 查过",
-    "maybe_outdated": "可能要重新设计：{{reason}}",
-    "unverified": "没能确认：{{reason}}"
+    "maybe_outdated": "可能已过时：{{reason}}",
+    "unverified": "没能确认：{{reason}}",
+    "rig": "可能要重新设计：{{reason}}"
   }
 }

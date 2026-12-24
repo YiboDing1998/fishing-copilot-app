@@ -18,7 +18,7 @@ type Tab = (typeof TABS)[number];
 export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId: string; onSend: (text: string) => void }) {
   const { t } = useTranslation();
   const [tab, setTab] = useState<Tab>('overview');
-  const checked = tab === 'overview' ? undefined : state.tab_status?.[tab];
+  const checked = state.tab_status?.[tab];
   return (
     <View style={styles.wrap}>
       <View style={styles.bar}>
@@ -36,7 +36,7 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
           ))}
         </ScrollView>
       </View>
-      {checked ? <TabChecked status={checked} /> : null}
+      {checked ? <TabChecked status={checked} rig={tab === 'setup'} /> : null}
       {tab === 'overview' ? <OverviewTab state={state} onSend={onSend} /> : null}
       {tab === 'conditions' ? <ConditionsTab state={state} /> : null}
       {tab === 'reports' ? <ReportsTab state={state} /> : null}
