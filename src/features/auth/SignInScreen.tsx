@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { BrandMark } from '@/components/app/brand-mark';
 import { LanguageSwitch } from '@/components/app/language-switch';
@@ -19,7 +20,12 @@ export function SignInScreen() {
   const codeRequired = useAuthStore((s) => s.signupCodeRequired);
   const signIn = useAuthStore((s) => s.signIn);
   const signUp = useAuthStore((s) => s.signUp);
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const guest = useAuthStore((s) => !!s.user?.guest);
+  const guestOpen = useAuthStore((s) => s.guestOpen);
+  const openAsGuest = useAuthStore((s) => s.openAsGuest);
+  // A guest comes here to sign up, unless the phone already has an account (_layout.tsx).
+  const asked = useLocalSearchParams<{ mode?: string }>().mode;
+  const [mode, setMode] = useState<'signin' | 'signup'>(guest && asked !== 'signin' ? 'signup' : 'signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
@@ -27,14 +33,12 @@ export function SignInScreen() {
   const [error, setError] = useState('');
   const up = mode === 'signup';
 
-  const submit = async () => {
+  const run = async (work: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
     setError('');
     try {
-      if (up) await signUp(email, password, code);
-      else await signIn(email, password);
-      setPassword('');
+      await work();
     } catch (err) {
       const message = (err as Error).message;
       setError(t(message, { defaultValue: message }));
@@ -42,6 +46,8 @@ export function SignInScreen() {
       setBusy(false);
     }
   };
+
+  const submit = () => run(() => (up ? signUp(email, password, code) : signIn(email, password)));
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
@@ -53,7 +59,7 @@ export function SignInScreen() {
           <BrandMark size={56} />
           <AppText variant="display">Fishing Copilot</AppText>
           <AppText tone="secondary" style={styles.center}>
-            {t(up ? 'auth.leadSignUp' : 'auth.leadSignIn')}
+            {t(guest ? (up ? 'guest.leadSignUp' : 'guest.leadSignIn') : up ? 'auth.leadSignUp' : 'auth.leadSignIn')}
           </AppText>
         </View>
         <View style={styles.tabs}>
@@ -85,6 +91,11 @@ export function SignInScreen() {
           </AppText>
         ) : null}
         <Button label={t(up ? 'auth.createAccount' : 'auth.signIn')} onPress={submit} loading={busy} />
+        {guest ? (
+          <Button variant="secondary" label={t('guest.later')} onPress={() => router.back()} />
+        ) : guestOpen ? (
+          <Button variant="secondary" label={t('guest.open')} onPress={() => run(openAsGuest)} disabled={busy} />
+        ) : null}
         <AppText variant="small" tone="secondary" style={styles.center}>
           {t('auth.betaNote')}
         </AppText>

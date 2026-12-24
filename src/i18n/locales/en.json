@@ -1026,5 +1026,26 @@
     "offer": "🔔 Notify me when it is ready",
     "offerSub": "You can leave this page; a full plan takes about 5 minutes.",
     "willNotify": "✓ You will get a notification when it is ready"
+  },
+  "guest": {
+    "open": "Use it without an account",
+    "later": "Not now",
+    "signUp": "Create an account or sign in",
+    "signUpSub": "You get more usage, and your plans and records stay.",
+    "leadSignUp": "You get more usage, and your plans, chats and catches stay.",
+    "leadSignIn": "Sign in to an account you already have. What you did as a guest is not moved into it.",
+    "hasAccount": "This phone has an account",
+    "hasAccountText": "Sign in to see your earlier plans and records.",
+    "goOn": "Continue as a guest"
+  },
+  "quota": {
+    "title": "Usage left",
+    "unlimited": "No limit for admin accounts.",
+    "left": "{{percent}}% left, enough for about {{plans}} plans.",
+    "low": "{{percent}}% left, not enough for another plan.",
+    "signUp": "Create an account to get more.",
+    "subscribe": "Subscriptions are not open yet.",
+    "counting": "For now it is only counted; nothing is limited.",
+    "estimate": "Uses about {{percent}}% of your allowance"
   }
 }

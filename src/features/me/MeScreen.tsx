@@ -2,7 +2,8 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, BookOpen, Check, CircleX, Globe, LogOut, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, Wand2, X } from 'lucide-react-native';
+import { Bell, BookOpen, Check, CircleX, Gauge, Globe, LogOut, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, UserPlus, Wand2, X } from 'lucide-react-native';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
@@ -16,10 +17,11 @@ import { currentLanguage, setLanguage } from '@/i18n';
 import { echoApi, type Permissions } from '@/services/api/echo';
 import { memoryApi, type MemoryState } from '@/services/api/memory';
 import { messagesApi } from '@/services/api/messages';
-import { useMyPosts, useMyProfile } from '@/services/queries';
+import { useMyPosts, useMyProfile, useQuota } from '@/services/queries';
 import { postsApi } from '@/services/api/posts';
 import { serverUrl } from '@/services/api/client';
 import { pushApi } from '@/services/api/push';
+import type { Quota } from '@/services/api/quota';
 import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
 import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
@@ -53,6 +55,8 @@ export function MeScreen() {
   const [pushBusy, setPushBusy] = useState(false);
   const { data: me } = useMyProfile();
   const { data: myPosts } = useMyPosts();
+  const { data: quota } = useQuota();
+  const guest = !!user?.guest;
   const publicPosts = (myPosts ?? []).filter((x) => x.visibility === 'public').length;
 
   const load = useCallback(async () => {
@@ -61,6 +65,7 @@ export function MeScreen() {
     void queryClient.invalidateQueries({ queryKey: ['posts', 'mine'] });
     void queryClient.invalidateQueries({ queryKey: ['collection'] });
     void queryClient.invalidateQueries({ queryKey: ['gear'] });
+    void queryClient.invalidateQueries({ queryKey: ['quota'] });
     messagesApi.unread().then(setUnread, () => undefined);
     echoApi.state().then(
       (e) => setPerms(e.permissions),
@@ -158,6 +163,17 @@ export function MeScreen() {
           right={unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
         />
       </RowGroup>
+
+      {quota ? (
+        <RowGroup>
+          <RowItem
+            icon={<Gauge size={18} color={colors.accentText} />}
+            title={t('quota.title')}
+            subtitle={quotaWords(quota, guest, t)}
+            onPress={guest ? () => router.push('/account') : undefined}
+          />
+        </RowGroup>
+      ) : null}
 
       <SectionTitle title={t('me.collection')} />
       <CollectionTiles />
@@ -290,7 +306,11 @@ export function MeScreen() {
         </AppText>
       ) : null}
       <RowGroup>
-        <RowItem icon={<LogOut size={18} color={colors.accentText} />} title={t('me.signOut')} onPress={() => void signOut()} />
+        {guest ? (
+          <RowItem icon={<UserPlus size={18} color={colors.accentText} />} title={t('guest.signUp')} subtitle={t('guest.signUpSub')} onPress={() => router.push('/account')} />
+        ) : (
+          <RowItem icon={<LogOut size={18} color={colors.accentText} />} title={t('me.signOut')} onPress={() => void signOut()} />
+        )}
         <RowItem icon={<Trash2 size={18} color={colors.warn} />} tone="warn" title={t('me.forget')} subtitle={t('me.forgetSub')} onPress={confirmForget} />
         <RowItem
           icon={<CircleX size={18} color={colors.bad} />}
@@ -315,17 +335,26 @@ export function MeScreen() {
             label={t('me.deleteConfirm')}
             onPress={confirmDelete}
             loading={busy}
-            disabled={!password}
+            disabled={!guest && !password}
             style={{ borderColor: colors.bad }}
           />
         }
       >
         <AppText>{t('me.deleteText')}</AppText>
-        <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
+        {guest ? null : (
+          <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
+        )}
         {deleteError ? <AppText tone="bad">{deleteError}</AppText> : null}
       </Sheet>
     </Screen>
   );
+}
+
+/** What is left, and what to do when it is gone. Subscriptions cannot be bought yet. */
+function quotaWords(q: Quota, guest: boolean, t: TFunction): string {
+  if (q.unlimited) return t('quota.unlimited');
+  const left = q.plans_left ? t('quota.left', { percent: q.remaining_percent, plans: q.plans_left }) : t('quota.low', { percent: q.remaining_percent });
+  return [left, q.plans_left ? '' : t(guest ? 'quota.signUp' : 'quota.subscribe'), q.enforced ? '' : t('quota.counting')].filter(Boolean).join(' ');
 }
 
 const styles = StyleSheet.create({

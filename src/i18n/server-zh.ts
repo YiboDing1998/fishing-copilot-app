@@ -659,6 +659,9 @@ export const ZH: Record<string, string> = {
   "Not a push subscription.": "不是有效的推送订阅。",
   "Unknown layer.": "未知的图层。",
   "The model is not configured on this server": "这个服务器没有配置模型",
+  "Guest mode is not open yet. Sign in or create an account.": "游客模式还没有开放。请登录或注册账号。",
+  "This app version cannot open as a guest. Please update it.": "这个版本的 App 不能用游客身份进入，请先更新。",
+  "Too many attempts. Try again later.": "尝试次数太多，请稍后再试。",
 };
 
 export const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [

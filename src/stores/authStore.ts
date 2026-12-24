@@ -6,7 +6,12 @@ import { authApi, type AuthState, type User } from '@/services/api/auth';
 import { registerUnauthorizedHandler } from '@/services/api/client';
 import { clearSessionCookie } from '@/services/api/session-cookie';
 import { turnOff as leavePush } from '@/services/push';
+import { deviceId } from '@/services/device-id';
 import { clearServerCache, queryClient } from '@/services/query';
+import { prefs } from '@/storage';
+
+/** How this phone was used last: 'guest', 'account', or 'out' after signing out. Never used, or a guest: it opens as a guest. */
+const LAST = 'auth.last';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -15,8 +20,13 @@ type AuthStore = {
   user: User | null;
   admin: boolean;
   signupCodeRequired: boolean;
+  /** false once the server said guest mode is closed (its GUEST_MODE switch). */
+  guestOpen: boolean;
+  /** This phone signed up before but opened as a guest: the app offers signing in, once. */
+  offerSignIn: boolean;
   /** Startup: ask the server whether the session cookie is still signed in; offline, open from the phone's cache. */
   bootstrap: () => Promise<void>;
+  openAsGuest: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, code: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -30,6 +40,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   user: null,
   admin: false,
   signupCodeRequired: false,
+  guestOpen: true,
+  offerSignIn: false,
 
   async bootstrap() {
     let auth: AuthState;
@@ -44,6 +56,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       if (!(err instanceof ApiError && err.code === 'network') || !cached) throw err;
       auth = cached;
     }
+    if (!auth.signed_in && prefs.get(LAST) !== 'account' && prefs.get(LAST) !== 'out') {
+      // Guest mode closed, or too many guests from this network: the sign-in page.
+      const entered = await enterAsGuest().catch(() => false);
+      if (entered) auth = await authApi.status();
+    }
+    if (auth.signed_in) prefs.set(LAST, auth.user?.guest ? 'guest' : 'account');
     // The account's language wins over this phone's (a returning angler on a new phone); a new account takes the phone's.
     if (auth.signed_in && auth.language && auth.language !== currentLanguage()) setLanguage(auth.language);
     else if (auth.signed_in && !auth.language) authApi.setLanguage(currentLanguage()).catch(() => undefined);
@@ -55,16 +73,19 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     });
   },
 
-  async signIn(email, password) {
-    await authApi.signIn(email.trim(), password);
-    await clearServerCache(); // another account may have used this phone: never show its cached data
+  async openAsGuest() {
+    await enterAsGuest();
     await get().bootstrap();
   },
 
+  async signIn(email, password) {
+    const { user } = await authApi.signIn(email.trim(), password);
+    await reopen(user);
+  },
+
   async signUp(email, password, code) {
-    await authApi.signUp(email.trim(), password, code.trim());
-    await clearServerCache();
-    await get().bootstrap();
+    const { user } = await authApi.signUp(email.trim(), password, code.trim(), await deviceId());
+    await reopen(user);
   },
 
   async signOut() {
@@ -73,6 +94,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     try {
       await authApi.signOut();
     } finally {
+      prefs.set(LAST, 'out');
       // Signed out on this phone even if the server could not be reached: clear() also forgets the session cookie.
       get().clear();
     }
@@ -80,6 +102,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   async deleteAccount(password) {
     await authApi.deleteAccount(password);
+    prefs.set(LAST, 'out');
     get().clear();
   },
 
@@ -88,9 +111,34 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     // too, or the next launch would sign the same account back in (it lasts 90 days on the server).
     void clearServerCache();
     void clearSessionCookie();
-    set({ status: 'signedOut', user: null, admin: false });
+    set({ status: 'signedOut', user: null, admin: false, offerSignIn: false });
   },
 }));
+
+async function enterAsGuest(): Promise<boolean> {
+  try {
+    const { has_account } = await authApi.guest(await deviceId());
+    await clearServerCache(); // an account may have used this phone before
+    useAuthStore.setState({ guestOpen: true, offerSignIn: has_account });
+    return true;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 403) useAuthStore.setState({ guestOpen: false });
+    throw err;
+  }
+}
+
+/**
+ * After signing in or up, from the sign-in page or as a guest: another account may have used this phone, so its cached
+ * data goes, and 'loading' closes every page that still holds some of it.
+ */
+async function reopen(user: User) {
+  await clearServerCache();
+  useAuthStore.setState({ status: 'loading', offerSignIn: false });
+  await useAuthStore
+    .getState()
+    .bootstrap()
+    .catch(() => useAuthStore.setState({ status: 'signedIn', user }));
+}
 
 // A language switched on this phone becomes the account's, so notifications and the daily briefing come in it too.
 i18next.on('languageChanged', (lang: string) => {

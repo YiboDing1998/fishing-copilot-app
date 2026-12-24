@@ -4,6 +4,7 @@ import * as Location from 'expo-location';
 import { useQuery } from '@tanstack/react-query';
 import { peopleApi } from './api/people';
 import { postsApi, type FeedScope } from './api/posts';
+import { quotaApi } from './api/quota';
 
 /** My own posts, public and private, newest first (Me, My posts, the map, card backs). */
 export function useMyPosts() {
@@ -32,6 +33,11 @@ export function useFeed(scope: FeedScope) {
 /** My profile as others see it (Me, Edit profile, card backs). */
 export function useMyProfile() {
   return useQuery({ queryKey: ['people', 'me'], queryFn: peopleApi.me });
+}
+
+/** What is left of the usage allowance (Me, and the estimates under buttons). */
+export function useQuota() {
+  return useQuery({ queryKey: ['quota'], queryFn: quotaApi.left });
 }
 
 /**

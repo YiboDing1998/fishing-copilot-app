@@ -235,3 +235,15 @@ own error offline until they move to the query cache.
 - The map needs the network to open; before, the pins of the last visit showed on Apple Maps without it. It says so and
   offers a retry.
 - Log a catch's pin map and the catch radar still use react-native-maps on the phone.
+
+## Decision (2026-12-24): guest mode keeps one random number on the phone
+
+- The server opens a guest account from the phone's own random number (`POST /api/guest`), so the app has to keep it
+  between launches. It opens that account, so it is a credential: `services/device-id.ts` makes it with `expo-crypto` and
+  keeps it in the system's secure storage (`expo-secure-store`). Both run in Expo Go. Signing up sends it too, so the
+  allowance and everything the guest made carry over.
+- A phone that was never used, or was a guest last, opens as a guest. After signing out or deleting the account, or when an
+  account's session ends, the sign-in page shows, with a button to go on without an account.
+- While the server's `GUEST_MODE` is off it answers 403 and the app shows the sign-in page without that button.
+- The usage allowance is shown in Me and as an estimate where it is spent (New plan, a plan update). The server only
+  counts for now. What the app does when a request is refused waits for the server's refusal codes.

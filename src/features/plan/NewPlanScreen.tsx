@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { QuotaEstimate } from '@/components/app/quota-estimate';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { dialog } from '@/components/ui/dialog';
@@ -152,6 +153,7 @@ export function NewPlanScreen() {
           <DatePicker value={date} onChange={setDate} />
         </View>
         <Button label={t('newPlan.research')} onPress={research} loading={busy} style={styles.go} />
+        <QuotaEstimate activity="dashboard" />
       </View>
       <View style={styles.examples}>
         {examples.map(([c, [water, f, message]]) => (

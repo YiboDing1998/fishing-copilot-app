@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { QuotaEstimate } from '@/components/app/quota-estimate';
 import { AppText } from '@/components/ui/app-text';
 import { currentLocale } from '@/i18n';
 import type { Job } from '@/services/api/plan-types';
@@ -159,6 +160,7 @@ function UpdateRow({ planDate, onUpdate }: { planDate?: string; onUpdate: (date:
       <AppText tone="secondary" style={styles.note}>
         {t('verdict.updateNote')}
       </AppText>
+      <QuotaEstimate activity="tab_update" />
     </View>
   );
 }

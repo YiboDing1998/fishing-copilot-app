@@ -1008,5 +1008,26 @@
     "offer": "🔔 做好了通知我",
     "offerSub": "可以离开这个页面，完整方案大约 5 分钟。",
     "willNotify": "✓ 做好了会通知你"
+  },
+  "guest": {
+    "open": "先不注册，直接使用",
+    "later": "以后再说",
+    "signUp": "注册或登录",
+    "signUpSub": "注册后再送一份额度，现在的方案和记录都会保留。",
+    "leadSignUp": "注册后再送一份额度，现在的方案、对话和渔获都会保留。",
+    "leadSignIn": "登录已有的账号。现在的游客记录不会合并到那个账号里。",
+    "hasAccount": "这台手机注册过账号",
+    "hasAccountText": "登录后可以看到以前的方案和记录。",
+    "goOn": "先用游客身份"
+  },
+  "quota": {
+    "title": "剩余额度",
+    "unlimited": "管理员账号不限量。",
+    "left": "还剩 {{percent}}%，大约够做 {{plans}} 份方案。",
+    "low": "还剩 {{percent}}%，不够再做一份新方案。",
+    "signUp": "注册后再送一份。",
+    "subscribe": "订阅还没有开放。",
+    "counting": "目前只统计，不会限制使用。",
+    "estimate": "预计用掉约 {{percent}}% 的额度"
   }
 }

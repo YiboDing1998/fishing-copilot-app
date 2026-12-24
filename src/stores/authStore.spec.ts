@@ -4,6 +4,7 @@ import { clearSessionCookie } from '@/services/api/session-cookie';
 import { turnOff } from '@/services/push';
 import { clearServerCache, queryClient } from '@/services/query';
 import { currentLanguage, setLanguage } from '@/i18n';
+import { prefs } from '@/storage';
 import { useAuthStore } from './authStore';
 
 jest.mock('@/services/query', () => ({
@@ -12,9 +13,12 @@ jest.mock('@/services/query', () => ({
 }));
 jest.mock('@/services/push', () => ({ turnOff: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/services/api/session-cookie', () => ({ clearSessionCookie: jest.fn(() => Promise.resolve()) }));
+jest.mock('@/services/device-id', () => ({ deviceId: jest.fn(() => Promise.resolve('this-phone')) }));
 jest.mock('@/services/api/auth', () => ({
   authApi: {
-    signIn: jest.fn(() => Promise.resolve()),
+    guest: jest.fn(() => Promise.resolve({ ok: true, user: { email: '', guest: true }, has_account: false })),
+    signIn: jest.fn(() => Promise.resolve({ ok: true, user: { email: 'b@example.com' } })),
+    signUp: jest.fn(() => Promise.resolve({ ok: true, user: { email: 'b@example.com' } })),
     signOut: jest.fn(() => Promise.resolve()),
     setLanguage: jest.fn(() => Promise.resolve()),
     status: jest.fn(() => Promise.resolve({ signed_in: true, user: { email: 'b@example.com' }, admin: false, signup_code_required: false })),
@@ -26,6 +30,7 @@ const lastAccount = { signed_in: true, user: { email: 'a@example.com', name: 'A'
 
 beforeEach(() => {
   jest.clearAllMocks();
+  prefs.remove('auth.last');
   useAuthStore.setState({ status: 'loading', user: null });
 });
 
@@ -105,5 +110,40 @@ describe('launching without a network', () => {
     jest.mocked(authApi.status).mockRejectedValueOnce(down);
     jest.mocked(queryClient.getQueryData).mockReturnValueOnce(lastAccount);
     await expect(useAuthStore.getState().bootstrap()).rejects.toBe(down);
+  });
+});
+
+describe('using the app without an account', () => {
+  const nobody = { signed_in: false, user: null, admin: false, signup_code_required: false };
+  const asGuest = { ...nobody, signed_in: true, user: { email: '', name: '', memory_enabled: true, guest: true } };
+
+  it('opens a new phone as a guest', async () => {
+    jest.mocked(authApi.status).mockResolvedValueOnce(nobody).mockResolvedValueOnce(asGuest);
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState()).toMatchObject({ status: 'signedIn', user: { guest: true } });
+  });
+
+  it('shows the sign-in page, without the guest button, while the server keeps guest mode closed', async () => {
+    jest.mocked(authApi.status).mockResolvedValueOnce(nobody);
+    jest.mocked(authApi.guest).mockRejectedValueOnce(new ApiError('Guest mode is not open yet.', 403));
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState()).toMatchObject({ status: 'signedOut', guestOpen: false });
+  });
+
+  it('does not turn someone who signed out, or whose session ended, into a guest', async () => {
+    await useAuthStore.getState().bootstrap(); // signed in
+    jest.mocked(authApi.status).mockResolvedValueOnce(nobody);
+    await useAuthStore.getState().bootstrap(); // the session ended
+    expect(useAuthStore.getState().status).toBe('signedOut');
+    await useAuthStore.getState().signOut();
+    jest.mocked(authApi.status).mockResolvedValueOnce(nobody);
+    await useAuthStore.getState().bootstrap();
+    expect(useAuthStore.getState().status).toBe('signedOut');
+    expect(authApi.guest).not.toHaveBeenCalled();
+  });
+
+  it('signs up with the phone’s number, so the guest’s plans and allowance carry over', async () => {
+    await useAuthStore.getState().signUp(' b@example.com ', 'password', '');
+    expect(authApi.signUp).toHaveBeenCalledWith('b@example.com', 'password', '', 'this-phone');
   });
 });

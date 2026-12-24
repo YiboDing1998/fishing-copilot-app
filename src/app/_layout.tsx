@@ -16,7 +16,7 @@ import * as push from '@/services/push';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
-import { DialogHost } from '@/components/ui/dialog';
+import { dialog, DialogHost } from '@/components/ui/dialog';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -36,6 +36,7 @@ function RootStack() {
     void SystemUI.setBackgroundColorAsync(colors.background);
   }, [colors.background]);
   const status = useAuthStore((s) => s.status);
+  const email = useAuthStore((s) => s.user?.email);
   const bootstrap = useAuthStore((s) => s.bootstrap);
   const [bootError, setBootError] = useState<string | null>(null);
 
@@ -61,7 +62,17 @@ function RootStack() {
       // at: the same card tapped twice is shown twice
       else router.navigate({ pathname: '/', params: { focus: reminderOf(link) ?? '', at: String(Date.now()) } });
     });
-  }, [status]);
+    // The account too: a guest who signs in to another account takes this device along.
+  }, [status, email]);
+  const offerSignIn = useAuthStore((s) => s.offerSignIn);
+  useEffect(() => {
+    if (status !== 'signedIn' || !offerSignIn) return;
+    useAuthStore.setState({ offerSignIn: false });
+    dialog(t('guest.hasAccount'), t('guest.hasAccountText'), [
+      { text: t('auth.signIn'), onPress: () => router.push({ pathname: '/account', params: { mode: 'signin' } }) },
+      { text: t('guest.goOn'), style: 'cancel' },
+    ]);
+  }, [status, offerSignIn, t]);
   const boot = () => {
     setBootError(null);
     void runBoot();
@@ -111,6 +122,7 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="messages/index" />
           <Stack.Screen dangerouslySingular name="messages/[id]" />
           <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
+          <Stack.Screen dangerouslySingular name="account" />
           <Stack.Screen dangerouslySingular name="log" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen dangerouslySingular name="fish-id" />
           <Stack.Screen dangerouslySingular name="radar" />
