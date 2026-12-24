@@ -21,6 +21,11 @@ describe('request', () => {
     expect(signOut).not.toHaveBeenCalled();
   });
 
+  it('says why a plan was refused, so a guest is sent to sign up', async () => {
+    globalThis.fetch = reply(402, { error: 'Sign up for more.', quota: { status: 'signup_required' } }) as unknown as typeof fetch;
+    await expect(request('/api/research', { method: 'POST', body: {} })).rejects.toMatchObject({ code: 'signup_required' });
+  });
+
   it('says the server could not be reached when the network is down', async () => {
     globalThis.fetch = jest.fn().mockRejectedValue(new TypeError('Network request failed')) as unknown as typeof fetch;
     const err = await request('/api/today').catch((e: unknown) => e);

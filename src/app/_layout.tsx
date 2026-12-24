@@ -16,7 +16,7 @@ import * as push from '@/services/push';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { ThemeProvider, useTheme } from '@/theme';
-import { dialog, DialogHost } from '@/components/ui/dialog';
+import { DialogHost } from '@/components/ui/dialog';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -58,21 +58,14 @@ function RootStack() {
     push.sync().catch(() => undefined); // the switch in Me shows the real state
     return push.onOpen((link) => {
       const to = appRoute(link);
-      if (to) router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } });
+      if (/#\/feedback$/.test(link)) router.push({ pathname: '/feedback', params: { entry: 'push' } });
+      else if (/#\/new$/.test(link)) router.push('/new');
+      else if (to) router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } });
       // at: the same card tapped twice is shown twice
       else router.navigate({ pathname: '/', params: { focus: reminderOf(link) ?? '', at: String(Date.now()) } });
     });
     // The account too: a guest who signs in to another account takes this device along.
   }, [status, email]);
-  const offerSignIn = useAuthStore((s) => s.offerSignIn);
-  useEffect(() => {
-    if (status !== 'signedIn' || !offerSignIn) return;
-    useAuthStore.setState({ offerSignIn: false });
-    dialog(t('guest.hasAccount'), t('guest.hasAccountText'), [
-      { text: t('auth.signIn'), onPress: () => router.push({ pathname: '/account', params: { mode: 'signin' } }) },
-      { text: t('guest.goOn'), style: 'cancel' },
-    ]);
-  }, [status, offerSignIn, t]);
   const boot = () => {
     setBootError(null);
     void runBoot();
@@ -123,6 +116,7 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="messages/[id]" />
           <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
           <Stack.Screen dangerouslySingular name="account" />
+          <Stack.Screen dangerouslySingular name="feedback" />
           <Stack.Screen dangerouslySingular name="log" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen dangerouslySingular name="fish-id" />
           <Stack.Screen dangerouslySingular name="radar" />

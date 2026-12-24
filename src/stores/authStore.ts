@@ -85,7 +85,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 
   async signUp(email, password, code) {
     const { user } = await authApi.signUp(email.trim(), password, code.trim(), await deviceId());
-    await reopen(user);
+    if (!get().user?.guest) return reopen(user);
+    // A guest keeps the account, and the page that asked for signing up keeps what was typed on it.
+    prefs.set(LAST, 'account');
+    queryClient.setQueryData<AuthState>(['auth'], (auth) => auth && { ...auth, user });
+    set({ user });
+    void queryClient.invalidateQueries({ queryKey: ['quota'] });
   },
 
   async signOut() {

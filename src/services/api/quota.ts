@@ -1,7 +1,16 @@
 import { request } from './client';
 
-/** What is left of the usage allowance (server copilot/quota.py). enforced false: only counted, nothing is refused. */
-export type Quota = { remaining_percent: number; plans_left: number; unlimited: boolean; enforced: boolean };
+/**
+ * What is left of the usage allowance (server docs/QUOTA.md). enforced false: only counted. status says what stops a new
+ * plan; safety_limit (a lot spent in one day) can stop one even when nothing is enforced.
+ */
+export type Quota = {
+  remaining_percent: number;
+  plans_left: number;
+  unlimited: boolean;
+  enforced: boolean;
+  status: 'ok' | 'signup_required' | 'subscription_required' | 'safety_limit';
+};
 export type Activity = 'dashboard' | 'tab_update';
 
 export const quotaApi = {

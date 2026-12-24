@@ -110,14 +110,12 @@
     "thinking": "思考中…"
   },
   "feedback": {
-    "ask": "这个结果有帮助吗？",
-    "askPlan": "这份计划有帮助吗？",
-    "failed": "发送失败：{{message}}",
-    "thanks": "谢谢你的反馈",
-    "helpful": "有帮助",
-    "notHelpful": "没帮助",
-    "whatGood": "有特别有用的地方吗？（可选）",
-    "whatWrong": "哪里不对或缺了什么？（例如钓点不对、法规看起来不对、太慢）"
+    "title": "提建议",
+    "lead": "哪里不好用、缺什么，想到什么写什么。",
+    "hint": "写在这里",
+    "thanks": "收到了，谢谢！",
+    "ask": "想听听您的建议",
+    "askText": "如果 Fishing Copilot 还没有达到您的期待，欢迎告诉我们。"
   },
   "stage": {
     "intake": "理解需求",
@@ -1018,7 +1016,8 @@
     "leadSignIn": "登录已有的账号。现在的游客记录不会合并到那个账号里。",
     "hasAccount": "这台手机注册过账号",
     "hasAccountText": "登录后可以看到以前的方案和记录。",
-    "goOn": "先用游客身份"
+    "goOn": "先用游客身份",
+    "needed": "需要先注册"
   },
   "quota": {
     "title": "剩余额度",
@@ -1028,6 +1027,7 @@
     "signUp": "注册后再送一份。",
     "subscribe": "订阅还没有开放。",
     "counting": "目前只统计，不会限制使用。",
-    "estimate": "预计用掉约 {{percent}}% 的额度"
+    "estimate": "预计用掉约 {{percent}}% 的额度",
+    "safety": "最近一天用得比较多，过几个小时再试。"
   }
 }

@@ -30,6 +30,7 @@ const SCRIPTS = [
 export type PageMessage =
   | { kind: 'up' }
   | { kind: 'made' }
+  | { kind: 'used' }
   | { kind: 'failed'; reason: string }
   | { kind: 'ask'; id: number; path: string }
   | { kind: 'where'; id: number; ask: boolean; noted: boolean }
@@ -136,6 +137,11 @@ window.fcFocus = post => {  // the map opened for this post: not the moment to a
 window.fcShown = () => navigator.geolocation.getCurrentPosition();
 window.FishingPosts = { open: (_, id) => tell({ kind: 'post', id: String(id) }) };
 location.hash = '#/map';  // where FishingMap.focus expects to be
+// A search that landed or a pin tapped shows a card: the map was used, not only opened.
+window.addEventListener('load', () => ['show', 'post'].forEach(name => {
+  const card = window.FishingMapCard, real = card && card[name];
+  if (real) card[name] = (...args) => { tell({ kind: 'used' }); return real.apply(card, args); };
+}));
 window.addEventListener('load', () => window.FishingMap ? tell({ kind: 'up' }) : failed(''));
 `;
 

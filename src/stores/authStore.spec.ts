@@ -9,7 +9,7 @@ import { useAuthStore } from './authStore';
 
 jest.mock('@/services/query', () => ({
   clearServerCache: jest.fn(() => Promise.resolve()),
-  queryClient: { getQueryData: jest.fn(), setQueryData: jest.fn() },
+  queryClient: { getQueryData: jest.fn(), setQueryData: jest.fn(), invalidateQueries: jest.fn() },
 }));
 jest.mock('@/services/push', () => ({ turnOff: jest.fn(() => Promise.resolve()) }));
 jest.mock('@/services/api/session-cookie', () => ({ clearSessionCookie: jest.fn(() => Promise.resolve()) }));
@@ -145,5 +145,15 @@ describe('using the app without an account', () => {
   it('signs up with the phone’s number, so the guest’s plans and allowance carry over', async () => {
     await useAuthStore.getState().signUp(' b@example.com ', 'password', '');
     expect(authApi.signUp).toHaveBeenCalledWith('b@example.com', 'password', '', 'this-phone');
+  });
+
+  it('keeps the page a guest was writing on open while signing up', async () => {
+    useAuthStore.setState({ status: 'signedIn', user: asGuest.user });
+    const seen: string[] = [];
+    const stop = useAuthStore.subscribe((s) => seen.push(s.status));
+    await useAuthStore.getState().signUp('b@example.com', 'password', '');
+    stop();
+    expect(new Set(seen)).toEqual(new Set(['signedIn']));
+    expect(useAuthStore.getState().user?.email).toBe('b@example.com');
   });
 });

@@ -114,14 +114,12 @@
     "thinking": "Thinking…"
   },
   "feedback": {
-    "ask": "Was this helpful?",
-    "askPlan": "Was this plan helpful?",
-    "failed": "Could not send: {{message}}",
-    "thanks": "Thanks for the feedback",
-    "helpful": "Helpful",
-    "notHelpful": "Not helpful",
-    "whatGood": "Anything that was especially useful? (optional)",
-    "whatWrong": "What was wrong or missing? (e.g. wrong spot, rule looks wrong, too slow)"
+    "title": "Send feedback",
+    "lead": "What does not work well, or what is missing? Write whatever comes to mind.",
+    "hint": "Write here",
+    "thanks": "Got it, thank you!",
+    "ask": "What would make this better?",
+    "askText": "If Fishing Copilot is not what you hoped for yet, tell us what is missing."
   },
   "stage": {
     "intake": "Understand request",
@@ -1036,7 +1034,8 @@
     "leadSignIn": "Sign in to an account you already have. What you did as a guest is not moved into it.",
     "hasAccount": "This phone has an account",
     "hasAccountText": "Sign in to see your earlier plans and records.",
-    "goOn": "Continue as a guest"
+    "goOn": "Continue as a guest",
+    "needed": "This needs an account"
   },
   "quota": {
     "title": "Usage left",
@@ -1046,6 +1045,7 @@
     "signUp": "Create an account to get more.",
     "subscribe": "Subscriptions are not open yet.",
     "counting": "For now it is only counted; nothing is limited.",
-    "estimate": "Uses about {{percent}}% of your allowance"
+    "estimate": "Uses about {{percent}}% of your allowance",
+    "safety": "A lot was used in the last day. Try again in a few hours."
   }
 }

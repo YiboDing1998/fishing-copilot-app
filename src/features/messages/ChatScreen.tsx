@@ -5,6 +5,7 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Send } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
@@ -13,7 +14,6 @@ import type { PersonCard } from '@/services/api/people';
 import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
-import { dialog } from '@/components/ui/dialog';
 
 /** How often an open conversation looks for new messages (the web app's pace). */
 const EVERY_MS = 8000;
@@ -60,7 +60,7 @@ export function ChatScreen() {
       setItems(await messagesApi.send(id, body));
     } catch (err) {
       setWords(body);
-      dialog(t('common.error'), (err as Error).message);
+      showError(err);
     }
   };
 

@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { Heart, MessageCircle, MoreHorizontal, Play, Send, Share2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
@@ -79,7 +80,7 @@ export function PostScreen() {
       setComments(await postsApi.comment(post.id, body));
       setWords('');
     } catch (err) {
-      dialog(t('common.error'), (err as Error).message);
+      showError(err);
     } finally {
       setSending(false);
     }

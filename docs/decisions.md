@@ -246,4 +246,7 @@ own error offline until they move to the query cache.
   account's session ends, the sign-in page shows, with a button to go on without an account.
 - While the server's `GUEST_MODE` is off it answers 403 and the app shows the sign-in page without that button.
 - The usage allowance is shown in Me and as an estimate where it is spent (New plan, a plan update). The server only
-  counts for now. What the app does when a request is refused waits for the server's refusal codes.
+  counts for now.
+- A refusal the server marks `signup_required` (a guest who posts publicly, comments, writes to someone, or has used up the
+  allowance) opens one dialog with the way to sign up (`components/app/show-error.ts`). Signing up as a guest keeps the
+  account, so the page underneath stays open with what was typed on it.

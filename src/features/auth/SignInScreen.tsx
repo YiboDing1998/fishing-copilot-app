@@ -47,11 +47,21 @@ export function SignInScreen() {
     }
   };
 
-  const submit = () => run(() => (up ? signUp(email, password, code) : signIn(email, password)));
+  const submit = () =>
+    run(() => {
+      if (!up) return signIn(email, password);
+      return signUp(email, password, code).then(() => {
+        if (guest) router.back(); // to the page that sent the guest here
+      });
+    });
 
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
-      <KeyboardAwareScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]} keyboardShouldPersistTaps="handled" bottomOffset={Spacing.lg}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]}
+        keyboardShouldPersistTaps="handled"
+        bottomOffset={Spacing.lg}
+      >
         <View style={styles.top}>
           <LanguageSwitch />
         </View>

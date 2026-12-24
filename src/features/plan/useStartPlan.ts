@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { router } from 'expo-router';
-import { dialog } from '@/components/ui/dialog';
-import i18n, { currentLanguage } from '@/i18n';
+import { showError } from '@/components/app/show-error';
+import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 
 type Extra = { state?: string; location?: string; species?: string; date?: string; forcePlan?: boolean };
@@ -19,8 +19,7 @@ export function useStartPlan() {
         if (router.canDismiss()) router.replace(to);
         else router.push(to);
       } catch (err) {
-        const text = (err as Error).message;
-        dialog(i18n.t('common.error'), i18n.t(text, { defaultValue: text }));
+        showError(err);
       }
     },
     [],

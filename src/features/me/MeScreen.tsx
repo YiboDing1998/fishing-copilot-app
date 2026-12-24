@@ -2,7 +2,25 @@ import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, BookOpen, Check, CircleX, Gauge, Globe, LogOut, MessageCircle, Moon, Plus, Shield, Sparkles, Trash2, UserPlus, Wand2, X } from 'lucide-react-native';
+import {
+  Bell,
+  BookOpen,
+  Check,
+  CircleX,
+  Gauge,
+  Globe,
+  LogOut,
+  MessageCircle,
+  MessageSquarePlus,
+  Moon,
+  Plus,
+  Shield,
+  Sparkles,
+  Trash2,
+  UserPlus,
+  Wand2,
+  X,
+} from 'lucide-react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
@@ -282,6 +300,7 @@ export function MeScreen() {
           subtitle={t(`me.themeMode.${themeMode}`)}
           onPress={() => setThemeMode(THEMES[(THEMES.indexOf(themeMode) + 1) % THEMES.length])}
         />
+        <RowItem icon={<MessageSquarePlus size={18} color={colors.accentText} />} title={t('feedback.title')} onPress={() => router.push('/feedback')} />
       </RowGroup>
 
       {/* The admin page and test center stay on the web (owner 12/14): opened in the browser, not rebuilt here. */}
@@ -307,7 +326,12 @@ export function MeScreen() {
       ) : null}
       <RowGroup>
         {guest ? (
-          <RowItem icon={<UserPlus size={18} color={colors.accentText} />} title={t('guest.signUp')} subtitle={t('guest.signUpSub')} onPress={() => router.push('/account')} />
+          <RowItem
+            icon={<UserPlus size={18} color={colors.accentText} />}
+            title={t('guest.signUp')}
+            subtitle={t('guest.signUpSub')}
+            onPress={() => router.push('/account')}
+          />
         ) : (
           <RowItem icon={<LogOut size={18} color={colors.accentText} />} title={t('me.signOut')} onPress={() => void signOut()} />
         )}
@@ -341,9 +365,7 @@ export function MeScreen() {
         }
       >
         <AppText>{t('me.deleteText')}</AppText>
-        {guest ? null : (
-          <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
-        )}
+        {guest ? null : <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />}
         {deleteError ? <AppText tone="bad">{deleteError}</AppText> : null}
       </Sheet>
     </Screen>
@@ -353,6 +375,7 @@ export function MeScreen() {
 /** What is left, and what to do when it is gone. Subscriptions cannot be bought yet. */
 function quotaWords(q: Quota, guest: boolean, t: TFunction): string {
   if (q.unlimited) return t('quota.unlimited');
+  if (q.status === 'safety_limit') return t('quota.safety');
   const left = q.plans_left ? t('quota.left', { percent: q.remaining_percent, plans: q.plans_left }) : t('quota.low', { percent: q.remaining_percent });
   return [left, q.plans_left ? '' : t(guest ? 'quota.signUp' : 'quota.subscribe'), q.enforced ? '' : t('quota.counting')].filter(Boolean).join(' ');
 }

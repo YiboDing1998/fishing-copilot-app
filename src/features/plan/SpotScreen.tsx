@@ -4,6 +4,7 @@ import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboar
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import Constants from 'expo-constants';
 import { Chip } from '@/components/ui/chip';
@@ -97,7 +98,10 @@ export function SpotScreen() {
         });
         setRunningId(res.job_id);
       } catch (err) {
-        setSendError((err as Error).message);
+        setPending(null);
+        setDraft(message);
+        if (needsAccount(err)) showError(err);
+        else setSendError((err as Error).message);
       }
     },
     [id, runningId],

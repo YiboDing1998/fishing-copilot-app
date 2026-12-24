@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import i18n from '@/i18n';
 import { postsApi, type Post } from '@/services/api/posts';
 import { queryClient } from '@/services/query';
+import { showError as fail } from '@/components/app/show-error';
 import { dialog } from '@/components/ui/dialog';
 
 type Item = { label: string; go: () => void; danger?: boolean };
@@ -10,7 +11,6 @@ type Item = { label: string; go: () => void; danger?: boolean };
 /** The ⋯ menu of a post: Report for someone else's; Open the plan, Public/Private, Delete for my own. */
 export function postMenu(p: Post, after: (gone: boolean) => void) {
   const t = i18n.t.bind(i18n);
-  const fail = (err: unknown) => dialog(t('common.error'), (err as Error).message);
   const items: Item[] = p.mine
     ? [
         { label: t('posts.edit'), go: () => router.push({ pathname: '/log', params: { edit: p.id } }) },

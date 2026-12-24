@@ -9,6 +9,7 @@ import { Camera, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lu
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { queryClient } from '@/services/query';
+import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
@@ -216,7 +217,8 @@ export function LogCatchScreen() {
       void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });
     } catch (err) {
-      setMsg((err as Error).message);
+      if (needsAccount(err)) showError(err);
+      else setMsg((err as Error).message);
       setSaving(false);
     }
   };

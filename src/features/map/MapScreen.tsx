@@ -9,6 +9,7 @@ import { dialog } from '@/components/ui/dialog';
 import { ErrorView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
+import { feedbackApi } from '@/services/api/feedback';
 import { mapRead } from '@/services/api/map';
 import { postsApi } from '@/services/api/posts';
 import { watchesApi } from '@/services/api/watches';
@@ -18,6 +19,7 @@ import { useTheme } from '@/theme';
 import { MapWebView, type MapWebViewHandle } from './MapWebView';
 import { mapPage, type PageMessage } from './page';
 
+let used = false; // told the server in this run of the app
 const SAVED = 'map.web-layers';
 // One empty list, so data that has not come yet does not count as a change.
 const NONE: never[] = [];
@@ -106,7 +108,10 @@ export function MapScreen() {
       } else if (m.kind === 'layers') prefs.set(SAVED, m.value);
       else if (m.kind === 'up' || m.kind === 'made') setState(m.kind);
       else if (m.kind === 'failed') setFailed([t('map.failed'), m.reason].filter(Boolean).join(' '));
-      else if (m.kind === 'plan') router.push({ pathname: '/spot/[id]', params: { id: m.id } });
+      else if (m.kind === 'used') {
+        if (!used) feedbackApi.mapUsed().catch(() => undefined);
+        used = true;
+      } else if (m.kind === 'plan') router.push({ pathname: '/spot/[id]', params: { id: m.id } });
       else if (m.kind === 'post') router.push({ pathname: '/post/[id]', params: { id: m.id } });
     },
     [t],

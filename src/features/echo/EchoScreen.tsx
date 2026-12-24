@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
+import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
@@ -24,6 +25,7 @@ import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { HeroArt } from './HeroArt';
+import { useOpeningQuestions } from './useOpeningQuestions';
 import { INTRO_SEEN, RemindersIntro, sendLocation } from './RemindersIntro';
 
 type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messages: Message[]; jobs: Record<string, Job> };
@@ -59,7 +61,8 @@ export function EchoScreen() {
   const shown = useRef<Loaded | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
 
-  const [intro, setIntro] = useState(false);
+  const [intro, setIntro] = useState<boolean | null>(null); // null: not known yet
+  useOpeningQuestions(intro === false);
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
@@ -68,8 +71,9 @@ export function EchoScreen() {
       // First run on this device or account: the reminders guide; later, the rough location once a day.
       echoApi.reminderPrefs().then(
         (r) => {
-          if (!r.onboarded || !prefs.get(INTRO_SEEN)) setIntro(true);
-          else if (Date.now() / 1000 - (r.location?.at ?? 0) > 86400) sendLocation().catch(() => undefined);
+          const guide = !r.onboarded || !prefs.get(INTRO_SEEN);
+          setIntro(guide);
+          if (!guide && Date.now() / 1000 - (r.location?.at ?? 0) > 86400) sendLocation().catch(() => undefined);
         },
         () => undefined,
       );
@@ -124,7 +128,9 @@ export function EchoScreen() {
       setRunningId(res.job_id);
     } catch (err) {
       setPending(null);
-      setSendError((err as Error).message);
+      setDraft(text);
+      if (needsAccount(err)) showError(err);
+      else setSendError((err as Error).message);
     }
   };
 
@@ -134,7 +140,8 @@ export function EchoScreen() {
       const res = await plansApi.start({ message: text, forcePlan: true, planAnyway: anyway, fromJob, language: currentLanguage() });
       router.push({ pathname: '/spot/[id]', params: { id: res.conversation_id } });
     } catch (err) {
-      setSendError((err as Error).message);
+      if (needsAccount(err)) showError(err);
+      else setSendError((err as Error).message);
     }
   };
 
@@ -239,7 +246,7 @@ export function EchoScreen() {
   const canSend = !!draft.trim() && !runningId;
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
-      <RemindersIntro visible={intro} onDone={() => setIntro(false)} />
+      <RemindersIntro visible={!!intro} onDone={() => setIntro(false)} />
       {/* The top bar (echo.js agentHead): Plans (the history drawer), Echo, New plan */}
       <View style={[styles.top, { paddingTop: insets.top + 8, borderBottomColor: LINE }]}>
         <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel={t('history.title')} style={styles.iconBtn}>
