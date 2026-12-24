@@ -45,7 +45,7 @@ export function FeedbackScreen() {
   };
 
   return (
-    <Screen header={<NavHeader title={t('feedback.title')} />}>
+    <Screen header={<NavHeader line title={t('feedback.title')} />}>
       <AppText tone="secondary">{t('feedback.lead')}</AppText>
       <TextField
         value={text}

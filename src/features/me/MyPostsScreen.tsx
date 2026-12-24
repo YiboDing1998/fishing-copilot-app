@@ -1,7 +1,9 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { AppText } from '@/components/ui/app-text';
+import { LimeButton } from '@/components/ui/lime-button';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
@@ -16,7 +18,13 @@ export function MyPostsScreen() {
   const load = () => void refetch();
   useRefreshOnFocus(refetch);
   return (
-    <Screen header={<NavHeader title={t('me.myPosts')} right={<Button small label={t('log.short')} onPress={() => router.push('/log')} />} />} onRefresh={load}>
+    <Screen header={<NavHeader line title={t('me.myPosts')} />} onRefresh={load} contentStyle={styles.page}>
+      <View style={styles.head}>
+        <AppText tone="secondary" style={styles.count}>
+          {posts?.length ? t('me.postsTotal', { count: posts.length }) : ''}
+        </AppText>
+        <LimeButton label={t('me.logCatch')} onPress={() => router.push('/log')} />
+      </View>
       {error && !posts ? <ErrorView message={error} onRetry={load} /> : null}
       {!posts && !error ? <LoadingView /> : null}
       {posts && !posts.length ? <EmptyView title={t('me.noPostsTitle')} text={t('me.noPostsText')} /> : null}
@@ -24,3 +32,9 @@ export function MyPostsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  page: { paddingTop: 12, gap: 10 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  count: { fontSize: 13 },
+});

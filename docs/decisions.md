@@ -264,3 +264,16 @@ own error offline until they move to the query cache.
   catch's own page. It is private: it stays in the page's state and is never written to the phone's cache.
 - A catch is tied to a trip only when the angler taps the trip.
 - Not in the app yet: choosing gear from the gear wall for a catch, the pond question and the Fish Card (Yibo's pages).
+
+## Decision (2026-12-24): the app looks like the web app (owner)
+
+- Every page except the Fish Card, the pond and the gear wall follows the web app's design: its sizes, colors, wording and
+  order of blocks. The web app is the reference; when a page changes there, change it here. Replaces "leave the overall look
+  for later".
+- Kept although the web app has none of it: the allowance (Me, New plan, plan update), "update parts" in the card on top of a
+  plan, the microphone and pictures in Echo, "how you fished" when logging a catch, the collection tiles in Me, the theme row.
+- Done the phone's way on purpose: menus and dates use the system's sheet and picker, a plan's tabs scroll sideways, a
+  photo of another shape sits on a blurred copy of itself, and a plan's map opens the Map tab.
+- Colors come from the theme, so the light theme still works; the web app is dark only.
+- Shared parts the collection pages use too (`NavHeader`, `TextField`, `Chip`, `Button`) keep their look; the web app's look
+  is an option (`NavHeader line`) or a part of its own (`FormInput`, `LimeButton`).

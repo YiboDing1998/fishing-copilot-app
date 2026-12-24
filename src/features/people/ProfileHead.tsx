@@ -37,7 +37,7 @@ export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; acti
   const { colors } = useTheme();
   const [viewing, setViewing] = useState(false);
   const page = variant === 'page';
-  const list = (side: 'followers' | 'following') => router.push({ pathname: '/user/[id]/[side]', params: { id: p.handle, side } });
+  const list = (side: 'followers' | 'following') => router.push({ pathname: '/user/[id]/[side]', params: { id: p.handle, side, name: p.name } });
   const face = (
     <Pressable
       onPress={() => (page ? setViewing(true) : router.push({ pathname: '/user/[id]', params: { id: p.handle } }))}
@@ -45,7 +45,7 @@ export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; acti
       accessibilityLabel={page ? t('people.viewPhoto') : p.name}
       style={[styles.face, { borderColor: page ? colors.background : colors.surface }]}
     >
-      <Avatar name={p.name} url={p.avatar} size={page ? 84 : 72} />
+      <Avatar name={p.name} url={p.avatar} size={page ? 78 : 66} />
     </Pressable>
   );
   const body = (
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   face: { borderWidth: 3, borderRadius: 999 },
   names: { flex: 1, minWidth: 0, gap: 2, paddingBottom: 6 },
   name: { fontSize: 22, lineHeight: 26, fontWeight: '700' },
-  id: { fontSize: 12 },
+  id: { fontSize: 12, lineHeight: 18 },
   bio: { fontSize: 14.5, lineHeight: 23, marginTop: 14 },
   counts: { flexDirection: 'row', gap: 22, marginTop: 16 },
   count: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
@@ -167,9 +167,9 @@ const styles = StyleSheet.create({
   countLabel: { fontSize: 13.5 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 16, marginBottom: 4 },
   badge: { alignSelf: 'flex-start', marginTop: 3, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 1 },
-  badgeText: { fontSize: 11 },
+  badgeText: { fontSize: 11, lineHeight: 17 },
   btn: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderWidth: 1, borderRadius: 999 },
-  btnText: { fontSize: 15, fontWeight: '600' },
+  btnText: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
   pressed: { opacity: 0.85 },
   viewer: { flex: 1, backgroundColor: 'rgba(0,0,0,0.94)', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   big: { width: 320, height: 320, maxWidth: '86%', aspectRatio: 1, borderRadius: 999 },

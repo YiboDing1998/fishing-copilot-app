@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { ChevronLeft, Share2 } from 'lucide-react-native';
+import { ChevronLeft, Forward } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -63,7 +63,7 @@ export function UserScreen() {
             </Round>
             {p ? (
               <Round label={t('people.share')} onPress={share}>
-                <Share2 size={18} color="#fff" />
+                <Forward size={18} color="#fff" />
               </Round>
             ) : null}
           </View>
@@ -95,7 +95,7 @@ export function UserScreen() {
             />
             <View style={[styles.tabs, { borderBottomColor: colors.border }]}>
               <View style={styles.tab}>
-                <AppText style={styles.tabText}>{t('people.postsTab')}</AppText>
+                <AppText style={styles.tabText}>{t('people.postsTab', { n: p.posts.length || '' }).trim()}</AppText>
                 <View style={[styles.underline, { backgroundColor: colors.accent }]} />
               </View>
             </View>
@@ -128,10 +128,10 @@ const styles = StyleSheet.create({
   cover: { position: 'relative' },
   top: { position: 'absolute', left: 12, right: 12, flexDirection: 'row', justifyContent: 'space-between' },
   round: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(0,0,0,0.45)', alignItems: 'center', justifyContent: 'center' },
-  tabs: { marginHorizontal: 16, marginTop: 22, borderBottomWidth: 1 },
-  tab: { alignSelf: 'flex-start', gap: 8, paddingTop: 2 },
-  tabText: { fontSize: 15, fontWeight: '700' },
-  underline: { height: 3, width: 24, borderRadius: 2, marginLeft: 2, marginBottom: -1 },
-  posts: { padding: 16 },
+  tabs: { marginHorizontal: 16, marginTop: 14, borderBottomWidth: 1 },
+  tab: { alignSelf: 'flex-start', paddingTop: 8 },
+  tabText: { fontSize: 16, lineHeight: 24, paddingBottom: 6, fontWeight: '700' },
+  underline: { height: 3, width: 24, borderRadius: 2, alignSelf: 'center', marginBottom: -1 },
+  posts: { paddingHorizontal: 16, paddingTop: 10 },
   empty: { textAlign: 'center', marginTop: 40, paddingHorizontal: 20, fontSize: 14, lineHeight: 22 },
 });

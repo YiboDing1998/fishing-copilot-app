@@ -43,7 +43,7 @@ export function FollowButton({
       accessibilityState={{ selected: on }}
       style={[styles.btn, wide ? styles.wide : null, on ? { borderColor: colors.border } : { backgroundColor: colors.accent, borderColor: colors.accent }]}
     >
-      <AppText variant="caption" tone={on ? 'secondary' : 'onAccent'}>
+      <AppText tone={on ? 'secondary' : 'onAccent'} style={[styles.label, wide ? styles.wideLabel : null]}>
         {t(on ? 'people.following' : 'people.follow')}
       </AppText>
     </Pressable>
@@ -51,6 +51,8 @@ export function FollowButton({
 }
 
 const styles = StyleSheet.create({
-  btn: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 6 },
-  wide: { flex: 1, alignItems: 'center', paddingVertical: 8 },
+  btn: { borderWidth: 1.5, borderRadius: Radius.full, paddingHorizontal: 16, paddingVertical: 6 },
+  wide: { flex: 1, alignItems: 'center', paddingVertical: 10 },
+  label: { fontSize: 14, lineHeight: 21, fontWeight: '700' },
+  wideLabel: { fontSize: 15, lineHeight: 22 },
 });

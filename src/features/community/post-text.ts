@@ -8,7 +8,7 @@ export const nice = (s: string | null | undefined) => (s && s === s.toLowerCase(
 export function postTitle(p: Pick<Post, 'count' | 'species' | 'water'>): string {
   return p.count
     ? i18n.t('posts.titleCatch', { species: nice(p.species), water: p.water || i18n.t('posts.theWater') })
-    : i18n.t('posts.titleSkunk', { water: p.water || i18n.t('posts.theWater') });
+    : i18n.t('posts.titleSkunk', { water: p.water || i18n.t('posts.theDay') });
 }
 
 const TREND: Record<string, string> = { rising: '↑', falling: '↓', steady: '→' };
@@ -41,7 +41,7 @@ export function momentNumbers(a: Moment): [string, string][] {
 }
 
 /** A post's numbers: those of the hour of the catch when the server has them, else the day's. */
-export function postNumbers(p: Post): [string, string][] {
+export function postNumbers(p: Pick<Post, 'conditions'>): [string, string][] {
   const at = p.conditions.at_catch;
   if (at && (at.weather || at.water || at.tide)) return momentNumbers(at);
   const w = p.conditions.weather ?? {};

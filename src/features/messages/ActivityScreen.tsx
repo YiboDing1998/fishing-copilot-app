@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
-import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
+import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { messagesApi, type Activity, type ActivityKind } from '@/services/api/messages';
-import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
+import { Nothing, rowStyles } from '../people/PeopleListScreen';
 import { when } from './when';
 
 /** Who liked my posts, who followed me, who commented: newest first, the new ones marked. */
@@ -19,7 +19,6 @@ export function ActivityScreen() {
   const { kind: raw } = useLocalSearchParams<{ kind: string }>();
   const kind: ActivityKind = raw === 'followers' || raw === 'comments' ? raw : 'likes';
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [items, setItems] = useState<Activity[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,29 +35,29 @@ export function ActivityScreen() {
 
   const person = (handle: string) => router.push({ pathname: '/user/[id]', params: { id: handle } });
   return (
-    <Screen header={<NavHeader title={t(`messages.${kind}`)} />} onRefresh={load}>
+    <Screen header={<NavHeader line title={t(`messages.${kind}`)} />} onRefresh={load} contentStyle={rowStyles.rows}>
       {error && !items ? <ErrorView message={error} onRetry={load} /> : null}
       {!items && !error ? <LoadingView /> : null}
-      {items && !items.length ? <EmptyView title={t(`messages.none.${kind}`)} /> : null}
+      {items && !items.length ? <Nothing text={t(`messages.none.${kind}`)} /> : null}
       {items?.map((it, i) => (
         <Pressable
           key={`${it.who.handle}-${it.at}-${i}`}
-          style={[styles.row, it.new ? { backgroundColor: colors.accentSoft } : null]}
+          style={rowStyles.row}
           onPress={() => (it.post ? router.push({ pathname: '/post/[id]', params: { id: it.post } }) : person(it.who.handle))}
           accessibilityRole="link"
         >
           <Pressable onPress={() => person(it.who.handle)} accessibilityRole="link" accessibilityLabel={it.who.name}>
             <Avatar name={it.who.name} url={it.who.avatar} size={44} />
           </Pressable>
-          <View style={styles.flex}>
-            <AppText variant="body" numberOfLines={1}>
+          <View style={rowStyles.words}>
+            <AppText numberOfLines={1} style={rowStyles.name}>
               {it.who.name}
             </AppText>
-            <AppText variant="small" tone="secondary">
+            <AppText tone={it.new ? 'default' : 'secondary'} style={rowStyles.line}>
               {t(`messages.did.${kind}`)} · {when(it.at)}
             </AppText>
             {it.words ? (
-              <AppText variant="caption" numberOfLines={2}>
+              <AppText numberOfLines={2} style={styles.said}>
                 {it.words}
               </AppText>
             ) : null}
@@ -75,7 +74,6 @@ export function ActivityScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.md, padding: 6 },
-  flex: { flex: 1, gap: 2 },
-  cover: { width: 48, height: 48, borderRadius: Radius.sm },
+  said: { fontSize: 14, lineHeight: 20, marginTop: 2 },
+  cover: { width: 46, height: 46, borderRadius: 8 },
 });

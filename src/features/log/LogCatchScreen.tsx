@@ -1,12 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import * as Crypto from 'expo-crypto';
 import * as Location from 'expo-location';
-import { Camera, Globe, ImagePlus, LocateFixed, Lock, MapPin, Play, X } from 'lucide-react-native';
+import {
+  FishingHook,
+  Camera,
+  Clock,
+  Fish,
+  Globe,
+  Image as ImageIcon,
+  LocateFixed,
+  Lock,
+  MapPin,
+  Mic,
+  NotebookPen,
+  Play,
+  X,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { queryClient } from '@/services/query';
@@ -14,25 +29,30 @@ import { needsAccount, showError } from '@/components/app/show-error';
 import { useVoiceInput } from '@/components/app/voice-input';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
+import { FormInput } from '@/components/ui/form-input';
 import { NavHeader } from '@/components/ui/nav-header';
-import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
 import type { Learning } from '@/services/api/catch-records';
 import { placeOf, watersNear } from '@/services/api/geo';
 import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDraft } from '@/services/api/posts';
 import type { QuotaStop } from '@/services/api/quota';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Spacing, useTheme } from '@/theme';
+import { Tag } from '../community/CatchTag';
+import { Numbers, PostText } from '../community/PostText';
 import { momentNumbers, nice } from '../community/post-text';
-import { guessMethod, methodLabel, METHODS } from './methods';
+import { Field, Hint, Num, Pick, Segments } from './fields';
+import { guessMethod, methodLabel, METHODS, type MethodKind } from './methods';
 import { uploadFile } from '@/services/upload-file';
 import { exifPoint, exifTime, localNow } from './picked';
+import { PhotoStage } from './PhotoStage';
 import { TellBox } from './TellBox';
 import { PinMap, type PinMapHandle } from './PinMap';
 import { TimeField } from './TimeField';
 
 /** Photos (and one video) a post can carry, as the server allows. */
 const MAX_PHOTOS = 4;
+/** Characters of the note the server keeps. */
+const NOTE_MAX = 3000;
 type Shot = { id: string; uri: string; video?: boolean; duration?: number };
 type Params = {
   conversation_id?: string;
@@ -264,10 +284,11 @@ export function LogCatchScreen() {
   const size = [length && `${length} in`, weight && `${weight} lb`].filter(Boolean).join(' · ');
   const gear = [methodLabel(method.replace(/:$/, '')), rig].filter(Boolean).join(' · ');
   const [kind, name] = method.split(':');
+  const zh = currentLanguage() === 'zh';
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <NavHeader title={editing ? t('log.editTitle') : t('log.title')} subtitle={t('log.stepOf', { n: step + 1, total: STEPS.length })} />
+      <NavHeader large title={editing ? t('log.editTitle') : t('log.title')} subtitle={t('log.stepOf', { n: step + 1, total: STEPS.length })} />
       {/* The steps as the web app's .ps-rail: a bar over each, the number and the name; done steps can be reopened. */}
       <View style={styles.rail}>
         {STEPS.map((label, i) => {
@@ -278,7 +299,7 @@ export function LogCatchScreen() {
               <View style={[styles.railBar, { backgroundColor: on ? colors.accent : done ? '#6F9A4C' : '#233633' }]} />
               <View style={styles.railRow}>
                 <View style={[styles.railDot, { backgroundColor: on ? colors.accent : done ? '#2C4423' : '#1B2B29' }]}>
-                  <AppText style={[styles.railNum, { color: on ? '#14220F' : done ? '#B5EA79' : colors.textSecondary }]}>{i + 1}</AppText>
+                  <AppText style={[styles.railNum, { color: on ? '#14220F' : done ? '#B5EA79' : colors.textSecondary }]}>{done ? '✓' : i + 1}</AppText>
                 </View>
                 <AppText
                   numberOfLines={1}
@@ -300,7 +321,7 @@ export function LogCatchScreen() {
       >
         {step === 0 ? (
           <>
-            <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <PhotoStage busy={busy} hint={t('log.snap')} album={t('log.fromAlbum')} onPick={(camera) => void add(camera)}>
               {current ? (
                 <>
                   <Image source={current.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -310,51 +331,21 @@ export function LogCatchScreen() {
                     </View>
                   ) : null}
                   <Pressable onPress={() => removeShot(shown)} style={styles.drop} accessibilityRole="button" accessibilityLabel={t('log.removePhoto')}>
-                    <X size={16} color="#fff" />
+                    <X size={18} color="#fff" />
                   </Pressable>
-                  {fish || ai.species ? (
-                    <View style={[styles.tag, { backgroundColor: fish ? colors.accent : 'rgba(0,0,0,0.55)' }]}>
-                      <AppText variant="caption" tone={fish ? 'onAccent' : 'default'} style={fish ? undefined : styles.white}>
-                        {fish ? nice(fish) : `${nice(ai.species)} ?`}
-                      </AppText>
-                    </View>
-                  ) : null}
+                  {fish ? <Tag name={nice(fish)} /> : ai.species ? <Tag look="guess" name={`${nice(ai.species)} ?`} /> : null}
                 </>
-              ) : (
-                <View style={styles.empty}>
-                  <Pressable
-                    onPress={() => void add(true)}
-                    style={[styles.shutter, { borderColor: colors.accent }]}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('log.takePhoto')}
-                  >
-                    <Camera size={30} color={colors.accentText} />
-                  </Pressable>
-                  <AppText tone="secondary" style={styles.center}>
-                    {t('log.snap')}
-                  </AppText>
-                  <Pressable onPress={() => void add(false)} accessibilityRole="button">
-                    <AppText variant="caption" tone="accent">
-                      {t('log.fromAlbum')}
-                    </AppText>
-                  </Pressable>
-                </View>
-              )}
-              {busy ? (
-                <View style={styles.busy}>
-                  <AppText variant="caption" style={styles.white}>
-                    {busy}
-                  </AppText>
-                </View>
               ) : null}
-            </View>
+            </PhotoStage>
             {meta.photo_time !== 'none' ? (
               <View style={styles.found}>
                 <Found
+                  icon={Clock}
                   ok={meta.time_from === 'photo'}
                   text={t(meta.time_from === 'photo' ? 'log.timeFromPhoto' : meta.time_from === 'camera' ? 'log.justTaken' : 'log.noPhotoTime')}
                 />
                 <Found
+                  icon={MapPin}
                   ok={meta.place_from === 'photo'}
                   text={t(meta.place_from === 'photo' ? 'log.placeFromPhoto' : meta.place_from === 'device' ? 'log.phonePlace' : 'log.noPhotoPlace')}
                 />
@@ -366,7 +357,7 @@ export function LogCatchScreen() {
                   <Pressable
                     key={s.id}
                     onPress={() => setShown(i)}
-                    style={[styles.thumb, { borderColor: i === shown ? colors.accent : 'transparent' }]}
+                    style={[styles.thumb, { borderColor: i === shown ? colors.text : 'transparent' }]}
                     accessibilityRole="button"
                   >
                     <Image source={s.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -376,328 +367,308 @@ export function LogCatchScreen() {
                   <>
                     <Pressable
                       onPress={() => void add(true)}
-                      style={[styles.thumb, styles.addThumb, { backgroundColor: colors.surface }]}
+                      style={[styles.thumb, styles.addThumb, { borderColor: colors.border }]}
                       accessibilityRole="button"
                       accessibilityLabel={t('log.takeAnother')}
                     >
-                      <Camera size={18} color={colors.textSecondary} />
+                      <Camera size={20} color={colors.textSecondary} />
                     </Pressable>
                     <Pressable
                       onPress={() => void add(false)}
-                      style={[styles.thumb, styles.addThumb, { backgroundColor: colors.surface }]}
+                      style={[styles.thumb, styles.addThumb, { borderColor: colors.border }]}
                       accessibilityRole="button"
                       accessibilityLabel={t('log.addFromAlbum')}
                     >
-                      <ImagePlus size={18} color={colors.textSecondary} />
+                      <ImageIcon size={20} color={colors.textSecondary} />
                     </Pressable>
                   </>
                 ) : null}
               </View>
             ) : null}
-            <AppText variant="h3">{t('log.whatFish')}</AppText>
-            {shots.length ? (
-              <AppText variant="caption" tone="secondary">
-                {noGuess
-                  ? t(`log.noGuess.${noGuess}`)
-                  : ai.fish_visible && ai.species
-                    ? t('log.looksLike', { species: nice(ai.species) })
-                    : ai.fish_visible === false
-                      ? t('log.noFishSeen')
-                      : t('log.notRecognised')}
-              </AppText>
-            ) : null}
-            <View style={styles.chips}>
-              {names.map((n) => (
-                <Chip
-                  key={n}
-                  label={`${nice(n)}${n === ai.species && ai.confidence ? ` ${Math.round(ai.confidence * 100)}%` : ''}`}
-                  selected={n.toLowerCase() === species.toLowerCase()}
-                  onPress={() => {
-                    setSpecies(n);
-                    setTyped('');
-                  }}
-                />
-              ))}
+            <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText style={styles.confirmTitle}>{t('log.whatFish')}</AppText>
+              {shots.length ? (
+                <AppText tone="secondary" style={styles.guess}>
+                  {noGuess
+                    ? t(`log.noGuess.${noGuess}`)
+                    : ai.fish_visible && ai.species
+                      ? t('log.looksLike', { species: nice(ai.species) })
+                      : ai.fish_visible === false
+                        ? t('log.noFishSeen')
+                        : t('log.notRecognised')}
+                </AppText>
+              ) : null}
+              {names.length ? (
+                <View style={styles.chips}>
+                  {names.map((n) => (
+                    <Pick
+                      key={n}
+                      lime
+                      label={nice(n)}
+                      small={n === ai.species && ai.confidence ? `${Math.round(ai.confidence * 100)}%` : undefined}
+                      on={n.toLowerCase() === species.toLowerCase()}
+                      onPress={() => {
+                        setSpecies(n);
+                        setTyped('');
+                      }}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              <FormInput
+                pill
+                value={typed}
+                onChangeText={(v) => {
+                  setTyped(v);
+                  setSpecies('');
+                }}
+                placeholder={t('log.typeFish')}
+              />
             </View>
-            <TextField
-              value={typed}
-              onChangeText={(v) => {
-                setTyped(v);
-                setSpecies('');
-              }}
-              placeholder={t('log.typeFish')}
-            />
           </>
         ) : null}
 
         {step === 1 ? (
-          <>
-            <Label text={t('log.when')} />
-            <TimeField
-              value={caughtAt}
-              onChange={(v) => {
-                setCaughtAt(v);
-                setMeta((m) => ({ ...m, time_from: 'typed' }));
-              }}
-            />
-            <Label text={t('log.where')} />
-            <View>
-              <PinMap
-                ref={pin}
-                point={point}
-                start={point ? { ...point, delta: 0.02 } : { lat: 47.6, lon: -122.33, delta: 0.6 }}
-                onPick={(lat, lon) => pickPoint(lat, lon, 'map')}
+          <View>
+            <Field first label={t('log.when')}>
+              <TimeField
+                value={caughtAt}
+                onChange={(v) => {
+                  setCaughtAt(v);
+                  setMeta((m) => ({ ...m, time_from: 'typed' }));
+                }}
               />
-              <Pressable
-                onPress={() => void locate().catch(() => setMsg(t('log.noLocation')))}
-                style={[styles.locate, { backgroundColor: colors.surface }]}
-                accessibilityRole="button"
-              >
-                <LocateFixed size={15} color={colors.text} />
-                <AppText variant="small">{t('log.myLocation')}</AppText>
-              </Pressable>
-            </View>
-            <TextField
-              value={water}
-              onChangeText={(v) => {
-                setWater(v);
-                setWaterTyped(!!v.trim());
-              }}
-              placeholder={t('log.waterPh')}
-            />
-            {place.county || place.state ? (
-              <AppText variant="small" tone="secondary">
-                {[place.county, place.state].filter(Boolean).join(', ')}
-              </AppText>
-            ) : null}
-            {nearby.length ? (
-              <View style={styles.chips}>
-                {nearby.map((n) => (
-                  <Chip
-                    key={n}
-                    label={n}
-                    selected={n === water}
-                    onPress={() => {
-                      setWater(n);
-                      setWaterTyped(true);
-                    }}
-                  />
-                ))}
+            </Field>
+            <Field label={t('log.where')}>
+              <View style={[styles.map, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+                <PinMap
+                  ref={pin}
+                  point={point}
+                  start={point ? { ...point, delta: 0.02 } : { lat: 47.6, lon: -122.33, delta: 0.6 }}
+                  onPick={(lat, lon) => pickPoint(lat, lon, 'map')}
+                />
+                <Pressable onPress={() => void locate().catch(() => setMsg(t('log.noLocation')))} style={styles.locate} accessibilityRole="button">
+                  <LocateFixed size={16} color="#E7EEEA" />
+                  <AppText style={styles.locateText}>{t('log.myLocation')}</AppText>
+                </Pressable>
               </View>
-            ) : null}
-            <Label text={t('log.privacy')} />
-            {([false, true] as const).map((v) => (
-              <Pressable
-                key={String(v)}
-                onPress={() => setExact(v)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: exact === v }}
-                style={[styles.priv, { borderColor: exact === v ? colors.accent : colors.border, backgroundColor: colors.surface }]}
-              >
-                {v ? <MapPin size={20} color={colors.accentText} /> : <Lock size={20} color={colors.accentText} />}
-                <View style={styles.flex}>
-                  <AppText variant="body">{t(v ? 'log.exactSpot' : 'log.secretSpot')}</AppText>
-                  <AppText variant="small" tone="secondary">
-                    {t(v ? 'log.exactSpotSub' : 'log.secretSpotSub')}
-                  </AppText>
+              <View style={styles.water}>
+                <FormInput
+                  value={water}
+                  onChangeText={(v) => {
+                    setWater(v);
+                    setWaterTyped(!!v.trim());
+                  }}
+                  placeholder={t('log.waterPh')}
+                  style={styles.flex}
+                />
+                {place.county || place.state ? <Hint>{[place.county, place.state].filter(Boolean).join(', ')}</Hint> : null}
+              </View>
+              {nearby.length ? (
+                <View style={styles.chips}>
+                  {nearby.map((n) => (
+                    <Pick
+                      key={n}
+                      label={n}
+                      on={n === water}
+                      onPress={() => {
+                        setWater(n);
+                        setWaterTyped(true);
+                      }}
+                    />
+                  ))}
                 </View>
-              </Pressable>
-            ))}
-          </>
+              ) : null}
+            </Field>
+            <Field label={t('log.privacy')}>
+              {([false, true] as const).map((v) => {
+                const Icon = v ? MapPin : Lock;
+                return (
+                  <Pressable
+                    key={String(v)}
+                    onPress={() => setExact(v)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: exact === v }}
+                    style={[
+                      styles.priv,
+                      exact === v
+                        ? { borderColor: colors.accent, backgroundColor: colors.accentSoft }
+                        : { borderColor: colors.border, backgroundColor: colors.surface },
+                    ]}
+                  >
+                    <View style={[styles.privIcon, { backgroundColor: exact === v ? colors.accentSoft : colors.iconTile }]}>
+                      <Icon size={22} color={exact === v ? colors.accentText : colors.textSecondary} />
+                    </View>
+                    <View style={styles.flex}>
+                      <AppText style={styles.privName}>{t(v ? 'log.exactSpot' : 'log.secretSpot')}</AppText>
+                      <Hint>{t(v ? 'log.exactSpotSub' : 'log.secretSpotSub')}</Hint>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </Field>
+          </View>
         ) : null}
 
         {step === 2 ? (
-          <>
-            <Label text={t('log.size')} />
-            <View style={styles.size}>
-              <Num value={length} onChange={setLength} placeholder={t('log.length')} unit="in" />
-              <Num value={weight} onChange={setWeight} placeholder={t('log.weight')} unit="lb" />
-            </View>
-            {editing ? null : (
-              <>
-                <Label text={t('tell.title')} />
-                <TellBox words={words} onWords={setWords} kept={kept} onKept={setKept} voice={voice} />
-              </>
-            )}
-            <Label text={t('log.gear')} />
-            <View style={styles.chips}>
-              {METHODS.map((m) => (
-                <Chip
-                  key={m.kind}
-                  label={currentLanguage() === 'zh' ? m.zh : m.en}
-                  selected={kind === m.kind}
-                  onPress={() => setMethod(kind === m.kind ? '' : `${m.kind}:`)}
-                />
-              ))}
-            </View>
-            {METHODS.find((m) => m.kind === kind) ? (
-              <View style={styles.chips}>
-                {METHODS.find((m) => m.kind === kind)?.items.map(([en, zh]) => (
-                  <Chip
-                    key={en}
-                    label={currentLanguage() === 'zh' ? zh : en}
-                    selected={name === en}
-                    onPress={() => setMethod(`${kind}:${name === en ? '' : en}`)}
-                  />
-                ))}
+          <View>
+            <Field first label={t('log.size')}>
+              <View style={styles.size}>
+                <Num value={length} onChange={setLength} placeholder={t('log.length')} unit="in" />
+                <Num value={weight} onChange={setWeight} placeholder={t('log.weight')} unit="lb" />
               </View>
-            ) : null}
-            <TextField value={rig} onChangeText={setRig} placeholder={t('log.rigPh')} multiline />
-            <Label text={t('log.line')} />
-            <TextField value={note} onChangeText={setNote} placeholder={t('log.notePh')} multiline maxLength={3000} />
-          </>
+            </Field>
+            {editing ? null : (
+              <Field label={t('tell.title')}>
+                <TellBox words={words} onWords={setWords} kept={kept} onKept={setKept} voice={voice} />
+              </Field>
+            )}
+            <Field label={t('log.gear')}>
+              <Segments
+                options={METHODS.map((m) => [m.kind, zh ? m.zh : m.en])}
+                value={(kind as MethodKind) || ''}
+                onPick={(v) => setMethod(kind === v ? '' : `${v}:`)}
+              />
+              {METHODS.find((m) => m.kind === kind) ? (
+                <View style={styles.chips}>
+                  {METHODS.find((m) => m.kind === kind)?.items.map(([en, cn]) => (
+                    <Pick key={en} label={zh ? cn : en} on={name === en} onPress={() => setMethod(`${kind}:${name === en ? '' : en}`)} />
+                  ))}
+                </View>
+              ) : null}
+              <FormInput value={rig} onChangeText={setRig} placeholder={t('log.rigPh')} multiline style={styles.rig} />
+            </Field>
+            <Field label={t('log.line')}>
+              <FormInput value={note} onChangeText={setNote} placeholder={t('log.notePh')} multiline maxLength={NOTE_MAX} style={styles.note} />
+              {note.length > NOTE_MAX - 500 ? (
+                <AppText tone="secondary" style={styles.noteCount}>
+                  {note.length} / {NOTE_MAX}
+                </AppText>
+              ) : null}
+            </Field>
+          </View>
         ) : null}
 
         {step === 3 ? (
           <>
             <View style={[styles.review, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <AppText tone="secondary" style={styles.reviewHead}>
+                {t('log.preview')}
+              </AppText>
               {shots[0] ? <Image source={shots[0].uri} style={styles.reviewPhoto} contentFit="cover" /> : null}
-              <Row label={t('log.catch')} value={[nice(fish), size].filter(Boolean).join(' · ')} onEdit={() => go(2)} />
-              <Row
-                label={t('log.when')}
-                value={new Date(`${caughtAt}:00`).toLocaleString(t('common.locale'), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                onEdit={() => go(1)}
-              />
-              <Row
-                label={t('log.where')}
-                value={[water, [place.county, place.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
-                onEdit={() => go(1)}
-              />
-              <Row label={t('log.privacy')} value={t(exact ? 'log.exactShared' : 'log.secretShort')} onEdit={() => go(1)} />
-              {gear ? <Row label={t('log.gear')} value={gear} onEdit={() => go(2)} /> : null}
-              {words ? <Row label={t('tell.title')} value={words} onEdit={() => go(2)} /> : null}
-              {note ? <Row label={t('log.line')} value={note} onEdit={() => go(2)} /> : null}
+              <View style={styles.previewText}>
+                <PostText
+                  post={{
+                    species: fish.trim(),
+                    count: 1,
+                    note: note.trim(),
+                    method: method.replace(/:$/, ''),
+                    rig: rig.trim(),
+                    conditions: {},
+                    fished_on: caughtAt.slice(0, 10),
+                    caught_at: caughtAt,
+                    county: place.county,
+                    state: place.state,
+                    water: water.trim(),
+                    length_in: Number(length) || null,
+                    weight_lb: Number(weight) || null,
+                    approximate: !exact,
+                  }}
+                />
+              </View>
               <View style={styles.cond}>
-                <AppText variant="h3">{t('log.conditionsThen')}</AppText>
+                <AppText style={styles.condTitle}>{t('log.conditionsThen')}</AppText>
                 {!point ? (
-                  <AppText variant="small" tone="secondary">
-                    {t('log.conditionsNeed')}
-                  </AppText>
+                  <Hint>{t('log.conditionsNeed')}</Hint>
                 ) : !moment ? (
-                  <AppText variant="small" tone="secondary">
-                    {t('log.conditionsLooking')}
-                  </AppText>
+                  <Hint>{t('log.conditionsLooking')}</Hint>
                 ) : momentNumbers(moment).length ? (
-                  <View style={styles.nums}>
-                    {momentNumbers(moment).map(([label, value]) => (
-                      <View key={label} style={[styles.num, { backgroundColor: colors.surfaceRaised }]}>
-                        <AppText variant="tiny" tone="secondary">
-                          {label}
-                        </AppText>
-                        <AppText variant="caption">{value}</AppText>
-                      </View>
-                    ))}
-                  </View>
+                  <Numbers nums={momentNumbers(moment)} />
                 ) : (
-                  <AppText variant="small" tone="secondary">
-                    {t('log.conditionsLater')}
-                  </AppText>
+                  <Hint>{t('log.conditionsLater')}</Hint>
                 )}
+                {point && moment ? <Hint>{t('log.conditionsKept')}</Hint> : null}
+              </View>
+              <View style={[styles.edit, { borderTopColor: colors.border }]}>
+                <AppText tone="secondary" style={styles.reviewHead}>
+                  {t('log.check')}
+                </AppText>
+                <Row icon={Fish} label={t('log.catch')} value={[nice(fish), size].filter(Boolean).join(' · ')} onEdit={() => go(2)} />
+                <Row
+                  icon={Clock}
+                  label={t('log.when')}
+                  value={new Date(`${caughtAt}:00`).toLocaleString(t('common.locale'), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  onEdit={() => go(1)}
+                />
+                <Row
+                  icon={MapPin}
+                  label={t('log.where')}
+                  value={[water, [place.county, place.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+                  onEdit={() => go(1)}
+                />
+                <Row icon={exact ? Globe : Lock} label={t('log.spotPrivacy')} value={t(exact ? 'log.exactShared' : 'log.secretShort')} onEdit={() => go(1)} />
+                {gear ? <Row icon={FishingHook} label={t('log.gear')} value={gear} onEdit={() => go(2)} /> : null}
+                {words ? <Row icon={Mic} label={t('tell.title')} value={cut(words)} onEdit={() => go(2)} /> : null}
+                {note ? <Row icon={NotebookPen} label={t('log.line')} value={cut(note)} onEdit={() => go(2)} /> : null}
               </View>
             </View>
-            <View style={styles.seg}>
-              {(['private', 'public'] as const).map((v) => (
-                <Pressable
-                  key={v}
-                  onPress={() => setVisibility(v)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: visibility === v }}
-                  style={[styles.segItem, { backgroundColor: visibility === v ? colors.accent : colors.surface, borderColor: colors.border }]}
-                >
-                  {v === 'public' ? (
-                    <Globe size={16} color={visibility === v ? colors.onAccent : colors.text} />
-                  ) : (
-                    <Lock size={16} color={visibility === v ? colors.onAccent : colors.text} />
-                  )}
-                  <AppText variant="caption" tone={visibility === v ? 'onAccent' : 'default'}>
-                    {t(v === 'public' ? 'log.shareCommunity' : 'log.justMe')}
-                  </AppText>
-                </Pressable>
-              ))}
-            </View>
-            <AppText variant="small" tone="secondary">
-              {visibility === 'public' ? t(exact ? 'log.whoPublicExact' : 'log.whoPublic') : t('log.whoPrivate')}
-            </AppText>
+            <Segments
+              options={[
+                ['private', t('log.justMe')],
+                ['public', t('log.shareCommunity')],
+              ]}
+              value={visibility}
+              onPick={setVisibility}
+            />
+            <Hint>{visibility === 'public' ? t(exact ? 'log.whoPublicExact' : 'log.whoPublic') : t('log.whoPrivate')}</Hint>
           </>
         ) : null}
       </KeyboardAwareScrollView>
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
-        {msg ? (
-          <AppText variant="small" tone="bad">
-            {msg}
-          </AppText>
-        ) : null}
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 14, backgroundColor: colors.background }]}>
         <View style={styles.barRow}>
-          <Button
-            variant="secondary"
-            label={step ? t('log.back') : t('common.cancel')}
-            onPress={() => (step ? go(step - 1) : router.back())}
-            style={styles.flex}
-          />
+          <Pressable onPress={() => (step ? go(step - 1) : router.back())} accessibilityRole="button" style={[styles.back, { borderColor: colors.border }]}>
+            <AppText style={styles.backText}>{step ? t('log.back') : t('common.cancel')}</AppText>
+          </Pressable>
           <Button
             label={step < STEPS.length - 1 ? t('log.next') : editing ? t('log.saveChanges') : t('log.save')}
             onPress={() => (step < STEPS.length - 1 ? go(step + 1) : void save())}
             loading={saving}
             disabled={!!busy || !!voice.bar}
-            style={styles.flex}
+            style={styles.next}
           />
         </View>
+        {msg ? <AppText style={[styles.msg, { color: colors.badText }]}>{msg}</AppText> : null}
       </View>
     </View>
   );
 }
 
-function Label({ text }: { text: string }) {
-  return (
-    <AppText variant="kicker" tone="secondary">
-      {text}
-    </AppText>
-  );
-}
+const cut = (text: string) => (text.length > 60 ? `${text.slice(0, 60)}…` : text);
 
-function Found({ ok, text }: { ok: boolean; text: string }) {
+function Found({ icon: Icon, ok, text }: { icon: LucideIcon; ok: boolean; text: string }) {
   const { colors } = useTheme();
+  const color = ok ? colors.accentText : colors.text;
   return (
-    <View style={[styles.foundItem, { backgroundColor: ok ? colors.accentSoft : colors.surface }]}>
-      <AppText variant="tiny" tone={ok ? 'accent' : 'secondary'}>
-        {ok ? '✓ ' : ''}
-        {text}
-      </AppText>
+    <View style={[styles.foundItem, { backgroundColor: colors.surfaceRaised }]}>
+      <Icon size={15} color={color} />
+      <AppText style={[styles.foundText, { color }]}>{text}</AppText>
     </View>
   );
 }
 
-function Num({ value, onChange, placeholder, unit }: { value: string; onChange: (v: string) => void; placeholder: string; unit: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.numBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-      <TextInput
-        value={value}
-        onChangeText={(v) => onChange(v.replace(/[^0-9.]/g, ''))}
-        placeholder={placeholder}
-        placeholderTextColor={colors.muted}
-        keyboardType="decimal-pad"
-        style={[styles.numInput, { color: colors.text }]}
-      />
-      <AppText variant="caption" tone="secondary">
-        {unit}
-      </AppText>
-    </View>
-  );
-}
-
-function Row({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+function Row({ icon: Icon, label, value, onEdit }: { icon: LucideIcon; label: string; value: string; onEdit: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onEdit} style={[styles.row, { borderTopColor: colors.divider }]} accessibilityRole="button">
+    <Pressable onPress={onEdit} style={[styles.row, { borderBottomColor: colors.divider }]} accessibilityRole="button">
+      <Icon size={20} color={colors.accentText} />
       <View style={styles.flex}>
-        <AppText variant="tiny" tone="secondary">
+        <AppText tone="secondary" style={styles.rowLabel}>
           {label}
         </AppText>
-        <AppText variant="body">{value || t('log.notSet')}</AppText>
+        <AppText style={styles.rowValue}>{value || t('log.notSet')}</AppText>
       </View>
-      <AppText variant="small" tone="accent">
+      <AppText tone="accent" style={styles.rowEdit}>
         {t('log.edit')}
       </AppText>
     </Pressable>
@@ -706,69 +677,74 @@ function Row({ label, value, onEdit }: { label: string; value: string; onEdit: (
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  flex: { flex: 1 },
-  white: { color: '#fff' },
-  center: { textAlign: 'center' },
-  rail: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingBottom: 18 },
+  flex: { flex: 1, minWidth: 0 },
+  rail: { flexDirection: 'row', gap: 6, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 18 },
   railItem: { flex: 1, minWidth: 0 },
   railBar: { height: 4, borderRadius: 4, marginBottom: 8 },
   railRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   railDot: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   railNum: { fontSize: 11, fontWeight: '700' },
   railText: { fontSize: 12.5, flexShrink: 1 },
-  body: { padding: Spacing.md, gap: Spacing.sm, paddingBottom: Spacing.xl },
-  stage: { height: 300, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.lg },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  play: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 24, padding: 12 },
-  drop: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 14, padding: 6 },
-  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
-  busy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center' },
-  found: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  foundItem: { borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
-  thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { width: 56, height: 56, borderRadius: Radius.md, overflow: 'hidden', borderWidth: 2 },
-  addThumb: { alignItems: 'center', justifyContent: 'center', borderColor: 'transparent' },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  locate: {
+  body: { paddingHorizontal: 16, gap: 10, paddingBottom: Spacing.xl },
+  play: { position: 'absolute', alignSelf: 'center', top: '43%', backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 24, padding: 12 },
+  drop: {
     position: 'absolute',
-    right: 8,
-    bottom: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  priv: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1.5, borderRadius: Radius.lg, padding: Spacing.sm + 4 },
-  size: { flexDirection: 'row', gap: Spacing.sm },
-  numBox: { flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: 12 },
-  numInput: { flex: 1, paddingVertical: 12, fontSize: 15 },
-  review: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  reviewPhoto: { height: 160 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  cond: { padding: Spacing.md, gap: Spacing.sm },
-  nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  num: { borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, gap: 2 },
-  seg: { flexDirection: 'row', gap: Spacing.sm },
-  segItem: {
-    flex: 1,
-    flexDirection: 'row',
+    top: 12,
+    right: 12,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
-    borderWidth: 1,
-    borderRadius: Radius.full,
-    paddingVertical: 10,
+    backgroundColor: 'rgba(11,19,20,0.72)',
   },
-  bar: { paddingHorizontal: Spacing.md, paddingTop: 10, gap: 6, borderTopWidth: StyleSheet.hairlineWidth },
-  barRow: { flexDirection: 'row', gap: Spacing.sm },
+  found: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  foundItem: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 },
+  foundText: { fontSize: 12.5, lineHeight: 18 },
+  thumbs: { flexDirection: 'row', gap: 8 },
+  thumb: { width: 56, height: 56, borderRadius: 10, overflow: 'hidden', borderWidth: 2 },
+  addThumb: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderStyle: 'dashed' },
+  confirm: { marginTop: 8, padding: 14, borderWidth: 1, borderRadius: 16, gap: 10 },
+  confirmTitle: { fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  guess: { fontSize: 13, lineHeight: 20, marginTop: -6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  map: { height: 200, borderWidth: 1, borderRadius: 14, overflow: 'hidden' },
+  locate: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    backgroundColor: 'rgba(11,19,20,0.85)',
+  },
+  locateText: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#E7EEEA' },
+  water: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  priv: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1.5, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
+  privIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  privName: { fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  size: { flexDirection: 'row', gap: 8 },
+  rig: { minHeight: 66 },
+  note: { minHeight: 162 },
+  noteCount: { fontSize: 12, textAlign: 'right' },
+  review: { borderRadius: 18, borderWidth: 1, overflow: 'hidden' },
+  reviewHead: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 8, fontSize: 13, lineHeight: 19, fontWeight: '600' },
+  reviewPhoto: { height: 260 },
+  previewText: { paddingTop: 12, paddingHorizontal: 16, paddingBottom: 16, gap: 12 },
+  edit: { borderTopWidth: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
+  rowLabel: { fontSize: 12, lineHeight: 18 },
+  rowValue: { fontSize: 15, lineHeight: 22, fontWeight: '600' },
+  rowEdit: { fontSize: 12.5 },
+  cond: { paddingTop: 14, paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  condTitle: { fontSize: 14, lineHeight: 21, fontWeight: '700' },
+  bar: { paddingHorizontal: 20, paddingTop: 12, gap: 8 },
+  barRow: { flexDirection: 'row', gap: 10 },
+  back: { minHeight: 50, justifyContent: 'center', borderWidth: 1, borderRadius: 12, paddingHorizontal: 18 },
+  backText: { fontSize: 15, fontWeight: '600' },
+  next: { flex: 1, minHeight: 50, borderRadius: 12 },
+  msg: { fontSize: 13, lineHeight: 19 },
 });

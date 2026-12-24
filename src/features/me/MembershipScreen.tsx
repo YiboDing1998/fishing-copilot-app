@@ -12,7 +12,7 @@ export function MembershipScreen() {
   const { t } = useTranslation();
   const { data: plans, error } = useQuery({ queryKey: ['quota', 'memberships'], queryFn: quotaApi.memberships });
   return (
-    <Screen header={<NavHeader title={t('membership.title')} />}>
+    <Screen header={<NavHeader line title={t('membership.title')} />}>
       <AppText tone="secondary">{t('membership.lead')}</AppText>
       {error ? <AppText>{error.message}</AppText> : null}
       <RowGroup>

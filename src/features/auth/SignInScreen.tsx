@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -8,7 +8,6 @@ import { BrandMark } from '@/components/app/brand-mark';
 import { LanguageSwitch } from '@/components/app/language-switch';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Chip } from '@/components/ui/chip';
 import { TextField } from '@/components/ui/text-field';
 import { useAuthStore } from '@/stores/authStore';
 import { Spacing, useTheme } from '@/theme';
@@ -58,67 +57,105 @@ export function SignInScreen() {
   return (
     <View style={[styles.fill, { backgroundColor: colors.background }]}>
       <KeyboardAwareScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.md }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 24 }]}
         keyboardShouldPersistTaps="handled"
         bottomOffset={Spacing.lg}
       >
-        <View style={styles.top}>
-          <LanguageSwitch />
-        </View>
-        <View style={styles.hero}>
-          <BrandMark size={56} />
-          <AppText variant="display">Fishing Copilot</AppText>
-          <AppText tone="secondary" style={styles.center}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={styles.language}>
+            <LanguageSwitch />
+          </View>
+          <BrandMark size={48} />
+          <AppText style={styles.title}>{t('app.brand')}</AppText>
+          <AppText tone="secondary" style={styles.lead}>
             {t(guest ? (up ? 'guest.leadSignUp' : 'guest.leadSignIn') : up ? 'auth.leadSignUp' : 'auth.leadSignIn')}
           </AppText>
-        </View>
-        <View style={styles.tabs}>
-          <Chip label={t('auth.signIn')} selected={!up} onPress={() => setMode('signin')} />
-          <Chip label={t('auth.createAccount')} selected={up} onPress={() => setMode('signup')} />
-        </View>
-        <TextField
-          label={t('auth.email')}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          textContentType="emailAddress"
-        />
-        <TextField
-          label={t('auth.password')}
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete={up ? 'new-password' : 'current-password'}
-          textContentType={up ? 'newPassword' : 'password'}
-          onSubmitEditing={submit}
-        />
-        {up && codeRequired ? <TextField label={t('auth.inviteCode')} value={code} onChangeText={setCode} autoCapitalize="none" /> : null}
-        {error ? (
-          <AppText tone="bad" accessibilityLiveRegion="polite">
+          <View style={[styles.tabs, { backgroundColor: colors.sheet, borderColor: colors.border }]} accessibilityRole="tablist">
+            {(['signin', 'signup'] as const).map((m) => (
+              <Pressable
+                key={m}
+                onPress={() => setMode(m)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: mode === m }}
+                style={[styles.tab, mode === m ? { backgroundColor: colors.userBubble } : null]}
+              >
+                <AppText tone={mode === m ? 'default' : 'secondary'} style={styles.tabText}>
+                  {t(m === 'signin' ? 'auth.signIn' : 'auth.createAccount')}
+                </AppText>
+              </Pressable>
+            ))}
+          </View>
+          <Labelled label={t('auth.email')}>
+            <TextField
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              autoComplete="email"
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              accessibilityLabel={t('auth.email')}
+              style={styles.input}
+            />
+          </Labelled>
+          <Labelled label={t('auth.password')}>
+            <TextField
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoComplete={up ? 'new-password' : 'current-password'}
+              textContentType={up ? 'newPassword' : 'password'}
+              onSubmitEditing={submit}
+              accessibilityLabel={t('auth.password')}
+              style={styles.input}
+            />
+          </Labelled>
+          {up && codeRequired ? (
+            <Labelled label={t('auth.inviteCode')}>
+              <TextField value={code} onChangeText={setCode} autoCapitalize="none" accessibilityLabel={t('auth.inviteCode')} style={styles.input} />
+            </Labelled>
+          ) : null}
+          <Button label={t(up ? 'auth.createAccount' : 'auth.signIn')} onPress={submit} loading={busy} style={styles.submit} />
+          {guest ? (
+            <Button variant="secondary" label={t('guest.later')} onPress={() => router.back()} style={styles.other} />
+          ) : guestOpen ? (
+            <Button variant="secondary" label={t('guest.open')} onPress={() => run(openAsGuest)} disabled={busy} style={styles.other} />
+          ) : null}
+          <AppText accessibilityLiveRegion="polite" style={[styles.message, { color: colors.badText }]}>
             {error}
           </AppText>
-        ) : null}
-        <Button label={t(up ? 'auth.createAccount' : 'auth.signIn')} onPress={submit} loading={busy} />
-        {guest ? (
-          <Button variant="secondary" label={t('guest.later')} onPress={() => router.back()} />
-        ) : guestOpen ? (
-          <Button variant="secondary" label={t('guest.open')} onPress={() => run(openAsGuest)} disabled={busy} />
-        ) : null}
-        <AppText variant="small" tone="secondary" style={styles.center}>
-          {t('auth.betaNote')}
-        </AppText>
+          <AppText tone="secondary" style={styles.beta}>
+            {t('auth.betaNote')}
+          </AppText>
+        </View>
       </KeyboardAwareScrollView>
+    </View>
+  );
+}
+
+function Labelled({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.field}>
+      <AppText style={styles.label}>{label}</AppText>
+      <View>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { padding: Spacing.lg, gap: Spacing.md },
-  top: { alignItems: 'flex-end' },
-  hero: { alignItems: 'center', gap: Spacing.sm, marginVertical: Spacing.lg },
-  tabs: { flexDirection: 'row', gap: Spacing.sm, justifyContent: 'center' },
-  center: { textAlign: 'center' },
+  content: { flexGrow: 1, justifyContent: 'center', padding: 24 },
+  card: { borderWidth: 1, borderRadius: 16, padding: 34 },
+  language: { position: 'absolute', top: 18, right: 18 },
+  title: { marginTop: 24, fontSize: 24, lineHeight: 37, fontWeight: '700', letterSpacing: -1.3 },
+  lead: { marginTop: 12, fontSize: 15, lineHeight: 23 },
+  tabs: { flexDirection: 'row', gap: 4, marginTop: 20, padding: 4, borderWidth: 1, borderRadius: 11 },
+  tab: { flex: 1, height: 40, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  tabText: { fontSize: 15, fontWeight: '600' },
+  field: { marginTop: 16, gap: 8 },
+  label: { fontSize: 15, lineHeight: 23, fontWeight: '600' },
+  input: { minHeight: 50, padding: 12 },
+  submit: { marginTop: 20, borderRadius: 9 },
+  other: { marginTop: 10, borderRadius: 9 },
+  message: { marginTop: 13, minHeight: 20, fontSize: 13, lineHeight: 20 },
+  beta: { marginTop: 14, fontSize: 12, lineHeight: 18 },
 });

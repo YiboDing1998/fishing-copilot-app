@@ -80,8 +80,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 13 },
   icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2, minWidth: 0 },
-  title: { fontSize: 14, fontWeight: '600' },
-  sub: { fontSize: 12 },
+  title: { fontSize: 14, lineHeight: 21, fontWeight: '600' },
+  sub: { fontSize: 12, lineHeight: 18 },
   track: { width: 46, height: 28, borderRadius: 14, padding: 3 },
   knob: { width: 22, height: 22, borderRadius: 11 },
 });

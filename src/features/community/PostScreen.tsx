@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimension
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { Heart, MessageCircle, MoreHorizontal, Play, Send, Share2 } from 'lucide-react-native';
+import { Forward, Heart, MessageCircle, MoreHorizontal, Play, Send } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { showError } from '@/components/app/show-error';
@@ -13,17 +13,20 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { mapboxToken } from '@/services/api/geo';
 import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Radius, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { CatchRecordCards } from '../log/CatchRecordCards';
-import { methodLabel } from '../log/methods';
+import { CatchTag, TAG } from './CatchTag';
 import { postMenu } from './PostMenu';
-import { PostWords } from './PostWords';
-import { dayLabel, nice, postNumbers, postTitle } from './post-text';
+import { PostText } from './PostText';
+import { WaterFill } from './WaterFill';
+import { postTitle } from './post-text';
 import { dialog } from '@/components/ui/dialog';
 
 const openPerson = (handle?: string) => handle && router.push({ pathname: '/user/[id]', params: { id: handle } });
+
+const LIKED = '#FF6B81';
 
 /** One post: photos to swipe, the catch, the rig, the day's numbers, comments, like. */
 export function PostScreen() {
@@ -58,7 +61,7 @@ export function PostScreen() {
   if (!post) {
     return (
       <View style={[styles.root, { backgroundColor: colors.background }]}>
-        <NavHeader title={t('posts.post')} />
+        <NavHeader line title={t('posts.post')} />
         {error ? <ErrorView message={error} onRetry={() => void load()} /> : <LoadingView />}
       </View>
     );
@@ -92,14 +95,6 @@ export function PostScreen() {
       (err: Error) => dialog(t('common.error'), err.message),
     );
   const shareable = post.visibility === 'public' || post.sample;
-  const nums = postNumbers(post);
-  const tags = [post.species && nice(post.species), post.water, post.state].filter(Boolean).map((s) => `#${(s as string).replace(/\s+/g, '')}`);
-  const sized = [post.length_in && `${post.length_in} in`, post.weight_lb && `${post.weight_lb} lb`].filter(Boolean).join(' · ');
-  const hour = post.caught_at && post.caught_at.length > 10 ? post.caught_at.slice(11, 16) : '';
-  const place = [post.county && (t('posts.county', { county: post.county }) as string), post.state].filter(Boolean).join(', ');
-  const meta = [dayLabel(post.fished_on) + (hour ? ` ${hour}` : ''), place, post.approximate ? t('posts.approximate') : '']
-    .filter(Boolean)
-    .join(t('posts.comma'));
   const tallest = post.photos.reduce((m, ph) => Math.max(m, ph.height / Math.max(1, ph.width)), 0);
   // The photo box takes the tallest photo's shape, kept between 16:9 and 3:4. A photo of another shape sits on a blurred
   // copy of itself rather than black bars.
@@ -109,12 +104,13 @@ export function PostScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <NavHeader
+        line
         title=""
         right={
           <View style={styles.top}>
             <Pressable style={styles.who} onPress={() => openPerson(post.author_handle)} accessibilityRole="link">
-              <Avatar name={post.author} url={post.author_avatar} size={28} />
-              <AppText variant="body" numberOfLines={1} style={styles.flexShrink}>
+              <Avatar name={post.author} url={post.author_avatar} size={30} />
+              <AppText numberOfLines={1} style={styles.author}>
                 {post.mine ? t('posts.me') : post.author}
               </AppText>
             </Pressable>
@@ -126,7 +122,7 @@ export function PostScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('posts.messageAuthor')}
               >
-                <MessageCircle size={21} color={colors.text} />
+                <MessageCircle size={22} color={colors.text} />
               </Pressable>
             ) : null}
             {shareable ? (
@@ -136,7 +132,7 @@ export function PostScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('posts.share')}
               >
-                <Share2 size={20} color={colors.text} />
+                <Forward size={22} color={colors.text} />
               </Pressable>
             ) : null}
             <Pressable
@@ -182,45 +178,14 @@ export function PostScreen() {
             ) : null}
             <CatchTag post={post} />
           </View>
-        ) : null}
+        ) : (
+          <View style={styles.noPhoto}>
+            <WaterFill />
+            <CatchTag post={post} />
+          </View>
+        )}
         <View style={styles.text}>
-          {!post.photos.length ? <CatchTag post={post} inline /> : null}
-          <AppText style={styles.title}>{title}</AppText>
-          {post.note ? <PostWords post={post} part="note" style={styles.note} /> : null}
-          {post.method || post.rig ? (
-            <View style={[styles.rig, { backgroundColor: colors.surface }]}>
-              <AppText tone="secondary" style={styles.small}>
-                {t('posts.caughtOn')}
-              </AppText>
-              {post.method ? <AppText style={styles.rigHow}>{methodLabel(post.method)}</AppText> : null}
-              {post.rig ? <PostWords post={post} part="rig" style={styles.rigText} /> : null}
-            </View>
-          ) : null}
-          {nums.length ? (
-            <View style={styles.nums}>
-              {nums.map(([label, value]) => (
-                <View key={label}>
-                  <AppText tone="secondary" style={styles.small}>
-                    {label}
-                  </AppText>
-                  <AppText style={styles.numValue}>{value}</AppText>
-                </View>
-              ))}
-            </View>
-          ) : null}
-          {tags.length ? (
-            <View style={styles.tags}>
-              {tags.map((x) => (
-                <AppText key={x} style={styles.hash}>
-                  {x}
-                </AppText>
-              ))}
-            </View>
-          ) : null}
-          {sized ? <AppText style={styles.size}>📏 {sized}</AppText> : null}
-          <AppText tone="secondary" style={styles.meta}>
-            {meta}
-          </AppText>
+          <PostText post={post} />
           <PlaceCard post={post} />
           {post.mine && !post.sample ? <CatchRecordCards post={post} onChanged={() => void load()} /> : null}
         </View>
@@ -233,27 +198,21 @@ export function PostScreen() {
               <Pressable onPress={() => openPerson(c.author_handle)} accessibilityRole="link" accessibilityLabel={c.author}>
                 <Avatar name={c.author} url={c.author_avatar} size={30} />
               </Pressable>
-              <View style={styles.flex}>
+              <View style={[styles.said, { borderBottomColor: colors.divider }]}>
                 <View style={styles.row}>
-                  <AppText variant="caption" tone="secondary">
+                  <AppText tone="secondary" style={styles.by}>
                     {c.mine ? t('posts.me') : c.author}
                   </AppText>
-                  {c.by_owner ? (
-                    <View style={[styles.op, { backgroundColor: colors.accentSoft }]}>
-                      <AppText variant="tiny" tone="accent">
-                        {t('posts.author')}
-                      </AppText>
-                    </View>
-                  ) : null}
+                  {c.by_owner ? <AppText style={styles.op}>{t('posts.author')}</AppText> : null}
                 </View>
-                <AppText variant="bodyRegular">{c.body}</AppText>
-                <View style={styles.row}>
-                  <AppText variant="tiny" tone="secondary">
+                <AppText style={styles.body}>{c.body}</AppText>
+                <View style={[styles.row, styles.under]}>
+                  <AppText tone="secondary" style={styles.when}>
                     {new Date(c.created * 1000).toLocaleDateString(t('common.locale'), { month: 'short', day: 'numeric' })}
                   </AppText>
                   {c.can_delete ? (
                     <Pressable onPress={() => void removeComment(c)} hitSlop={6} accessibilityRole="button">
-                      <AppText variant="tiny" tone="secondary">
+                      <AppText tone="secondary" style={styles.when}>
                         {t('posts.delete')}
                       </AppText>
                     </Pressable>
@@ -283,7 +242,7 @@ export function PostScreen() {
           editable={!sending}
           onSubmitEditing={() => void send()}
           returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surface, color: colors.text }]}
+          style={[styles.input, { backgroundColor: colors.surfaceRaised, color: colors.text }]}
         />
         {words.trim() ? (
           <Pressable
@@ -304,12 +263,12 @@ export function PostScreen() {
               accessibilityLabel={t('posts.like')}
               accessibilityState={{ selected: post.liked }}
             >
-              <Heart size={22} color={post.liked ? colors.bad : colors.text} fill={post.liked ? colors.bad : 'transparent'} />
-              <AppText variant="caption">{post.likes || ''}</AppText>
+              <Heart size={22} color={post.liked ? LIKED : colors.text} fill={post.liked ? LIKED : 'transparent'} />
+              {post.likes ? <AppText style={styles.n}>{post.likes}</AppText> : null}
             </Pressable>
             <View style={styles.act}>
               <MessageCircle size={22} color={colors.text} />
-              <AppText variant="caption">{comments.length || ''}</AppText>
+              {comments.length ? <AppText style={styles.n}>{comments.length}</AppText> : null}
             </View>
           </>
         )}
@@ -355,72 +314,14 @@ function PlaceCard({ post }: { post: Post }) {
   );
 }
 
-const TAG = '#FF9A3C';
-const TAG_INK = '#2A1606';
-
-/** The catch over the photo: the fish (× count), or "No catch". */
-function CatchTag({ post, inline }: { post: Post; inline?: boolean }) {
-  const { t } = useTranslation();
-  const label = post.count
-    ? `${nice(post.species) || t('posts.catch')}${post.count > 1 ? ` × ${post.count}` : ''}`
-    : post.species
-      ? t('posts.noSpecies', { species: nice(post.species) })
-      : t('posts.noCatch');
-  const name = post.count ? nice(post.species) || t('posts.catch') : label;
-  return (
-    <View style={[styles.tag, inline ? styles.tagInline : null, { backgroundColor: post.count ? TAG : '#D9E2DE' }]}>
-      <View style={styles.tagDot} />
-      <AppText numberOfLines={1} style={[styles.tagName, { color: post.count ? TAG_INK : '#1B2624' }]}>
-        {name}
-      </AppText>
-      {post.count > 1 ? <AppText style={[styles.tagCount, { color: TAG_INK }]}>{`× ${post.count}`}</AppText> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  flex: { flex: 1, gap: 2 },
-  flexShrink: { flexShrink: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, alignSelf: 'stretch' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
   playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 30, padding: 14 },
   dots: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  tag: {
-    position: 'absolute',
-    left: 14,
-    bottom: 26,
-    maxWidth: '90%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    borderRadius: 999,
-    paddingVertical: 8,
-    paddingLeft: 12,
-    paddingRight: 14,
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
-  },
-  tagInline: { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
-  tagDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: 'rgba(42,22,6,0.85)' },
-  tagName: { fontSize: 18, fontWeight: '800', letterSpacing: -0.2, flexShrink: 1 },
-  tagCount: { fontSize: 13, fontWeight: '700', opacity: 0.75 },
   text: { paddingTop: 18, paddingHorizontal: 16, paddingBottom: 6, gap: 12 },
-  title: { fontSize: 19, fontWeight: '700', lineHeight: 26 },
-  note: { fontSize: 15.5, lineHeight: 26 },
-  small: { fontSize: 11.5 },
-  rig: { borderRadius: 10, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
-  rigHow: { fontSize: 15, fontWeight: '700', color: TAG },
-  rigText: { fontSize: 14, lineHeight: 21 },
-  nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 18 },
-  numValue: { fontSize: 15, fontWeight: '600' },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  hash: { color: '#8FC7FF', fontSize: 14 },
-  size: { fontSize: 14, fontWeight: '600' },
-  meta: { fontSize: 12.5 },
   where: { flexDirection: 'row', alignItems: 'stretch', gap: 12, marginTop: 2, padding: 8, borderWidth: 1, borderRadius: 14 },
   whereMap: { width: 100, height: 70, borderRadius: 10, backgroundColor: '#CFE3EE', overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   approx: { width: 34, height: 34, borderRadius: 17, backgroundColor: 'rgba(239,91,95,0.22)', borderWidth: 2, borderColor: '#EF5B5F' },
@@ -432,10 +333,27 @@ const styles = StyleSheet.create({
   count: { fontSize: 14, fontWeight: '600', marginTop: 6 },
   none: { fontSize: 14 },
   comment: { flexDirection: 'row', gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  op: { borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 9, fontSize: 15 },
   send: { borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  act: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  n: { fontSize: 15, lineHeight: 21 },
+  noPhoto: { height: 200, overflow: 'hidden' },
+  author: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  said: { flex: 1, minWidth: 0, borderBottomWidth: 1, paddingBottom: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  under: { gap: 12 },
+  by: { fontSize: 13, lineHeight: 19 },
+  op: {
+    fontSize: 10.5,
+    lineHeight: 15,
+    fontWeight: '700',
+    color: TAG,
+    borderWidth: 1,
+    borderColor: 'rgba(255,154,60,0.5)',
+    borderRadius: 999,
+    paddingHorizontal: 6,
+  },
+  body: { marginVertical: 4, fontSize: 14.5, lineHeight: 22.5 },
+  when: { fontSize: 12, lineHeight: 18 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1 },
+  input: { flex: 1, minWidth: 0, borderRadius: Radius.full, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
+  act: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 6 },
 });

@@ -18,7 +18,6 @@ import {
   Sparkles,
   Trash2,
   UserPlus,
-  Wand2,
   X,
 } from 'lucide-react-native';
 import type { TFunction } from 'i18next';
@@ -30,6 +29,7 @@ import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { Screen } from '@/components/ui/screen';
 import { SectionTitle } from '@/components/ui/section-title';
 import { Sheet } from '@/components/ui/sheet';
+import { FormInput } from '@/components/ui/form-input';
 import { TextField } from '@/components/ui/text-field';
 import { currentLanguage, setLanguage } from '@/i18n';
 import { echoApi, type Permissions } from '@/services/api/echo';
@@ -197,7 +197,7 @@ export function MeScreen() {
       <CollectionTiles />
 
       <SectionTitle title={t('me.aboutYou')} />
-      <AppText variant="small" tone="secondary">
+      <AppText tone="secondary" style={styles.about}>
         {t('me.aboutNote')}
       </AppText>
       <RowGroup>
@@ -221,8 +221,19 @@ export function MeScreen() {
             </Pressable>
           </View>
         ))}
+        {memory && !memory.items.length ? (
+          <AppText tone="secondary" style={styles.none}>
+            {t('me.noFacts')}
+          </AppText>
+        ) : null}
         <View style={[styles.fact, { borderTopColor: colors.divider }]}>
-          <TextField value={newFact} onChangeText={setNewFact} placeholder={t('me.addPh')} maxLength={300} />
+          <FormInput
+            value={newFact}
+            onChangeText={setNewFact}
+            placeholder={t('me.addPh')}
+            maxLength={300}
+            style={[styles.flex, { backgroundColor: colors.sheet }]}
+          />
           <Pressable
             onPress={() => {
               const fact = newFact.trim();
@@ -232,9 +243,9 @@ export function MeScreen() {
             }}
             accessibilityRole="button"
             accessibilityLabel={t('me.add')}
-            style={[styles.add, { backgroundColor: colors.accent }]}
+            style={[styles.add, { backgroundColor: colors.iconTile }]}
           >
-            <Plus size={18} color={colors.onAccent} />
+            <Plus size={18} color={colors.accentText} />
           </Pressable>
         </View>
       </RowGroup>
@@ -247,7 +258,6 @@ export function MeScreen() {
             {(['act', 'spend'] as const).map((key) => (
               <RowItem
                 key={key}
-                icon={<Wand2 size={18} color={colors.accentText} />}
                 title={t(`me.perm.${key}`)}
                 subtitle={t('me.permSub')}
                 value={perms[key] === 'auto'}
@@ -382,10 +392,12 @@ function quotaWords(q: Quota, guest: boolean, t: TFunction): string {
 
 const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   note: { fontSize: 13, marginBottom: -4 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4 },
   box: { width: 20, height: 20, borderRadius: 5, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  about: { fontSize: 13, lineHeight: 20, marginTop: -6 },
+  none: { fontSize: 13, lineHeight: 20, paddingHorizontal: 14, paddingVertical: 10 },
   fact: {
     flexDirection: 'row',
     alignItems: 'center',

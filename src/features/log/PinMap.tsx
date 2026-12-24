@@ -34,4 +34,4 @@ export const PinMap = forwardRef<PinMapHandle, Props>(function PinMap({ point, s
   );
 });
 
-const styles = StyleSheet.create({ map: { height: 220, borderRadius: 14 } });
+const styles = StyleSheet.create({ map: { height: 200 } });

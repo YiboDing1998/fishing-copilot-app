@@ -11,7 +11,7 @@ import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
@@ -66,8 +66,8 @@ export function ChatScreen() {
 
   const title = (
     <Pressable style={styles.who} onPress={() => router.push({ pathname: '/user/[id]', params: { id } })} accessibilityRole="link">
-      {who ? <Avatar name={who.name} url={who.avatar} size={30} /> : null}
-      <AppText variant="h3" numberOfLines={1} style={styles.shrink}>
+      {who ? <Avatar name={who.name} url={who.avatar} size={32} /> : null}
+      <AppText numberOfLines={1} style={styles.name}>
         {who?.name ?? ''}
       </AppText>
     </Pressable>
@@ -75,7 +75,7 @@ export function ChatScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <NavHeader title="" right={title} />
+      <NavHeader line title="" right={title} />
       {!items ? (
         error ? (
           <ErrorView message={error} onRetry={load} />
@@ -85,7 +85,7 @@ export function ChatScreen() {
       ) : (
         <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled">
           {!items.length ? (
-            <AppText variant="caption" tone="secondary" style={styles.center}>
+            <AppText tone="secondary" style={styles.hello}>
               {t('messages.sayHello', { name: who?.name ?? '' })}
             </AppText>
           ) : null}
@@ -95,19 +95,12 @@ export function ChatScreen() {
             return (
               <View key={m.id}>
                 {head ? (
-                  <AppText variant="tiny" tone="secondary" style={styles.center}>
+                  <AppText tone="secondary" style={styles.day}>
                     {when(m.created)}
                   </AppText>
                 ) : null}
-                <View
-                  style={[
-                    styles.bubble,
-                    m.mine ? [styles.mine, { backgroundColor: colors.accent }] : [styles.theirs, { backgroundColor: colors.surfaceRaised }],
-                  ]}
-                >
-                  <AppText variant="bodyRegular" tone={m.mine ? 'onAccent' : 'default'}>
-                    {m.body}
-                  </AppText>
+                <View style={[styles.bubble, m.mine ? [styles.mine, { backgroundColor: MINE }] : [styles.theirs, { backgroundColor: colors.surfaceRaised }]]}>
+                  <AppText style={[styles.said, m.mine ? styles.mineText : null]}>{m.body}</AppText>
                 </View>
               </View>
             );
@@ -127,32 +120,38 @@ export function ChatScreen() {
           maxLength={1000}
           onSubmitEditing={() => void send()}
           returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surface, color: colors.text }]}
+          style={[styles.input, { backgroundColor: colors.surfaceRaised, color: colors.text }]}
         />
         <Pressable
           onPress={() => void send()}
           disabled={!words.trim()}
-          style={[styles.send, { backgroundColor: words.trim() ? colors.accent : colors.surfaceRaised }]}
+          style={[styles.send, { backgroundColor: colors.accent }]}
           accessibilityRole="button"
           accessibilityLabel={t('common.send')}
         >
-          <Send size={18} color={words.trim() ? colors.onAccent : colors.muted} />
+          <Send size={20} color={colors.onAccent} />
         </Pressable>
       </KeyboardStickyView>
     </View>
   );
 }
 
+/** My own bubble (.dm-msg.mine). */
+const MINE = '#2C4A3B';
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  shrink: { flexShrink: 1 },
-  list: { padding: Spacing.md, gap: 8 },
-  center: { textAlign: 'center', marginVertical: 6 },
-  bubble: { maxWidth: '78%', borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: 8 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'flex-start' },
+  name: { flexShrink: 1, fontSize: 16, lineHeight: 24, fontWeight: '700' },
+  list: { paddingTop: 14, paddingHorizontal: 14, paddingBottom: 10, gap: 6 },
+  hello: { textAlign: 'center', paddingVertical: 40, paddingHorizontal: 20, fontSize: 14, lineHeight: 22 },
+  day: { textAlign: 'center', fontSize: 12, lineHeight: 18, marginTop: 8, marginBottom: 14 },
+  bubble: { maxWidth: '76%', borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
   theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 9, fontSize: 15 },
-  send: { borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  said: { fontSize: 15, lineHeight: 22.5 },
+  mineText: { color: '#E7EEEA' },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1 },
+  input: { flex: 1, minWidth: 0, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, fontSize: 16 },
+  send: { borderRadius: 21, width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
 });

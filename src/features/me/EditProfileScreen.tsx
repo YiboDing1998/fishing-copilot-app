@@ -6,17 +6,18 @@ import * as ImagePicker from 'expo-image-picker';
 import { Camera } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
+import { FormInput } from '@/components/ui/form-input';
+import { LimeButton } from '@/components/ui/lime-button';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
-import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
 import { uploadFile } from '@/services/upload-file';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
-import { Radius, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
+import { ProfileButton } from '../people/ProfileHead';
 import { dialog } from '@/components/ui/dialog';
 
 const NAME_MAX = 24;
@@ -77,52 +78,55 @@ export function EditProfileScreen() {
   };
 
   return (
-    <Screen header={<NavHeader title={t('people.editProfile')} />}>
+    <Screen
+      header={
+        <NavHeader
+          line
+          title={t('people.editProfile')}
+          right={<LimeButton pill label={t('common.save')} onPress={() => void save()} disabled={!name.trim() || !!busy} />}
+        />
+      }
+      contentStyle={styles.page}
+    >
       {!p ? error ? <ErrorView message={error} onRetry={load} /> : <LoadingView /> : null}
       {p ? (
         <>
-          <Pressable
-            onPress={() => void pick('cover')}
-            style={[styles.cover, { backgroundColor: colors.surfaceRaised }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('people.changeCover')}
-          >
+          <Pressable onPress={() => void pick('cover')} style={styles.cover} accessibilityRole="button" accessibilityLabel={t('people.changeCover')}>
             {p.cover ? <Image source={serverUrl(p.cover)} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
-            <View style={styles.coverHint}>
-              <Camera size={16} color="#fff" />
-              <AppText variant="small" style={styles.white}>
-                {busy === 'cover' ? t('people.uploading') : t('people.changeCover')}
-              </AppText>
-            </View>
+            {busy === 'cover' || !p.cover ? <AppText style={styles.coverText}>{t(busy === 'cover' ? 'people.uploading' : 'people.tapCover')}</AppText> : null}
           </Pressable>
           <Pressable onPress={() => void pick('avatar')} style={styles.face} accessibilityRole="button" accessibilityLabel={t('people.changeAvatar')}>
-            <Avatar name={name || p.name} url={p.avatar} size={84} />
-            <View style={[styles.cam, { backgroundColor: colors.accent, borderColor: colors.background }]}>
-              <Camera size={14} color={colors.onAccent} />
+            <View style={[styles.ring, { borderColor: colors.background }]}>
+              <Avatar name={name || p.name} url={p.avatar} size={78} />
+            </View>
+            <View style={[styles.cam, { backgroundColor: colors.accent }]}>
+              <Camera size={16} color={colors.onAccent} />
             </View>
           </Pressable>
-          {busy === 'avatar' ? (
-            <AppText variant="small" tone="secondary" style={styles.center}>
-              {t('people.uploading')}
+          <View style={styles.pictures}>
+            <ProfileButton label={t(busy === 'avatar' ? 'people.uploading' : 'people.changeAvatar')} onPress={() => void pick('avatar')} />
+            <ProfileButton label={t('people.changeCover')} onPress={() => void pick('cover')} />
+          </View>
+          <View style={styles.field}>
+            <AppText tone="secondary" style={styles.label}>
+              {t('people.name')}
             </AppText>
-          ) : null}
-          <TextField label={t('people.name')} value={name} onChangeText={setName} maxLength={NAME_MAX} />
-          <AppText variant="tiny" tone="secondary">
-            {t('people.nameNote')}
-          </AppText>
-          <TextField
-            label={t('people.bio')}
-            value={bio}
-            onChangeText={setBio}
-            maxLength={BIO_MAX}
-            multiline
-            placeholder={t('people.bioPh')}
-            style={styles.bio}
-          />
-          <AppText variant="tiny" tone="secondary" style={styles.right}>
-            {bio.length}/{BIO_MAX}
-          </AppText>
-          <Button label={t('common.save')} onPress={() => void save()} loading={busy === 'save'} disabled={!name.trim()} />
+            <FormInput value={name} onChangeText={setName} maxLength={NAME_MAX} accessibilityLabel={t('people.name')} />
+          </View>
+          <View style={styles.field}>
+            <AppText tone="secondary" style={styles.label}>
+              {t('people.bio')}
+            </AppText>
+            <FormInput
+              value={bio}
+              onChangeText={setBio}
+              maxLength={BIO_MAX}
+              multiline
+              placeholder={t('people.bioPh')}
+              accessibilityLabel={t('people.bio')}
+              style={styles.bio}
+            />
+          </View>
         </>
       ) : null}
     </Screen>
@@ -130,20 +134,14 @@ export function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  cover: { height: 110, borderRadius: Radius.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  coverHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  white: { color: '#fff' },
-  face: { alignSelf: 'center', marginTop: -50 },
-  cam: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  center: { textAlign: 'center' },
-  right: { textAlign: 'right' },
-  bio: { minHeight: 80, textAlignVertical: 'top' },
+  page: { paddingTop: 0, gap: 14 },
+  cover: { height: 150, marginHorizontal: -16, backgroundColor: '#16302B', alignItems: 'center', justifyContent: 'center' },
+  coverText: { fontSize: 15, color: '#97AAA4' },
+  face: { alignSelf: 'flex-start', marginTop: -56 },
+  ring: { borderWidth: 3, borderRadius: 999 },
+  cam: { position: 'absolute', right: 0, bottom: 4, width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  pictures: { flexDirection: 'row', gap: 10 },
+  field: { gap: 6 },
+  label: { fontSize: 13, lineHeight: 20 },
+  bio: { minHeight: 116 },
 });
