@@ -117,6 +117,7 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
           <Stack.Screen dangerouslySingular name="account" />
           <Stack.Screen dangerouslySingular name="feedback" />
+          <Stack.Screen dangerouslySingular name="membership" />
           <Stack.Screen dangerouslySingular name="log" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen dangerouslySingular name="fish-id" />
           <Stack.Screen dangerouslySingular name="radar" />

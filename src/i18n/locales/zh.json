@@ -1053,5 +1053,11 @@
     "maybe_outdated": "可能已过时：{{reason}}",
     "unverified": "没能确认：{{reason}}",
     "rig": "可能要重新设计：{{reason}}"
+  },
+  "membership": {
+    "title": "会员",
+    "lead": "会员还没有开放，现在不能购买。价格和内容以后可能调整。",
+    "price": "${{price}} / {{days}} 天",
+    "covers": "大约够做 {{count}} 份带钓组图的完整方案。"
   }
 }

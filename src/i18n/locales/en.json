@@ -1071,5 +1071,11 @@
     "maybe_outdated": "May be out of date: {{reason}}",
     "unverified": "Not confirmed: {{reason}}",
     "rig": "May need a new design: {{reason}}"
+  },
+  "membership": {
+    "title": "Membership",
+    "lead": "Memberships are not open yet, so there is nothing to buy. The price and what it covers may change.",
+    "price": "${{price}} / {{days}} days",
+    "covers": "Covers about {{count}} full plans with a rig picture."
   }
 }

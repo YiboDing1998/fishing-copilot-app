@@ -188,7 +188,7 @@ export function MeScreen() {
             icon={<Gauge size={18} color={colors.accentText} />}
             title={t('quota.title')}
             subtitle={quotaWords(quota, guest, t)}
-            onPress={guest ? () => router.push('/account') : undefined}
+            onPress={() => router.push(guest ? '/account' : '/membership')}
           />
         </RowGroup>
       ) : null}
