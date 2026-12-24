@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Image } from 'expo-image';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
+import { serverText } from '@/i18n/server-text';
 import { Button } from '@/components/ui/button';
 import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
@@ -44,7 +45,6 @@ function stamp(t: number) {
   return `${days === 0 ? (zh ? '今天' : 'Today') : days === 1 ? (zh ? '昨天' : 'Yesterday') : dayWords(d)} ${clock}`;
 }
 
-/** The angler's message on the right (shell.css .spot-thread .msg.user), its time above the text on a spot page. */
 /** What the angler sent. With pictures and no words the server stores "[图片]" or "[Pictures]" as the text: not shown. */
 export function UserBubble({ text, at, pictures = [] }: { text: string; at?: number; pictures?: string[] }) {
   const { colors } = useTheme();
@@ -363,22 +363,21 @@ function DoneAction({ text, link }: { text: string; link?: string }) {
   );
 }
 
-/** Was this helpful? 👍 / 👎 and an optional note (read by the team on the admin page). plan: asks about the plan. */
 /** "Was this helpful?" with 👍 / 👎 and a note (the web app's jobs.js feedbackBar). */
-export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
+export function FeedbackBar({ job }: { job: Job }) {
   const { t } = useTranslation();
   const [rating, setRating] = useState<0 | 1 | -1>(job.feedback?.rating ?? 0);
   const [note, setNote] = useState(job.feedback?.comment ?? '');
   const [open, setOpen] = useState(false);
-  const [label, setLabel] = useState(job.feedback ? t('feedback.thanks') : t('feedback.ask'));
+  const [label, setLabel] = useState(serverText(job.feedback ? 'Thanks for the feedback' : 'Was this helpful?'));
 
   const save = async (value: 1 | -1, comment: string) => {
     setRating(value);
     try {
       await plansApi.feedback(job.id, value, comment);
-      setLabel(t('feedback.thanks'));
+      setLabel(serverText('Thanks for the feedback'));
     } catch (err) {
-      setLabel(t('feedback.failed', { message: (err as Error).message }));
+      setLabel(serverText(`Could not save: ${(err as Error).message}`));
     }
   };
   return (
@@ -396,7 +395,7 @@ export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
               void save(v, note.trim());
             }}
             accessibilityRole="button"
-            accessibilityLabel={t(v > 0 ? 'feedback.helpful' : 'feedback.notHelpful')}
+            accessibilityLabel={serverText(v > 0 ? 'Helpful' : 'Not helpful')}
             accessibilityState={{ selected: on }}
             style={[styles.rateBtn, on && styles.rateOn]}
           >
@@ -409,7 +408,9 @@ export function FeedbackBar({ job }: { job: Job; plan?: boolean }) {
           <TextInput
             value={note}
             onChangeText={setNote}
-            placeholder={t(rating < 0 ? 'feedback.whatWrong' : 'feedback.whatGood')}
+            placeholder={serverText(
+              rating < 0 ? 'What was wrong or missing? (e.g. wrong spot, rule looks wrong, too slow)' : 'Anything that was especially useful? (optional)',
+            )}
             placeholderTextColor="#7F948D"
             maxLength={2000}
             multiline

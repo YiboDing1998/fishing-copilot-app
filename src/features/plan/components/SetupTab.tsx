@@ -5,11 +5,34 @@ import { AppText } from '@/components/ui/app-text';
 import { serverText as tr } from '@/i18n/server-text';
 import type { JobState, RigComponent } from '@/services/api/plan-types';
 import { openLink } from '../Markdown';
-import { Bullets, Heading, IntelCard, Muted, Quote } from './bits';
+import { Bullets, Clamp, DASH, FcBadge, Fold, Heading, IntelCard, Muted, Quote, ShortList } from './bits';
 import { RigExtras } from './RigExtras';
 
 /* The Setup tab, as the web app's dashboard.js setup(): the rig with its check, the drawn rig (rod tip → hook) and the
    numbered parts, then how to rig it, how to fish it, the gear rules check and the local evidence. */
+
+/** A part's spec in lines that fit the drawing at 11 px (CJK about 11 px a character, others 6), the last one cut with … only when text is left. */
+function wrap(text: string, width: number, most: number): string[] {
+  const size = (s: string) => [...s].reduce((sum, ch) => sum + (/[\u2e80-\uffef]/.test(ch) ? 11 : 6), 0);
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(/(?<=[\s，、。；])/)) {
+    if (line && size(line + word) > width) {
+      lines.push(line.trim());
+      line = '';
+    }
+    for (const ch of word) {
+      // one word wider than the line: cut it at the width
+      if (size(line + ch) > width) {
+        lines.push(line);
+        line = '';
+      }
+      line += ch;
+    }
+  }
+  if (line.trim()) lines.push(line.trim());
+  return lines.length > most ? [...lines.slice(0, most - 1), lines[most - 1].replace(/.$/u, '…')] : lines;
+}
 
 /** Rod tip to hook as nodes on a line; "attached" sits on the part above, "dropper" hangs off the line (rig/topology.py). */
 function RigDiagram({ components }: { components: RigComponent[] }) {
@@ -61,15 +84,50 @@ function RigDiagram({ components }: { components: RigComponent[] }) {
             <SvgText x={x + 22} y={y + 1} fill="#E7EEEA" fontSize={13} fontWeight="700">
               {c.name}
             </SvgText>
-            <SvgText x={x + 22} y={y + 18} fill="#9FB1A9" fontSize={11}>
-              {(c.spec || '').slice(0, 40)}
-            </SvgText>
+            {wrap(c.spec ?? '', w - x - 28, 3).map((line, n) => (
+              <SvgText key={n} x={x + 22} y={y + 18 + n * 13} fill="#9FB1A9" fontSize={11}>
+                {line}
+              </SvgText>
+            ))}
           </React.Fragment>
         );
       })}
     </Svg>
   );
 }
+
+/** The numbered parts with each knot (the drawing names them; owner 12/15: this list opens on tap). */
+function Part({ c, n, last }: { c: RigComponent; n: number; last: boolean }) {
+  return (
+    <View style={[styles.part, !last && styles.partLine]}>
+      <View style={styles.num}>
+        <AppText style={styles.numText}>{n}</AppText>
+      </View>
+      <View style={styles.flex}>
+        <View style={styles.partTop}>
+          <AppText style={styles.partName}>{c.name}</AppText>
+          {c.spec ? <AppText style={styles.spec}>{c.spec}</AppText> : null}
+          {c.basis === 'local_source' && c.source_url ? (
+            <AppText accessibilityRole="link" style={styles.local} onPress={() => openLink(c.source_url as string)}>
+              {tr('local').toUpperCase()}
+            </AppText>
+          ) : null}
+        </View>
+        {c.connection ? <AppText style={styles.conn}>{`↳ ${c.connection}`}</AppText> : null}
+      </View>
+    </View>
+  );
+}
+
+const TOPIC: Record<string, string> = {
+  bait_lure: 'Bait / lure',
+  technique: 'Technique',
+  timing: 'Timing',
+  rig: 'Rig',
+  line_leader: 'Line / leader',
+  depth: 'Depth',
+  location: 'Spot',
+};
 
 export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
   const s = state.setup;
@@ -79,26 +137,23 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
     return (
       <View style={styles.empty}>
         <Muted>
-          {tr(
-            noSpot
-              ? 'No setup for this plan: no spot was confirmed for this day (see the summary above). Pick another day and the setup is made for that trip.'
-              : 'The setup has not been generated yet.',
-          )}
+          {noSpot
+            ? 'No setup for this plan: no spot was confirmed for this day (see the summary above). Pick another day and the setup is made for that trip.'
+            : 'The setup has not been generated yet.'}
         </Muted>
       </View>
     );
   const parts = s.components ?? [];
   const chk = s.checks;
+  const notes = (state.setup_notes ?? []).slice(0, 8);
   return (
     <View style={styles.stack}>
-      <View style={styles.panel}>
+      <IntelCard>
         {s.weather_hold ? (
-          <AppText tone="warn">
-            {tr(`For ${s.weather_hold} on a day the weather allows: on this date the conditions are not safe (see the summary above).`)}
-          </AppText>
+          <Muted>{`For ${s.weather_hold} on a day the weather allows: on this date the conditions are not safe (see the summary above).`}</Muted>
         ) : null}
         <AppText style={styles.rigName}>{s.rig_name}</AppText>
-        {s.summary ? <Muted>{s.summary}</Muted> : null}
+        <Clamp text={s.summary} style={styles.summary} />
         {chk?.problems?.length ? (
           <View style={styles.why}>
             <AppText style={styles.whyTitle}>{tr('Double-check these parts')}</AppText>
@@ -112,53 +167,50 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
         ) : null}
         <View style={styles.visual}>
           <RigDiagram components={parts} />
-          <Muted style={styles.legend}>{tr('● filled = from local sources · ○ = general knowledge · dashed = sits on the part above')}</Muted>
+          <Muted style={styles.legend}>● filled = from local sources · ○ = general knowledge · dashed = sits on the part above</Muted>
         </View>
-        <Heading>{tr('Components (rod tip → hook)')}</Heading>
-        <View>
-          {parts.map((c, i) => (
-            <View key={i} style={[styles.part, i < parts.length - 1 && styles.partLine]}>
-              <View style={styles.num}>
-                <AppText style={styles.numText}>{i + 1}</AppText>
-              </View>
-              <View style={styles.partBody}>
-                <View style={styles.partTop}>
-                  <AppText style={styles.partName}>{c.name}</AppText>
-                  {c.basis === 'local_source' && c.source_url ? (
-                    <AppText style={[styles.basis, styles.basisLocal]} onPress={() => openLink(c.source_url as string)}>
-                      {tr('local source').toUpperCase()}
-                    </AppText>
-                  ) : (
-                    <AppText style={styles.basis}>{tr('general').toUpperCase()}</AppText>
-                  )}
-                </View>
-                {c.spec ? <AppText style={styles.spec}>{c.spec}</AppText> : null}
-                {c.connection ? <AppText style={styles.conn}>{`↳ ${c.connection}`}</AppText> : null}
-              </View>
-            </View>
-          ))}
-        </View>
-      </View>
+        <Fold first title={tr(`Components (rod tip → hook) (${parts.length})`)}>
+          <View>
+            {parts.map((c, i) => (
+              <Part key={i} c={c} n={i + 1} last={i === parts.length - 1} />
+            ))}
+          </View>
+        </Fold>
+      </IntelCard>
       <RigExtras jobId={jobId} initial={state.rig ?? {}} />
       <IntelCard title={tr('How to rig it')}>
-        <Bullets items={s.steps} />
+        <ShortList items={s.steps} show={4} kind="steps" />
       </IntelCard>
       <IntelCard title={tr('How to fish it')}>
-        <Bullets items={s.techniques} />
+        <ShortList items={s.techniques} show={3} kind="dots" />
         {s.bait_options?.length ? <Heading>{tr('Bait / lure options')}</Heading> : null}
-        <Bullets items={s.bait_options} />
+        {(s.bait_options ?? []).map((b, i) => (
+          <View key={i} style={styles.bait}>
+            <AppText style={styles.baitText}>🪝</AppText>
+            <View style={styles.flex}>
+              <Clamp text={b} lines={2} style={styles.baitText} />
+            </View>
+          </View>
+        ))}
       </IntelCard>
       <IntelCard title={tr('Gear rules check')}>
-        <AppText style={styles.p}>{s.gear_rule_check || tr('No gear rules were verified for this spot.')}</AppText>
+        <Clamp text={s.gear_rule_check || tr('No gear rules were verified for this spot.')} style={styles.gear} />
       </IntelCard>
-      {state.setup_notes?.length ? (
-        <IntelCard title={tr('Local setup evidence')}>
-          {state.setup_notes.slice(0, 8).map((n, i) => (
-            <View key={i}>
-              <AppText tone="secondary" style={styles.k}>{`${n.topic}: ${n.detail}`}</AppText>
-              <Quote text={n.quote} url={n.url} />
-            </View>
-          ))}
+      {notes.length ? (
+        <IntelCard>
+          <Fold first title={tr(`Local setup evidence (${notes.length})`)}>
+            {notes.map((n, i) => (
+              <View key={i} style={[styles.note, i > 0 && styles.noteLine]}>
+                <FcBadge label={tr(TOPIC[n.topic ?? ''] ?? n.topic ?? '')} />
+                <Clamp text={n.detail} lines={2} />
+                {n.quote ? (
+                  <Fold kind="quote" title={tr('Quote')}>
+                    <Quote text={n.quote} url={n.url} />
+                  </Fold>
+                ) : null}
+              </View>
+            ))}
+          </Fold>
         </IntelCard>
       ) : null}
     </View>
@@ -166,46 +218,58 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: 15 },
+  stack: { gap: 12 },
+  flex: { flex: 1, minWidth: 0 },
   empty: { padding: 20, borderWidth: 1, borderStyle: 'dashed', borderColor: '#29403C', borderRadius: 12 },
-  panel: { backgroundColor: '#142320', borderWidth: 1, borderColor: '#30433D', padding: 20, borderRadius: 15, gap: 10 },
-  rigName: { fontSize: 21, fontWeight: '700' },
+  rigName: { fontSize: 21, lineHeight: 30, fontWeight: '700' },
+  summary: { fontSize: 13, lineHeight: 21, color: '#97AAA4' },
   why: { borderWidth: 1, borderColor: '#6F6243', backgroundColor: '#2A2620', borderRadius: 12, paddingVertical: 12, paddingHorizontal: 16, gap: 8 },
   whyTitle: { color: '#F3D89A', fontWeight: '700' },
-  ok: { color: '#B5EA79', fontSize: 13 },
+  ok: { color: DASH.lime, fontSize: 13, lineHeight: 20 },
   visual: {
-    backgroundColor: '#20332C',
+    backgroundColor: '#132622',
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#53735D',
-    borderRadius: 13,
+    borderColor: '#2F4A40',
+    borderRadius: 16,
     padding: 19,
     alignItems: 'center',
     gap: 14,
   },
   rig: { maxWidth: 340 },
   legend: { textAlign: 'center' },
-  part: { flexDirection: 'row', gap: 12, paddingVertical: 12 },
+  part: { flexDirection: 'row', gap: 10, paddingVertical: 8 },
   partLine: { borderBottomWidth: 1, borderBottomColor: '#22362F' },
-  num: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, borderColor: '#B5EA79', alignItems: 'center', justifyContent: 'center' },
-  numText: { color: '#B5EA79', fontSize: 12, fontWeight: '700' },
-  partBody: { flex: 1, minWidth: 0 },
-  partTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
-  partName: { fontSize: 15, fontWeight: '700', color: '#EEF4F0', flexShrink: 1 },
-  basis: {
+  num: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: DASH.lime, alignItems: 'center', justifyContent: 'center' },
+  numText: { color: DASH.lime, fontSize: 11, lineHeight: 15, fontWeight: '700' },
+  partTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 4 },
+  partName: { fontSize: 14, lineHeight: 21, fontWeight: '700', color: '#EEF4F0' },
+  spec: { flexShrink: 1, color: '#AEBFB7', fontSize: 12.5, lineHeight: 18 },
+  local: {
     fontSize: 10,
+    lineHeight: 14,
     letterSpacing: 0.5,
-    color: '#8EA398',
+    color: DASH.lime,
     borderWidth: 1,
-    borderColor: '#3A5148',
+    borderColor: '#5D7E4C',
     borderRadius: 99,
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',
   },
-  basisLocal: { color: '#B5EA79', borderColor: '#5D7E4C' },
-  spec: { marginTop: 4, color: '#D2DED8', fontSize: 14, lineHeight: 21 },
-  conn: { marginTop: 3, color: '#8EA398', fontSize: 13, lineHeight: 19 },
-  p: { fontSize: 15, lineHeight: 23 },
-  k: { fontSize: 12 },
+  conn: { marginTop: 2, color: '#7F948D', fontSize: 11.5, lineHeight: 16 },
+  bait: {
+    flexDirection: 'row',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#3E5D52',
+    backgroundColor: '#132622',
+    borderRadius: 14,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+  },
+  baitText: { fontSize: 13, lineHeight: 21 },
+  gear: { fontSize: 13.5, lineHeight: 22, color: '#CFDCD5' },
+  note: { gap: 4, paddingVertical: 8 },
+  noteLine: { borderTopWidth: 1, borderTopColor: '#22362F' },
 });

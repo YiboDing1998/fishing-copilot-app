@@ -1,10 +1,12 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { AppText } from '@/components/ui/app-text';
+import { currentLanguage } from '@/i18n';
 import { serverText as tr } from '@/i18n/server-text';
-import type { JobState } from '@/services/api/plan-types';
+import type { Candidate, JobState, Regulation } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
-import { Bullets, Heading, IntelCard, KeyValue, LinkText, Muted, Quote, StatusBadge } from './bits';
+import { Bullets, Clamp, DASH, Fold, Heading, IntelCard, KeyValue, LinkText, Muted, Note, Quote, StatusBadge } from './bits';
 import { plainRule } from './OverviewTab';
 
 /* The Regulations tab, as the web app's dashboard.js regulations(): every spot checked against the official rules
@@ -33,120 +35,215 @@ function ruleExcerpt(m: { title?: string; text?: string }) {
 
 export function RegulationsTab({ state }: { state: JobState }) {
   const ordered = [...(state.candidates ?? [])].sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99));
-  const trip = state.trip ?? {};
-  const admin = useAuthStore((st) => st.admin);
   return (
     <View style={styles.stack}>
-      <Muted>
-        {tr('Each spot is checked against the official state rules for the trip date. Always confirm before fishing.')}
-      </Muted>
-      {ordered.map((c) => {
-        const r = c.regulation;
-        if (!r)
-          return (
-            <IntelCard key={c.id} title={`#${c.rank ?? '–'} ${c.name}`} right={<StatusBadge status={c.status} />}>
-              <Muted>{c.status_reason || tr('Not checked — an earlier candidate already qualified.')}</Muted>
-            </IntelCard>
-          );
-        // Open, closed and not confirmed are three answers: a rule that could not be confirmed never reads as open.
-        const unconfirmed = c.status === 'unresolved' || r.status === 'unresolved';
-        const season = (!unconfirmed && SEASON[r.season_on_trip_date ?? '']) || NOT_CONFIRMED;
-        const em = r.emergency_review ?? {};
-        const kb = r.knowledge_base;
-        const tokens = kb ? `${(kb.tokens_in ?? 0).toLocaleString()} in / ${(kb.tokens_out ?? 0).toLocaleString()} out` : '';
-        const links = [...new Set([r.reach_url, r.license_url, r.emergency_url, em.url].filter(Boolean) as string[])];
-        const matches = em.matches ?? [];
-        return (
-          <IntelCard key={c.id} title={`#${c.rank ?? '–'} ${c.name}`} right={<StatusBadge status={c.status} />}>
-            {unconfirmed ? (
-              <AppText tone="warn">
-                {tr('The rules for this spot could not be fully confirmed. Check the official rules linked below before fishing here.')}
-              </AppText>
-            ) : null}
-            <View>
-              <AppText tone={season.tone} style={styles.season}>
-                {tr(season.label)}
-              </AppText>
-              <Muted>{tr(`On ${trip.date ?? ''}`)}</Muted>
-            </View>
-            <KeyValue label={tr('Daily limit')} value={r.glance?.daily_limit} />
-            <KeyValue label={tr('Minimum size')} value={r.glance?.min_size} />
-            <KeyValue
-              label={tr('Emergency rules')}
-              value={tr(em.state !== 'reviewed' ? 'Could not be read' : matches.length ? `${matches.length} mention this water` : 'None mention this water')}
-            />
-            {r.emergency_effect && !/^none$/i.test(r.emergency_effect) ? <AppText tone="warn">{r.emergency_effect}</AppText> : null}
-            {r.reach_boundaries_quote ? (
-              <>
-                <Heading>{tr('Reach boundaries')}</Heading>
-                <Quote text={r.reach_boundaries_quote} url={r.reach_url} />
-              </>
-            ) : null}
-            {r.annual_rule_quote ? (
-              <>
-                <Heading>{tr('Annual rule')}</Heading>
-                <Quote text={r.annual_rule_quote} url={r.reach_url} />
-              </>
-            ) : null}
-            <KeyValue label={tr('Allowed')} value={plainRule(r, 'species_rule_summary')} />
-            <KeyValue label={tr('Gear')} value={plainRule(r, 'gear_rules')} />
-            <Quote text={r.gear_quote} />
-            <KeyValue label={tr('Retention')} value={plainRule(r, 'retention_rules')} />
-            <Quote text={r.retention_quote} />
-            <KeyValue label={tr('License')} value={plainRule(r, 'license_requirements')} />
-            <Quote text={r.license_quote} url={r.license_url} />
-            {matches.length || r.emergency_quote ? <Heading>{tr('Emergency rules')}</Heading> : null}
-            {matches.map((m, i) => (
-              <View key={i} style={styles.em}>
-                {m.url ? <LinkText url={m.url} label={m.title || m.url} /> : <AppText style={styles.emTitle}>{m.title}</AppText>}
-                {ruleExcerpt(m) ? <Muted>{ruleExcerpt(m)}</Muted> : null}
-              </View>
-            ))}
-            <Quote text={r.emergency_quote} url={r.emergency_url} />
-            {admin ? (
-              <>
-                {/* Owner 12/18: the checking itself is not for anglers */}
-                <Heading>{tr('How this was checked')}</Heading>
-                <Bullets items={r.issues} tone="warn" />
-                <KeyValue label={tr('Rule entry')} value={r.reach_name} />
-                <KeyValue label={tr('Spot inside reach?')} value={r.spot_in_reach ? `${r.spot_in_reach} — ${r.placement_reasoning ?? ''}` : ''} />
-                <KeyValue
-                  label={tr('Listing')}
-                  value={tr(
-                    em.state === 'reviewed'
-                      ? `Read ${em.pages_read ?? 0} page(s); ${matches.length} entr${matches.length === 1 ? 'y' : 'ies'} mention this water`
-                      : `Could not be read (${em.reason || em.state || 'unknown'})`,
-                  )}
-                />
-                <KeyValue label={tr('Reasoning')} value={r.reasoning} />
-                {kb ? (
-                  <KeyValue
-                    label={tr('Rule text from')}
-                    value={
-                      kb.used
-                        ? `Knowledge base (synced copy of the official page): ${(kb.entries ?? []).join(', ')} · ${kb.pages_fetched ?? 0} page(s) read on the web · ${tokens} tokens`
-                        : `The web (not in the knowledge base) · ${kb.pages_fetched ?? 0} page(s) read · ${tokens} tokens`
-                    }
-                  />
-                ) : null}
-              </>
-            ) : null}
-            <View style={styles.links}>
-              {links.map((u) => (
-                <LinkText key={u} url={u} />
-              ))}
-            </View>
-          </IntelCard>
-        );
-      })}
+      <Muted>{'Each spot is checked against the official state rules for the trip date. Always confirm before fishing.'}</Muted>
+      {ordered.map((c) => (
+        <SpotRules key={c.id} c={c} date={state.trip?.date} />
+      ))}
     </View>
   );
 }
 
+function SpotRules({ c, date }: { c: Candidate; date?: string }) {
+  const admin = useAuthStore((st) => st.admin);
+  const r = c.regulation;
+  const head = { title: c.name, rank: c.rank ?? '–', right: <StatusBadge status={c.status} /> };
+  if (!r)
+    return (
+      <IntelCard {...head}>
+        <Muted>{c.status_reason || 'Not checked — an earlier candidate already qualified.'}</Muted>
+      </IntelCard>
+    );
+  // Open, closed and not confirmed are three answers: a rule that could not be confirmed never reads as open.
+  const unconfirmed = c.status === 'unresolved' || r.status === 'unresolved';
+  const season = (!unconfirmed && SEASON[r.season_on_trip_date ?? '']) || NOT_CONFIRMED;
+  const em = r.emergency_review ?? {};
+  const matches = em.state === 'reviewed' ? (em.matches ?? []) : [];
+  const emergency = em.state !== 'reviewed' ? 'Could not be read' : matches.length ? `${matches.length} mention this water` : 'None mention this water';
+  const calm = em.state === 'reviewed' && !matches.length;
+  const numbers = [
+    [r.glance?.daily_limit, 'Daily limit'],
+    [r.glance?.min_size, 'Minimum size'],
+    [r.glance?.gear, 'Gear'],
+  ].filter(([v]) => v) as [string, string][];
+  const rules: [string, string | undefined][] = [
+    ['Retention', plainRule(r, 'retention_rules')],
+    ['Gear', plainRule(r, 'gear_rules')],
+    ['License', plainRule(r, 'license_requirements')],
+  ];
+  const official = (
+    [
+      ['Reach boundaries', r.reach_boundaries_quote, r.reach_url],
+      ['Annual rule', r.annual_rule_quote, r.reach_url],
+      ['Gear', r.gear_quote],
+      ['Retention', r.retention_quote],
+      ['License', r.license_quote, r.license_url],
+      ['Emergency rules', r.emergency_quote, r.emergency_url],
+    ] as [string, string?, string?][]
+  ).filter(([, text]) => text);
+  const links = [...new Set([r.reach_url, r.license_url, r.emergency_url, em.url].filter(Boolean) as string[])];
+  return (
+    <IntelCard {...head}>
+      {unconfirmed ? (
+        <Note tone="warn">The rules for this spot could not be fully confirmed. Check the official rules linked below before fishing here.</Note>
+      ) : null}
+      {r.shellfish ? <Shellfish s={r.shellfish} /> : null}
+      {/* The answer first (owner 12/15): open or not on the date, big, with the limits in a few words under it */}
+      <LinearGradient colors={LAW[season.tone].box} style={styles.law}>
+        <View style={styles.lawHead}>
+          <View style={[styles.ring, { borderColor: LAW[season.tone].color }]}>
+            <AppText style={[styles.ringMark, { color: LAW[season.tone].color }]}>{{ ok: '✓', bad: '✗', warn: '!' }[season.tone]}</AppText>
+          </View>
+          <View style={styles.flex}>
+            <AppText style={styles.season}>{tr(season.label)}</AppText>
+            <AppText style={styles.on}>{tr(`On ${date ?? ''}`)}</AppText>
+          </View>
+        </View>
+        {numbers.length ? (
+          <View style={styles.numbers}>
+            {numbers.map(([value, label]) => (
+              <View key={label} style={styles.number}>
+                <AppText style={styles.numberValue}>{value}</AppText>
+                <AppText style={styles.numberLabel}>{tr(label)}</AppText>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </LinearGradient>
+      <Clamp text={plainRule(r, 'species_rule_summary')} lines={2} style={styles.lead} />
+      <View>
+        <RuleRow mark={calm ? '✓' : '!'} tone={calm ? 'ok' : 'warn'} title="Emergency rules" text={tr(emergency)} />
+        {rules.map(([title, text]) => (text ? <RuleRow key={title} mark="·" tone="muted" title={title} text={text} /> : null))}
+      </View>
+      {r.emergency_effect && !/^none$/i.test(r.emergency_effect) ? <Note tone="warn">{r.emergency_effect}</Note> : null}
+      {/* Behind the answers: the official words, the emergency rules found, and for admins how the checker decided */}
+      {official.length ? (
+        <Fold title={tr('Official rule text')}>
+          {official.map(([label, text, url]) => (
+            <View key={label}>
+              <Heading>{tr(label)}</Heading>
+              <Quote text={text} url={url} />
+            </View>
+          ))}
+        </Fold>
+      ) : null}
+      {matches.length ? (
+        <Fold title={tr(`Emergency rules (${matches.length})`)}>
+          {matches.map((m, i) => (
+            <View key={i} style={styles.em}>
+              {m.url ? <LinkText url={m.url} label={m.title || m.url} /> : <AppText style={styles.emTitle}>{m.title}</AppText>}
+              <Clamp text={ruleExcerpt(m)} style={styles.emText} />
+            </View>
+          ))}
+        </Fold>
+      ) : null}
+      {admin ? (
+        <Fold title={tr('How this was checked')}>
+          <HowChecked r={r} />
+        </Fold>
+      ) : null}
+      {links.length ? (
+        <Fold title={tr('Official pages')}>
+          {links.map((u) => (
+            <LinkText key={u} url={u} />
+          ))}
+        </Fold>
+      ) : null}
+    </IntelCard>
+  );
+}
+
+/** A rule in words: its mark, its name, two lines and More for the rest (.fc-rule-row). */
+function RuleRow({ mark, tone, title, text }: { mark: string; tone: keyof typeof DOT; title: string; text: string }) {
+  return (
+    <View style={styles.rule}>
+      <View style={[styles.dot, { backgroundColor: DOT[tone].bg }]}>
+        <AppText style={[styles.dotText, { color: DOT[tone].color }]}>{mark}</AppText>
+      </View>
+      <View style={styles.flex}>
+        <AppText style={styles.ruleTitle}>{tr(title)}</AppText>
+        <Clamp text={text} lines={2} style={styles.ruleText} />
+      </View>
+    </View>
+  );
+}
+
+/** Shellfish toxins and pollution: what the agency says, its words, or where to ask. */
+function Shellfish({ s }: { s: NonNullable<Regulation['shellfish']> }) {
+  return (
+    <>
+      <Note tone={s.status === 'open' ? 'ok' : 'warn'}>{s.note[currentLanguage()]}</Note>
+      {s.quote ? <Quote text={s.quote} url={s.url} /> : s.link ? <LinkText url={s.link} /> : null}
+    </>
+  );
+}
+
+/** How the checker decided, for admins only (owner 12/18: the checking itself is not for anglers). */
+function HowChecked({ r }: { r: Regulation }) {
+  const em = r.emergency_review ?? {};
+  const found = em.matches?.length ?? 0;
+  const kb = r.knowledge_base;
+  const tokens = kb ? `${(kb.tokens_in ?? 0).toLocaleString()} in / ${(kb.tokens_out ?? 0).toLocaleString()} out` : '';
+  return (
+    <>
+      <Bullets items={r.issues} tone="warn" />
+      <KeyValue label={tr('Rule entry')} value={r.reach_name} />
+      <KeyValue label={tr('Spot inside reach?')} value={r.spot_in_reach ? `${r.spot_in_reach} — ${r.placement_reasoning ?? ''}` : ''} />
+      <KeyValue
+        label={tr('Listing')}
+        value={tr(
+          em.state === 'reviewed'
+            ? `Read ${em.pages_read ?? 0} page(s); ${found} entr${found === 1 ? 'y' : 'ies'} mention this water`
+            : `Could not be read (${em.reason || em.state || 'unknown'})`,
+        )}
+      />
+      <KeyValue label={tr('Reasoning')} value={r.reasoning} />
+      {kb ? (
+        <KeyValue
+          label={tr('Rule text from')}
+          value={
+            kb.used
+              ? `Knowledge base (synced copy of the official page): ${(kb.entries ?? []).join(', ')} · ${kb.pages_fetched ?? 0} page(s) read on the web · ${tokens} tokens`
+              : `The web (not in the knowledge base) · ${kb.pages_fetched ?? 0} page(s) read · ${tokens} tokens`
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
+const LAW = {
+  ok: { box: [DASH.heroA, DASH.heroB], color: DASH.lime },
+  warn: { box: ['#3A3418', '#1F1D12'], color: DASH.warn },
+  bad: { box: ['#43211D', '#1F1211'], color: DASH.bad },
+} as const;
+const DOT = {
+  ok: { bg: '#22422C', color: DASH.lime },
+  warn: { bg: '#3E3318', color: DASH.warn },
+  muted: { bg: '#1D302B', color: '#CFE3D6' },
+};
+
 const styles = StyleSheet.create({
-  stack: { gap: 15 },
-  season: { fontSize: 22, fontWeight: '700' },
-  em: { gap: 4, paddingLeft: 6 },
+  stack: { gap: 12 },
+  flex: { flex: 1, minWidth: 0 },
+  law: { borderRadius: 20, padding: 16, marginTop: 4 },
+  lawHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ring: { width: 50, height: 50, borderRadius: 25, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  ringMark: { fontSize: 21, lineHeight: 26, fontWeight: '800' },
+  season: { fontSize: 24, lineHeight: 30, fontWeight: '800' },
+  on: { fontSize: 12.5, lineHeight: 19, color: '#A9CDB5' },
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+  number: { flexGrow: 1, flexBasis: 90, backgroundColor: 'rgba(0,0,0,.22)', borderRadius: 14, padding: 10 },
+  numberValue: { fontSize: 18, lineHeight: 22, fontWeight: '800' },
+  numberLabel: { fontSize: 11.5, lineHeight: 18, color: '#9FBFAF' },
+  lead: { color: '#D6E3DC' },
+  rule: { flexDirection: 'row', gap: 12, paddingVertical: 11, borderTopWidth: 1, borderTopColor: DASH.line },
+  dot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  dotText: { fontSize: 12, lineHeight: 16, fontWeight: '800' },
+  ruleTitle: { fontSize: 14, lineHeight: 22, fontWeight: '600' },
+  ruleText: { fontSize: 13, lineHeight: 21, color: '#97AAA4' },
+  em: { gap: 4 },
   emTitle: { fontWeight: '700' },
-  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  emText: { fontSize: 13, lineHeight: 20, color: '#97AAA4' },
 });

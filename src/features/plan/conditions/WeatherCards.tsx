@@ -1,13 +1,12 @@
 /** Weather cards of the conditions tab (the web app's conditions.js): summary, hourly strip and the weather chart. */
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
+import { serverText } from '@/i18n/server-text';
 import type { HourlyWeather } from '@/services/api/plan-types';
-import { Spacing, useTheme, withAlpha } from '@/theme';
-import { Bullets } from '../components/bits';
 import { advice, pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
-import { SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, wxStyles, type Ctx } from './wx';
+import { Advice, SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, WXK, type Ctx } from './wx';
 import { WxChart, type Series } from './WxChart';
 
 /** The hour at the window start, or 7 AM, or the first hour. */
@@ -42,24 +41,29 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
   const snowed = num(w.past_72h_snow_in) && w.past_72h_snow_in > 0;
 
   return (
-    <WxCard title={kit.time(hours[12]?.time ?? near.time, { weekday: 'short', month: 'short', day: 'numeric' })} right={toggle}>
-      <Small>
-        {win ? t('wx.windowStart') : t('wx.at')} {kit.time(near.time, { hour: 'numeric' })}
-      </Small>
+    <View style={styles.hero}>
+      <View style={styles.heroHead}>
+        <AppText style={styles.when}>{kit.time(hours[12]?.time ?? near.time, { weekday: 'short', month: 'short', day: 'numeric' })}</AppText>
+        <AppText style={[styles.when, styles.heroMuted]}>
+          {win ? t('wx.windowStart') : t('wx.at')} {kit.time(near.time, { hour: 'numeric' })}
+        </AppText>
+        {toggle}
+      </View>
       <View style={styles.heroMain}>
         <View style={styles.flex}>
           <AppText style={styles.heroTemp}>{fmt(kit.tv(near.temp_f))}°</AppText>
-          <AppText variant="body">{t(sky.label)}</AppText>
-          <Small>
+          <AppText style={styles.heroSky}>{t(sky.label)}</AppText>
+          <AppText style={styles.heroMuted}>
             {temps.length ? `${t('wx.high')} ${fmt(Math.max(...temps))}° · ${t('wx.low')} ${fmt(Math.min(...temps))}°` : ''}
             {num(near.feels_f) ? ` · ${t('wx.feels')} ${fmt(kit.tv(near.feels_f))}${kit.deg}` : ''}
-          </Small>
+          </AppText>
         </View>
-        <SkyIcon kind={sky.kind} size={64} label={t(sky.label)} />
+        <SkyIcon kind={sky.kind} size={62} thin label={t(sky.label)} />
       </View>
-      <View style={wxStyles.stats}>
+      <View style={styles.heroStats}>
         {num(near.wind_mph) ? (
           <Stat
+            half
             label={t('wx.windMph')}
             value={`${bearing(near.wind_dir)} ${fmt(near.wind_mph)}`}
             extra={num(near.gust_mph) ? `${t('wx.gusts')} ${fmt(near.gust_mph)}` : ''}
@@ -68,59 +72,77 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
           </Stat>
         ) : null}
         {num(near.pressure_hpa) ? (
-          <Stat label={t('wx.pressureInHg')} value={fmt(inHg(near.pressure_hpa), 2)} extra={pressureLine(pressureTrend(hours, Date.parse(near.time)))} />
+          <Stat half label={t('wx.pressureInHg')} value={fmt(inHg(near.pressure_hpa), 2)} extra={pressureLine(pressureTrend(hours, Date.parse(near.time)))} />
         ) : null}
         {num(near.rain_chance) ? (
-          <Stat label={t('wx.rainChance')} value={`${fmt(near.rain_chance)}%`} extra={num(near.humidity) ? `${t('wx.humidity')} ${fmt(near.humidity)}%` : ''} />
-        ) : null}
-        {num(w.past_72h_rain_in) ? (
           <Stat
-            label={snowed ? t('wx.rainSnowPast') : t('wx.rainPast')}
-            value={`${fmt(w.past_72h_rain_in, 2)} in`}
-            extra={snowed ? `${t('wx.snow')} ${fmt(w.past_72h_snow_in, 1)} in` : ''}
+            half
+            label={t('wx.rainChance')}
+            value={`${fmt(near.rain_chance)}%`}
+            extra={num(near.humidity) ? `${t('wx.humidity')} ${fmt(near.humidity)}%` : ''}
           />
         ) : null}
+        {num(w.past_72h_rain_in) ? (
+          <View style={styles.half}>
+            <Stat
+              label={snowed ? t('wx.rainSnowPast') : t('wx.rainPast')}
+              value={`${fmt(w.past_72h_rain_in, 2)} in`}
+              extra={snowed ? `${t('wx.snow')} ${fmt(w.past_72h_snow_in, 1)} in` : ''}
+            />
+            {days.length ? <RainBars days={days as Day[]} ctx={ctx} /> : null}
+          </View>
+        ) : null}
       </View>
-      {days.length ? <RainBars days={days as { day: string; rain_in: number }[]} ctx={ctx} /> : null}
       {c.point?.label ? (
         <Small>
           {c.regional ? t('wx.regionalPoint') : t('conditions.forecastPoint')}: {c.point.label}
         </Small>
       ) : null}
-      <Bullets items={(c.hazards ?? []).map(kit.degText)} tone="bad" />
-      <Bullets items={(c.cautions ?? []).map(kit.degText)} tone="warn" />
-      <Bullets items={(c.alerts?.items ?? []).map((a) => `NWS ${a.event ?? ''}: ${a.headline ?? ''}`)} tone="bad" />
-      <AppText variant="small">{tips.join(' ')}</AppText>
-    </WxCard>
+      <Warnings items={(c.hazards ?? []).map(kit.degText)} style={styles.hazard} />
+      <Warnings items={(c.cautions ?? []).map(kit.degText)} style={styles.caution} />
+      <Warnings items={(c.alerts?.items ?? []).map((a) => `NWS ${a.event ?? ''}: ${a.headline ?? ''}`)} style={styles.hazard} />
+      <Advice>{tips.join(' ')}</Advice>
+    </View>
   );
 }
 
+/** Hazards and cautions, each with a coloured edge (.wx-hazard, .wx-caution). */
+function Warnings({ items, style }: { items: string[]; style: StyleProp<TextStyle> }) {
+  return items.map((text, i) => (
+    <AppText key={i} style={[styles.warning, style]}>
+      {serverText(text)}
+    </AppText>
+  ));
+}
+
+type Day = { day: string; rain_in: number; snow_in?: number };
+
 /** Rain on each of the days before the trip: small bars under the 3-day total. */
-function RainBars({ days, ctx }: { days: { day: string; rain_in: number }[]; ctx: Ctx }) {
+function RainBars({ days, ctx }: { days: Day[]; ctx: Ctx }) {
   const top = Math.max(0.1, ...days.map((d) => d.rain_in));
   return (
     <View style={styles.rainDays}>
       {days.map((d) => (
         <View key={d.day} style={styles.rainDay}>
-          <AppText variant="tiny" tone="secondary">
-            {fmt(d.rain_in, 2)}
-          </AppText>
-          <View style={[styles.rainBar, { height: Math.max(2, (d.rain_in / top) * 26) }]} />
-          <AppText variant="tiny" tone="secondary">
-            {ctx.kit.time(`${d.day}T12:00:00${ctx.kit.offset || 'Z'}`, { weekday: 'short' })}
-          </AppText>
+          <AppText style={styles.rainValue}>{fmt(d.rain_in, 2)}</AppText>
+          <View style={styles.rainTrack}>
+            <View style={[styles.rainBar, !!d.snow_in && styles.snowBar, { height: Math.max(2, (d.rain_in / top) * 30) }]} />
+          </View>
+          <AppText style={styles.rainName}>{ctx.kit.time(`${d.day}T12:00:00${ctx.kit.offset || 'Z'}`, { weekday: 'short' })}</AppText>
         </View>
       ))}
     </View>
   );
 }
 
-const COL = 52;
+const COL = 46;
+
+/** The strip's row heights: time, sky, temperature, rain chance, rain, wind, gust, humidity (.wx-col). */
+const ROWS = [18, 26, 22, 18, 18, 20, 18, 18];
 
 /** Every hour of the day, scrolling sideways with the labels fixed on the left; window hours highlighted. */
 export function HourlyCard({ ctx }: { ctx: Ctx }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { hours, win, kit } = ctx;
   const sun = ctx.spot.conditions?.weather?.sun;
   const inWin = (h: HourlyWeather) => !!win && Date.parse(h.time) >= win.start && Date.parse(h.time) < win.end;
@@ -138,9 +160,9 @@ export function HourlyCard({ ctx }: { ctx: Ctx }) {
   return (
     <WxCard title={t('wx.hourly')} note={t('wx.hourlyNote')}>
       <View style={styles.strip}>
-        <View style={[styles.labels, { borderRightColor: colors.border }]}>
-          {labels.map((l) => (
-            <AppText key={l} variant="tiny" tone="secondary" style={styles.cell} numberOfLines={1}>
+        <View style={styles.labels}>
+          {labels.map((l, i) => (
+            <AppText key={l} style={[styles.cell, styles.label, { height: ROWS[i], lineHeight: ROWS[i] }]} numberOfLines={1}>
               {l}
             </AppText>
           ))}
@@ -149,41 +171,31 @@ export function HourlyCard({ ctx }: { ctx: Ctx }) {
           {hours.map((h) => {
             const sky = skyOf(h, sun);
             const wet = num(h.rain_chance) && h.rain_chance >= 30;
+            const on = inWin(h);
+            const text = (row: number, value: string, style?: StyleProp<TextStyle>) => (
+              <AppText style={[styles.cell, { height: ROWS[row], lineHeight: ROWS[row] }, style]}>{value}</AppText>
+            );
             return (
-              <View key={h.time} style={[styles.col, inWin(h) && { backgroundColor: withAlpha(colors.accent, 0.12) }]}>
-                <AppText variant="tiny" tone="secondary" style={styles.cell}>
-                  {kit.time(h.time, { hour: 'numeric' })}
-                </AppText>
-                <View style={styles.cell}>
-                  <SkyIcon kind={sky.kind} size={18} label={t(sky.label)} />
+              <View key={h.time} style={[styles.col, on && { backgroundColor: '#1B3A2B' }]}>
+                {text(0, kit.time(h.time, { hour: 'numeric' }), [styles.label, on && { color: '#B5EA79' }])}
+                <View style={[styles.center, { height: ROWS[1] }]}>
+                  <SkyIcon kind={sky.kind} label={t(sky.label)} />
                 </View>
-                <AppText variant="caption" style={[styles.cell, styles.bold]}>
-                  {fmt(kit.tv(h.temp_f))}°
-                </AppText>
-                <AppText variant="small" style={[styles.cell, wet ? { color: WXC.rain } : {}]}>
-                  {fmt(h.rain_chance)}
-                </AppText>
-                <AppText variant="small" tone={h.rain_in ? 'default' : 'secondary'} style={[styles.cell, h.rain_in ? { color: WXC.rain } : {}]}>
-                  {fmt(h.rain_in, 2)}
-                </AppText>
-                <View style={[styles.cell, styles.wind]}>
+                {text(2, `${fmt(kit.tv(h.temp_f))}°`, styles.temp)}
+                {text(3, fmt(h.rain_chance), wet && styles.wet)}
+                {text(4, fmt(h.rain_in, 2), h.rain_in ? styles.wet : styles.dim)}
+                <View style={[styles.center, { height: ROWS[5] }]}>
                   {h.wind_mph ? <WindArrow from={h.wind_dir} /> : null}
-                  <AppText variant="small">{fmt(h.wind_mph)}</AppText>
+                  <AppText style={styles.cell}>{fmt(h.wind_mph)}</AppText>
                 </View>
-                <AppText variant="small" tone="secondary" style={styles.cell}>
-                  {fmt(h.gust_mph)}
-                </AppText>
-                <AppText variant="small" tone="secondary" style={styles.cell}>
-                  {fmt(h.humidity)}
-                </AppText>
+                {text(6, fmt(h.gust_mph), styles.dim)}
+                {text(7, fmt(h.humidity), styles.dim)}
               </View>
             );
           })}
         </ScrollView>
       </View>
-      <AppText variant="tiny" tone="secondary">
-        {t('wx.windKey')}
-      </AppText>
+      <Small>{t('wx.windKey')}</Small>
     </WxCard>
   );
 }
@@ -223,23 +235,47 @@ export function TrendCard({ ctx, firstChart }: { ctx: Ctx; firstChart: ChartKind
     <WxCard title={t('wx.trend')} note={t('wx.trendNote')}>
       <Tabs options={keys.map((k) => [k, names[k]])} value={shown} onPick={setKind} />
       <WxChart key={shown} series={c.series} unit={c.unit} digits={c.digits} window={win} kit={kit} />
-      {win ? <Small>{t('wx.shaded')}</Small> : null}
+      {win ? (
+        <View style={styles.key}>
+          <View style={styles.swatch} />
+          <Small>{t('wx.shaded')}</Small>
+        </View>
+      ) : null}
       <Sources rows={(ctx.spot.conditions?.sources ?? []).filter((s) => /open-meteo|weather\.gov/.test(s.url))} />
     </WxCard>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
-  heroMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  heroTemp: { fontSize: 56, fontWeight: '300', letterSpacing: -2 },
-  rainDays: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
-  rainDay: { alignItems: 'center', gap: 2 },
+  flex: { flex: 1 },
+  hero: { backgroundColor: '#14302A', borderWidth: 1, borderColor: '#2B4D43', borderRadius: 18, padding: 14, gap: 10 },
+  heroHead: { flexDirection: 'row', alignItems: 'center', columnGap: 10 },
+  when: { fontSize: 13, lineHeight: 20, color: '#D9E8E0' },
+  heroMuted: { fontSize: 13, lineHeight: 20, color: WXK.muted },
+  heroMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroTemp: { fontSize: 56, lineHeight: 60, fontWeight: '300', letterSpacing: -2, color: WXK.text },
+  heroSky: { fontSize: 17, lineHeight: 26, marginTop: 6, marginBottom: 2, color: WXK.text },
+  heroStats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, borderTopWidth: 1, borderTopColor: '#2B4D43', paddingTop: 12 },
+  half: { width: '50%' },
+  warning: { borderLeftWidth: 3, paddingVertical: 6, paddingHorizontal: 12, fontSize: 13, lineHeight: 21 },
+  hazard: { borderLeftColor: '#E07B6F', color: '#FFB4A5' },
+  caution: { borderLeftColor: '#E2B867', color: '#EDCE9B' },
+  rainDays: { flexDirection: 'row', gap: 6, marginTop: 8, maxWidth: 150 },
+  rainDay: { flex: 1, alignItems: 'center', gap: 3 },
+  rainValue: { fontSize: 10.5, lineHeight: 16, fontWeight: '500', color: '#C7D6CF' },
+  rainName: { fontSize: 10, lineHeight: 15, color: WXK.muted },
+  rainTrack: { height: 32, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'flex-end', borderBottomWidth: 1, borderBottomColor: '#2F4B43' },
   rainBar: { width: 16, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: WXC.rain },
-  strip: { flexDirection: 'row' },
-  labels: { borderRightWidth: StyleSheet.hairlineWidth, paddingRight: 6, maxWidth: 92 },
-  col: { width: COL, alignItems: 'center', borderRadius: 10 },
-  cell: { height: 26, textAlignVertical: 'center', lineHeight: 26, justifyContent: 'center' },
-  bold: { fontWeight: '700' },
-  wind: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  snowBar: { backgroundColor: '#E6EEF0' },
+  strip: { flexDirection: 'row', gap: 6 },
+  labels: { borderRightWidth: 1, borderRightColor: WXK.line, paddingVertical: 6, paddingRight: 6, rowGap: 5 },
+  col: { width: COL, alignItems: 'center', borderRadius: 12, paddingVertical: 6, rowGap: 5 },
+  cell: { fontSize: 12, color: WXK.text },
+  label: { fontSize: 11, color: WXK.muted },
+  temp: { fontSize: 14, fontWeight: '600' },
+  wet: { color: WXC.rain },
+  dim: { color: WXK.muted },
+  center: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  key: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  swatch: { width: 14, height: 8, borderRadius: 2, backgroundColor: '#2C4A37' },
 });

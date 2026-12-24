@@ -3,7 +3,8 @@ import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } 
 import { useTranslation } from 'react-i18next';
 import Svg, { Line, Path, Rect, Circle, Text as SvgText } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
-import { useTheme, withAlpha } from '@/theme';
+import { withAlpha } from '@/theme';
+import { WXK } from './wx';
 import { fmt, num, type Kit } from './wx-logic';
 
 export type Series = { rows: { time: string; value: number | null | undefined }[]; label: string; color: string; dashed?: boolean };
@@ -25,7 +26,6 @@ type Props = {
  */
 export function WxChart({ series, kit, unit, digits = 0, window, observed = false, height = 140, marks = [], days = false }: Props) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [touched, setTouched] = useState<number | null>(null);
   const sets = series
@@ -79,17 +79,17 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
       .join(' ');
   const inspect = (e: GestureResponderEvent) => setTouched(minX + ((e.nativeEvent.locationX - l) / (width - l - r)) * (maxX - minX));
   const ticks = width < 340 ? 4 : 6;
-  const axis = { fill: colors.textSecondary, fontSize: 10 };
+  const axis = { fill: '#7F958E', fontSize: 10 };
 
   return (
     <View style={styles.block}>
       <View style={styles.read}>
-        <AppText variant="h3">{fmt(point.v, digits)}</AppText>
-        <AppText variant="small" tone="secondary" style={styles.readUnit} numberOfLines={1}>
+        <AppText style={styles.readValue}>{fmt(point.v, digits)}</AppText>
+        <AppText style={styles.readUnit} numberOfLines={1}>
           {unit}
           {others}
         </AppText>
-        <AppText variant="tiny" tone="secondary">
+        <AppText style={styles.when}>
           {when} · {observed ? t('wx.observed') : t('wx.forecast')}
         </AppText>
       </View>
@@ -109,12 +109,12 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
                 width={x(Math.min(maxX, window.end)) - x(Math.max(minX, window.start))}
                 height={height - top - b}
                 rx={4}
-                fill={withAlpha(colors.accent, 0.14)}
+                fill={WXK.band}
               />
             ) : null}
             {[lo, (lo + hi) / 2, hi].map((v, i) => (
               <React.Fragment key={i}>
-                <Line x1={l} x2={width - r} y1={y(v)} y2={y(v)} stroke={colors.divider} strokeWidth={1} />
+                <Line x1={l} x2={width - r} y1={y(v)} y2={y(v)} stroke="#1F3330" strokeWidth={1} />
                 <SvgText x={width - r + 6} y={y(v) + 4} {...axis}>
                   {fmt(v, digits)}
                 </SvgText>
@@ -133,8 +133,8 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
               if (!(at >= minX && at <= maxX)) return null;
               return (
                 <React.Fragment key={i}>
-                  <Line x1={x(at)} x2={x(at)} y1={top} y2={height - b} stroke={colors.border} strokeDasharray="2 3" />
-                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill={colors.text} fontSize={10} fontWeight="600">
+                  <Line x1={x(at)} x2={x(at)} y1={top} y2={height - b} stroke="#3F5A54" strokeDasharray="2 3" />
+                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill="#A9BDB6" fontSize={10}>
                     {m.label}
                   </SvgText>
                 </React.Fragment>
@@ -143,7 +143,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
             {!main.dashed ? (
               <Path
                 d={`${curve(main.data)} L${x(main.data[main.data.length - 1].x)},${height - b} L${x(main.data[0].x)},${height - b}Z`}
-                fill={withAlpha(main.color, 0.14)}
+                fill={withAlpha(main.color, 0.13)}
               />
             ) : null}
             {sets
@@ -154,14 +154,16 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
                   key={s.label}
                   d={curve(s.data)}
                   stroke={s.color}
-                  strokeWidth={2}
-                  strokeOpacity={s.dashed ? 0.7 : 1}
-                  strokeDasharray={s.dashed ? '4 4' : undefined}
+                  strokeWidth={s.dashed ? 1.5 : 2.4}
+                  strokeOpacity={s.dashed ? 0.75 : 1}
+                  strokeDasharray={s.dashed ? '3 4' : undefined}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   fill="none"
                 />
               ))}
-            <Line x1={x(point.x)} x2={x(point.x)} y1={top} y2={height - b} stroke={colors.textSecondary} strokeDasharray="2 3" />
-            <Circle cx={x(point.x)} cy={y(point.v)} r={4.5} fill={main.color} stroke={colors.surface} strokeWidth={2} />
+            <Line x1={x(point.x)} x2={x(point.x)} y1={top} y2={height - b} stroke="#5B716B" strokeDasharray="2 3" />
+            <Circle cx={x(point.x)} cy={y(point.v)} r={4.5} fill={main.color} stroke={WXK.card} strokeWidth={2} />
           </Svg>
         ) : null}
       </View>
@@ -171,6 +173,8 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
 
 const styles = StyleSheet.create({
   block: { gap: 4 },
-  read: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  readUnit: { flex: 1 },
+  read: { flexDirection: 'row', alignItems: 'baseline', gap: 5, minHeight: 30 },
+  readValue: { fontSize: 22, lineHeight: 30, fontWeight: '500', letterSpacing: -0.4, color: WXK.text },
+  readUnit: { flex: 1, fontSize: 12, lineHeight: 18, color: '#C7D6CF' },
+  when: { fontSize: 11, lineHeight: 17, color: WXK.muted },
 });

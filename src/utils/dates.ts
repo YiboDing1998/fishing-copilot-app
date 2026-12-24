@@ -1,4 +1,4 @@
-import { currentLocale } from '@/i18n';
+import i18n, { currentLocale } from '@/i18n';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -23,4 +23,13 @@ export function dayLabel(iso: string, options?: Intl.DateTimeFormatOptions): str
 /** Days between a unix time (seconds) and now: 0 today, 1 yesterday. */
 export function daysAgo(unixSeconds: number, now = Date.now()): number {
   return Math.max(0, Math.floor((now / 1000 - unixSeconds) / 86400));
+}
+
+/** How long ago a day was, in a word: today, 3 days ago, 5 months ago, 2 years ago (the web app's reports.js ago). */
+export function agoWords(day?: string, now = Date.now()): string {
+  const then = Date.parse(day ?? '');
+  if (Number.isNaN(then)) return '';
+  const days = Math.max(0, Math.round((now - then) / 86_400_000));
+  if (days < 31) return i18n.t(days ? 'common.daysAgo' : 'common.today', { count: days });
+  return days < 365 ? i18n.t('common.monthsAgo', { count: Math.round(days / 30) }) : i18n.t('common.yearsAgo', { count: Math.round(days / 365) });
 }

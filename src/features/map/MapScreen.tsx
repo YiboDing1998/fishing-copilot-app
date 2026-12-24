@@ -80,8 +80,11 @@ export function MapScreen() {
     }, [made]),
   );
 
-  // Opened from a post's "See on the map": its place and card. `at` tells a second tap on the same post apart.
-  const { post, at } = useLocalSearchParams<{ post?: string; at?: string }>();
+  // Opened from a post's "See on the map" (its place and card) or a plan's spot (its point). `at` tells a second tap apart.
+  const { post, spot, at } = useLocalSearchParams<{ post?: string; spot?: string; at?: string }>();
+  useEffect(() => {
+    if (made && spot) run('fcFocus', JSON.parse(spot));
+  }, [made, spot, at]);
   useEffect(() => {
     if (!made || !post) return;
     postsApi.get(post).then(

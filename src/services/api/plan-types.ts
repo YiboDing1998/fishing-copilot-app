@@ -52,6 +52,8 @@ export type Regulation = {
   glance?: { daily_limit?: string; min_size?: string; gear?: string };
   in_language?: Partial<Record<'species_rule_summary' | 'gear_rules' | 'retention_rules' | 'license_requirements' | 'reasoning', string>>;
   emergency_review?: { state?: string; reason?: string; url?: string; pages_read?: number; matches?: { title?: string; url?: string; text?: string }[] };
+  /** Toxins and pollution, for a shellfish trip (pipeline/shellfish.py): what the agency says, its words, where to ask. */
+  shellfish?: { status?: string; note: { en: string; zh: string }; quote?: string; url?: string; link?: string };
   spot_in_reach?: string;
   placement_reasoning?: string;
   gear_quote?: string;

@@ -1,9 +1,9 @@
-import React from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
-import type { Candidate, Trip } from '@/services/api/plan-types';
-import { FcBadge, IntelCard, LinkText, Muted } from './bits';
+import type { Candidate, Requirement, Trip } from '@/services/api/plan-types';
+import { DASH, FcBadge, IntelCard, LinkText, Muted } from './bits';
 
 /* The way of fishing (owner 12/11), as the web app's feasibility_view.js: what the place is for this way of fishing
    (a spot, an access onto the ice, a launch, a charter operator with its contacts) and the feasibility check
@@ -11,9 +11,9 @@ import { FcBadge, IntelCard, LinkText, Muted } from './bits';
 
 const L = (en: string, zh: string) => (currentLanguage() === 'zh' ? zh : en);
 const MARK = {
-  met: { mark: '✓', en: 'Met', zh: '满足', bg: '#22422C', color: '#B5EA79' },
-  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: '#4A2420', color: '#FFB4A5' },
-  unverified: { mark: '?', en: 'Not confirmed', zh: '无法确认', bg: '#46391F', color: '#F3D89A' },
+  met: { mark: '✓', en: 'Met', zh: '满足', bg: '#22422C', color: '#B5EA79', state: '#9FCF7A', bar: '#8FD65B' },
+  not_met: { mark: '✗', en: 'Not met', zh: '不满足', bg: '#4A2420', color: '#FF8C80', state: '#F0A097', bar: '#E07B6F' },
+  unverified: { mark: '?', en: 'Not confirmed', zh: '无法确认', bg: '#3E3318', color: '#F3C86B', state: '#E6C77F', bar: '#D9B25C' },
 } as const;
 const HEAD = {
   feasible: { en: 'Can be done', zh: '可行', tone: 'ok' },
@@ -74,27 +74,23 @@ export function FeasibilityCard({ candidate, trip }: { candidate: Candidate; tri
   const met = f.requirements.filter((r) => r.verdict === 'met').length;
   const way = WAY[trip?.method ?? ''] ?? WAY.any;
   return (
-    <IntelCard title={L(`Can you do ${way[0]} here?`, `这里能${way[1]}吗？`)} right={<FcBadge label={L(head.en, head.zh)} tone={head.tone} />}>
-      <Muted>{L(`${met} of ${f.requirements.length} confirmed`, `${f.requirements.length} 项中 ${met} 项已确认`)}</Muted>
-      {[...f.requirements].sort((a, b) => FIRST.indexOf(a.verdict) - FIRST.indexOf(b.verdict)).map((r, i) => {
-        const v = MARK[r.verdict] ?? MARK.unverified;
-        return (
-          <View key={i} style={styles.req}>
-            <View style={[styles.mark, { backgroundColor: v.bg }]}>
-              <AppText style={[styles.markText, { color: v.color }]}>{v.mark}</AppText>
-            </View>
-            <View style={styles.words}>
-              <AppText style={styles.need}>{r.need}</AppText>
-              <AppText tone="secondary" style={styles.small}>
-                {`${L(v.en, v.zh)}${r.critical ? '' : L(' · nice to have', ' · 非必需')} · ${r.reason ?? ''}`}
-              </AppText>
-              {r.quote && r.verdict !== 'unverified' ? (
-                <AppText style={styles.quote}>{r.quote + (r.evidence_date ? ` (${r.evidence_date})` : '')}</AppText>
-              ) : null}
-            </View>
-          </View>
-        );
-      })}
+    <IntelCard title={L('Check before you go', '出发前确认')} right={<FcBadge label={L(head.en, head.zh)} tone={head.tone} />}>
+      <AppText tone="secondary" style={styles.ask}>
+        {L(`Can you do ${way[0]} here?`, `这里能${way[1]}吗？`)}
+      </AppText>
+      <View style={styles.meter}>
+        {f.requirements.map((r, i) => (
+          <View key={i} style={[styles.bar, { backgroundColor: (MARK[r.verdict] ?? MARK.unverified).bar }]} />
+        ))}
+        <AppText style={styles.count}>{L(`${met} of ${f.requirements.length} confirmed`, `${f.requirements.length} 项中 ${met} 项已确认`)}</AppText>
+      </View>
+      <View>
+        {[...f.requirements]
+          .sort((a, b) => FIRST.indexOf(a.verdict) - FIRST.indexOf(b.verdict))
+          .map((r, i) => (
+            <Need key={i} r={r} />
+          ))}
+      </View>
       {f.verdict !== 'feasible' ? (
         <Muted>
           {f.verdict === 'infeasible'
@@ -106,14 +102,50 @@ export function FeasibilityCard({ candidate, trip }: { candidate: Candidate; tri
   );
 }
 
+/** One requirement on a line with its mark; why, and the quote it stands on, open on tap. */
+function Need({ r }: { r: Requirement }) {
+  const [open, setOpen] = useState(false);
+  const v = MARK[r.verdict] ?? MARK.unverified;
+  return (
+    <View style={styles.req}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.reqHead}>
+        <View style={[styles.mark, { backgroundColor: v.bg }]}>
+          <AppText style={[styles.markText, { color: v.color }]}>{v.mark}</AppText>
+        </View>
+        <View style={styles.words}>
+          <AppText style={styles.need}>{r.need}</AppText>
+          <AppText style={[styles.state, { color: v.state }]}>{`${L(v.en, v.zh)}${r.critical ? '' : L(' · nice to have', ' · 非必需')}`}</AppText>
+        </View>
+        <AppText tone="secondary" style={open && styles.turned}>
+          ›
+        </AppText>
+      </Pressable>
+      {open ? (
+        <View style={styles.reqBody}>
+          {r.reason ? <Muted style={styles.small}>{r.reason}</Muted> : null}
+          {r.quote && r.verdict !== 'unverified' ? <AppText style={styles.quote}>{r.quote + (r.evidence_date ? ` (${r.evidence_date})` : '')}</AppText> : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   contact: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, rowGap: 8, marginVertical: 6 },
   phone: { color: '#B5EA79', fontSize: 13 },
-  req: { flexDirection: 'row', gap: 10, alignItems: 'flex-start', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#30433D' },
+  ask: { fontSize: 12.5, lineHeight: 19 },
+  meter: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  bar: { flex: 1, height: 6, borderRadius: 3 },
+  count: { marginLeft: 6, fontSize: 11.5, lineHeight: 17, color: '#C7D6CF' },
+  req: { borderTopWidth: 1, borderTopColor: DASH.line },
+  reqHead: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 12 },
+  reqBody: { marginLeft: 34, marginBottom: 12, gap: 6 },
+  turned: { transform: [{ rotate: '90deg' }] },
+  state: { fontSize: 11.5, lineHeight: 17 },
   mark: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   markText: { fontWeight: '700', fontSize: 13 },
   words: { flex: 1, minWidth: 0, gap: 3 },
-  need: { fontSize: 14, fontWeight: '700' },
-  small: { fontSize: 12 },
-  quote: { fontSize: 12, color: '#C6D5CE', borderLeftWidth: 2, borderLeftColor: '#30433D', paddingLeft: 8 },
+  need: { fontSize: 14, lineHeight: 21, fontWeight: '700' },
+  small: { fontSize: 12.5, lineHeight: 19 },
+  quote: { fontSize: 12, lineHeight: 18, color: '#C6D5CE', borderLeftWidth: 2, borderLeftColor: '#30433D', paddingLeft: 8 },
 });

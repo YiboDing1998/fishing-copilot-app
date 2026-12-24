@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Chip } from '@/components/ui/chip';
@@ -37,7 +37,16 @@ function SpotConditions({ spot, state }: { spot: Candidate; state: JobState }) {
   const toggle = (
     <View style={styles.units}>
       {(['F', 'C'] as const).map((u) => (
-        <Chip key={u} label={`°${u}`} selected={unit === u} onPress={() => setUnit(u)} />
+        <Pressable
+          key={u}
+          onPress={() => setUnit(u)}
+          accessibilityRole="button"
+          accessibilityState={{ selected: unit === u }}
+          hitSlop={8}
+          style={[styles.unit, unit === u && styles.unitOn]}
+        >
+          <AppText style={[styles.unitText, unit === u && { color: '#13210F' }]}>{`°${u}`}</AppText>
+        </Pressable>
       ))}
     </View>
   );
@@ -63,7 +72,7 @@ function SpotConditions({ spot, state }: { spot: Candidate; state: JobState }) {
           <StatusBadge status={spot.status} />
         </View>
         {spot.status === 'unresolved' ? <AppText tone="warn">{t('conditions.scoutOnly')}</AppText> : null}
-        {!c.hazards?.length && !c.cautions?.length ? <AppText tone="ok">{t('conditions.noHazards')}</AppText> : null}
+        {!c.hazards?.length && !c.cautions?.length ? <AppText style={styles.ok}>{t('conditions.noHazards')}</AppText> : null}
         {!hours.length ? <Bullets items={c.hazards} tone="bad" /> : null}
         {c.gaps?.length ? (
           <AppText variant="small" tone="secondary">
@@ -102,12 +111,16 @@ export function ConditionsTab({ state }: { state: JobState }) {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Spacing.md },
+  stack: { gap: 14 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  units: { flexDirection: 'row', gap: 6, marginLeft: 'auto' },
+  units: { flexDirection: 'row', marginLeft: 'auto', borderWidth: 1, borderColor: '#3A5148', borderRadius: 99, overflow: 'hidden' },
+  unit: { paddingVertical: 4, paddingHorizontal: 11 },
+  unitOn: { backgroundColor: '#B5EA79' },
+  unitText: { fontSize: 12, lineHeight: 18, fontWeight: '700', color: '#9FB1A9' },
+  ok: { color: '#B5EA79', fontSize: 13, lineHeight: 20 },
   spot: { gap: 6 },
   title: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
-  spotName: { fontSize: 19, fontWeight: '700' },
+  spotName: { fontSize: 20, lineHeight: 28, fontWeight: '700', letterSpacing: -0.3 },
   waterTag: { backgroundColor: '#1D3A2C', borderRadius: 99, paddingHorizontal: 10, paddingVertical: 3 },
   waterTagText: { fontSize: 11, color: '#CFE9D9' },
 });

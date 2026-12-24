@@ -79,7 +79,7 @@ export function NoPlanCard({ state, onSend }: { state: JobState; onSend: (text: 
   };
   const reopen = reopenLine();
   return (
-    <IntelCard tone="primary">
+    <IntelCard>
       <View style={styles.head}>
         <View style={[styles.icon, { backgroundColor: icon.bg }]}>
           <AppText style={[styles.iconText, { color: icon.color }]}>{icon.mark}</AppText>

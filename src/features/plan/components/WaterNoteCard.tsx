@@ -1,9 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/app-text';
 import type { Candidate, Trip } from '@/services/api/plan-types';
 import { waterNote } from '../water-note';
-import { IntelCard, Muted } from './bits';
+import { IntelCard, Muted, Note } from './bits';
 
 /** Wind and waves for a boat trip, or the river's level for a river trip: a reminder with its numbers. */
 export function WaterNoteCard({ spot, trip }: { spot: Candidate; trip?: Trip }) {
@@ -20,7 +19,7 @@ export function WaterNoteCard({ spot, trip }: { spot: Candidate; trip?: Trip }) 
   ].filter(Boolean);
   return (
     <IntelCard title={t(`plan.water.title.${note.title}`)}>
-      <AppText tone={note.tone}>{t(`plan.water.say.${note.say}`)}</AppText>
+      <Note tone={note.tone}>{t(`plan.water.say.${note.say}`)}</Note>
       {facts.length ? <Muted>{facts.join(' · ')}</Muted> : null}
       {note.captain ? <Muted>{t('plan.water.captain')}</Muted> : null}
     </IntelCard>

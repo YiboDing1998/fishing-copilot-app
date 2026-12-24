@@ -3,7 +3,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { JobState } from '@/services/api/plan-types';
-import { Spacing } from '@/theme';
 import { ConditionsTab } from './ConditionsTab';
 import { OverviewTab } from './OverviewTab';
 import { RegulationsTab } from './RegulationsTab';
@@ -31,7 +30,7 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
               accessibilityState={{ selected: tab === k }}
               style={[styles.tab, tab === k && styles.on]}
             >
-              <AppText style={[styles.tabText, { color: tab === k ? '#B5EA79' : '#97AAA4' }]}>{t(`plan.tab.${k}`)}</AppText>
+              <AppText style={[styles.tabText, tab === k && styles.onText]}>{t(`plan.tab.${k}`)}</AppText>
             </Pressable>
           ))}
         </ScrollView>
@@ -47,11 +46,12 @@ export function PlanDashboard({ state, jobId, onSend }: { state: JobState; jobId
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: Spacing.md },
-  // The web app's .dashboard-tabs: text tabs on a line, the open one on a green tile.
-  bar: { borderBottomWidth: 1, borderBottomColor: '#29403C', paddingBottom: 8, marginTop: 6 },
-  tabs: { gap: 6 },
-  tab: { paddingVertical: 11, paddingHorizontal: 13, borderRadius: 8 },
-  on: { backgroundColor: '#284238' },
-  tabText: { fontSize: 13 },
+  wrap: { gap: 12 },
+  // One segmented control (dash.css .dashboard-tabs); it scrolls when the labels are wider than the phone.
+  bar: { backgroundColor: '#0F1A19', borderRadius: 14, overflow: 'hidden', marginTop: 4 },
+  tabs: { flexGrow: 1, gap: 4, padding: 4 },
+  tab: { flexGrow: 1, alignItems: 'center', borderRadius: 10, paddingVertical: 9, paddingHorizontal: 12 },
+  on: { backgroundColor: '#20352E' },
+  tabText: { fontSize: 13, lineHeight: 20, color: '#97AAA4' },
+  onText: { color: '#E7EEEA', fontWeight: '600' },
 });

@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import type { Candidate, JobState, Regulation } from '@/services/api/plan-types';
-import { Bullets, Heading, IntelCard, KeyValue, LinkText, Muted, Quote, StatusBadge } from './bits';
-import { FeasibilityCard, PlaceNote } from './FeasibilityCard';
+import { Bullets, Clamp, Fold, Heading, IntelCard, KeyValue, Muted, Note, Quote, Rank, ShortList, StatusBadge } from './bits';
+import { FeasibilityCard } from './FeasibilityCard';
 import { NoPlanCard } from './NoPlanCard';
+import { Facts, GlanceTiles, SpotCard, WindowHero } from './SpotCards';
 import { WaterNoteCard } from './WaterNoteCard';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
@@ -17,131 +18,127 @@ export function plainRule(reg: Regulation, key: 'species_rule_summary' | 'gear_r
 const byRank = (a: Candidate, b: Candidate) => (a.rank ?? 99) - (b.rank ?? 99);
 
 /**
- * The Overview tab, as the web app's dashboard.js overview(): the recommended spot (or species-absent, or the no-plan
- * card), whether this way of fishing can be done there, the alternatives, the research path and what could not be
- * verified.
+ * The Overview tab, as the web app's dashboard.js overview(): the spot, its best window and short answers (or
+ * species-absent, or the no-plan card), whether this way of fishing can be done there, the reminders, why and tips, the
+ * alternatives, then what is background, closed until tapped.
  */
 export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text: string) => void }) {
   const { t } = useTranslation();
   const rec = state.recommendation ?? {};
   const candidates = state.candidates ?? [];
-  const primary = candidates.find((c) => c.id === rec.primary_id);
+  const absent = rec.kind === 'species_absent';
+  const primary = absent ? undefined : candidates.find((c) => c.id === rec.primary_id);
   const alternatives = candidates.filter((c) => c.id !== rec.primary_id).sort(byRank);
   // owner 12/11: is this way of fishing possible (the primary, or the spot where it was found not possible)
   const checked = primary ?? candidates.find((c) => c.status === 'infeasible');
-  const unconfirmed = primary?.feasibility?.verdict === 'unverified';
-  const title =
-    rec.kind !== 'scouting'
-      ? t('plan.primarySpot')
-      : unconfirmed
-        ? t('plan.scoutingWay')
-        : state.run_phase?.no_fresh_catches
-          ? t('plan.scoutingLate')
-          : t('plan.scoutingSpot');
-
-  const main =
-    rec.kind === 'species_absent' ? (
-      <IntelCard tone="primary" title={t('plan.absentTitle')}>
-        {rec.summary ? <AppText style={styles.p}>{rec.summary}</AppText> : null}
-        {(rec.why ?? []).map((w, i) => (
-          <Muted key={i}>{w}</Muted>
-        ))}
-        <Quote text={rec.evidence?.quote} url={rec.evidence?.url} />
-        <KeyValue label={t('plan.foundInstead')} value={(state.species_presence?.species_here ?? []).join(', ')} />
-        <Heading>{t('plan.whatNext')}</Heading>
-        <View style={styles.chips}>
-          {(rec.options ?? []).map((o) => (
-            <Pressable key={o.request} onPress={() => onSend(o.request)} style={styles.chip}>
-              <AppText style={styles.chipText}>{o.label}</AppText>
-            </Pressable>
-          ))}
-        </View>
-      </IntelCard>
-    ) : primary ? (
-      <IntelCard tone="primary" title={title} right={<StatusBadge status={primary.status} />}>
-        <AppText style={styles.spotName}>{primary.name}</AppText>
-        {primary.description ? <Muted>{primary.description}</Muted> : null}
-        {primary.coordinates && primary.place_precision === 'water' ? (
-          <>
-            <AppText style={styles.warn}>{t('plan.waterOnly')}</AppText>
-            <LinkText url={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(primary.name)}`} label={t('plan.findWater')} />
-          </>
-        ) : primary.coordinates ? (
-          <View style={styles.maps}>
-            <LinkText
-              url={`https://www.google.com/maps/search/?api=1&query=${primary.coordinates.latitude},${primary.coordinates.longitude}`}
-              label={t('plan.openMaps')}
-            />
-            <Muted>
-              {`${primary.coordinates.latitude.toFixed(4)}, ${primary.coordinates.longitude.toFixed(4)}${primary.coordinates.source ? ` · ${primary.coordinates.source}` : ''}`}
-            </Muted>
-          </View>
-        ) : null}
-        <PlaceNote primary={primary} trip={state.trip} />
-        <View style={styles.window}>
-          <AppText tone="secondary" style={styles.k}>
-            {t('plan.bestWindow')}
-          </AppText>
-          <AppText style={styles.windowTime}>{rec.window ? `${rec.window.start} – ${rec.window.end}` : t('plan.noWindow')}</AppText>
-          <Muted>{rec.window ? rec.window.reason : t('plan.noWindowWhy')}</Muted>
-        </View>
-        {rec.why?.length ? <Heading>{t('plan.whyHere')}</Heading> : null}
-        <Bullets items={rec.why} />
-        {primary.regulation ? (
-          <>
-            <KeyValue label={t('plan.rules')} value={plainRule(primary.regulation, 'species_rule_summary')} />
-            <KeyValue label={t('plan.gear')} value={plainRule(primary.regulation, 'gear_rules')} />
-            <KeyValue label={t('plan.license')} value={plainRule(primary.regulation, 'license_requirements')} />
-          </>
-        ) : null}
-        <Bullets items={primary.conditions?.hazards} tone="bad" />
-        <Bullets items={primary.conditions?.cautions} tone="warn" />
-        {rec.tips?.length ? <Heading>{t('plan.tips')}</Heading> : null}
-        <Bullets items={rec.tips} />
-      </IntelCard>
-    ) : state.recommendation ? (
-      <NoPlanCard state={state} onSend={onSend} />
-    ) : null;
+  const reg = primary?.regulation ?? {};
+  const rules = [
+    { id: 'rules' as const, value: plainRule(reg, 'species_rule_summary') },
+    { id: 'gear' as const, value: plainRule(reg, 'gear_rules') },
+    { id: 'license' as const, value: plainRule(reg, 'license_requirements') },
+  ];
 
   return (
     <View style={styles.stack}>
-      {main}
-      {primary ? <WaterNoteCard spot={primary} trip={state.trip} /> : null}
+      {absent ? (
+        <IntelCard>
+          <AppText style={styles.absent}>{t('plan.absentTitle')}</AppText>
+          {rec.summary ? <AppText style={styles.p}>{rec.summary}</AppText> : null}
+          {(rec.why ?? []).map((w, i) => (
+            <Muted key={i}>{w}</Muted>
+          ))}
+          <Quote text={rec.evidence?.quote} url={rec.evidence?.url} />
+          <KeyValue label={t('plan.foundInstead')} value={(state.species_presence?.species_here ?? []).join(', ')} />
+          <Heading>{t('plan.whatNext')}</Heading>
+          <View style={styles.chips}>
+            {(rec.options ?? []).map((o) => (
+              <Pressable key={o.request} onPress={() => onSend(o.request)} style={styles.chip}>
+                <AppText style={styles.chipText}>{o.label}</AppText>
+              </Pressable>
+            ))}
+          </View>
+        </IntelCard>
+      ) : primary ? (
+        <>
+          <SpotCard spot={primary} rec={rec} trip={state.trip} late={state.run_phase?.no_fresh_catches} />
+          <WindowHero rec={rec} sun={primary.conditions?.weather?.sun} />
+          <GlanceTiles state={state} spot={primary} rec={rec} />
+        </>
+      ) : state.recommendation ? (
+        <NoPlanCard state={state} onSend={onSend} />
+      ) : null}
       {checked ? <FeasibilityCard candidate={checked} trip={state.trip} /> : null}
-      {primary && alternatives.length ? (
-        <IntelCard title={t('plan.alternatives')}>
-          {alternatives.map((c, i) => (
-            <View key={c.id} style={[styles.alt, i < alternatives.length - 1 && styles.line]}>
-              <View style={styles.altHead}>
-                <AppText style={styles.altName}>{`#${c.rank ?? '–'} ${c.name}`}</AppText>
-                <StatusBadge status={c.status} />
-              </View>
-              {rec.alternative_notes?.[c.id] || c.status_reason ? <Muted>{rec.alternative_notes?.[c.id] || c.status_reason}</Muted> : null}
-            </View>
+      {primary ? (
+        <>
+          <WaterNoteCard spot={primary} trip={state.trip} />
+          {(primary.conditions?.hazards ?? []).map((text, i) => (
+            <Note key={`h${i}`} tone="bad">
+              {text}
+            </Note>
           ))}
-        </IntelCard>
-      ) : null}
-      {candidates.length ? (
-        <IntelCard title={t('plan.researchPath')}>
-          <Muted>{t('plan.researchLead')}</Muted>
-          {[...candidates].sort(byRank).map((c) => (
-            <View key={c.id} style={[styles.path, styles.line]}>
-              <AppText style={styles.pathName}>{`#${c.rank ?? '–'} ${c.name}`}</AppText>
-              <View style={styles.chain}>
-                {(c.history?.length ? c.history : [c.status ?? '']).map((s, i) => (
-                  <React.Fragment key={i}>
-                    {i ? <AppText tone="secondary">→</AppText> : null}
-                    <StatusBadge status={s} />
-                  </React.Fragment>
-                ))}
-              </View>
-            </View>
+          {(primary.conditions?.cautions ?? []).map((text, i) => (
+            <Note key={`c${i}`} tone="warn">
+              {text}
+            </Note>
           ))}
-        </IntelCard>
+          {rec.why?.length ? (
+            <IntelCard title={t('plan.whyHere')}>
+              <ShortList items={rec.why} show={3} kind="reasons" />
+            </IntelCard>
+          ) : null}
+          {rec.tips?.length ? (
+            <IntelCard title={t('plan.tips')}>
+              <ShortList items={rec.tips} show={3} kind="checks" />
+            </IntelCard>
+          ) : null}
+          {rules.some((r) => r.value) ? (
+            <IntelCard>
+              <Fold first title={t('plan.rulesGlance')}>
+                <Facts items={rules} />
+              </Fold>
+            </IntelCard>
+          ) : null}
+          {alternatives.length ? (
+            <IntelCard title={t('plan.alternatives')}>
+              {alternatives.map((c, i) => (
+                <View key={c.id} style={[styles.alt, i < alternatives.length - 1 && styles.line]}>
+                  <View style={styles.altHead}>
+                    <Rank n={c.rank} />
+                    <AppText style={styles.altName}>{c.name}</AppText>
+                    <StatusBadge status={c.status} />
+                  </View>
+                  <Clamp text={rec.alternative_notes?.[c.id] || c.status_reason} lines={2} style={styles.altNote} />
+                </View>
+              ))}
+            </IntelCard>
+          ) : null}
+        </>
       ) : null}
-      {state.gaps?.length ? (
-        <IntelCard tone="gaps" title={t('plan.gaps')}>
-          <Bullets items={state.gaps} />
+      {candidates.length || state.gaps?.length ? (
+        <IntelCard>
+          {candidates.length ? (
+            <Fold first title={t('plan.researchPath')}>
+              <Muted>{t('plan.researchLead')}</Muted>
+              {[...candidates].sort(byRank).map((c) => (
+                <View key={c.id} style={[styles.path, styles.line]}>
+                  <AppText style={styles.pathName}>{`#${c.rank ?? '–'} ${c.name}`}</AppText>
+                  <View style={styles.chain}>
+                    {(c.history?.length ? c.history : [c.status ?? '']).map((s, i) => (
+                      <React.Fragment key={i}>
+                        {i ? <AppText tone="secondary">→</AppText> : null}
+                        <StatusBadge status={s} />
+                      </React.Fragment>
+                    ))}
+                  </View>
+                </View>
+              ))}
+            </Fold>
+          ) : null}
+          {state.gaps?.length ? (
+            <Fold first={!candidates.length} kind="warn" title={t('plan.gaps', { n: state.gaps.length })}>
+              <Bullets items={state.gaps} />
+            </Fold>
+          ) : null}
         </IntelCard>
       ) : null}
     </View>
@@ -149,30 +146,17 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: 15 },
+  stack: { gap: 12 },
+  absent: { fontSize: 12, lineHeight: 18, fontWeight: '700', letterSpacing: 1.2, textTransform: 'uppercase', color: '#9FCF7A' },
   p: { fontSize: 15, lineHeight: 23 },
-  spotName: { fontSize: 22, fontWeight: '800', marginTop: 4 },
-  warn: { color: '#F3D89A', fontSize: 13 },
-  maps: { gap: 4, marginTop: 4 },
-  window: {
-    gap: 3,
-    marginVertical: 6,
-    paddingVertical: 13,
-    paddingHorizontal: 15,
-    borderRadius: 11,
-    backgroundColor: '#1D3A2C',
-    borderWidth: 1,
-    borderColor: '#3F6A49',
-  },
-  k: { fontSize: 12 },
-  windowTime: { fontSize: 24, fontWeight: '700', color: '#B5EA79' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderWidth: 1, borderColor: '#314B43', backgroundColor: '#1A2B29', borderRadius: 30, paddingVertical: 7, paddingHorizontal: 12 },
   chipText: { fontSize: 12, color: '#D2E5DB' },
-  alt: { paddingVertical: 10, gap: 6 },
+  alt: { paddingVertical: 6, gap: 4 },
   line: { borderBottomWidth: 1, borderBottomColor: '#22362F' },
-  altHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  altName: { fontSize: 15, fontWeight: '700', flexShrink: 1 },
+  altHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  altName: { flex: 1, fontSize: 15, lineHeight: 22, fontWeight: '700' },
+  altNote: { fontSize: 12.5, lineHeight: 20, color: '#97AAA4' },
   path: { paddingVertical: 8, gap: 8 },
   pathName: { fontSize: 13, fontWeight: '600' },
   chain: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 },

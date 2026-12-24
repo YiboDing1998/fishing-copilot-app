@@ -4,27 +4,29 @@
  */
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { ArrowUp, CircleHelp, Cloud, CloudFog, CloudHail, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from 'lucide-react-native';
+import { ArrowUp } from 'lucide-react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
 import type { Candidate, HourlyWeather, JobState, Source } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { LinkText } from '../components/bits';
 import { num, type Kit } from './wx-logic';
 
 /** One color per measured thing, the same in both themes (as on the web). */
 export const WXC = {
   temp: '#F2B866',
-  wind: '#3FC2AE',
-  press: '#9C8FEA',
-  rain: '#5AAEEB',
-  flow: '#4FA6F7',
-  tide: '#33B9D0',
-  wave: '#7298FA',
-  swell: '#A8B9F5',
-  sun: '#F7C25C',
-  moon: '#AEB9F0',
+  wind: '#62D3C1',
+  press: '#AB9FF2',
+  rain: '#6CB8F0',
+  flow: '#5FB2FF',
+  tide: '#4CC7DC',
+  wave: '#82A6FF',
+  swell: '#B8C8FF',
+  sun: '#FFD27A',
+  moon: '#CBD5FF',
 };
+
+/** The cards' own colors (conditions.css .wx-pane). */
+export const WXK = { card: '#101D1C', line: '#243936', text: '#E9F0EC', muted: '#93A8A1', soft: '#CFDCD5', band: 'rgba(44,74,55,0.5)' };
 
 /** What every card gets for one spot. win = the fishing window as epoch ms; ymd / offset = the forecast's local day. */
 export type Ctx = {
@@ -84,24 +86,56 @@ export function skyOf(hour: HourlyWeather, sun?: { sunrise?: string; sunset?: st
   return { kind, label: `wx.sky.${key}` };
 }
 
-const ICONS = {
-  sun: [Sun, WXC.sun],
-  moon: [Moon, WXC.moon],
-  'partly-sun': [CloudSun, WXC.sun],
-  'partly-moon': [CloudMoon, WXC.moon],
-  cloud: [Cloud, null],
-  rain: [CloudRain, WXC.rain],
-  snow: [CloudSnow, null],
-  fog: [CloudFog, null],
-  storm: [CloudLightning, WXC.sun],
-  ice: [CloudHail, WXC.rain],
-  unknown: [CircleHelp, null],
-} as const;
+const CLOUD = 'M6 17a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.5-1.5A4.8 4.8 0 0 1 18 17Z';
+const CLOUD_LOW = 'M8 20a4 4 0 0 1 0-8 5 5 0 0 1 9.4-.6A4.3 4.3 0 0 1 18 20Z';
+const LINE = '#C7D6CF';
+const CLOUDY = '#D5E0DB';
+/** The web app's own line drawings (wx_draw.js icon): each path with its color. */
+const ICONS: Record<SkyKind | 'sunrise' | 'sunset', [string, string][]> = {
+  sun: [['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5', WXC.sun]],
+  moon: [['M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z', WXC.moon]],
+  'partly-sun': [
+    ['M4 3v2M1 8h2M8 1v2M2 2l1.5 1.5M4 10a4 4 0 0 1 6-5', WXC.sun],
+    [CLOUD_LOW, CLOUDY],
+  ],
+  'partly-moon': [
+    ['M10 2a5 5 0 0 1-6 6 5 5 0 0 0 4 4', WXC.moon],
+    [CLOUD_LOW, CLOUDY],
+  ],
+  cloud: [[CLOUD, CLOUDY]],
+  rain: [
+    [CLOUD, CLOUDY],
+    ['M8 20l-1 2M13 20l-1 2M18 20l-1 2', WXC.rain],
+  ],
+  snow: [
+    [CLOUD, CLOUDY],
+    ['M8 20v3M6.7 20.7l2.6 1.6M9.3 20.7l-2.6 1.6M17 20v3M15.7 20.7l2.6 1.6M18.3 20.7l-2.6 1.6', '#E8F1FF'],
+  ],
+  fog: [
+    [CLOUD, CLOUDY],
+    ['M3 20h18M5 23h14', LINE],
+  ],
+  storm: [
+    [CLOUD, CLOUDY],
+    ['M13 17l-3 4h4l-1 3', WXC.sun],
+  ],
+  ice: [
+    [CLOUD, CLOUDY],
+    ['M8 20l-1 2M16 20l1 2M12 20v3M11 21.5h2', WXC.rain],
+  ],
+  sunrise: [['M3 18h18M6 15a6 6 0 0 1 12 0M3 12H1M23 12h-2M4.5 5.5 6 7M18 7l1.5-1.5M12 2v7M9.5 4.5 12 2l2.5 2.5', WXC.sun]],
+  sunset: [['M3 18h18M6 15a6 6 0 0 1 12 0M3 12H1M23 12h-2M4.5 5.5 6 7M18 7l1.5-1.5M12 2v7M9.5 6.5 12 9l2.5-2.5', WXC.sun]],
+  unknown: [['M8 8a4 4 0 0 1 8 0c0 3-4 3-4 6M12 18v.1', LINE]],
+};
 
-export function SkyIcon({ kind, size = 22, label }: { kind: SkyKind; size?: number; label?: string }) {
-  const { colors } = useTheme();
-  const [Icon, color] = ICONS[kind];
-  return <Icon size={size} color={color ?? colors.textSecondary} strokeWidth={1.6} accessibilityLabel={label} />;
+export function SkyIcon({ kind, size = 22, thin, label }: { kind: keyof typeof ICONS; size?: number; thin?: boolean; label?: string }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityLabel={label}>
+      {ICONS[kind].map(([d, color]) => (
+        <Path key={d} d={d} stroke={color} strokeWidth={thin ? 1.2 : 1.5} strokeLinecap="round" strokeLinejoin="round" />
+      ))}
+    </Svg>
+  );
 }
 
 /** Points where the wind blows to (the compass letters next to it say where it comes from). */
@@ -116,7 +150,6 @@ export function WindArrow({ from, size = 12 }: { from?: number; size?: number })
 
 /** Moon picture: the lit part drawn from the illuminated fraction; waxing lights the right side (northern sky). */
 export function MoonGlyph({ illumination, phase, size = 34 }: { illumination?: number; phase?: string; size?: number }) {
-  const { colors } = useTheme();
   const r = 10;
   const f = Math.max(0, Math.min(1, (illumination ?? 0) / 100));
   const side = /Waxing|First|New/.test(phase ?? '') ? 1 : 0;
@@ -124,88 +157,69 @@ export function MoonGlyph({ illumination, phase, size = 34 }: { illumination?: n
   const terminator = f > 0.5 ? side : 1 - side;
   return (
     <Svg viewBox="-12 -12 24 24" width={size} height={size}>
-      <Circle r={r} fill={colors.surfaceRaised} stroke={colors.border} strokeWidth={0.6} />
-      <Path d={`M0 ${-r} A${r} ${r} 0 0 ${side} 0 ${r} A${k} ${r} 0 0 ${terminator} 0 ${-r}Z`} fill={WXC.moon} />
+      <Circle r={r} fill="#1F2B33" />
+      <Path d={`M0 ${-r} A${r} ${r} 0 0 ${side} 0 ${r} A${k} ${r} 0 0 ${terminator} 0 ${-r}Z`} fill="#E9ECF7" />
     </Svg>
   );
 }
 
 /** A conditions card: small muted title, an optional note on the right. */
-export function WxCard({ title, note, right, children }: { title: string; note?: string; right?: React.ReactNode; children: React.ReactNode }) {
-  const { colors } = useTheme();
+export function WxCard({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={styles.card}>
       <View style={styles.head}>
-        <AppText variant="caption" tone="secondary">
-          {title}
-        </AppText>
-        {note ? (
-          <AppText variant="tiny" tone="secondary" style={styles.note}>
-            {note}
-          </AppText>
-        ) : null}
-        {right}
+        <AppText style={styles.title}>{title}</AppText>
+        {note ? <AppText style={[styles.small, styles.note]}>{note}</AppText> : null}
       </View>
       {children}
     </View>
   );
 }
 
-export function Stat({ label, value, extra, children }: { label: string; value: string; extra?: string; children?: React.ReactNode }) {
+export function Stat({ label, value, extra, half, children }: { label: string; value: string; extra?: string; half?: boolean; children?: React.ReactNode }) {
   return (
-    <View style={styles.stat}>
-      <AppText variant="tiny" tone="secondary">
-        {label}
-      </AppText>
+    <View style={half && styles.half}>
+      <AppText style={styles.statLabel}>{label}</AppText>
       <View style={styles.statValue}>
         {children}
-        <AppText variant="h3">{value}</AppText>
+        <AppText style={styles.statText}>{value}</AppText>
       </View>
-      {extra ? (
-        <AppText variant="tiny" tone="secondary">
-          {extra}
-        </AppText>
-      ) : null}
+      {extra ? <AppText style={styles.statExtra}>{extra}</AppText> : null}
     </View>
   );
 }
+
+const PILL = {
+  rising: { backgroundColor: '#16324A', color: '#9FD2FF' },
+  falling: { backgroundColor: '#28391B', color: '#C4EA8F' },
+  steady: { backgroundColor: '#262E2D', color: '#CFDCD5' },
+};
 
 /** A big reading with its unit and an optional trend pill (river, tide). */
-export function BigReading({ value, unit, pill, pillColor }: { value: string; unit: string; pill?: string; pillColor?: string }) {
+export function BigReading({ value, unit, pill, trend = 'steady' }: { value: string; unit: string; pill?: string; trend?: keyof typeof PILL }) {
+  const { color, backgroundColor } = PILL[trend];
   return (
     <View style={styles.big}>
-      <AppText variant="display">{value}</AppText>
-      <AppText variant="caption" tone="secondary" style={styles.bigUnit}>
-        {unit}
-      </AppText>
-      {pill ? <Pill text={pill} color={pillColor ?? WXC.flow} /> : null}
+      <AppText style={styles.bigText}>{value}</AppText>
+      <AppText style={styles.bigUnit}>{unit}</AppText>
+      {pill ? <AppText style={[styles.pill, { color, backgroundColor }]}>{pill}</AppText> : null}
     </View>
   );
 }
 
-export function Pill({ text, color }: { text: string; color: string }) {
+/** A segmented switch; small = as wide as its words (.wx-tabs-small), else across the card. */
+export function Tabs<K extends string>({ options, value, onPick, small }: { options: [K, string][]; value: K; onPick: (k: K) => void; small?: boolean }) {
   return (
-    <View style={[styles.pill, { backgroundColor: withAlpha(color, 0.16) }]}>
-      <AppText variant="tiny" style={{ color }}>
-        {text}
-      </AppText>
-    </View>
-  );
-}
-
-export function Tabs<K extends string>({ options, value, onPick }: { options: [K, string][]; value: K; onPick: (k: K) => void }) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.tabs, { backgroundColor: colors.surfaceRaised }]} accessibilityRole="tablist">
+    <View style={[styles.tabs, small && styles.tabsSmall]} accessibilityRole="tablist">
       {options.map(([key, label]) => (
         <Pressable
           key={key}
           onPress={() => onPick(key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: key === value }}
-          style={[styles.tab, key === value && { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[styles.tab, !small && styles.tabWide, key === value && styles.tabOn]}
         >
-          <AppText variant="small" tone={key === value ? 'default' : 'secondary'} numberOfLines={1}>
+          <AppText style={[styles.tabText, key === value && { color: WXK.text }]} numberOfLines={1}>
             {label}
           </AppText>
         </Pressable>
@@ -214,12 +228,13 @@ export function Tabs<K extends string>({ options, value, onPick }: { options: [K
   );
 }
 
+/** What to make of the numbers above (.wx-description). */
+export function Advice({ children }: { children: string }) {
+  return <AppText style={styles.advice}>{children}</AppText>;
+}
+
 export function Small({ children }: { children: React.ReactNode }) {
-  return (
-    <AppText variant="small" tone="secondary">
-      {children}
-    </AppText>
-  );
+  return <AppText style={styles.small}>{children}</AppText>;
 }
 
 export function Sources({ rows }: { rows?: Source[] }) {
@@ -234,28 +249,31 @@ export function Sources({ rows }: { rows?: Source[] }) {
 }
 
 export const wxStyles = StyleSheet.create({
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12, columnGap: 26 },
 });
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.xl, padding: Spacing.md, gap: 10 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  note: { flex: 1, textAlign: 'right' },
-  stat: { width: '50%', paddingRight: Spacing.sm, gap: 2 },
+  card: { backgroundColor: WXK.card, borderWidth: 1, borderColor: WXK.line, borderRadius: 18, padding: 14, gap: 10 },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },
+  title: { fontSize: 13, lineHeight: 20, fontWeight: '600', letterSpacing: 0.2, color: WXK.muted },
+  note: { flexShrink: 1, textAlign: 'right' },
+  small: { fontSize: 11, lineHeight: 17, color: WXK.muted },
+  half: { width: '50%', paddingRight: 8 },
+  statLabel: { fontSize: 11, lineHeight: 17, color: WXK.muted, marginBottom: 2 },
   statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  statText: { fontSize: 18, lineHeight: 26, fontWeight: '600', letterSpacing: -0.3, color: WXK.text },
+  statExtra: { fontSize: 11, lineHeight: 17, color: '#B9CBC3', marginTop: 2 },
   big: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
-  bigUnit: { flexShrink: 1 },
-  pill: { borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', borderRadius: Radius.md, padding: 3, gap: 2 },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-    borderRadius: Radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
-  },
-  sources: { gap: 2 },
+  bigText: { fontSize: 32, lineHeight: 36, fontWeight: '400', letterSpacing: -1, color: WXK.text },
+  bigUnit: { fontSize: 13, lineHeight: 20, color: WXK.muted },
+  pill: { fontSize: 11, lineHeight: 17, borderRadius: 11, overflow: 'hidden', paddingHorizontal: 10, paddingVertical: 3, alignSelf: 'center' },
+  tabs: { flexDirection: 'row', backgroundColor: '#0B1515', borderRadius: 10, padding: 3, gap: 4 },
+  tabsSmall: { alignSelf: 'flex-start' },
+  tab: { alignItems: 'center', borderRadius: 8, paddingVertical: 6, paddingHorizontal: 10 },
+  tabWide: { flex: 1 },
+  tabOn: { backgroundColor: '#21362F' },
+  tabText: { fontSize: 12, lineHeight: 18, color: WXK.muted },
+  advice: { fontSize: 13, lineHeight: 22, color: WXK.soft },
+  sources: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 4, marginTop: 2 },
 });

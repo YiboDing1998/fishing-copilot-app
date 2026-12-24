@@ -9,7 +9,8 @@ import { serverUrl } from '@/services/api/client';
 import type { RigState, RigTask } from '@/services/api/plan-types';
 import { plansApi } from '@/services/api/plans';
 import { Radius, Spacing, useTheme } from '@/theme';
-import { IntelCard, LinkText } from './bits';
+import { openLink } from '../Markdown';
+import { DASH } from './bits';
 
 /** A task older than this is taken as interrupted (the server restarted), as the web app does. */
 const STALE_MS = 20 * 60 * 1000;
@@ -50,10 +51,8 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
   const approved = !!image?.file && image.approved?.file === image.file;
 
   return (
-    <IntelCard title={t('rig.title')}>
-      <AppText variant="small" tone="secondary">
-        {t('rig.lead')}
-      </AppText>
+    <View style={styles.box}>
+      <AppText style={styles.title}>{t('rig.title')}</AppText>
       <View style={styles.row}>
         <Button
           small
@@ -143,22 +142,26 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
         </View>
       ) : null}
       {products?.items?.length ? (
-        <View style={styles.stack}>
+        <View style={styles.products}>
           {products.items.map((p) => (
-            <View key={`${p.component}-${p.url}`} style={[styles.product, { borderColor: colors.border }]}>
+            <View key={`${p.component}-${p.url}`} style={styles.product}>
               {p.photo_file ? <Image source={serverUrl(`/api/rig-files/${p.photo_file}`)} style={styles.photo} contentFit="contain" /> : null}
-              <View style={styles.flex}>
-                <AppText variant="tiny" tone="accent">
-                  #{p.component} {p.component_name}
+              <AppText style={styles.productNum}>
+                #{p.component} {p.component_name}
+              </AppText>
+              <AppText accessibilityRole="link" onPress={() => openLink(p.url)} style={styles.productName}>
+                {p.title}
+              </AppText>
+              {[p.brand, p.variant, p.price].filter(Boolean).length ? (
+                <AppText variant="small" tone="secondary">
+                  {[p.brand, p.variant, p.price].filter(Boolean).join(' · ')}
                 </AppText>
-                <LinkText url={p.url} label={p.title} />
-                {[p.brand, p.variant, p.price].filter(Boolean).length ? (
-                  <AppText variant="small" tone="secondary">
-                    {[p.brand, p.variant, p.price].filter(Boolean).join(' · ')}
-                  </AppText>
-                ) : null}
-                {p.note ? <AppText variant="small">{p.note}</AppText> : null}
-              </View>
+              ) : null}
+              {p.note ? (
+                <AppText variant="small" tone="secondary">
+                  {p.note}
+                </AppText>
+              ) : null}
             </View>
           ))}
         </View>
@@ -175,16 +178,20 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
           ))}
         </>
       ) : null}
-    </IntelCard>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   stack: { gap: Spacing.sm },
-  flex: { flex: 1, gap: 2 },
   picture: { width: '100%', aspectRatio: 1, borderRadius: Radius.md },
   badge: { borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
-  product: { flexDirection: 'row', gap: Spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm },
-  photo: { width: 64, height: 64, borderRadius: Radius.sm, backgroundColor: '#fff' },
+  box: { backgroundColor: '#142320', borderWidth: 1, borderColor: '#30433D', borderRadius: 15, padding: 20, gap: 10 },
+  title: { fontSize: 17, lineHeight: 25, fontWeight: '700' },
+  products: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  product: { flexGrow: 1, flexBasis: 180, backgroundColor: '#1A2B28', borderWidth: 1, borderColor: '#30433D', borderRadius: 12, padding: 10, gap: 5 },
+  productNum: { color: DASH.lime, fontSize: 11, lineHeight: 16, fontWeight: '700', letterSpacing: 0.5 },
+  productName: { fontSize: 13, lineHeight: 19, fontWeight: '700', textDecorationLine: 'underline' },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: 8, backgroundColor: '#fff' },
 });

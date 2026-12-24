@@ -5,14 +5,14 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
-import { Badge } from '@/components/ui/badge';
 import type { TimedPoint } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
-import { Quote } from '../components/bits';
+import { withAlpha } from '@/theme';
+import { Clamp, FcBadge, Fold, Muted, Quote } from '../components/bits';
 import { moonDay, seriesTrend, solunar, tideAt, type SeriesTrend, fmt, num } from './wx-logic';
-import { BigReading, MoonGlyph, Pill, Small, Sources, Stat, Tabs, WxCard, WXC, wxStyles, type Ctx } from './wx';
+import { Advice, BigReading, MoonGlyph, SkyIcon, Small, Sources, Stat, Tabs, WxCard, WXC, WXK, wxStyles, type Ctx } from './wx';
 import { WxChart } from './WxChart';
 
 const DAY = 86_400_000;
@@ -22,7 +22,6 @@ function useTrendText() {
   const { t } = useTranslation();
   return (tr: SeriesTrend | null) => (tr ? `${t(`wx.flowTrend.${tr.direction}`)} · ${tr.hours} h ${tr.pct > 0 ? '+' : ''}${tr.pct}%` : '');
 }
-const trendColor = (tr: SeriesTrend | null) => (tr?.direction === 'rising' ? WXC.temp : tr?.direction === 'falling' ? WXC.wind : WXC.flow);
 
 export function RiverCard({ ctx }: { ctx: Ctx }) {
   const { t } = useTranslation();
@@ -58,11 +57,12 @@ export function RiverCard({ ctx }: { ctx: Ctx }) {
         value={fmt(leadPts[leadPts.length - 1].value, digits(lead))}
         unit={`${unitOf(lead)} · ${name(lead)}`}
         pill={trendText(leadTrend) || undefined}
-        pillColor={trendColor(leadTrend)}
+        trend={leadTrend?.direction}
       />
       {keys.length > 1 ? <Tabs options={keys.map((k) => [k, name(k)])} value={shown} onPick={setKey} /> : null}
       {keys.some((k) => raw[k].week?.length) ? (
         <Tabs
+          small
           options={[
             ['points', t('wx.h48')],
             ['week', t('wx.d7')],
@@ -96,17 +96,20 @@ export function RiverCard({ ctx }: { ctx: Ctx }) {
           return <Stat key={k} label={name(k)} value={`${fmt(p.value, digits(k))} ${unitOf(k)}`} extra={extra} />;
         })}
       </View>
-      <AppText variant="small">{t('wx.riverAdvice')}</AppText>
+      <Advice>{t('wx.riverAdvice')}</Advice>
       <Sources rows={r.sources} />
     </WxCard>
   );
 }
 
-const ALERT_KINDS = ['toxic_algae', 'bacteria_or_sewage', 'spill_or_contamination'];
+const SERIOUS = ['toxic_algae', 'bacteria_or_sewage', 'spill_or_contamination'];
+/** Owner 12/18: a finding's color says what it found: red only for a problem in effect now, amber for a recent one or a
+ *  health advisory, green for "checked, no problem", grey for background. */
+const findingTone = (f: { kind: string; status?: string }) =>
+  f.status === 'clear' ? 'ok' : f.status === 'past' ? 'muted' : f.status === 'active' && SERIOUS.includes(f.kind) ? 'bad' : 'warn';
 
 export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { kit } = ctx;
   const measured = ctx.spot.conditions?.water_quality;
   const wq = ctx.state.water_quality?.spot_id === ctx.spot.id ? ctx.state.water_quality : null;
@@ -115,13 +118,21 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
     <WxCard title={t('wx.water')} note={t('wx.waterNote')}>
       {wq ? (
         <>
-          <View style={wxStyles.stats}>
-            <Stat label={t('wx.clarity')} value={t(`wx.clarityKind.${wq.clarity ?? 'unknown'}`, { defaultValue: wq.clarity })} />
-            <Stat label={t('wx.alerts')} value={wq.cautions?.length ? t('wx.alertsCount', { count: wq.cautions.length }) : t('wx.noneFound')} />
+          <View style={styles.answers}>
+            <Answer
+              label={t('wx.clarity')}
+              value={t(`wx.clarityKind.${wq.clarity ?? 'unknown'}`, { defaultValue: wq.clarity })}
+              color={wq.clarity === 'clear' ? '#B5EA79' : wq.clarity === 'muddy' ? '#F3D89A' : '#C7D6CF'}
+            />
+            <Answer
+              label={t('wx.alerts')}
+              value={wq.cautions?.length ? t('wx.alertsCount', { count: wq.cautions.length }) : t('wx.noneFound')}
+              color={wq.cautions?.length ? '#FFABA2' : '#B5EA79'}
+            />
           </View>
-          {wq.summary ? <AppText variant="small">{wq.summary}</AppText> : null}
+          <Clamp text={wq.summary} lines={2} style={styles.summary} />
           {(wq.cautions ?? []).map((c, i) => (
-            <AppText key={i} variant="small" tone="warn">
+            <AppText key={i} style={styles.caution}>
               ⚠ {c}
             </AppText>
           ))}
@@ -141,24 +152,17 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
               const hi = tv(r.max_7d);
               const now = tv(r.latest);
               return (
-                <View key={k} style={[styles.gauge, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-                  <AppText variant="tiny" tone="secondary">
-                    {t(`wx.wq.${k}`, { defaultValue: k })}
-                  </AppText>
-                  <AppText variant="h3">
-                    {fmt(now, temp ? 0 : 1)} {temp ? kit.deg : (r.unit ?? '')}
-                  </AppText>
+                <View key={k} style={styles.gauge}>
+                  <Stat label={t(`wx.wq.${k}`, { defaultValue: k })} value={`${fmt(now, temp ? 0 : 1)} ${temp ? kit.deg : (r.unit ?? '')}`} />
                   {num(lo) && num(hi) && num(now) && hi > lo ? (
                     // where today sits in the last 7 days
-                    <View style={[styles.range, { backgroundColor: colors.border }]}>
-                      <View
-                        style={[styles.rangeDot, { left: `${Math.max(0, Math.min(100, ((now - lo) / (hi - lo)) * 100))}%`, backgroundColor: colors.text }]}
-                      />
-                    </View>
+                    <LinearGradient colors={['#24433C', '#4F8F7C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.range}>
+                      <View style={[styles.rangeDot, { left: `${Math.max(0, Math.min(100, ((now - lo) / (hi - lo)) * 100))}%` }]} />
+                    </LinearGradient>
                   ) : null}
-                  <AppText variant="tiny" tone="secondary">
+                  <Small>
                     {t('wx.d7')} {fmt(lo, 1)}–{fmt(hi, 1)}
-                  </AppText>
+                  </Small>
                 </View>
               );
             })}
@@ -176,26 +180,37 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
           {wq.findings.map((f, i) => (
             <View key={i} style={styles.finding}>
               <View style={wxStyles.row}>
-                <Badge label={t(`wx.wqKind.${f.kind}`, { defaultValue: f.kind })} tone={ALERT_KINDS.includes(f.kind) ? 'bad' : 'muted'} />
-                {f.status ? <Badge label={t(`wx.wqStatus.${f.status}`, { defaultValue: f.status })} tone={f.status === 'active' ? 'warn' : 'muted'} /> : null}
-                {f.official ? <Badge label={t('wx.official')} tone="ok" /> : null}
-                <Small>{f.date || t('wx.dateUnknown')}</Small>
+                <FcBadge label={t(`wx.wqKind.${f.kind}`, { defaultValue: f.kind })} />
+                {f.status ? <FcBadge label={t(`wx.wqStatus.${f.status}`, { defaultValue: f.status })} tone={findingTone(f)} /> : null}
+                <Muted>{f.date || t('wx.dateUnknown')}</Muted>
+                {f.official ? <FcBadge label={t('wx.official')} tone="ok" /> : null}
               </View>
-              {f.summary ? <AppText variant="small">{f.summary}</AppText> : null}
-              <Quote text={f.quote} url={f.url} />
+              <Clamp text={f.summary} lines={2} />
+              {f.quote ? (
+                <Fold title={t('wx.sourceText')}>
+                  <Quote text={f.quote} url={f.url} />
+                </Fold>
+              ) : null}
             </View>
           ))}
         </View>
-      ) : wq ? (
-        <Small>{t('wx.noAdvisories')}</Small>
       ) : null}
     </WxCard>
   );
 }
 
+/** One answer about the water in its own box (.wx-wq-tile). */
+function Answer({ label, value, color }: { label: string; value?: string; color: string }) {
+  return (
+    <View style={styles.answer}>
+      <Small>{label}</Small>
+      <AppText style={[styles.answerText, { color }]}>{value}</AppText>
+    </View>
+  );
+}
+
 export function TideCard({ ctx }: { ctx: Ctx }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { kit, win } = ctx;
   const tide = ctx.spot.conditions?.tide;
   if (!tide) return null;
@@ -236,7 +251,7 @@ export function TideCard({ ctx }: { ctx: Ctx }) {
           value={fmt(now.height, 1)}
           unit={`ft · ${t('wx.atWindow')}`}
           pill={`${now.rising ? t('wx.incoming') : t('wx.outgoing')} · ${now.next.h > now.from.h ? t('wx.highTide') : t('wx.lowTide')} ${kit.time(now.next.t)}`}
-          pillColor={WXC.tide}
+          trend={now.rising ? 'rising' : 'falling'}
         />
       ) : null}
       {rows.length > 1 ? (
@@ -247,17 +262,15 @@ export function TideCard({ ctx }: { ctx: Ctx }) {
       ) : null}
       <View style={wxStyles.row}>
         {events.map((e, i) => (
-          <View key={i} style={[styles.tideChip, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <AppText variant="small">
-              <AppText variant="small" style={{ color: WXC.tide, fontWeight: '600' }}>
-                {e.type === 'High' ? t('wx.highTide') : t('wx.lowTide')}
-              </AppText>{' '}
+          <View key={i} style={styles.tideChip}>
+            <AppText style={styles.fact}>
+              <AppText style={[styles.fact, { color: WXC.tide, fontWeight: '600' }]}>{e.type === 'High' ? t('wx.highTide') : t('wx.lowTide')}</AppText>{' '}
               {kit.time(e.time)} · {fmt(e.height_ft, 1)} ft
             </AppText>
           </View>
         ))}
       </View>
-      <AppText variant="small">{t('wx.tideAdvice')}</AppText>
+      <Advice>{t('wx.tideAdvice')}</Advice>
       <Sources rows={tide.sources} />
     </WxCard>
   );
@@ -308,7 +321,6 @@ export function WavesCard({ ctx }: { ctx: Ctx }) {
 /** Sun & moon: a 24-hour strip with night shaded, the moon's path, solunar periods, and the times as text. */
 export function SkyCard({ ctx }: { ctx: Ctx }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const { kit, win } = ctx;
   const w = ctx.spot.conditions?.weather ?? {};
@@ -324,26 +336,34 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
   const mins = Math.round((set - rise) / 60_000);
   return (
     <WxCard title={t('wx.sunMoon')}>
-      <View style={wxStyles.row}>
+      <View style={styles.skyTop}>
         {Number.isFinite(rise) ? (
-          <Small>
-            ☀︎↑ {t('conditions.sunrise')} {kit.time(rise)}
-          </Small>
+          <View style={styles.skyItem}>
+            <SkyIcon kind="sunrise" />
+            <AppText style={styles.skyText}>
+              {t('conditions.sunrise')} {kit.time(rise)}
+            </AppText>
+          </View>
         ) : null}
         {Number.isFinite(set) ? (
-          <Small>
-            ☀︎↓ {t('conditions.sunset')} {kit.time(set)}
-          </Small>
+          <View style={styles.skyItem}>
+            <SkyIcon kind="sunset" />
+            <AppText style={styles.skyText}>
+              {t('conditions.sunset')} {kit.time(set)}
+            </AppText>
+          </View>
         ) : null}
-        {Number.isFinite(rise) && Number.isFinite(set) ? <Small>{t('wx.daylight', { h: Math.floor(mins / 60), m: mins % 60 })}</Small> : null}
+        {Number.isFinite(rise) && Number.isFinite(set) ? (
+          <AppText style={[styles.skyText, { color: WXK.muted }]}>{t('wx.daylight', { h: Math.floor(mins / 60), m: mins % 60 })}</AppText>
+        ) : null}
       </View>
       {moon ? (
         <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
           {width > 0 ? (
             <Svg width={width} height={64}>
-              {Number.isFinite(rise) ? <Rect x={0} y={4} width={Math.max(0, x(rise))} height={52} fill={withAlpha(colors.background, 0.9)} /> : null}
-              {Number.isFinite(set) ? <Rect x={x(set)} y={4} width={Math.max(0, width - x(set))} height={52} fill={withAlpha(colors.background, 0.9)} /> : null}
-              {win ? <Rect x={x(win.start)} y={4} width={Math.max(2, x(win.end) - x(win.start))} height={52} fill={withAlpha(colors.accent, 0.16)} /> : null}
+              {Number.isFinite(rise) ? <Rect x={0} y={4} width={Math.max(0, x(rise))} height={52} fill="#0A1414" /> : null}
+              {Number.isFinite(set) ? <Rect x={x(set)} y={4} width={Math.max(0, width - x(set))} height={52} fill="#0A1414" /> : null}
+              {win ? <Rect x={x(win.start)} y={4} width={Math.max(2, x(win.end) - x(win.start))} height={52} fill={WXK.band} /> : null}
               {periods.map((p, i) => (
                 <Rect
                   key={i}
@@ -352,10 +372,10 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
                   width={Math.max(2, x(Math.min(start + DAY, p.end)) - x(Math.max(start, p.start)))}
                   height={5}
                   rx={2.5}
-                  fill={p.kind === 'major' ? WXC.sun : withAlpha(WXC.sun, 0.5)}
+                  fill={p.kind === 'major' ? '#8C78E6' : withAlpha('#8C78E6', 0.45)}
                 />
               ))}
-              <Line x1={0} x2={width} y1={40} y2={40} stroke={colors.border} />
+              <Line x1={0} x2={width} y1={40} y2={40} stroke="#35504A" />
               <Path
                 d={moon.path.map((p, i) => `${i ? 'L' : 'M'}${x(p.t).toFixed(1)},${y(Math.max(-12, p.alt)).toFixed(1)}`).join(' ')}
                 stroke={WXC.moon}
@@ -366,7 +386,7 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
           ) : null}
           <View style={styles.axis}>
             {[0, 6, 12, 18, 24].map((hh) => (
-              <AppText key={hh} variant="tiny" tone="secondary">
+              <AppText key={hh} style={styles.axisText}>
                 {kit.time(start + hh * 3_600_000, { hour: 'numeric' })}
               </AppText>
             ))}
@@ -377,19 +397,19 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
         {moonInfo ? (
           <View style={styles.moonPhase}>
             <MoonGlyph illumination={moonInfo.illumination} phase={moonInfo.phase} size={38} />
-            <AppText variant="small">
+            <AppText style={styles.skyText}>
               {moonInfo.phase} · {t('wx.lit', { n: moonInfo.illumination ?? 0 })}
             </AppText>
           </View>
         ) : null}
         {moon ? (
-          <View>
-            <Small>
+          <View style={styles.moonTimes}>
+            <AppText style={styles.skyText}>
               {t('wx.moonrise')} {moon.rise ? kit.time(moon.rise) : t('wx.noneToday')}
-            </Small>
-            <Small>
+            </AppText>
+            <AppText style={styles.skyText}>
               {t('wx.moonset')} {moon.set ? kit.time(moon.set) : t('wx.noneToday')}
-            </Small>
+            </AppText>
           </View>
         ) : null}
       </View>
@@ -397,11 +417,9 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
         <>
           <View style={wxStyles.row}>
             {periods.map((p, i) => (
-              <Pill
-                key={i}
-                text={`${p.kind === 'major' ? t('wx.major') : t('wx.minor')} ${kit.time(p.start)}–${kit.time(p.end)}`}
-                color={p.kind === 'major' ? WXC.sun : colors.textSecondary}
-              />
+              <AppText key={i} style={[styles.solunar, p.kind === 'minor' && styles.minor]}>
+                {`${p.kind === 'major' ? t('wx.major') : t('wx.minor')} ${kit.time(p.start)}–${kit.time(p.end)}`}
+              </AppText>
             ))}
           </View>
           <Small>{t('wx.solunarNote')}</Small>
@@ -412,14 +430,55 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
 }
 
 const styles = StyleSheet.create({
-  gauges: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  gauge: { flexBasis: '47%', flexGrow: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.md, padding: 10, gap: 4 },
-  range: { height: 4, borderRadius: 2, marginVertical: 4 },
-  rangeDot: { position: 'absolute', top: -3, width: 10, height: 10, marginLeft: -5, borderRadius: 5 },
-  findings: { gap: Spacing.md },
-  finding: { gap: 6 },
-  tideChip: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  answers: { flexDirection: 'row', gap: 8 },
+  answer: { flex: 1, borderWidth: 1, borderColor: WXK.line, borderRadius: 12, paddingVertical: 9, paddingHorizontal: 12, backgroundColor: '#132422' },
+  answerText: { fontSize: 17, lineHeight: 26, fontWeight: '600' },
+  summary: { fontSize: 13, color: WXK.soft },
+  caution: { color: '#F3D89A', fontSize: 14, lineHeight: 22 },
+  gauges: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  gauge: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    backgroundColor: '#0C1716',
+    borderWidth: 1,
+    borderColor: WXK.line,
+    borderRadius: 14,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  range: { height: 5, borderRadius: 3, marginTop: 8, marginBottom: 4 },
+  rangeDot: {
+    position: 'absolute',
+    top: -2.5,
+    width: 10,
+    height: 10,
+    marginLeft: -5,
+    borderRadius: 5,
+    borderWidth: 2,
+    borderColor: WXK.card,
+    backgroundColor: WXK.text,
+  },
+  findings: { gap: 12 },
+  finding: { gap: 6, borderTopWidth: 1, borderTopColor: '#22362F', paddingTop: 10 },
+  tideChip: { backgroundColor: '#0C1716', borderWidth: 1, borderColor: WXK.line, borderRadius: 99, paddingHorizontal: 10, paddingVertical: 4 },
+  fact: { fontSize: 12, lineHeight: 18 },
+  skyTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 18, rowGap: 6 },
+  skyItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  skyText: { fontSize: 13, lineHeight: 20, color: WXK.text },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
-  moonFacts: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, flexWrap: 'wrap' },
-  moonPhase: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  axisText: { fontSize: 10, lineHeight: 15, color: '#7F958E' },
+  moonFacts: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 22, rowGap: 10 },
+  moonPhase: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  moonTimes: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
+  solunar: {
+    fontSize: 12,
+    lineHeight: 18,
+    borderRadius: 12,
+    overflow: 'hidden',
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    backgroundColor: '#1E1A33',
+    color: '#CFC6FF',
+  },
+  minor: { backgroundColor: '#17152A', color: '#ACA3DD' },
 });
