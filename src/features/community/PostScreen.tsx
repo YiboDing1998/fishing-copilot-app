@@ -1,9 +1,9 @@
-import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { Heart, MessageCircle, MoreHorizontal, Play, Share2 } from 'lucide-react-native';
+import { Bookmark, Heart, MessageCircle, MoreHorizontal, Play, Share2, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -11,17 +11,27 @@ import { NavHeader } from '@/components/ui/nav-header';
 import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
-import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
+import { COMMENT_MAX, photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
+import { queryClient } from '@/services/query';
 import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
+import { blockPerson } from '../people/block';
 import { FollowButton } from '../people/FollowButton';
 import { methodLabel } from '../log/methods';
+import { withoutComment } from './comment-threads';
+import { CommentThreads } from './CommentThreads';
+import { MediaViewer } from './MediaViewer';
+import { showMenu } from './menu';
 import { postMenu } from './PostMenu';
 import { dayLabel, nice, postNumbers, postTitle } from './post-text';
+import { ReportSheet, type ReportTarget } from './ReportSheet';
 
 const openPerson = (handle?: string) => handle && router.push({ pathname: '/user/[id]', params: { id: handle } });
 
-/** One post: photos to swipe, the catch, the rig, the day's numbers, comments, like. */
+/**
+ * One post: photos to swipe (tap one to see it full screen, or to play the video), the catch, the rig, the day's
+ * numbers, tags that open a search, the comments with their replies, and like, save and comment at the bottom.
+ */
 export function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useTranslation();
@@ -34,6 +44,11 @@ export function PostScreen() {
   const [page, setPage] = useState(0);
   const [words, setWords] = useState('');
   const [sending, setSending] = useState(false);
+  // The comment being answered: the next thing sent is a reply to it.
+  const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  const [viewing, setViewing] = useState<number | null>(null);
+  const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  const input = useRef<TextInputInstance>(null);
 
   const load = useCallback(async () => {
     try {
@@ -61,35 +76,67 @@ export function PostScreen() {
   }
 
   const title = postTitle(post);
+  const fail = (err: Error) => Alert.alert(t('common.error'), err.message);
   const like = async () => {
     try {
       const r = await postsApi.like(post.id);
       setPost({ ...post, liked: r.liked, likes: r.likes });
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
     } catch {
       // Stays as it was.
     }
   };
+  const save = () =>
+    postsApi.save(post.id, !post.saved).then((r) => {
+      setPost({ ...post, ...r });
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'saved'] });
+    }, fail);
   const send = async () => {
     const body = words.trim();
     if (!body) return;
     setSending(true);
     try {
-      setComments(await postsApi.comment(post.id, body));
+      setComments(await postsApi.comment(post.id, body, replyTo?.id));
       setWords('');
+      setReplyTo(null);
     } catch (err) {
-      Alert.alert(t('common.error'), (err as Error).message);
+      fail(err as Error);
     } finally {
       setSending(false);
     }
   };
+  const answer = (c: Comment) => {
+    setReplyTo(c);
+    input.current?.focus();
+  };
+  const likeComment = (c: Comment) =>
+    postsApi.likeComment(c.id, !c.liked).then((r) => setComments((all) => all.map((x) => (x.id === c.id ? { ...x, ...r } : x))), fail);
+  // A first-level comment goes with its replies, other anglers' too, so it asks first.
   const removeComment = (c: Comment) =>
-    postsApi.deleteComment(c.id).then(
-      () => setComments((all) => all.filter((x) => x.id !== c.id)),
-      (err: Error) => Alert.alert(t('common.error'), err.message),
-    );
+    Alert.alert(t('posts.deleteCommentAsk'), !c.parent && comments.some((x) => x.parent === c.id) ? t('posts.deleteCommentReplies') : undefined, [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('posts.delete'),
+        style: 'destructive',
+        onPress: () =>
+          void postsApi.deleteComment(c.id).then(() => {
+            setComments((all) => withoutComment(all, c.id));
+            if (replyTo && (replyTo.id === c.id || replyTo.parent === c.id)) setReplyTo(null);
+          }, fail),
+      },
+    ]);
+  const commentMenu = (c: Comment) => {
+    const who = c.author_handle ? { handle: c.author_handle, name: c.author } : undefined;
+    showMenu([
+      { label: t('posts.report'), danger: true, go: () => setReporting({ kind: 'comment', id: c.id, who }) },
+      ...(who ? [{ label: t('people.blockName', { name: who.name }), danger: true, go: () => blockPerson(who, () => void load()) }] : []),
+    ]);
+  };
+  const reportPost = () =>
+    setReporting({ kind: 'post', id: post.id, who: post.author_handle && !post.sample ? { handle: post.author_handle, name: post.author } : undefined });
   const shareable = post.visibility === 'public' || post.sample;
   const nums = postNumbers(post);
-  const tags = [post.species && nice(post.species), post.water, post.state].filter(Boolean).map((s) => `#${(s as string).replace(/\s+/g, '')}`);
+  const tags = [...new Set([nice(post.species), post.water, post.state].filter(Boolean) as string[])];
   const sized = [post.length_in && `${post.length_in} in`, post.weight_lb && `${post.weight_lb} lb`].filter(Boolean).join(' · ');
   const hour = post.caught_at && post.caught_at.length > 10 ? post.caught_at.slice(11, 16) : '';
   const place = [post.county && (t('posts.county', { county: post.county }) as string), post.state].filter(Boolean).join(', ');
@@ -138,7 +185,7 @@ export function PostScreen() {
               </Pressable>
             ) : null}
             <Pressable
-              onPress={() => postMenu(post, (gone) => (gone ? router.back() : void load()))}
+              onPress={() => postMenu(post, { after: (gone) => (gone ? router.back() : void load()), report: reportPost })}
               hitSlop={6}
               accessibilityRole="button"
               accessibilityLabel={t('posts.more')}
@@ -157,8 +204,14 @@ export function PostScreen() {
               showsHorizontalScrollIndicator={false}
               onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / mediaW))}
             >
-              {post.photos.map((ph) => (
-                <View key={ph.id} style={{ width: mediaW, height: mediaH, backgroundColor: colors.surface, overflow: 'hidden' }}>
+              {post.photos.map((ph, i) => (
+                <Pressable
+                  key={ph.id}
+                  onPress={() => setViewing(i)}
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={t(ph.video ? 'posts.playVideo' : 'posts.viewPhoto')}
+                  style={{ width: mediaW, height: mediaH, backgroundColor: colors.surface, overflow: 'hidden' }}
+                >
                   {Math.abs(ph.height / Math.max(1, ph.width) - boxRatio) > 0.02 ? (
                     <Image source={photoUrl(ph, !!ph.video)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} />
                   ) : null}
@@ -168,7 +221,7 @@ export function PostScreen() {
                       <Play size={28} color="#fff" fill="#fff" />
                     </View>
                   ) : null}
-                </View>
+                </Pressable>
               ))}
             </ScrollView>
             {post.photos.length > 1 ? (
@@ -213,9 +266,15 @@ export function PostScreen() {
             </View>
           ) : null}
           {tags.length ? (
-            <AppText variant="caption" tone="accent" style={styles.strong}>
-              {tags.join('  ')}
-            </AppText>
+            <View style={styles.tags}>
+              {tags.map((tag) => (
+                <Pressable key={tag} onPress={() => router.push({ pathname: '/search', params: { q: tag } })} hitSlop={5} accessibilityRole="link">
+                  <AppText variant="caption" tone="accent" style={styles.strong}>
+                    #{tag.replace(/\s+/g, '')}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
           ) : null}
           {sized ? <AppText variant="caption">📏 {sized}</AppText> : null}
           <AppText variant="small" tone="secondary">
@@ -224,40 +283,7 @@ export function PostScreen() {
         </View>
         <View style={[styles.comments, { backgroundColor: colors.surface }]}>
           <AppText variant="h3">{comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}</AppText>
-          {comments.map((c) => (
-            <View key={c.id} style={styles.comment}>
-              <Pressable onPress={() => openPerson(c.author_handle)} accessibilityRole="link" accessibilityLabel={c.author}>
-                <Avatar name={c.author} url={c.author_avatar} size={30} />
-              </Pressable>
-              <View style={styles.flex}>
-                <View style={styles.row}>
-                  <AppText variant="caption" tone="secondary" style={styles.strong}>
-                    {c.mine ? t('posts.me') : c.author}
-                  </AppText>
-                  {c.by_owner ? (
-                    <View style={[styles.op, { backgroundColor: colors.accent }]}>
-                      <AppText variant="tiny" tone="onAccent">
-                        {t('posts.author')}
-                      </AppText>
-                    </View>
-                  ) : null}
-                </View>
-                <AppText variant="bodyRegular">{c.body}</AppText>
-                <View style={styles.row}>
-                  <AppText variant="tiny" tone="secondary">
-                    {new Date(c.created * 1000).toLocaleDateString(t('common.locale'), { month: 'short', day: 'numeric' })}
-                  </AppText>
-                  {c.can_delete ? (
-                    <Pressable onPress={() => void removeComment(c)} hitSlop={6} accessibilityRole="button">
-                      <AppText variant="tiny" tone="secondary">
-                        {t('posts.delete')}
-                      </AppText>
-                    </Pressable>
-                  ) : null}
-                </View>
-              </View>
-            </View>
-          ))}
+          <CommentThreads comments={comments} onReply={answer} onLike={(c) => void likeComment(c)} onDelete={removeComment} onMore={commentMenu} />
           {!comments.length ? (
             <AppText variant="caption" tone="secondary">
               {shareable ? t('posts.commentHint') : t('posts.privateHint')}
@@ -267,42 +293,73 @@ export function PostScreen() {
       </KeyboardChatScrollView>
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
       <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}>
-        <TextInput
-          value={words}
-          onChangeText={setWords}
-          placeholder={t('posts.saySomething')}
-          placeholderTextColor={colors.muted}
-          maxLength={500}
-          editable={!sending}
-          onSubmitEditing={() => void send()}
-          returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.text, color: colors.text }]}
-        />
-        {words.trim() ? (
-          <SendButton onPress={() => void send()} disabled={sending} />
-        ) : (
-          <>
-            <Pressable
-              onPress={() => void like()}
-              style={styles.act}
-              accessibilityRole="button"
-              accessibilityLabel={t('posts.like')}
-              accessibilityState={{ selected: post.liked }}
-            >
-              <Heart size={23} color={colors.text} fill={post.liked ? Block.coral : 'transparent'} />
-              <AppText variant="caption" style={styles.strong}>
-                {post.likes || ''}
-              </AppText>
+        {replyTo ? (
+          <View style={styles.replying}>
+            <AppText variant="small" tone="secondary" numberOfLines={1} style={styles.flexShrink}>
+              {t('posts.replyingTo', { name: replyTo.mine ? t('posts.me') : replyTo.author })}
+            </AppText>
+            <Pressable onPress={() => setReplyTo(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.cancel')}>
+              <X size={15} color={colors.textSecondary} />
             </Pressable>
-            <View style={styles.act}>
-              <MessageCircle size={23} color={colors.text} />
-              <AppText variant="caption" style={styles.strong}>
-                {comments.length || ''}
-              </AppText>
-            </View>
-          </>
-        )}
+          </View>
+        ) : null}
+        <View style={styles.barRow}>
+          <TextInput
+            ref={input}
+            value={words}
+            onChangeText={setWords}
+            placeholder={t(replyTo ? 'posts.reply' : 'posts.saySomething')}
+            placeholderTextColor={colors.muted}
+            maxLength={COMMENT_MAX}
+            editable={!sending}
+            onSubmitEditing={() => void send()}
+            returnKeyType="send"
+            style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.text, color: colors.text }]}
+          />
+          {words.trim() ? (
+            <SendButton onPress={() => void send()} disabled={sending} />
+          ) : (
+            <>
+              <Pressable
+                onPress={() => void like()}
+                style={styles.act}
+                accessibilityRole="button"
+                accessibilityLabel={t('posts.like')}
+                accessibilityState={{ selected: post.liked }}
+              >
+                <Heart size={23} color={colors.text} fill={post.liked ? Block.coral : 'transparent'} />
+                <AppText variant="caption" style={styles.strong}>
+                  {post.likes || ''}
+                </AppText>
+              </Pressable>
+              <Pressable
+                onPress={() => void save()}
+                style={styles.act}
+                accessibilityRole="button"
+                accessibilityLabel={t('posts.save')}
+                accessibilityState={{ selected: post.saved }}
+              >
+                <Bookmark size={23} color={colors.text} fill={post.saved ? Block.lime : 'transparent'} />
+                <AppText variant="caption" style={styles.strong}>
+                  {post.saves || ''}
+                </AppText>
+              </Pressable>
+              <View style={styles.act}>
+                <MessageCircle size={23} color={colors.text} />
+                <AppText variant="caption" style={styles.strong}>
+                  {comments.length || ''}
+                </AppText>
+              </View>
+            </>
+          )}
+        </View>
       </KeyboardStickyView>
+      <MediaViewer photos={post.photos} index={viewing} title={title} onClose={() => setViewing(null)} />
+      <ReportSheet
+        target={reporting}
+        onClose={() => setReporting(null)}
+        onBlocked={(target) => (target.kind === 'post' ? router.back() : void load())}
+      />
     </View>
   );
 }
@@ -328,7 +385,8 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   flexShrink: { flexShrink: 1 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
+  // As wide as the header leaves it, so a long name or a long Follow label shortens the name instead of covering Back.
+  top: { alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 12 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   media: { marginHorizontal: Spacing.md, borderRadius: Radius.xxl, overflow: 'hidden' },
   playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: Block.ink, borderRadius: Radius.lg, padding: 14 },
@@ -343,11 +401,11 @@ const styles = StyleSheet.create({
   rig: { borderRadius: Radius.lg, paddingHorizontal: 14, paddingVertical: 12, gap: 3 },
   nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   num: { borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 4 },
   comments: { marginHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.xl, padding: Spacing.md, gap: Spacing.md },
-  comment: { flexDirection: 'row', gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  op: { borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8 },
+  bar: { paddingHorizontal: Spacing.md, paddingTop: 8, gap: 6 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  replying: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm, paddingHorizontal: 4 },
   input: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: Radius.lg, borderWidth: 2.5, paddingHorizontal: 14, paddingVertical: 9, fontFamily: Fonts.medium, fontSize: 15 },
   act: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });

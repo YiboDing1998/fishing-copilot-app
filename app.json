@@ -61,7 +61,8 @@
           "microphonePermission": "Fishing Copilot records sound when you film a catch video."
         }
       ],
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true

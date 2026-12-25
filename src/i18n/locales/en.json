@@ -463,8 +463,6 @@
     "myPostsSub_one": "{{count}} public · private ones are here too",
     "myPostsSub_other": "{{count}} public · private ones are here too",
     "messagesSub": "Conversations with anglers",
-    "noPostsTitle": "No posts yet",
-    "noPostsText": "Catches you log show up here.",
     "echoMay": "What Echo may do for me",
     "perm": {
       "act": "Follow, unfollow, remember",
@@ -472,7 +470,26 @@
     },
     "permSub": "On: Echo does it; off: it asks first",
     "personalize": "Tailor plans with my fishing log",
-    "personalizeSub": "For you only"
+    "personalizeSub": "For you only",
+    "postsSide": {
+      "mine": "Posted",
+      "saved": "Saved",
+      "liked": "Liked"
+    },
+    "postsNone": {
+      "mine": {
+        "title": "No posts yet",
+        "text": "Catches you log show up here."
+      },
+      "saved": {
+        "title": "Nothing saved yet",
+        "text": "Tap Save under a post to find it here later."
+      },
+      "liked": {
+        "title": "No liked posts yet",
+        "text": "Posts you like show up here."
+      }
+    }
   },
   "map": {
     "title": "Map",
@@ -550,10 +567,8 @@
     "allHistory": "All history"
   },
   "posts": {
-    "nearby": "Nearby · {{miles}} mi",
-    "everyone": "Everyone",
     "needLocation": "Turn on location for Nearby",
-    "needLocationText": "Nearby shows public posts within 50 miles of you. Everyone works without it.",
+    "needLocationText": "Nearby shows public posts within 50 miles of you. The All tab works without location.",
     "emptyTitle": "No posts here yet",
     "emptyText": "Public catches from anglers show up here.",
     "titleCatch": "{{species}} at {{water}}",
@@ -578,8 +593,6 @@
     "delete": "Delete",
     "deleteAsk": "Delete this post?",
     "report": "Report",
-    "reportAsk": "Report this post? The admin will look at it.",
-    "reported": "Reported. Thanks.",
     "caughtOn": "Caught on",
     "waterTemp": "Water",
     "flow": "Flow",
@@ -600,7 +613,40 @@
     "tide": "Tide",
     "tideRising": "Rising",
     "tideFalling": "Falling",
-    "moon": "Moon"
+    "moon": "Moon",
+    "tab": {
+      "following": "Following",
+      "local": "Nearby",
+      "national": "All"
+    },
+    "followingEmptyTitle": "Nothing from anglers you follow yet",
+    "followingEmptyText": "Follow anglers and their public catches show up here.",
+    "seeEveryone": "See all posts",
+    "search": "Search",
+    "searchPh": "Water, fish, method or angler",
+    "searchClear": "Clear",
+    "searchSide": {
+      "posts": "Posts",
+      "people": "Anglers"
+    },
+    "searchHintTitle": "Search posts and anglers",
+    "searchHintText": "Try a lake or river, a fish, a method, or an angler's name.",
+    "searchNone": "Nothing for “{{q}}”",
+    "searchNoneText": {
+      "posts": "Try other words, such as a water or a fish.",
+      "people": "Try another name."
+    },
+    "save": "Save",
+    "reply": "Reply",
+    "replyTo": "Reply to {{name}}: ",
+    "replyingTo": "Replying to {{name}}",
+    "moreReplies_one": "Show {{count}} more reply",
+    "moreReplies_other": "Show {{count}} more replies",
+    "deleteCommentAsk": "Delete this comment?",
+    "deleteCommentReplies": "The replies under it are deleted too.",
+    "videoProcessing": "The video is still being processed. Check back in a moment.",
+    "playVideo": "Play video",
+    "viewPhoto": "View photo"
   },
   "people": {
     "follow": "Follow",
@@ -624,7 +670,16 @@
     "bioPh": "Where you fish, what you like to catch",
     "changeAvatar": "Change picture",
     "changeCover": "Change cover",
-    "uploading": "Uploading…"
+    "uploading": "Uploading…",
+    "block": "Block",
+    "blockName": "Block {{name}}",
+    "unblock": "Unblock",
+    "blockAsk": "Block {{name}}?",
+    "blockText": "You will not see each other's posts, comments or pages, the follows between you end, and neither of you can message the other. They are not told.",
+    "blockedTitle": "You blocked {{name}}",
+    "blockedText": "Unblock to see their posts again.",
+    "notFoundTitle": "Angler not found",
+    "notFoundText": "This page does not exist or cannot be viewed right now."
   },
   "messages": {
     "title": "Messages",
@@ -645,6 +700,10 @@
       "likes": "No likes yet",
       "followers": "No followers yet",
       "comments": "No comments yet"
+    },
+    "didComment": {
+      "likes": "liked your comment",
+      "comments": "replied to your comment"
     }
   },
   "log": {
@@ -997,5 +1056,28 @@
       "post": "Post",
       "place": "Location"
     }
+  },
+  "report": {
+    "title": {
+      "post": "Report this post",
+      "comment": "Report this comment",
+      "user": "Report this angler"
+    },
+    "pick": "Pick a reason. An admin will look at it.",
+    "reasons": {
+      "spam": "Spam or ads",
+      "harassment": "Harassment or abuse",
+      "inappropriate": "Sexual or disturbing",
+      "illegal": "Illegal or poaching",
+      "false": "False information",
+      "privacy": "Private information",
+      "other": "Other"
+    },
+    "note": "Add details (optional)",
+    "send": "Send report",
+    "done": "Reported. Thank you.",
+    "doneText": "An admin will review this report.",
+    "alsoBlock": "Also block {{name}}",
+    "privacy": "They are not told who reported them."
   }
 }

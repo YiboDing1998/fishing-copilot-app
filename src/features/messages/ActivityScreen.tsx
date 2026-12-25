@@ -14,7 +14,7 @@ import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { when } from './when';
 
-/** Who liked my posts, who followed me, who commented: newest first, the new ones marked. */
+/** Who liked my posts or my comments, who followed me, who commented or replied to me: newest first, the new ones marked. */
 export function ActivityScreen() {
   const { kind: raw } = useLocalSearchParams<{ kind: string }>();
   const kind: ActivityKind = raw === 'followers' || raw === 'comments' ? raw : 'likes';
@@ -55,7 +55,7 @@ export function ActivityScreen() {
               {it.who.name}
             </AppText>
             <AppText variant="small" tone="secondary">
-              {t(`messages.did.${kind}`)} · {when(it.at)}
+              {t(it.on === 'comment' ? `messages.didComment.${kind}` : `messages.did.${kind}`)} · {when(it.at)}
             </AppText>
             {it.words ? (
               <AppText variant="caption" numberOfLines={2}>

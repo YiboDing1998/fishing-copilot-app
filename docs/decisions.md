@@ -502,3 +502,38 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
   hints and titles on an ink block, the add button a coral block with an ink outline.
 
 Content, wording and the order of things on each page did not change with the look.
+
+## Decision (2026-12-25): community posts filled out (following, search, pages, saves, replies, reports, blocks)
+
+Jimmy asked for the post features the community was missing. The server side is fishing-copilot-v2 PR 169; the app
+side is this entry. What was chosen, and what was left out on purpose:
+
+- **Needs server PR 169.** Against an older server the feeds, a post and its comments still open: the mapping layer
+  in `src/services/api` fills in what that server does not send (no saves, no reply fields, no `next`, no `blocked`,
+  no `on`), and each of those lines says it can go once PR 169 is deployed. The new actions (save, like a comment,
+  reply, report with a reason, block, Following, search) show the server's own error until then.
+- **Tabs**: Following, Nearby, Everyone ("All" in English: three labels and two tool buttons have to fit a 375 pt
+  phone). Nearby opens first, as before.
+- **Pages**: a feed and a search load one page at a time. The server sends `next` (a cursor, null at the end) and
+  the app sends it back as `before`; `useFeed` and `usePostSearch` are infinite queries and `Screen` has
+  `onEndReached`. A Nearby page carries the point it was asked around, so later pages use the same point and the
+  phone is located once per refresh. Saved, Liked and My posts are not paged (the server returns the newest 100):
+  page them the same way if anglers get near that.
+- **Search** results stay in the cache for five minutes, not the week other lists do.
+- **Comments** have two levels: a reply to a reply hangs under the same first-level comment and names whom it
+  answers. A thread shows its first three replies until opened. Deleting a first-level comment deletes its replies
+  (the server does this); the app asks first.
+- **Reports** go through one sheet for a post, a comment and an angler, with the server's fixed reasons
+  (`REPORT_REASONS`) and an optional note. After a report the angler can be blocked in the same step.
+- **Blocks** work both ways and are decided by the server. After a block or an unblock the app refetches every
+  posts, people and messages query (`refreshAfterBlock`), which also keeps Settings > Blocked people current.
+- **Video** plays with `expo-video` (a native module with a config plugin; part of Expo Go for SDK 58) and the
+  system's controls. The MP4 is fetched by the system player with the session cookie from the platform's cookie
+  store; this has been tried on the web build only, so check it on an iPhone and on Android before release.
+- **Photos full screen**: pinch to zoom works on iOS (a zooming `ScrollView`). Android and the web show the photo
+  without the pinch; give `MediaViewer` a pinch gesture (react-native-gesture-handler) when the app ships for Android.
+- **Menus** (`showMenu`): the system action sheet on iOS, a dialog on Android. Android's dialog shows three buttons
+  at most, so the menu of my own post (four actions) needs a sheet of its own before the app ships for Android.
+- **Not in this round**: phone push for likes and comments, @mentions, photos in comments, sharing a post to a
+  friend in a message, a recommended or hot feed, topic pages, drafts, the list of who liked a post, an admin page
+  for reports in the app, post translation.

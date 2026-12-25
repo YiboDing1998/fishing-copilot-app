@@ -450,8 +450,6 @@
     "myPosts": "我的帖子",
     "myPostsSub_other": "公开 {{count}} 条 · 私人记录也在这里",
     "messagesSub": "和钓友的对话",
-    "noPostsTitle": "还没有帖子",
-    "noPostsText": "你记录的渔获会出现在这里。",
     "echoMay": "Echo 可以替我做",
     "perm": {
       "act": "关注、取消关注、记住信息",
@@ -459,7 +457,26 @@
     },
     "permSub": "开：Echo 直接帮你做；关：先问你",
     "personalize": "用我的渔获记录个性化出钓方案",
-    "personalizeSub": "只给你自己用"
+    "personalizeSub": "只给你自己用",
+    "postsSide": {
+      "mine": "发布的",
+      "saved": "收藏",
+      "liked": "赞过"
+    },
+    "postsNone": {
+      "mine": {
+        "title": "还没有帖子",
+        "text": "你记录的渔获会出现在这里。"
+      },
+      "saved": {
+        "title": "还没有收藏",
+        "text": "在帖子下方点收藏，以后在这里找。"
+      },
+      "liked": {
+        "title": "还没有赞过的帖子",
+        "text": "你点过赞的帖子会出现在这里。"
+      }
+    }
   },
   "map": {
     "title": "地图",
@@ -536,8 +553,6 @@
     "allHistory": "全部历史"
   },
   "posts": {
-    "nearby": "附近 {{miles}} 英里",
-    "everyone": "全国",
     "needLocation": "打开定位看附近",
     "needLocationText": "「附近」显示你周围 50 英里内的公开帖子；「全国」不需要定位。",
     "emptyTitle": "这里还没有帖子",
@@ -564,8 +579,6 @@
     "delete": "删除",
     "deleteAsk": "删除这条记录？",
     "report": "举报",
-    "reportAsk": "举报这条内容？管理员会查看。",
-    "reported": "已举报，谢谢。",
     "caughtOn": "钓法",
     "waterTemp": "水温",
     "flow": "流量",
@@ -585,7 +598,39 @@
     "tide": "潮汐",
     "tideRising": "涨潮",
     "tideFalling": "落潮",
-    "moon": "月相"
+    "moon": "月相",
+    "tab": {
+      "following": "关注",
+      "local": "附近",
+      "national": "全国"
+    },
+    "followingEmptyTitle": "关注的钓友还没有发帖",
+    "followingEmptyText": "关注钓友后，他们公开的渔获会出现在这里。",
+    "seeEveryone": "去看全国",
+    "search": "搜索",
+    "searchPh": "搜水域、鱼种、钓法或钓友",
+    "searchClear": "清空",
+    "searchSide": {
+      "posts": "帖子",
+      "people": "钓友"
+    },
+    "searchHintTitle": "搜帖子和钓友",
+    "searchHintText": "试试水域名、鱼种、钓法，或者钓友的名字。",
+    "searchNone": "没有找到「{{q}}」",
+    "searchNoneText": {
+      "posts": "换个词试试，比如水域名或鱼种。",
+      "people": "换个名字试试。"
+    },
+    "save": "收藏",
+    "reply": "回复",
+    "replyTo": "回复 {{name}}：",
+    "replyingTo": "正在回复 {{name}}",
+    "moreReplies_other": "展开其余 {{count}} 条回复",
+    "deleteCommentAsk": "删除这条评论？",
+    "deleteCommentReplies": "它下面的回复也会一起删除。",
+    "videoProcessing": "视频还在处理，稍后再来看。",
+    "playVideo": "播放视频",
+    "viewPhoto": "看大图"
   },
   "people": {
     "follow": "关注",
@@ -608,7 +653,16 @@
     "bioPh": "常去哪钓、喜欢钓什么",
     "changeAvatar": "更换头像",
     "changeCover": "更换背景",
-    "uploading": "上传中…"
+    "uploading": "上传中…",
+    "block": "拉黑",
+    "blockName": "拉黑 {{name}}",
+    "unblock": "取消拉黑",
+    "blockAsk": "拉黑 {{name}}？",
+    "blockText": "你们将看不到对方的帖子、评论和主页，互相的关注会取消，也不能互发私信。对方不会收到通知。",
+    "blockedTitle": "你已拉黑 {{name}}",
+    "blockedText": "取消拉黑后才能看到对方的帖子。",
+    "notFoundTitle": "找不到这位钓友",
+    "notFoundText": "这个主页不存在，或者现在无法查看。"
   },
   "messages": {
     "title": "私信",
@@ -629,6 +683,10 @@
       "likes": "还没有人赞你的帖子",
       "followers": "还没有新的关注",
       "comments": "还没有评论"
+    },
+    "didComment": {
+      "likes": "赞了你的评论",
+      "comments": "回复了你的评论"
     }
   },
   "log": {
@@ -978,5 +1036,28 @@
       "post": "动态",
       "place": "地点"
     }
+  },
+  "report": {
+    "title": {
+      "post": "举报帖子",
+      "comment": "举报评论",
+      "user": "举报钓友"
+    },
+    "pick": "选一个原因，管理员会查看。",
+    "reasons": {
+      "spam": "垃圾广告",
+      "harassment": "骚扰或辱骂",
+      "inappropriate": "色情或令人不适",
+      "illegal": "违法或违规捕捞",
+      "false": "虚假信息",
+      "privacy": "泄露隐私",
+      "other": "其他"
+    },
+    "note": "补充说明（选填）",
+    "send": "提交举报",
+    "done": "已举报，谢谢",
+    "doneText": "管理员会查看这条举报。",
+    "alsoBlock": "同时拉黑 {{name}}",
+    "privacy": "对方不会知道是谁举报的。"
   }
 }

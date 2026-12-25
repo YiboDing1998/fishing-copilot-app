@@ -17,10 +17,12 @@ type Props = {
   contentStyle?: ScrollViewProps['contentContainerStyle'];
   /** false holds the page still (while something on it is being dragged). */
   scrollEnabled?: boolean;
+  /** Called while the page is scrolled near its end (a list loads its next page). */
+  onEndReached?: () => void;
 };
 
 /** A scrolling page on the theme background, inside the safe area. */
-export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle, scrollEnabled = true }: Props) {
+export function Screen({ children, onRefresh, refreshing = false, header, tabBarSpace, contentStyle, scrollEnabled = true, onEndReached }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
@@ -35,6 +37,14 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
           contentStyle,
         ]}
         scrollEnabled={scrollEnabled}
+        onScroll={
+          onEndReached
+            ? (e) => {
+                const n = e.nativeEvent;
+                if (n.contentOffset.y + n.layoutMeasurement.height > n.contentSize.height - 600) onEndReached();
+              }
+            : undefined
+        }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         bottomOffset={Spacing.lg}

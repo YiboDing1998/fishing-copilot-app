@@ -1,5 +1,5 @@
-/** Anglers: profiles, follows, follower lists, editing my profile (copilot/people.py). */
-import type { Post } from './posts';
+/** Anglers: profiles, follows, follower lists, search, blocks, reports, editing my profile (copilot/people.py). */
+import type { Post, ReportReason } from './posts';
 import { request } from './client';
 
 /** How a person shows in lists, posts and messages: never an email or account id. */
@@ -19,6 +19,8 @@ export type Profile = PersonCard & {
   followers: number;
   likes: number;
   follows_me: boolean;
+  /** I blocked this angler: their page shows no posts until I take the block back. */
+  blocked: boolean;
   posts: Post[];
 };
 
@@ -36,6 +38,7 @@ const toProfile = (raw: Partial<Profile>): Profile => ({
   followers: raw.followers ?? 0,
   likes: raw.likes ?? 0,
   follows_me: !!raw.follows_me,
+  blocked: !!raw.blocked, // not sent by a server before fishing-copilot-v2 PR 169, which has no blocks
   posts: arr<Post>(raw.posts),
 });
 
@@ -57,7 +60,28 @@ export const peopleApi = {
   follow(handle: string) {
     return request<{ following: boolean; followers: number }>(`/api/people/${encodeURIComponent(handle)}/follow`, { method: 'POST', body: {} });
   },
+  /** People I blocked (Settings > Privacy). Blocking itself is on posts, comments and profiles. */
+  async blocked(): Promise<PersonCard[]> {
+    return arr<PersonCard>((await request<{ items?: PersonCard[] }>('/api/people/blocked')).items);
+  },
+  unblock(handle: string) {
+    return request<{ blocked: boolean }>(`/api/people/${encodeURIComponent(handle)}/block`, { method: 'DELETE' });
+  },
   async list(handle: string, side: 'followers' | 'following'): Promise<PersonCard[]> {
     return arr<PersonCard>((await request<{ items?: PersonCard[] }>(`/api/people/${encodeURIComponent(handle)}/${side}`)).items);
+  },
+  /**
+   * Blocks an angler. It works both ways: neither sees the other's posts, comments or page, the follows between
+   * the two end, and neither can message the other. They are not told.
+   */
+  block(handle: string) {
+    return request<{ blocked: boolean }>(`/api/people/${encodeURIComponent(handle)}/block`, { method: 'POST', body: {} });
+  },
+  /** Anglers whose public name holds every word, at most 30. */
+  async search(q: string): Promise<PersonCard[]> {
+    return arr<PersonCard>((await request<{ items?: PersonCard[] }>(`/api/people/search?q=${encodeURIComponent(q)}`)).items);
+  },
+  report(handle: string, reason: ReportReason, note: string) {
+    return request(`/api/people/${encodeURIComponent(handle)}/report`, { method: 'POST', body: { reason, note } });
   },
 };
