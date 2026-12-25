@@ -6,15 +6,18 @@ import { useTranslation } from 'react-i18next';
 import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { Screen } from '@/components/ui/screen';
 import { SectionTitle } from '@/components/ui/section-title';
-import { TOOL_BUTTON_SIZE, ToolButton } from '@/components/ui/tool-button';
+import { ToolButton } from '@/components/ui/tool-button';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { Block, Spacing, useTheme } from '@/theme';
+import { Block, useTheme } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 
-/** Me: my profile, posts, messages and collection. Everything to set is behind the button at the top right. */
+/**
+ * Me: my profile, posts, messages and collection. Everything to set is behind the button at the top right of the
+ * profile card, which is there before the profile is.
+ */
 export function MeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -38,25 +41,33 @@ export function MeScreen() {
     }, [load]),
   );
 
+  // On the profile card the button is a page-coloured tile like the row icons; alone on the page it is the white one.
+  const settings = (onCard: boolean) => (
+    <ToolButton
+      label={t('settings.title')}
+      onPress={() => router.push('/settings')}
+      style={onCard ? { backgroundColor: colors.background } : undefined}
+    >
+      <Settings size={22} color={colors.text} />
+    </ToolButton>
+  );
+
   return (
     <Screen tabBarSpace onRefresh={load}>
-      {/* Settings floats on the profile's cover. The box keeps the button's height, so it is there before the profile is. */}
-      <View style={styles.top}>
-        {me ? (
-          <ProfileHead
-            p={me}
-            actions={
-              <>
-                <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
-                <ProfileButton label={t('me.myPage')} onPress={() => router.push({ pathname: '/user/[id]', params: { id: me.handle } })} />
-              </>
-            }
-          />
-        ) : null}
-        <ToolButton outlined label={t('settings.title')} onPress={() => router.push('/settings')} style={styles.settings}>
-          <Settings size={22} color={colors.text} />
-        </ToolButton>
-      </View>
+      {me ? (
+        <ProfileHead
+          p={me}
+          corner={settings(true)}
+          actions={
+            <>
+              <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
+              <ProfileButton label={t('me.myPage')} onPress={() => router.push({ pathname: '/user/[id]', params: { id: me.handle } })} />
+            </>
+          }
+        />
+      ) : (
+        <View style={styles.alone}>{settings(false)}</View>
+      )}
       <RowGroup>
         <RowItem
           icon={<BookOpen size={19} color={colors.text} />}
@@ -79,10 +90,7 @@ export function MeScreen() {
   );
 }
 
-const EDGE = Spacing.sm + 4;
-
 const styles = StyleSheet.create({
-  top: { minHeight: TOOL_BUTTON_SIZE + EDGE * 2 },
-  settings: { position: 'absolute', top: EDGE, right: EDGE },
+  alone: { alignItems: 'flex-end' },
   dot: { width: 11, height: 11, borderRadius: 6, backgroundColor: Block.coral },
 });
