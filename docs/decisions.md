@@ -484,5 +484,13 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
   existing `Button`, `Chip`, `Card`, `RowItem`, `Sheet`, `TextField`, `Badge`. A sheet is page-coloured, so tiles and
   chips look the same on it as on a page.
 - **Tab bar**: unchanged glass pill (`src/components/app/tab-bar.tsx`); only its colours follow the palette.
+- **Status blocks** (`ToneBlock`): a status (go, ok, warn, bad, muted) is shown as a block with ink text: the
+  verdict at the top of a plan and of a spot page, and every `Badge`. The best fishing hours sit on cobalt with
+  white type.
+- **Charts and the map**: one colour per measured thing in `WXC` (`src/features/plan/conditions/wx.tsx`), picked to
+  read as a line on a white and on a dark tile; the fishing window behind a chart is `accentSoft`. Map pins
+  (`PIN` in `src/features/map/map-types.ts`) are small blocks with an ink outline.
+- **Over pictures** (garage, pond, the map): the same white `ToolButton`s, labels as lime tags with an ink outline,
+  hints and titles on an ink block, the add button a coral block with an ink outline.
 
 Content, wording and the order of things on each page did not change with the look.
