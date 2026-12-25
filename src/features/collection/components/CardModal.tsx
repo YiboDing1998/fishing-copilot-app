@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Card } from '@/services/api/collection';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { Block, Fonts, Radius, Spacing } from '@/theme';
+import { Block, Spacing, withAlpha } from '@/theme';
 import { postFor } from '../card-post';
 import { CardBack } from './CardBack';
 import { FishCard } from './FishCard';
@@ -55,11 +55,7 @@ export function CardModal({
         ) : null}
         {card ? (
           <Pressable onPress={() => setBack((b) => !b)} accessibilityRole="button" accessibilityLabel={t('cards.flip')}>
-            {back ? (
-              <CardBack card={card} width={cardWidth} post={postFor(card, posts)} me={me} onOpen={leave} />
-            ) : (
-              <FishCard card={card} width={cardWidth} />
-            )}
+            {back ? <CardBack card={card} width={cardWidth} post={postFor(card, posts)} me={me} onOpen={leave} /> : <FishCard card={card} width={cardWidth} />}
           </Pressable>
         ) : null}
         <View style={styles.tipRow}>
@@ -70,13 +66,13 @@ export function CardModal({
         </View>
         <View style={styles.nav}>
           <Pressable onPress={() => step(-1)} style={styles.round} accessibilityLabel={t('cards.prev')}>
-            <ChevronLeft color="#FFFFFF" size={24} />
+            <ChevronLeft color="#fff" size={22} />
           </Pressable>
           <Pressable onPress={onClose} style={[styles.round, styles.close]} accessibilityLabel={t('common.close')}>
-            <X color={Block.ink} size={24} />
+            <X color="#fff" size={22} />
           </Pressable>
           <Pressable onPress={() => step(1)} style={styles.round} accessibilityLabel={t('cards.next')}>
-            <ChevronRight color="#FFFFFF" size={24} />
+            <ChevronRight color="#fff" size={22} />
           </Pressable>
         </View>
       </View>
@@ -86,11 +82,27 @@ export function CardModal({
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(14,14,17,0.92)', alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
-  banner: { backgroundColor: Block.lime, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 8 },
-  bannerText: { color: Block.ink, fontFamily: Fonts.bold },
+  banner: {
+    backgroundColor: withAlpha(Block.lime, 0.18),
+    borderColor: Block.lime,
+    borderWidth: 1,
+    borderRadius: 20,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  bannerText: { color: '#fff' },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tip: { color: 'rgba(255,255,255,0.6)' },
   nav: { flexDirection: 'row', gap: Spacing.lg },
-  round: { width: 50, height: 50, borderRadius: Radius.lg - 2, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  close: { backgroundColor: '#FFFFFF' },
+  round: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  close: { backgroundColor: 'rgba(255,255,255,0.16)' },
 });
