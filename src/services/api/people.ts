@@ -62,7 +62,7 @@ export const peopleApi = {
     return arr<PersonCard>((await request<{ items?: PersonCard[] }>('/api/people/blocked')).items);
   },
   unblock(handle: string) {
-    return request<{ ok: boolean }>(`/api/people/${encodeURIComponent(handle)}/block`, { method: 'DELETE' });
+    return request<{ blocked: boolean }>(`/api/people/${encodeURIComponent(handle)}/block`, { method: 'DELETE' });
   },
   async list(handle: string, side: 'followers' | 'following'): Promise<PersonCard[]> {
     return arr<PersonCard>((await request<{ items?: PersonCard[] }>(`/api/people/${encodeURIComponent(handle)}/${side}`)).items);
