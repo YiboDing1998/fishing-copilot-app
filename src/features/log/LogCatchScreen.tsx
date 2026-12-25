@@ -106,6 +106,9 @@ export function LogCatchScreen() {
   const [rig, setRig] = useState(params.rig ?? '');
   const [note, setNote] = useState('');
   const [visibility, setVisibility] = useState<Post['visibility']>('private');
+  // The server shows a public catch to others at once, so while the community is closed a catch can only be private.
+  // One that is public already keeps its choice: it can be taken back.
+  const canShare = COMMUNITY_OPEN || editing?.visibility === 'public';
   const [meta, setMeta] = useState<Record<string, string>>({
     time_from: params.date && params.date !== localNow().slice(0, 10) ? 'plan' : 'now',
     place_from: params.lat ? 'plan' : '',
@@ -481,33 +484,35 @@ export function LogCatchScreen() {
                 </View>
               ) : null}
             </Field>
-            <Field label={t('log.privacy')}>
-              {([false, true] as const).map((v) => {
-                const Icon = v ? MapPin : Lock;
-                return (
-                  <Pressable
-                    key={String(v)}
-                    onPress={() => setExact(v)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: exact === v }}
-                    style={[
-                      styles.priv,
-                      exact === v
-                        ? { borderColor: colors.accent, backgroundColor: colors.accentSoft }
-                        : { borderColor: colors.border, backgroundColor: colors.surface },
-                    ]}
-                  >
-                    <View style={[styles.privIcon, { backgroundColor: exact === v ? colors.accentSoft : colors.iconTile }]}>
-                      <Icon size={22} color={exact === v ? colors.accentText : colors.textSecondary} />
-                    </View>
-                    <View style={styles.flex}>
-                      <AppText style={styles.privName}>{t(v ? 'log.exactSpot' : 'log.secretSpot')}</AppText>
-                      <Hint>{t(v ? 'log.exactSpotSub' : 'log.secretSpotSub')}</Hint>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </Field>
+            {canShare ? (
+              <Field label={t('log.privacy')}>
+                {([false, true] as const).map((v) => {
+                  const Icon = v ? MapPin : Lock;
+                  return (
+                    <Pressable
+                      key={String(v)}
+                      onPress={() => setExact(v)}
+                      accessibilityRole="radio"
+                      accessibilityState={{ selected: exact === v }}
+                      style={[
+                        styles.priv,
+                        exact === v
+                          ? { borderColor: colors.accent, backgroundColor: colors.accentSoft }
+                          : { borderColor: colors.border, backgroundColor: colors.surface },
+                      ]}
+                    >
+                      <View style={[styles.privIcon, { backgroundColor: exact === v ? colors.accentSoft : colors.iconTile }]}>
+                        <Icon size={22} color={exact === v ? colors.accentText : colors.textSecondary} />
+                      </View>
+                      <View style={styles.flex}>
+                        <AppText style={styles.privName}>{t(v ? 'log.exactSpot' : 'log.secretSpot')}</AppText>
+                        <Hint>{t(v ? 'log.exactSpotSub' : 'log.secretSpotSub')}</Hint>
+                      </View>
+                    </Pressable>
+                  );
+                })}
+              </Field>
+            ) : null}
           </View>
         ) : null}
 
@@ -554,7 +559,7 @@ export function LogCatchScreen() {
           <>
             <View style={[styles.review, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <AppText tone="secondary" style={styles.reviewHead}>
-                {t('log.preview')}
+                {t(canShare ? 'log.preview' : 'log.previewMine')}
               </AppText>
               {shots[0] ? <Image source={shots[0].uri} style={styles.reviewPhoto} contentFit="cover" /> : null}
               <View style={styles.previewText}>
@@ -573,7 +578,7 @@ export function LogCatchScreen() {
                     water: water.trim(),
                     length_in: Number(length) || null,
                     weight_lb: Number(weight) || null,
-                    approximate: !exact,
+                    approximate: canShare && !exact,
                   }}
                 />
               </View>
@@ -607,23 +612,25 @@ export function LogCatchScreen() {
                   value={[water, [place.county, place.state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
                   onEdit={() => go(1)}
                 />
-                <Row icon={exact ? Globe : Lock} label={t('log.spotPrivacy')} value={t(exact ? 'log.exactShared' : 'log.secretShort')} onEdit={() => go(1)} />
+                {canShare ? (
+                  <Row icon={exact ? Globe : Lock} label={t('log.spotPrivacy')} value={t(exact ? 'log.exactShared' : 'log.secretShort')} onEdit={() => go(1)} />
+                ) : null}
                 {gear ? <Row icon={FishingHook} label={t('log.gear')} value={gear} onEdit={() => go(2)} /> : null}
                 {words ? <Row icon={Mic} label={t('tell.title')} value={cut(words)} onEdit={() => go(2)} /> : null}
                 {note ? <Row icon={NotebookPen} label={t('log.line')} value={cut(note)} onEdit={() => go(2)} /> : null}
               </View>
             </View>
-            <Segments
-              options={[
-                ['private', t('log.justMe')],
-                ['public', t('log.shareCommunity')],
-              ]}
-              value={visibility}
-              onPick={setVisibility}
-            />
-            <Hint>
-              {visibility !== 'public' ? t('log.whoPrivate') : t(!COMMUNITY_OPEN ? 'log.whoPublicSoon' : exact ? 'log.whoPublicExact' : 'log.whoPublic')}
-            </Hint>
+            {canShare ? (
+              <Segments
+                options={[
+                  ['private', t('log.justMe')],
+                  ['public', t('log.shareCommunity')],
+                ]}
+                value={visibility}
+                onPick={setVisibility}
+              />
+            ) : null}
+            <Hint>{visibility !== 'public' ? t('log.whoPrivate') : t(exact ? 'log.whoPublicExact' : 'log.whoPublic')}</Hint>
           </>
         ) : null}
       </KeyboardAwareScrollView>

@@ -742,7 +742,6 @@
     "justMe": "只自己看",
     "whoPublicExact": "附近和全国的钓友都能看到，包括准确钓点。",
     "whoPublic": "附近和全国的钓友都能看到，只显示水域和大概区域。",
-    "whoPublicSoon": "社区即将开放。选择分享的渔获，会在开放后展示给其他钓友，之前随时可以改回只自己看。",
     "whoPrivate": "只存在你的私人记录里；记得越多，Echo 越懂你。",
     "back": "‹ 上一步",
     "next": "下一步",
@@ -762,6 +761,7 @@
     "spotPrivacy": "钓点隐私",
     "conditionsKept": "按钓到的时间和地点自动查询，保存时一起记下。",
     "preview": "发布后钓友看到的样子",
+    "previewMine": "保存后的样子",
     "check": "检查和修改"
   },
   "fishId": {

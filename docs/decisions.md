@@ -318,5 +318,6 @@ own error offline until they move to the query cache.
   own posts and what comes later, Messages in Me says "coming soon", the Map's "Others' catches" layer has no pins and
   cannot be chosen, and there are no likes, comments, followers or sharing. An old link to someone else's post or page
   says "coming soon".
-- Log a catch still offers "share with the community" and says it is shown to others once the community opens. The app
-  cannot keep that promise alone: the server shows public posts to other accounts (the web app) until it closes them too.
+- Log a catch offers no sharing while it is closed: every new catch is saved as private, because the server shows a public
+  one to other accounts (the web app) at once. A catch that is public already stays so and can be made private. The owner's
+  12/23 plan (choose now, shown to others once the community opens) comes back together with a switch on the server.

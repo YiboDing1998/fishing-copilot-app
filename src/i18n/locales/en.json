@@ -762,7 +762,6 @@
     "justMe": "Just me",
     "whoPublicExact": "Anglers nearby and nationwide see it, with the exact spot.",
     "whoPublic": "Anglers nearby and nationwide see it; only the water and the area.",
-    "whoPublicSoon": "The community is coming soon. Catches you share will be shown to other anglers once it opens; until then you can switch them back to just me.",
     "whoPrivate": "Only in your private log. The more you log, the better Echo knows you.",
     "back": "‹ Back",
     "next": "Next",
@@ -782,6 +781,7 @@
     "spotPrivacy": "Spot privacy",
     "conditionsKept": "Read for the time and spot of the catch, and kept with it.",
     "preview": "How anglers will see it",
+    "previewMine": "How it will look",
     "check": "Check and edit"
   },
   "fishId": {

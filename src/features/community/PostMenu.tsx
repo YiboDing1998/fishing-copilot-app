@@ -5,6 +5,7 @@ import { queryClient } from '@/services/query';
 import { showError as fail } from '@/components/app/show-error';
 import { dialog } from '@/components/ui/dialog';
 import { menu, type MenuItem } from '@/components/ui/menu';
+import { COMMUNITY_OPEN } from './open';
 
 /** The ⋯ menu of a post: Report for someone else's; Open the plan, Public/Private, Delete for my own. */
 export function postMenu(p: Post, after: (gone: boolean) => void) {
@@ -15,10 +16,15 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
         ...(p.conversation_id
           ? [{ label: t('posts.openPlan'), go: () => router.push({ pathname: '/spot/[id]', params: { id: p.conversation_id as string } }) }]
           : []),
-        {
-          label: t(p.visibility === 'public' ? 'posts.makePrivate' : 'posts.makePublic'),
-          go: () => postsApi.setVisibility(p.id, p.visibility === 'public' ? 'private' : 'public').then(() => after(false), fail),
-        },
+        // Made public, the server shows it to others at once: not while the community is closed
+        ...(COMMUNITY_OPEN || p.visibility === 'public'
+          ? [
+              {
+                label: t(p.visibility === 'public' ? 'posts.makePrivate' : 'posts.makePublic'),
+                go: () => postsApi.setVisibility(p.id, p.visibility === 'public' ? 'private' : 'public').then(() => after(false), fail),
+              },
+            ]
+          : []),
         {
           label: t('posts.delete'),
           danger: true,
