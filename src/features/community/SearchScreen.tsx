@@ -107,6 +107,7 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     paddingHorizontal: 12,
   },
-  input: { flex: 1, minWidth: 0, paddingVertical: 8, fontFamily: Fonts.medium, fontSize: 15 },
+  // The box around it carries the outline; without outlineWidth 0 a browser draws its own focus ring inside the box.
+  input: { flex: 1, minWidth: 0, paddingVertical: 8, fontFamily: Fonts.medium, fontSize: 15, outlineWidth: 0 },
   sides: { flexDirection: 'row', gap: Spacing.sm },
 });
