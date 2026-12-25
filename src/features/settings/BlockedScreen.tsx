@@ -37,7 +37,7 @@ export function BlockedScreen() {
               />
             ))
           ) : (
-            <EmptyView title={t('settings.blocked.none')} text={t('settings.blocked.noneText')} />
+            <EmptyView title={t('settings.blocked.none')} />
           )
         }
       </Loaded>
