@@ -494,3 +494,38 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
   hints and titles on an ink block, the add button a coral block with an ink outline.
 
 Content, wording and the order of things on each page did not change with the look.
+
+## Decision (2026-12-25): settings are a section of their own, after Circle's
+
+Jimmy: "你看看设置页面，缺少啥功能，你去参考 Circle 里的设置功能很全面了已经…补充完整". The seven rows that sat at the
+bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me keeps two
+rows: "Echo & memory" and "Settings". What Circle has that a chat app needs and this app does not (chat backup,
+auto-reply, message receipts, device list, 20-odd more) was left out on purpose; the settings doc lists them.
+
+- **No switch without something behind it.** Phone notifications, a device list, changing the email, password reset by
+  email, "check for updates" and feedback are not in Settings because the server cannot do them yet. Add the row
+  when the server can.
+- **Language** has three choices: follow the phone, 中文, English. "Follow the phone" stores nothing
+  (`languagePreference()`), so a later change on the phone is followed. The account's language on the server (what
+  reminders are written in) follows what the phone shows: `authStore` tells it at launch and on every change. The
+  phone decides, not the account: two phones in two languages each keep their own, and reminders use the last one.
+- **Settings kept on the server** go through TanStack Query with the new value shown at once and rolled back with
+  the server's sentence if it is refused (`useSetting` in `src/features/settings/queries.ts`). Keys:
+  `['reminders', 'prefs']`, `['messages', 'settings']`, `['posts', 'settings']`, `['echo', 'permissions']`,
+  `['memory']`, `['people', 'blocked']`, `['server', 'version']`.
+- **"Reminders use my rough location"** is this phone's switch (`reminders.locationOff` in device preferences): off
+  stops `sendLocation()` from reading or sending anything and asks the server to forget what it has. If the server
+  cannot be reached the switch goes back on, so it never says off while the server still holds a location.
+- **Clearing the cache** (`clearCachedPages`) keeps `['auth']`, so the app stays signed in and still opens offline.
+  The picture cache is cleared too but has no size on the page: expo-image does not report one. Showing it would
+  need expo-file-system and a development build to be right (in Expo Go the pictures are in Expo Go's own cache).
+- **Change password and "sign out other devices"** need the server's `POST /api/account/password` and
+  `POST /api/account/sessions/revoke`; **who can message me** needs `/api/messages/settings`; **blocked people**
+  needs `/api/people/blocked`. On a server without them the row answers with the server's "Not found". A wrong
+  current password is a 403 there, because the client signs out on any 401.
+- **Terms and privacy policy** (`settings.legal.*` in the locale files) are the beta's plain-language text, written
+  from what the app and server do today. Before a store release: have them reviewed, and add who operates the
+  service and a contact address. The policy says to delete unwanted posts before deleting the account, because the
+  server's `main` does not yet remove posts with the account.
+- **Licenses**: `src/features/settings/licenses.json` is written by `node scripts/licenses.mjs` from
+  `package.json`'s dependencies; a test fails when a dependency is missing from it.
