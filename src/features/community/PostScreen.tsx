@@ -18,6 +18,8 @@ import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { CatchRecordCards } from '../log/CatchRecordCards';
 import { CatchTag } from './CatchTag';
+import { ComingSoon } from './ComingSoon';
+import { COMMUNITY_OPEN } from './open';
 import { postMenu } from './PostMenu';
 import { PostText } from './PostText';
 import { WaterFill } from './WaterFill';
@@ -66,6 +68,8 @@ export function PostScreen() {
       </Backdrop>
     );
   }
+
+  if (!post.mine && !COMMUNITY_OPEN) return <ComingSoon />;
 
   const title = postTitle(post);
   const like = async () => {
@@ -125,7 +129,7 @@ export function PostScreen() {
                 <MessageCircle size={22} color={colors.text} />
               </Pressable>
             ) : null}
-            {shareable ? (
+            {shareable && COMMUNITY_OPEN ? (
               <Pressable
                 onPress={() => void Share.share({ message: `${title}\n${serverUrl(`/#/p/${post.id}`)}` })}
                 hitSlop={6}
@@ -189,90 +193,94 @@ export function PostScreen() {
           <PlaceCard post={post} />
           {post.mine && !post.sample ? <CatchRecordCards post={post} onChanged={() => void load()} /> : null}
         </View>
-        <View style={styles.comments}>
-          <AppText tone="secondary" style={styles.count}>
-            {comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}
-          </AppText>
-          {comments.map((c) => (
-            <View key={c.id} style={styles.comment}>
-              <Pressable onPress={() => openPerson(c.author_handle)} accessibilityRole="link" accessibilityLabel={c.author}>
-                <Avatar name={c.author} url={c.author_avatar} size={30} />
-              </Pressable>
-              <View style={[styles.said, { borderBottomColor: colors.divider }]}>
-                <View style={styles.row}>
-                  <AppText tone="secondary" style={styles.by}>
-                    {c.mine ? t('posts.me') : c.author}
-                  </AppText>
-                  {c.by_owner ? <AppText style={styles.op}>{t('posts.author')}</AppText> : null}
-                </View>
-                <AppText style={styles.body}>{c.body}</AppText>
-                <View style={[styles.row, styles.under]}>
-                  <AppText tone="secondary" style={styles.when}>
-                    {new Date(c.created * 1000).toLocaleDateString(t('common.locale'), { month: 'short', day: 'numeric' })}
-                  </AppText>
-                  {c.can_delete ? (
-                    <Pressable onPress={() => void removeComment(c)} hitSlop={6} accessibilityRole="button">
-                      <AppText tone="secondary" style={styles.when}>
-                        {t('posts.delete')}
-                      </AppText>
-                    </Pressable>
-                  ) : null}
+        {COMMUNITY_OPEN ? (
+          <View style={styles.comments}>
+            <AppText tone="secondary" style={styles.count}>
+              {comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}
+            </AppText>
+            {comments.map((c) => (
+              <View key={c.id} style={styles.comment}>
+                <Pressable onPress={() => openPerson(c.author_handle)} accessibilityRole="link" accessibilityLabel={c.author}>
+                  <Avatar name={c.author} url={c.author_avatar} size={30} />
+                </Pressable>
+                <View style={[styles.said, { borderBottomColor: colors.divider }]}>
+                  <View style={styles.row}>
+                    <AppText tone="secondary" style={styles.by}>
+                      {c.mine ? t('posts.me') : c.author}
+                    </AppText>
+                    {c.by_owner ? <AppText style={styles.op}>{t('posts.author')}</AppText> : null}
+                  </View>
+                  <AppText style={styles.body}>{c.body}</AppText>
+                  <View style={[styles.row, styles.under]}>
+                    <AppText tone="secondary" style={styles.when}>
+                      {new Date(c.created * 1000).toLocaleDateString(t('common.locale'), { month: 'short', day: 'numeric' })}
+                    </AppText>
+                    {c.can_delete ? (
+                      <Pressable onPress={() => void removeComment(c)} hitSlop={6} accessibilityRole="button">
+                        <AppText tone="secondary" style={styles.when}>
+                          {t('posts.delete')}
+                        </AppText>
+                      </Pressable>
+                    ) : null}
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
-          {!comments.length ? (
-            <AppText tone="secondary" style={styles.none}>
-              {shareable ? t('posts.commentHint') : t('posts.privateHint')}
-            </AppText>
-          ) : null}
-        </View>
+            ))}
+            {!comments.length ? (
+              <AppText tone="secondary" style={styles.none}>
+                {shareable ? t('posts.commentHint') : t('posts.privateHint')}
+              </AppText>
+            ) : null}
+          </View>
+        ) : null}
       </KeyboardChatScrollView>
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView
-        offset={{ opened: insets.bottom }}
-        style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: Skin.dock }]}
-      >
-        <TextInput
-          value={words}
-          onChangeText={setWords}
-          placeholder={t('posts.saySomething')}
-          placeholderTextColor={colors.muted}
-          maxLength={500}
-          editable={!sending}
-          onSubmitEditing={() => void send()}
-          returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surfaceRaised, color: colors.text }]}
-        />
-        {words.trim() ? (
-          <Pressable
-            onPress={() => void send()}
-            disabled={sending}
-            style={[styles.send, { backgroundColor: colors.accent }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.send')}
-          >
-            <Send size={18} color={colors.onAccent} />
-          </Pressable>
-        ) : (
-          <>
+      {COMMUNITY_OPEN ? (
+        <KeyboardStickyView
+          offset={{ opened: insets.bottom }}
+          style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: Skin.dock }]}
+        >
+          <TextInput
+            value={words}
+            onChangeText={setWords}
+            placeholder={t('posts.saySomething')}
+            placeholderTextColor={colors.muted}
+            maxLength={500}
+            editable={!sending}
+            onSubmitEditing={() => void send()}
+            returnKeyType="send"
+            style={[styles.input, { backgroundColor: colors.surfaceRaised, color: colors.text }]}
+          />
+          {words.trim() ? (
             <Pressable
-              onPress={() => void like()}
-              style={styles.act}
+              onPress={() => void send()}
+              disabled={sending}
+              style={[styles.send, { backgroundColor: colors.accent }]}
               accessibilityRole="button"
-              accessibilityLabel={t('posts.like')}
-              accessibilityState={{ selected: post.liked }}
+              accessibilityLabel={t('common.send')}
             >
-              <Heart size={22} color={post.liked ? LIKED : colors.text} fill={post.liked ? LIKED : 'transparent'} />
-              {post.likes ? <AppText style={styles.n}>{post.likes}</AppText> : null}
+              <Send size={18} color={colors.onAccent} />
             </Pressable>
-            <View style={styles.act}>
-              <MessageCircle size={22} color={colors.text} />
-              {comments.length ? <AppText style={styles.n}>{comments.length}</AppText> : null}
-            </View>
-          </>
-        )}
-      </KeyboardStickyView>
+          ) : (
+            <>
+              <Pressable
+                onPress={() => void like()}
+                style={styles.act}
+                accessibilityRole="button"
+                accessibilityLabel={t('posts.like')}
+                accessibilityState={{ selected: post.liked }}
+              >
+                <Heart size={22} color={post.liked ? LIKED : colors.text} fill={post.liked ? LIKED : 'transparent'} />
+                {post.likes ? <AppText style={styles.n}>{post.likes}</AppText> : null}
+              </Pressable>
+              <View style={styles.act}>
+                <MessageCircle size={22} color={colors.text} />
+                {comments.length ? <AppText style={styles.n}>{comments.length}</AppText> : null}
+              </View>
+            </>
+          )}
+        </KeyboardStickyView>
+      ) : null}
     </Backdrop>
   );
 }

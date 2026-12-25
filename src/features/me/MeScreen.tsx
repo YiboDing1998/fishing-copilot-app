@@ -46,6 +46,7 @@ import * as push from '@/services/push';
 import { useAuthStore } from '@/stores/authStore';
 import { chooseSkin, Radius, SKIN_NAMES, skinName, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
+import { COMMUNITY_OPEN } from '../community/open';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 import { dialog } from '@/components/ui/dialog';
@@ -86,7 +87,7 @@ export function MeScreen() {
     void queryClient.invalidateQueries({ queryKey: ['collection'] });
     void queryClient.invalidateQueries({ queryKey: ['gear'] });
     void queryClient.invalidateQueries({ queryKey: ['quota'] });
-    messagesApi.unread().then(setUnread, () => undefined);
+    if (COMMUNITY_OPEN) messagesApi.unread().then(setUnread, () => undefined);
     echoApi.state().then(
       (e) => setPerms(e.permissions),
       () => undefined,
@@ -178,8 +179,8 @@ export function MeScreen() {
         <RowItem
           icon={<MessageCircle size={18} color={colors.accentText} />}
           title={t('messages.title')}
-          subtitle={t('me.messagesSub')}
-          onPress={() => router.push('/messages')}
+          subtitle={t(COMMUNITY_OPEN ? 'me.messagesSub' : 'soon.short')}
+          onPress={COMMUNITY_OPEN ? () => router.push('/messages') : undefined}
           right={unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
         />
       </RowGroup>

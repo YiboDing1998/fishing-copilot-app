@@ -10,6 +10,7 @@ import { AppText } from '@/components/ui/app-text';
 import { serverUrl } from '@/services/api/client';
 import type { Profile } from '@/services/api/people';
 import { Skin, useTheme } from '@/theme';
+import { COMMUNITY_OPEN } from '../community/open';
 import { hue } from '../community/post-text';
 import { Avatar } from './Avatar';
 
@@ -68,11 +69,13 @@ export function ProfileHead({ p, actions, variant = 'card' }: { p: Profile; acti
           {p.bio || (page ? t('people.noBioMine') : t('people.noBio'))}
         </AppText>
       ) : null}
-      <View style={styles.counts}>
-        <Count n={p.following} label={t('people.followingCount')} onPress={() => list('following')} />
-        <Count n={p.followers} label={t('people.followers')} onPress={() => list('followers')} />
-        <Count n={p.likes} label={t('people.likes')} />
-      </View>
+      {COMMUNITY_OPEN ? (
+        <View style={styles.counts}>
+          <Count n={p.following} label={t('people.followingCount')} onPress={() => list('following')} />
+          <Count n={p.followers} label={t('people.followers')} onPress={() => list('followers')} />
+          <Count n={p.likes} label={t('people.likes')} />
+        </View>
+      ) : null}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
       <PhotoViewer visible={viewing} name={p.name} url={p.avatar} onClose={() => setViewing(false)} />
     </>

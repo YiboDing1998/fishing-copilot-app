@@ -311,3 +311,12 @@ own error offline until they move to the query cache.
   themselves. The Echo home shows one short line under the box (`chat.disclaimerShort`). A plan's page keeps the web app's
   longer one (`chat.disclaimer`) under its box, in sight on all five tabs; the Regulations tab and Identify a fish also have
   their own line.
+
+## Decision (2026-12-25): the community and private messages stay closed in the first release (owner 2026-12-23)
+
+- One switch, `COMMUNITY_OPEN` in `src/features/community/open.ts`; no code is removed. Closed: the Community tab shows my
+  own posts and what comes later, Messages in Me says "coming soon", the Map's "Others' catches" layer has no pins and
+  cannot be chosen, and there are no likes, comments, followers or sharing. An old link to someone else's post or page
+  says "coming soon".
+- Log a catch still offers "share with the community" and says it is shown to others once the community opens. The app
+  cannot keep that promise alone: the server shows public posts to other accounts (the web app) until it closes them too.

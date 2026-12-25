@@ -11,6 +11,7 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
+import { COMMUNITY_OPEN } from '@/features/community/open';
 import { appRoute, reminderOf } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { persistOptions, queryClient } from '@/services/query';
@@ -111,15 +112,17 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="me/posts" />
           <Stack.Screen dangerouslySingular name="me/edit" />
           <Stack.Screen dangerouslySingular name="user/[id]/index" />
-          <Stack.Screen dangerouslySingular name="user/[id]/[side]" />
-          <Stack.Screen dangerouslySingular name="messages/index" />
-          <Stack.Screen dangerouslySingular name="messages/[id]" />
-          <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
           <Stack.Screen dangerouslySingular name="account" />
           <Stack.Screen dangerouslySingular name="feedback" />
           <Stack.Screen dangerouslySingular name="membership" />
           <Stack.Screen dangerouslySingular name="log" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen dangerouslySingular name="fish-id" />
+        </Stack.Protected>
+        <Stack.Protected guard={status === 'signedIn' && COMMUNITY_OPEN}>
+          <Stack.Screen dangerouslySingular name="user/[id]/[side]" />
+          <Stack.Screen dangerouslySingular name="messages/index" />
+          <Stack.Screen dangerouslySingular name="messages/[id]" />
+          <Stack.Screen dangerouslySingular name="messages/activity/[kind]" />
           <Stack.Screen dangerouslySingular name="radar" />
         </Stack.Protected>
         <Stack.Protected guard={status === 'signedOut'}>

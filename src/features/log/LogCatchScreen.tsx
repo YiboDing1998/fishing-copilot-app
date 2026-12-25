@@ -40,6 +40,7 @@ import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { Tag } from '../community/CatchTag';
 import { Numbers, PostText } from '../community/PostText';
 import { momentNumbers, nice } from '../community/post-text';
+import { COMMUNITY_OPEN } from '../community/open';
 import { Field, Hint, Num, Pick, Segments } from './fields';
 import { guessMethod, methodLabel, METHODS, type MethodKind } from './methods';
 import { uploadFile } from '@/services/upload-file';
@@ -620,7 +621,9 @@ export function LogCatchScreen() {
               value={visibility}
               onPick={setVisibility}
             />
-            <Hint>{visibility === 'public' ? t(exact ? 'log.whoPublicExact' : 'log.whoPublic') : t('log.whoPrivate')}</Hint>
+            <Hint>
+              {visibility !== 'public' ? t('log.whoPrivate') : t(!COMMUNITY_OPEN ? 'log.whoPublicSoon' : exact ? 'log.whoPublicExact' : 'log.whoPublic')}
+            </Hint>
           </>
         ) : null}
       </KeyboardAwareScrollView>

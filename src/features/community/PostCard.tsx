@@ -8,6 +8,7 @@ import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
 import { Skin, Spacing, useTheme, round } from '@/theme';
 import { Avatar } from '../people/Avatar';
+import { COMMUNITY_OPEN } from './open';
 import { hue, nice, postTitle } from './post-text';
 
 /** Where a post has no photo: a flat block, the same one for the same fish. */
@@ -80,17 +81,19 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
               </AppText>
             </View>
           ) : null}
-          <Pressable
-            onPress={() => void toggle()}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('posts.like')}
-            accessibilityState={{ selected: like.liked }}
-          >
-            <AppText style={[styles.like, { color: like.liked ? Skin.noText : colors.textSecondary }]}>
-              {like.liked ? '♥' : '♡'} {like.likes || ''}
-            </AppText>
-          </Pressable>
+          {COMMUNITY_OPEN ? (
+            <Pressable
+              onPress={() => void toggle()}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={t('posts.like')}
+              accessibilityState={{ selected: like.liked }}
+            >
+              <AppText style={[styles.like, { color: like.liked ? Skin.noText : colors.textSecondary }]}>
+                {like.liked ? '♥' : '♡'} {like.likes || ''}
+              </AppText>
+            </Pressable>
+          ) : null}
         </View>
       </View>
     </Pressable>

@@ -7,15 +7,17 @@ import { useTranslation } from 'react-i18next';
 import { TopBar } from '@/components/app/top-bar';
 import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
+import { SectionTitle } from '@/components/ui/section-title';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { Image } from 'expo-image';
 import { mapboxToken } from '@/services/api/geo';
 import { messagesApi } from '@/services/api/messages';
 import { LOCAL_MILES, postsApi, type Post } from '@/services/api/posts';
-import { useFeed, useRefreshOnFocus } from '@/services/queries';
+import { useFeed, useMyPosts, useRefreshOnFocus } from '@/services/queries';
 import { Skin, Spacing, useTheme, round } from '@/theme';
 import { PostGrid } from './PostGrid';
+import { COMMUNITY_OPEN } from './open';
 
 const TABS = ['explore', 'nearby', 'following'] as const;
 type Tab = (typeof TABS)[number];
@@ -23,6 +25,36 @@ type Tab = (typeof TABS)[number];
 /** Community (the web app's posts.js page): Explore (every public post), Nearby (within 50 miles), Following, as a
  *  two-column feed; Messages on the left, search on the right. */
 export function CommunityScreen() {
+  return COMMUNITY_OPEN ? <Feeds /> : <MyCatches />;
+}
+
+/** The tab while the community is closed: my own posts, and what comes later. */
+function MyCatches() {
+  const { t } = useTranslation();
+  const { data: posts, error, refetch } = useMyPosts();
+  const load = () => void refetch();
+  useRefreshOnFocus(refetch);
+  return (
+    <View style={styles.root}>
+      <Screen tabBarSpace onRefresh={load} header={<TopBar />} contentStyle={styles.content}>
+        <View style={styles.soon}>
+          <AppText style={styles.soonTitle}>{t('soon.title')}</AppText>
+          <AppText tone="secondary" style={styles.soonText}>
+            {t('soon.text')}
+          </AppText>
+        </View>
+        <SectionTitle title={t('me.myPosts')} />
+        {error && !posts ? <ErrorView message={error.message} onRetry={load} /> : null}
+        {!posts && !error ? <LoadingView /> : null}
+        {posts && !posts.length ? <EmptyView title={t('me.noPostsTitle')} text={t('me.noPostsText')} /> : null}
+        {posts?.length ? <PostGrid posts={posts} /> : null}
+      </Screen>
+      <AddButton />
+    </View>
+  );
+}
+
+function Feeds() {
   const [tab, setTab] = useState<Tab>('explore');
   // null: the search box is closed
   const [query, setQuery] = useState<string | null>(null);
@@ -226,6 +258,9 @@ const styles = StyleSheet.create({
   },
   mapNoteText: { fontSize: 12.5, fontWeight: '600', color: '#FFFFFF' },
   root: { flex: 1 },
+  soon: { marginTop: 12, backgroundColor: Skin.card, borderRadius: round(20), padding: 16, gap: 4 },
+  soonTitle: { fontSize: 17, lineHeight: 25, fontWeight: '700' },
+  soonText: { fontSize: 14, lineHeight: 22 },
   fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: 12 },
   plus: {
     width: 56,

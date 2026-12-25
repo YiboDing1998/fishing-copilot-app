@@ -16,6 +16,7 @@ import { watchesApi } from '@/services/api/watches';
 import { useFeed, useMyPosts, useRefreshOnFocus } from '@/services/queries';
 import { prefs } from '@/storage';
 import { useTheme } from '@/theme';
+import { COMMUNITY_OPEN } from '../community/open';
 import { MapWebView, type MapWebViewHandle } from './MapWebView';
 import { mapPage, type PageMessage } from './page';
 
@@ -60,13 +61,13 @@ export function MapScreen() {
 
   // The lists come from the phone's cache, so the pins are there the moment the map opens; each visit refreshes them.
   const watches = useQuery({ queryKey: ['watches'], queryFn: watchesApi.list });
-  const feed = useFeed('national');
+  const feed = useFeed('national', COMMUNITY_OPEN);
   const myPosts = useMyPosts();
   useRefreshOnFocus(watches.refetch);
-  useRefreshOnFocus(feed.refetch);
+  useRefreshOnFocus(() => (COMMUNITY_OPEN ? feed.refetch() : undefined));
   useRefreshOnFocus(myPosts.refetch);
   const spots = useMemo(() => (watches.data ?? NONE).filter((w) => w.point), [watches.data]);
-  const posts = useMemo(() => (feed.data?.posts ?? NONE).filter((p) => !p.mine), [feed.data]);
+  const posts = useMemo(() => (COMMUNITY_OPEN ? (feed.data?.posts ?? NONE).filter((p) => !p.mine) : NONE), [feed.data]);
   const mine = myPosts.data ?? NONE;
   const up = state !== 'loading';
   useEffect(() => {

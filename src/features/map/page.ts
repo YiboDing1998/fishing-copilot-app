@@ -1,3 +1,5 @@
+import { COMMUNITY_OPEN } from '@/features/community/open';
+import i18n from '@/i18n';
 import { serverUrl } from '@/services/api/client';
 import { Skin } from '@/theme/skin';
 
@@ -97,7 +99,7 @@ Object.defineProperty(navigator, 'permissions', { value: undefined });  // Mapbo
 `;
 
 /** After them: opens the web app's Map tab with the app's lists. */
-const BOOT = `
+const boot = () => `
 // The arrays map.js keeps: changed in place, so a pin always opens the item it stands for. filter gives the array
 // itself back, because map.js would copy it (the app has already left out what does not belong).
 const live = () => { const a = []; a.filter = () => a; return a; };
@@ -143,6 +145,24 @@ window.addEventListener('load', () => ['show', 'post'].forEach(name => {
   const card = window.FishingMapCard, real = card && card[name];
   if (real) card[name] = (...args) => { tell({ kind: 'used' }); return real.apply(card, args); };
 }));
+// Others' catches while the community is closed: the layer has no pins and its name says so.
+const later = ${JSON.stringify(COMMUNITY_OPEN ? '' : i18n.t('soon.short'))};
+window.addEventListener('load', () => {
+  const L = window.FishingMapLayers;
+  if (!later || !L) return;
+  const real = L.catchesLayer;
+  L.catchesLayer = (posts, pick, mine) => {
+    const made = real(posts, pick, mine);
+    if (!mine) made[1] += ' · ' + later;
+    return made;
+  };
+  // Its tile cannot be chosen (the panel is written again each time it opens)
+  document.addEventListener('click', () => document.querySelectorAll('.map-layer-tile').forEach(tile => {
+    if (!tile.textContent.includes(later)) return;
+    tile.classList.remove('on');
+    tile.disabled = true;
+  }));
+});
 window.addEventListener('load', () => window.FishingMap ? tell({ kind: 'up' }) : failed(''));
 `;
 
@@ -160,6 +180,7 @@ const LOOK = `
 .map-card-actions button{border-radius:14px;border-color:${Skin.line};font-weight:800}
 .map-card-actions button.primary,.map-locnote button:not(.map-locnote-x){color:${Skin.onMain};border-radius:14px}
 .map-layer-tile.on .map-layer-pic::after{color:${Skin.onMain}}
+.map-layer-tile:disabled{opacity:.5}
 .map-search-list button{border-bottom-color:${Skin.line}}
 .mt-play,.mt-fill,.mt-thumb{background:${Skin.main}}
 .mt-track::before{background:${Skin.line}}
@@ -184,5 +205,5 @@ ${STYLES.map((f) => `<link rel="stylesheet" href="${at(f)}">`).join('\n')}
 <script>${BRIDGE}</script></head>
 <body><section class="view map-view"><div id="map-body" class="map-full"></div></section>
 ${SCRIPTS.map((f) => `<script src="${at(f)}"></script>`).join('\n')}
-<script>${BOOT}</script></body></html>`;
+<script>${boot()}</script></body></html>`;
 }

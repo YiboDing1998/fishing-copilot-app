@@ -11,7 +11,9 @@ import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { postsApi } from '@/services/api/posts';
 import { Backdrop, useTheme, withAlpha } from '@/theme';
+import { ComingSoon } from '../community/ComingSoon';
 import { PostGrid } from '../community/PostGrid';
+import { COMMUNITY_OPEN } from '../community/open';
 import { FollowButton } from './FollowButton';
 import { CoverFill, ProfileButton, ProfileHead } from './ProfileHead';
 
@@ -41,6 +43,8 @@ export function UserScreen() {
     }, [load]),
   );
 
+  if (p && !p.me && !COMMUNITY_OPEN) return <ComingSoon />;
+
   const share = () => p && void Share.share({ message: `${p.name}\n${serverUrl(`/#/u/${p.handle}`)}` });
   const back = () => (router.canGoBack() ? router.back() : router.replace('/community'));
 
@@ -61,7 +65,7 @@ export function UserScreen() {
             <Round label={t('common.back')} onPress={back}>
               <ChevronLeft size={22} color="#fff" />
             </Round>
-            {p ? (
+            {p && COMMUNITY_OPEN ? (
               <Round label={t('people.share')} onPress={share}>
                 <Forward size={18} color="#fff" />
               </Round>

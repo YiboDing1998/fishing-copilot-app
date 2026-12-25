@@ -762,6 +762,7 @@
     "justMe": "Just me",
     "whoPublicExact": "Anglers nearby and nationwide see it, with the exact spot.",
     "whoPublic": "Anglers nearby and nationwide see it; only the water and the area.",
+    "whoPublicSoon": "The community is coming soon. Catches you share will be shown to other anglers once it opens; until then you can switch them back to just me.",
     "whoPrivate": "Only in your private log. The more you log, the better Echo knows you.",
     "back": "‹ Back",
     "next": "Next",
@@ -1209,5 +1210,10 @@
       "writer": "Writing",
       "light": "Summaries"
     }
+  },
+  "soon": {
+    "title": "Community is coming soon",
+    "short": "Coming soon",
+    "text": "Explore, Nearby, Following, search and messages open later. For now you see only your own catches here."
   }
 }
