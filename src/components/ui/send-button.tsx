@@ -4,7 +4,7 @@ import { ArrowUp } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Block, Radius, useTheme } from '@/theme';
 
-/** The send button of a composer: a round ink button with a lime arrow; grey while there is nothing to send. */
+/** The send button of a composer: an ink block with a lime arrow; grey while there is nothing to send. */
 export function SendButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
   const { t } = useTranslation();
   const { colors, resolvedMode } = useTheme();
@@ -24,6 +24,6 @@ export function SendButton({ onPress, disabled }: { onPress: () => void; disable
 }
 
 const styles = StyleSheet.create({
-  button: { width: 44, height: 44, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center' },
+  button: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.85, transform: [{ scale: 0.94 }] },
 });

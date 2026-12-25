@@ -10,8 +10,9 @@ import { TAB_BAR_HEIGHT, tabBarBottom } from '@/components/ui/tab-bar-space';
 import { EchoAvatar } from '@/features/echo/EchoAvatar';
 import { useTheme, withAlpha } from '@/theme';
 
-// Echo's tab shows Echo's own face; the others a line icon (Jimmy, 2026-12-25: a globe for the map, not two people
-// for the community, Echo's character first).
+// Echo's tab shows Echo's own face, the same whether its tab is open or not (the sliding pill marks the open tab);
+// the others a line icon (Jimmy, 2026-12-25: a globe for the map, not two people for the community, Echo's character
+// first, no ring round the face).
 const TABS = {
   index: { icon: null, label: 'tabs.echo' },
   map: { icon: Earth, label: 'tabs.map' },
@@ -100,7 +101,7 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   );
 }
 
-/** A tab's icon: dips and pops back with a bounce when its tab opens. Echo's face gets a ring in the open tab's colour. */
+/** A tab's icon: dips and pops back with a bounce when its tab opens. */
 function TabIcon({ icon: Icon, focused, color }: { icon: (typeof TABS)[keyof typeof TABS]['icon']; focused: boolean; color: string }) {
   const scale = useSharedValue(1);
   const first = useRef(true);
@@ -114,13 +115,7 @@ function TabIcon({ icon: Icon, focused, color }: { icon: (typeof TABS)[keyof typ
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Animated.View style={style}>
-      {Icon ? (
-        <Icon size={24} color={color} strokeWidth={focused ? 2.2 : 1.8} />
-      ) : (
-        <View style={[styles.face, { borderColor: focused ? color : 'transparent' }]}>
-          <EchoAvatar size={FACE} />
-        </View>
-      )}
+      {Icon ? <Icon size={24} color={color} strokeWidth={focused ? 2.2 : 1.8} /> : <EchoAvatar size={FACE} />}
     </Animated.View>
   );
 }
@@ -147,5 +142,4 @@ const styles = StyleSheet.create({
   },
   pill: { position: 'absolute', left: PAD, top: PAD, bottom: PAD, borderRadius: (HEIGHT - PAD * 2) / 2 },
   item: { flex: 1, height: HEIGHT, alignItems: 'center', justifyContent: 'center' },
-  face: { borderWidth: 2, borderRadius: FACE / 2 + 4, padding: 2 },
 });
