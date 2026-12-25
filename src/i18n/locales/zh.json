@@ -98,6 +98,7 @@
   "chat": {
     "who": "钓鱼助手",
     "disclaimer": "钓鱼助手由 AI 生成，可能出错。出钓前请核对你所在钓点和日期的州官方法规及临时变更，并在现场判断水情和天气。",
+    "disclaimerShort": "AI 可能出错，法规和重要信息请自行核实。",
     "elapsed": "已用时 {{time}} · 鱼讯 {{reports}} · 已读来源 {{read}}",
     "failed": "研究失败：{{error}}",
     "quickQuestion": "想先确认一下",

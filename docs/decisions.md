@@ -304,3 +304,10 @@ own error offline until they move to the query cache.
 - While Echo answers, the app lists the steps the server reports (`echo.<key>` and `echo.<key>.done` events,
   `src/features/plan/chat-steps.ts`), each ticked only by its own end. No progress bar: nobody knows how long an answer takes.
   The words are in the language files.
+
+## Decision (2026-12-25): every page with Echo's answers says that AI can make mistakes (owner)
+
+- Owner: the app does not have to be right every time, so it must tell people to check the rules and anything important
+  themselves. The Echo home shows one short line under the box (`chat.disclaimerShort`). A plan's page keeps the web app's
+  longer one (`chat.disclaimer`) under its box, in sight on all five tabs; the Regulations tab and Identify a fish also have
+  their own line.

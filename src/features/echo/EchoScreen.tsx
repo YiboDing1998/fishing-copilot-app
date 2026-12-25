@@ -367,6 +367,7 @@ export function EchoScreen() {
           onSend={(text, pics) => void ask(text, pics)}
           more={[{ label: t('echo.newPlan'), go: () => router.push('/new') }]}
         />
+        <AppText style={styles.note}>{t('chat.disclaimerShort')}</AppText>
       </KeyboardStickyView>
       <View style={{ height: tabSpace }} />
     </Backdrop>
@@ -377,6 +378,7 @@ const LINE = 'transparent';
 
 const styles = StyleSheet.create({
   flash: { borderRadius: round(12) },
+  note: { textAlign: 'center', fontSize: 11, lineHeight: 15, color: Skin.grey, marginTop: 6 },
   fill: { flex: 1 },
   // The web app's phone sizes (shell.css @media (max-width: 750px))
   top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },

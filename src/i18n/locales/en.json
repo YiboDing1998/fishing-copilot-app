@@ -102,6 +102,7 @@
   "chat": {
     "who": "Fishing Copilot",
     "disclaimer": "Fishing Copilot is AI and can make mistakes. Check the official state rules and in-season changes for your exact spot and date, and judge water and weather on site before you fish.",
+    "disclaimerShort": "AI can make mistakes. Check the official rules and anything important yourself.",
     "elapsed": "Elapsed {{time}} · reports {{reports}} · sources read {{read}}",
     "failed": "Research failed: {{error}}",
     "quickQuestion": "A quick question",
