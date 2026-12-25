@@ -506,3 +506,62 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
   hints and titles on an ink block, the add button a coral block with an ink outline.
 
 Content, wording and the order of things on each page did not change with the look.
+
+## Decision (2026-12-25): settings are a section of their own, after Circle's
+
+Jimmy: "你看看设置页面，缺少啥功能，你去参考 Circle 里的设置功能很全面了已经…补充完整". The seven rows that sat at the
+bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me has one
+way in: the round settings button at its top right (Jimmy, the same day: "应该在我的右上角加一个设置按钮，然后所有设置相关
+的内容都在那里面"). The two rows Me first had at the bottom are gone. Nothing to set sits on Me itself, "Echo & memory"
+included. Where the button sits changed twice that day with the page's look; see the decision on Me below. What Circle has that a chat app needs and this app does not (chat backup,
+auto-reply, message receipts, device list, 20-odd more) was left out on purpose; the settings doc lists them.
+
+- **No switch without something behind it.** Phone notifications, a device list, changing the email, password reset by
+  email, "check for updates" and feedback are not in Settings because the server cannot do them yet. Add the row
+  when the server can.
+- **Language** has three choices: follow the phone, 中文, English. "Follow the phone" stores nothing
+  (`languagePreference()`), so a later change on the phone is followed. The account's language on the server (what
+  reminders are written in) follows what the phone shows: `authStore` tells it at launch and on every change. The
+  phone decides, not the account: two phones in two languages each keep their own, and reminders use the last one.
+- **Settings kept on the server** go through TanStack Query with the new value shown at once and rolled back with
+  the server's sentence if it is refused (`useSetting` in `src/features/settings/queries.ts`). Keys:
+  `['reminders', 'prefs']`, `['messages', 'settings']`, `['posts', 'settings']`, `['echo', 'permissions']`,
+  `['memory']`, `['people', 'blocked']`, `['server', 'version']`.
+- **"Reminders use my rough location"** is this phone's switch (`reminders.locationOff` in device preferences): off
+  stops `sendLocation()` from reading or sending anything and asks the server to forget what it has. If the server
+  cannot be reached the switch goes back on, so it never says off while the server still holds a location.
+- **Clearing the cache** (`clearCachedPages`) keeps `['auth']`, so the app stays signed in and still opens offline.
+  The picture cache is cleared too but has no size on the page: expo-image does not report one. Showing it would
+  need expo-file-system and a development build to be right (in Expo Go the pictures are in Expo Go's own cache).
+- **Change password and "sign out other devices"** need the server's `POST /api/account/password` and
+  `POST /api/account/sessions/revoke`; **who can message me** needs `/api/messages/settings`; **blocked people**
+  needs `/api/people/blocked`. On a server without them the row answers with the server's "Not found". A wrong
+  current password is a 403 there, because the client signs out on any 401.
+- **Terms and privacy policy** (`settings.legal.*` in the locale files) are the beta's plain-language text, written
+  from what the app and server do today. Before a store release: have them reviewed, and add who operates the
+  service and a contact address. The policy says to delete unwanted posts before deleting the account, because the
+  server's `main` does not yet remove posts with the account.
+- **Licenses**: `src/features/settings/licenses.json` is written by `node scripts/licenses.mjs` from
+  `package.json`'s dependencies; a test fails when a dependency is missing from it.
+
+## Decision (2026-12-25): Me lies on a picture that fills the page
+
+Jimmy, with a picture of the "lake glass" mock-up of Me: "这个背景图也太小了，整个页面也不好看，做成这个效果的". Me is
+the one tab that does not use `Screen` and white tiles. It keeps the look's fonts and its lime and coral.
+
+- **The picture** fills the page from its top edge and stays put while the page scrolls: my cover photo, or without
+  one the lake of My pond as it looks at this hour (`lookAt`, the same answer the pond page uses), drawn larger than
+  the screen with the waterfall left of the name. It fades into a near-black (`NIGHT`) that the tiles stand on. How
+  much it is dimmed behind the name depends on the hour (`SHADE`); the sky at the very top is left clear, or a day
+  picture turns grey.
+- **Type is fixed white** on this page in light and dark mode, like type on a colour block, and the status bar is
+  light while the tab is open. `Glass` takes `scheme="dark"` for this: glass that does not follow the app's mode.
+- **Pills are allowed here**: the three glass buttons (Edit profile, My posts, Messages) and the round settings
+  button are the picture's shapes, as he showed them. The rest of the app keeps "no pills".
+- **My page** has no button any more: a tap on the face or the name opens it (the mock-up has three buttons).
+- **The settings button** is the round glass one at the top right. He first had it float on the old profile card's
+  cover as a white square and disliked it there ("不要放在背景里吧，不好看"), then asked for the card's white part; that
+  card is gone, so on this page it is glass like the other buttons. `ProfileHead` is other people's profile only.
+- **My collection**: the fish cards on dark glass with the caught count in lime, then My pond and My garage as two
+  pictures side by side (`assets/garage/thumb.webp` is `garage.webp` at 600 wide). The mini gear wall the old tile
+  drew is gone, and with it `mini` in `GearWallView` and `wallSlots`.

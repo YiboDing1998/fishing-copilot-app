@@ -13,6 +13,7 @@ jest.mock('@/services/api/auth', () => ({
   authApi: {
     signIn: jest.fn(() => Promise.resolve()),
     signOut: jest.fn(() => Promise.resolve()),
+    setLanguage: jest.fn(() => Promise.resolve()),
     status: jest.fn(() => Promise.resolve({ signed_in: true, user: { email: 'b@example.com' }, admin: false, signup_code_required: false })),
   },
 }));
@@ -67,5 +68,19 @@ describe('launching without a network', () => {
     jest.mocked(authApi.status).mockRejectedValueOnce(down);
     jest.mocked(queryClient.getQueryData).mockReturnValueOnce(lastAccount);
     await expect(useAuthStore.getState().bootstrap()).rejects.toBe(down);
+  });
+});
+
+describe('reminders come in the language the app shows', () => {
+  it('tells the server when the account is set to another language', async () => {
+    jest.mocked(authApi.status).mockResolvedValueOnce({ ...lastAccount, language: 'zh' });
+    await useAuthStore.getState().bootstrap();
+    expect(authApi.setLanguage).toHaveBeenCalledWith('en'); // the test phone is in English (test/setup.js)
+  });
+
+  it('says nothing when they already match', async () => {
+    jest.mocked(authApi.status).mockResolvedValueOnce({ ...lastAccount, language: 'en' });
+    await useAuthStore.getState().bootstrap();
+    expect(authApi.setLanguage).not.toHaveBeenCalled();
   });
 });
