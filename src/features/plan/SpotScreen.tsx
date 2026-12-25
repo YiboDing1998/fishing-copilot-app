@@ -265,7 +265,8 @@ const styles = StyleSheet.create({
   olderBody: { marginTop: Spacing.sm },
   composer: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.sm },
   suggest: { gap: Spacing.sm },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', borderWidth: 2.5, borderRadius: 22, padding: 5, gap: 6 },
-  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 10, paddingVertical: 10 },
+  // The same pill as Echo's composer, with the round send button in its end.
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', borderWidth: 2.5, borderRadius: Radius.xxl, padding: 4, gap: 6 },
+  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingLeft: 16, paddingRight: 6, paddingVertical: 12 },
   note: { textAlign: 'center' },
 });

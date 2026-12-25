@@ -511,8 +511,9 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
   hints: { gap: Spacing.sm },
-  // The composer: a white block with the ink outline.
-  composer: { borderWidth: 2.5, borderRadius: Radius.xl - 2, overflow: 'hidden' },
+  // The composer: a white pill with the ink outline, as round as the tab bar under it; one line of text makes it a
+  // full pill (52 + the outline), and the round buttons sit concentric in its ends.
+  composer: { borderWidth: 2.5, borderRadius: Radius.xxl, overflow: 'hidden' },
   tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
   attached: {
     flexDirection: 'row',
@@ -527,7 +528,7 @@ const styles = StyleSheet.create({
   thumb: { width: 34, height: 34, borderRadius: Radius.sm },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 52, paddingHorizontal: 4, paddingVertical: 4, gap: 4 },
   turned: { transform: [{ rotate: '45deg' }] },
-  side: { width: 42, height: 44, alignItems: 'center', justifyContent: 'center' },
-  mic: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: Block.coral },
+  side: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  mic: { width: 44, height: 44, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: Block.coral },
   input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 4, paddingTop: 12, paddingBottom: 12 },
 });

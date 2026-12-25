@@ -478,6 +478,9 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
 - **Shapes** (`Radius`): tiles 24, buttons and inputs 18, chips and tool buttons 14 to 16, tags 8 to 10. No pills:
   `Radius.full` is for round things (avatars, dots) only. A thick ink outline marks what you type into, tags on
   photos and floating buttons.
+  The one pill is the box you ask Echo in (Echo's page and a spot page): Jimmy, 2026-12-25, found its 22 corners
+  out of tune with the glass tab bar right under it and wanted the mic round. It is `Radius.xxl` (a full pill at one
+  line of text), and the mic and `SendButton` are circles that sit concentric in its end.
 - **Icons**: lucide with one stroke width for the whole app (`LucideProvider` in `src/app/_layout.tsx`); pass
   `strokeWidth` only where a shape must be heavier (the plus, the send arrow).
 - **Shared pieces**: `ToolButton` (the white square icon button: back, close, page tools), `SendButton`, and the
