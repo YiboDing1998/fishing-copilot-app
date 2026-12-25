@@ -15,6 +15,7 @@ import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
 import { Block, Fonts, Radius, useTheme } from '@/theme';
+import { asUpload } from '../log/picked';
 import { Avatar } from '../people/Avatar';
 
 const NAME_MAX = 24;
@@ -43,18 +44,15 @@ export function EditProfileScreen() {
   }, []);
   useFocusEffect(load);
 
+  // The same photo sheet as for posts and Echo, and the whole photo: the cover fills the Me page and the avatar is
+  // drawn round from its middle, so there is no crop step (the system's crop is square only on iOS).
   const pick = async (kind: 'avatar' | 'cover') => {
-    const r = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: kind === 'avatar' ? [1, 1] : [3, 1],
-      quality: 0.85,
-    });
-    const a = r.canceled ? null : r.assets[0];
-    if (!a) return;
-    setBusy(kind);
+    if (busy) return;
     try {
-      setP(await peopleApi.photo(kind, { uri: a.uri, name: a.fileName ?? `${kind}.jpg`, type: a.mimeType ?? 'image/jpeg' }));
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+      if (r.canceled) return;
+      setBusy(kind);
+      setP(await peopleApi.photo(kind, asUpload(r.assets[0])));
     } catch (err) {
       Alert.alert(t('common.error'), (err as Error).message);
     } finally {

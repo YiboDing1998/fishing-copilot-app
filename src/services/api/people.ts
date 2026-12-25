@@ -1,5 +1,5 @@
 /** Anglers: profiles, follows, follower lists, search, blocks, reports, editing my profile (copilot/people.py). */
-import type { Post, ReportReason } from './posts';
+import type { PickedFile, Post, ReportReason } from './posts';
 import { request } from './client';
 
 /** How a person shows in lists, posts and messages: never an email or account id. */
@@ -52,10 +52,11 @@ export const peopleApi = {
   async edit(body: { name?: string; bio?: string }): Promise<Profile> {
     return toProfile(await request('/api/people/me', { method: 'PATCH', body }));
   },
-  async photo(kind: 'avatar' | 'cover', file: { uri: string; name: string; type: string }): Promise<Profile> {
+  /** My avatar or my cover. The limit is the one of a post's photo: a full photo on a phone network takes a while. */
+  async photo(kind: 'avatar' | 'cover', file: PickedFile): Promise<Profile> {
     const form = new FormData();
     form.append('photo', file as unknown as Blob);
-    return toProfile(await request(`/api/people/me/photo?kind=${kind}`, { method: 'POST', form }));
+    return toProfile(await request(`/api/people/me/photo?kind=${kind}`, { method: 'POST', form, timeoutMs: 120_000 }));
   },
   follow(handle: string) {
     return request<{ following: boolean; followers: number }>(`/api/people/${encodeURIComponent(handle)}/follow`, { method: 'POST', body: {} });

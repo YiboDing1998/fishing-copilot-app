@@ -544,27 +544,49 @@ auto-reply, message receipts, device list, 20-odd more) was left out on purpose;
 - **Licenses**: `src/features/settings/licenses.json` is written by `node scripts/licenses.mjs` from
   `package.json`'s dependencies; a test fails when a dependency is missing from it.
 
-## Decision (2026-12-25): Me lies on a picture that fills the page
+## Decision (2026-12-25): Me has a picture behind its head; below it the page is the theme's
 
 Jimmy, with a picture of the "lake glass" mock-up of Me: "这个背景图也太小了，整个页面也不好看，做成这个效果的". Me is
-the one tab that does not use `Screen` and white tiles. It keeps the look's fonts and its lime and coral.
+the one tab that does not use `Screen`. It keeps the look's fonts and its lime and coral.
 
-- **The picture** fills the page from its top edge and stays put while the page scrolls: my cover photo, or without
-  one the lake of My pond as it looks at this hour (`lookAt`, the same answer the pond page uses), drawn larger than
-  the screen with the waterfall left of the name. It fades into a near-black (`NIGHT`) that the tiles stand on. How
-  much it is dimmed behind the name depends on the hour (`SHADE`); the sky at the very top is left clear, or a day
-  picture turns grey.
-- **Type is fixed white** on this page in light and dark mode, like type on a colour block, and the status bar is
-  light while the tab is open. `Glass` takes `scheme="dark"` for this: glass that does not follow the app's mode.
+- **The picture** starts at the page's top edge, lies behind the head (face, name, counts, the three buttons) and
+  stays put while the page scrolls: my cover photo, or without one the lake of My pond as it looks at this hour
+  (`lookAt`, the same answer the pond page uses), drawn larger than the screen with the waterfall left of the name.
+  How much it is dimmed behind the name depends on the hour (`SHADE`); the sky at the very top is left clear, or a day
+  picture turns grey. Its height is the head's, measured, so a long bio does not run off it.
+- **Below the picture the page follows the theme.** The first build faded the picture into near-black and kept the
+  whole page dark in both modes; on his phone in light mode he said: "下面的部分分成黑白主题做，现在是黑色的，但是主题是
+  白色的，看着很奇怪". So from "My collection" down it is `colors.background` with theme type, light or dark, and that
+  part covers the picture as it scrolls up. The picture's lower edge melts into the page colour (`melt`).
+- **Type on the picture is fixed white** in light and dark mode, like type on a colour block, and the status bar is
+  light while the tab is open. `Glass` takes `scheme="dark"` for the buttons on it: glass that does not follow the
+  app's mode.
 - **Pills are allowed here**: the three glass buttons (Edit profile, My posts, Messages) and the round settings
   button are the picture's shapes, as he showed them. The rest of the app keeps "no pills".
 - **My page** has no button any more: a tap on the face or the name opens it (the mock-up has three buttons).
 - **The settings button** is the round glass one at the top right. He first had it float on the old profile card's
   cover as a white square and disliked it there ("不要放在背景里吧，不好看"), then asked for the card's white part; that
   card is gone, so on this page it is glass like the other buttons. `ProfileHead` is other people's profile only.
-- **My collection**: the fish cards on dark glass with the caught count in lime, then My pond and My garage as two
-  pictures side by side (`assets/garage/thumb.webp` is `garage.webp` at 600 wide). The mini gear wall the old tile
+- **My collection**: the fish cards on a `surface` tile with the caught count in the accent colour (glass has nothing
+  to show on a plain page), then My pond and My garage as two pictures side by side (`assets/garage/thumb.webp` is
+  `garage.webp` at 600 wide; their labels are white on the picture in both modes). The mini gear wall the old tile
   drew is gone, and with it `mini` in `GearWallView` and `wallSlots`.
+
+## Decision (2026-12-25): profile photos are picked whole, with the app's one photo sheet
+
+On Jimmy's iPhone (iOS 27.4, Expo Go) neither "更换背景" nor the avatar did anything: his local server's log shows
+the edit page opened three times and not one `POST /api/people/me/photo` from the phone, ever, while saving the name
+(`PATCH /api/people/me`) had worked. The edit page was the only place that asked the picker for its crop step
+(`allowsEditing`), which on iOS is the old `UIImagePickerController`; every other page (posts, Echo, fish ID) uses the
+system photo sheet. What exactly failed on the phone was not seen (no error reached Metro's log).
+
+- The cover and the avatar are now picked like every other photo: no crop step, the whole photo is sent
+  (`asUpload`), and the server re-encodes it without EXIF as before. The cover fills the picture on Me, which a
+  square (iOS) or 3:1 (Android) crop never fitted; the avatar is drawn round from the photo's middle.
+- A picker or upload that fails says why in an alert; before, a picker error was not caught.
+- The upload waits 120 s like a post's photo, not the 20 s of an ordinary call.
+- If he wants to choose the part of the photo for his avatar, add a crop step of the app's own; do not go back to
+  `allowsEditing` without seeing it work on a phone.
 
 ## Decision (2026-12-25): community posts filled out (following, search, pages, saves, replies, reports, blocks)
 
