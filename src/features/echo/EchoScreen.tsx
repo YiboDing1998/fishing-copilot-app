@@ -255,7 +255,11 @@ export function EchoScreen() {
     );
   rows.sort((a, b) => a.at - b.at);
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
-  const hints = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
+  // What Echo's last answer suggests asking next (or which fish the photo shows), sent word for word; else a few of the app's own.
+  const last = data.messages[data.messages.length - 1];
+  const next = (!runningId && last?.role === 'assistant' && last.job_id && data.jobs[last.job_id]?.state.next_questions) || [];
+  const starters = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
+  const hints = next.length ? next : starters;
 
   return (
     <Backdrop style={[styles.fill]}>

@@ -332,6 +332,8 @@ export type JobState = {
   plan_offer?: { label: string; request: string; anyway?: boolean };
   off_topic?: boolean;
   next_questions?: string[];
+  /** Only on an answer about a fish in a photo nobody has named yet; `choices` are its next_questions (server docs/S4_INPUTS.md). */
+  species_to_confirm?: { names?: string[]; choices?: string[] };
   // Clarifying question
   question?: string;
   options?: string[];

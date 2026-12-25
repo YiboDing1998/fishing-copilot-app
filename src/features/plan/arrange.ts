@@ -54,9 +54,12 @@ export function arrangeConversation(messages: Message[], jobs: Record<string, Jo
   });
 
   let nextQuestions: string[] = [];
+  const last = messages[messages.length - 1];
   for (let i = messages.length - 1; i >= 0; i--) {
     const job = messages[i].role === 'assistant' && messages[i].job_id ? jobs[messages[i].job_id as string] : undefined;
     if (!job) continue;
+    // Which fish is in the photo is asked once: after the next answer it is settled, and older questions show again.
+    if (job.state.species_to_confirm && messages[i] !== last) continue;
     if (job.state.next_questions?.length) {
       nextQuestions = job.state.next_questions;
       break;

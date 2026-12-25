@@ -27,4 +27,18 @@ describe('arrangeConversation', () => {
     expect(res.running).toBe('a');
     expect(res.thread).toEqual([{ kind: 'user', key: '0', text: 'coho tomorrow?', at: 0, jobId: 'a' }]);
   });
+
+  it('asks which fish the photo shows only until the next answer', () => {
+    const plan = job('p', 'done', 1);
+    plan.state.recommendation = { next_questions: ['Which fly?'] } as Job['state']['recommendation'];
+    const photo = job('a', 'answered');
+    photo.state.next_questions = ['This is a coho. Can I keep it?'];
+    photo.state.species_to_confirm = { names: ['Coho Salmon'], choices: photo.state.next_questions };
+    const asked = [msg('user', '', 'p'), msg('assistant', '', 'p'), msg('user', 'Can I keep it?', 'a'), msg('assistant', '', 'a')];
+    const jobs = { p: plan, a: photo, b: job('b', 'answered') };
+    expect(arrangeConversation(asked, jobs).nextQuestions).toEqual(['This is a coho. Can I keep it?']);
+    expect(arrangeConversation([...asked, msg('user', 'This is a coho. Can I keep it?', 'b'), msg('assistant', '', 'b')], jobs).nextQuestions).toEqual([
+      'Which fly?',
+    ]);
+  });
 });
