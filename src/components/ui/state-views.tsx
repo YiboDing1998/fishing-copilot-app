@@ -10,7 +10,7 @@ export function LoadingView() {
   const { colors } = useTheme();
   return (
     <View style={styles.box}>
-      <ActivityIndicator color={colors.accent} />
+      <ActivityIndicator color={colors.text} />
     </View>
   );
 }

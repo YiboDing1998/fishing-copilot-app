@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage, setLanguage } from '@/i18n';
-import { Radius, useTheme } from '@/theme';
+import { Fonts, Radius, useTheme } from '@/theme';
 
 /** EN / 中文 toggle: shows the language you would switch to. */
 export function LanguageSwitch() {
@@ -15,13 +15,16 @@ export function LanguageSwitch() {
       onPress={() => setLanguage(zh ? 'en' : 'zh')}
       accessibilityRole="button"
       accessibilityLabel="Language / 语言"
-      style={[styles.pill, { borderColor: colors.border, backgroundColor: colors.surfaceRaised }]}
+      style={[styles.pill, { backgroundColor: colors.surface }]}
     >
-      <AppText variant="caption">{zh ? 'EN' : '中文'}</AppText>
+      <AppText variant="caption" style={styles.label}>
+        {zh ? 'EN' : '中文'}
+      </AppText>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: Radius.full, borderWidth: 1 },
+  pill: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radius.md },
+  label: { fontFamily: Fonts.bold },
 });

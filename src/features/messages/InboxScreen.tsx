@@ -10,14 +10,15 @@ import { Screen } from '@/components/ui/screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { ACTIVITY_KINDS, messagesApi, type ActivityKind } from '@/services/api/messages';
 import { useRefreshOnFocus } from '@/services/queries';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
-const TILE: Record<ActivityKind, { icon: typeof Heart; color: string }> = {
-  likes: { icon: Heart, color: '#EF5B5F' },
-  followers: { icon: UserPlus, color: '#4A90E2' },
-  comments: { icon: MessageSquare, color: '#3FB27F' },
+// Three colour blocks across the top: [block, what is drawn on it].
+const TILE: Record<ActivityKind, { icon: typeof Heart; color: string; on: string }> = {
+  likes: { icon: Heart, color: Block.coral, on: Block.ink },
+  followers: { icon: UserPlus, color: Block.cobalt, on: '#FFFFFF' },
+  comments: { icon: MessageSquare, color: Block.lime, on: Block.ink },
 };
 
 /** Messages: Likes / New followers / Comments, then the conversations. */
@@ -48,22 +49,24 @@ export function InboxScreen() {
           return (
             <Pressable
               key={k}
-              style={styles.tile}
+              style={[styles.tile, { backgroundColor: TILE[k].color }]}
               onPress={() => router.push({ pathname: '/messages/activity/[kind]', params: { kind: k } })}
               accessibilityRole="link"
               accessibilityLabel={t(`messages.${k}`)}
             >
-              <View style={[styles.tileIcon, { backgroundColor: TILE[k].color }]}>
-                <Icon size={24} color="#fff" />
+              <View style={styles.tileTop}>
+                <Icon size={24} color={TILE[k].on} />
                 {news[k] ? (
-                  <View style={[styles.count, { backgroundColor: colors.bad, borderColor: colors.background }]}>
+                  <View style={styles.count}>
                     <AppText variant="tiny" style={styles.white}>
                       {news[k] > 99 ? '99+' : news[k]}
                     </AppText>
                   </View>
                 ) : null}
               </View>
-              <AppText variant="caption">{t(`messages.${k}`)}</AppText>
+              <AppText numberOfLines={1} style={[styles.tileLabel, { color: TILE[k].on }]}>
+                {t(`messages.${k}`)}
+              </AppText>
             </Pressable>
           );
         })}
@@ -74,7 +77,7 @@ export function InboxScreen() {
       {threads?.map((th) => (
         <Pressable
           key={th.with.handle}
-          style={styles.row}
+          style={[styles.row, { backgroundColor: colors.surface }]}
           onPress={() => router.push({ pathname: '/messages/[id]', params: { id: th.with.handle } })}
           accessibilityRole="link"
         >
@@ -93,8 +96,8 @@ export function InboxScreen() {
                 {(th.last_mine ? t('messages.me') : '') + th.last}
               </AppText>
               {th.unread ? (
-                <View style={[styles.unread, { backgroundColor: colors.bad }]}>
-                  <AppText variant="tiny" style={styles.white}>
+                <View style={styles.unread}>
+                  <AppText variant="tiny" style={styles.ink}>
                     {th.unread}
                   </AppText>
                 </View>
@@ -108,24 +111,15 @@ export function InboxScreen() {
 }
 
 const styles = StyleSheet.create({
-  tiles: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: Spacing.sm },
-  tile: { alignItems: 'center', gap: 6 },
-  tileIcon: { width: 54, height: 54, borderRadius: Radius.lg, alignItems: 'center', justifyContent: 'center' },
-  count: {
-    position: 'absolute',
-    top: -6,
-    right: -8,
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  white: { color: '#fff' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  tiles: { flexDirection: 'row', gap: 6 },
+  tile: { flex: 1, minHeight: 92, borderRadius: Radius.xl, padding: 14, justifyContent: 'space-between' },
+  tileTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  tileLabel: { fontFamily: Fonts.black, fontSize: 15 },
+  count: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, backgroundColor: Block.ink },
+  white: { color: '#FFFFFF' },
+  ink: { color: Block.ink },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, padding: 10, paddingRight: 14, borderRadius: Radius.xl - 2 },
   flex: { flex: 1 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  unread: { minWidth: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  unread: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, backgroundColor: Block.coral },
 });

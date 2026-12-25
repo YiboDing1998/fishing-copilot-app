@@ -26,8 +26,8 @@ export function UserBubble({ text: message }: { text: string }) {
   return (
     <View style={styles.sent}>
       {text ? (
-        <View style={[styles.user, { backgroundColor: colors.userBubble }]}>
-          <AppText>{text}</AppText>
+        <View style={[styles.user, { backgroundColor: colors.primary }]}>
+          <AppText style={{ color: colors.onPrimary }}>{text}</AppText>
         </View>
       ) : null}
       {items.map((a, i) => {

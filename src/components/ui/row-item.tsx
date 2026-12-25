@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import { ChevronRight, Circle, CircleCheck } from 'lucide-react-native';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Radius, Spacing, useTheme } from '@/theme';
 import { AppText } from './app-text';
 
 type Props = {
@@ -31,7 +31,7 @@ export function RowItem({ title, subtitle, icon, onPress, tone = 'default', valu
       accessibilityState={isSwitch ? { checked: !!value } : selected !== undefined ? { selected } : undefined}
       style={({ pressed }) => [styles.row, pressed && { backgroundColor: colors.surfaceRaised }]}
     >
-      {icon ? <View style={[styles.icon, { backgroundColor: colors.surfaceRaised }]}>{icon}</View> : null}
+      {icon ? <View style={[styles.icon, { backgroundColor: colors.background }]}>{icon}</View> : null}
       <View style={styles.text}>
         <AppText variant="body" style={{ color: titleColor }}>
           {title}
@@ -47,13 +47,13 @@ export function RowItem({ title, subtitle, icon, onPress, tone = 'default', valu
         <Switch
           value={!!value}
           onValueChange={onValueChange}
-          trackColor={{ true: colors.accent, false: colors.border }}
+          trackColor={{ true: Block.cobalt, false: colors.border }}
           thumbColor="#FFFFFF"
         />
       ) : selected !== undefined ? (
         selected ? <CircleCheck size={22} color={colors.accentText} /> : <Circle size={22} color={colors.border} />
       ) : onPress ? (
-        <ChevronRight size={18} color={colors.textSecondary} />
+        <ChevronRight size={18} color={colors.muted} />
       ) : null}
     </Pressable>
   );
@@ -62,12 +62,12 @@ export function RowItem({ title, subtitle, icon, onPress, tone = 'default', valu
 /** Rows grouped in one rounded block. */
 export function RowGroup({ children }: { children: React.ReactNode }) {
   const { colors } = useTheme();
-  return <View style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}>{children}</View>;
+  return <View style={[styles.group, { backgroundColor: colors.surface }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
-  group: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  group: { borderRadius: Radius.xl, overflow: 'hidden', paddingVertical: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, paddingHorizontal: Spacing.md, paddingVertical: 12, minHeight: 56 },
-  icon: { width: 34, height: 34, borderRadius: Radius.sm + 2, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 38, height: 38, borderRadius: Radius.md - 2, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
 });

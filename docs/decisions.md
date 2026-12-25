@@ -455,3 +455,34 @@ Jimmy: "首页背景太绿了，换淡一点或者就是简单的黑白色，只
 cards, lines, greyed text and the user's chat bubble are now neutral greys, light and dark. Accent and status colours are
 unchanged. The colours are shared tokens, so every page follows, not only Echo's. A trial: he wants to see it first; to
 undo it, revert this commit.
+
+## Decision (2026-12-25): the whole app wears the "bait box" look
+
+Jimmy chose the fifth of the five visual schemes (colour blocks, bold type) for every page, and asked to keep the
+glass tab bar. It replaces the neutral pages above. The rules, so new pages come out the same:
+
+- **Colours** (`src/theme/colors.ts`, `Block` in `tokens.ts`): a cool grey page, white tiles, ink for text, the main
+  button and outlines. Lime, cobalt, coral, pink and periwinkle are blocks (a tile, a tag, a button), never text on
+  the page: accent-coloured text is `accentText` (cobalt on light, lime on dark). Text on a block is `Block.ink`, on
+  cobalt white. Tiles have no hairline border; `border` is only for a white shape that can land on a white tile.
+- **Light first.** The look was designed light; dark keeps the blocks on an ink page. A new install starts on light,
+  and the stored choice uses a new key (`look-mode`), because a choice made for the old look says nothing about this
+  one. The setting on Me still offers light, dark and system.
+- **Type** (`Fonts`, `Typography`): three font files in `assets/fonts`, each its own family: Bricolage Grotesque for
+  Latin and digits merged with a subset of Noto Sans SC for Chinese (both SIL OFL 1.1, licences beside the files;
+  renamed "BaitBox" as the licence asks for changed fonts). `scripts/build-fonts.py` rebuilds them; the subset is
+  GB2312 level 1, the fish-radical block and every character in `src/`, so each file stays near 1.3 MB (under the
+  2 MB limit). A character outside it shows in the phone's own font. Set `fontFamily`, never `fontWeight`: a weight
+  on top of a single-weight family makes Android and the web draw a fake bold. Titles are black, labels bold,
+  running text medium. The catch cards (`FishCard`, `CardBack`) keep their own type: they are artwork.
+- **Shapes** (`Radius`): tiles 24, buttons and inputs 18, chips and tool buttons 14 to 16, tags 8 to 10. No pills:
+  `Radius.full` is for round things (avatars, dots) only. A thick ink outline marks what you type into, tags on
+  photos and floating buttons.
+- **Icons**: lucide with one stroke width for the whole app (`LucideProvider` in `src/app/_layout.tsx`); pass
+  `strokeWidth` only where a shape must be heavier (the plus, the send arrow).
+- **Shared pieces**: `ToolButton` (the white square icon button: back, close, page tools), `SendButton`, and the
+  existing `Button`, `Chip`, `Card`, `RowItem`, `Sheet`, `TextField`, `Badge`. A sheet is page-coloured, so tiles and
+  chips look the same on it as on a page.
+- **Tab bar**: unchanged glass pill (`src/components/app/tab-bar.tsx`); only its colours follow the palette.
+
+Content, wording and the order of things on each page did not change with the look.

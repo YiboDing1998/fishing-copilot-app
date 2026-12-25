@@ -7,7 +7,7 @@ import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { peopleApi, type PersonCard } from '@/services/api/people';
-import { Spacing } from '@/theme';
+import { Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from './Avatar';
 import { FollowButton } from './FollowButton';
 
@@ -44,8 +44,9 @@ export function PeopleListScreen() {
 
 export function PersonRow({ c, right }: { c: PersonCard; right?: React.ReactNode }) {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: colors.surface }]}>
       <Pressable style={styles.who} onPress={() => router.push({ pathname: '/user/[id]', params: { id: c.handle } })} accessibilityRole="link">
         <Avatar name={c.name} url={c.avatar} size={44} />
         <View style={styles.flex}>
@@ -64,7 +65,7 @@ export function PersonRow({ c, right }: { c: PersonCard; right?: React.ReactNode
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: 10, paddingRight: 12, borderRadius: Radius.xl - 2 },
   who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
 });

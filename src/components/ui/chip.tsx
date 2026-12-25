@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { AppText } from './app-text';
 
 type Props = { label: string; selected?: boolean; onPress?: () => void; icon?: React.ReactNode; count?: number };
 
-/** A pill: filter, choice or suggestion. */
+/** A filter, choice or suggestion: a white block that turns ink when it is the chosen one. */
 export function Chip({ label, selected, onPress, icon, count }: Props) {
   const { colors } = useTheme();
   return (
@@ -17,18 +17,19 @@ export function Chip({ label, selected, onPress, icon, count }: Props) {
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? colors.accentSoft : colors.surfaceRaised,
-          borderColor: selected ? colors.accent : colors.border,
+          backgroundColor: selected ? colors.primary : colors.surface,
+          // The quiet line only shows where a chip sits on a white tile; on the page it disappears.
+          borderColor: selected ? colors.primary : colors.border,
         },
         pressed && styles.pressed,
       ]}
     >
       {icon}
-      <AppText variant="caption" style={{ color: selected ? colors.accentText : colors.text }}>
+      <AppText style={[styles.label, { color: selected ? colors.onPrimary : colors.text }]}>
         {label}
       </AppText>
       {count !== undefined ? (
-        <AppText variant="small" tone="secondary">
+        <AppText variant="small" style={{ color: selected ? colors.onPrimary : colors.textSecondary }}>
           {count}
         </AppText>
       ) : null}
@@ -41,10 +42,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    minHeight: 36,
+    minHeight: 38,
     paddingHorizontal: Spacing.sm + 6,
-    borderRadius: Radius.full,
+    borderRadius: Radius.md,
     borderWidth: 1,
   },
+  label: { fontFamily: Fonts.bold, fontSize: 13.5 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

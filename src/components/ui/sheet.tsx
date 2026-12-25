@@ -9,7 +9,10 @@ import { AppText } from './app-text';
 
 type Props = { visible: boolean; title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode };
 
-/** A bottom sheet with a title, close button, scrolling body and a fixed footer (the main action). */
+/**
+ * A bottom sheet with a title, close button, scrolling body and a fixed footer (the main action). It is page-coloured,
+ * so tiles, chips and fields look the same on it as on a page.
+ */
 export function Sheet({ visible, title, onClose, children, footer }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -19,14 +22,14 @@ export function Sheet({ visible, title, onClose, children, footer }: Props) {
       {/* The sheet rides up with the keyboard, in step with it. */}
       <KeyboardAvoidingView behavior="padding" style={styles.fill}>
         <Pressable style={[styles.fill, { backgroundColor: colors.overlay }]} onPress={onClose} accessibilityLabel={t('common.close')} />
-        <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: insets.bottom + Spacing.md }]}>
+        <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + Spacing.md }]}>
           <View style={styles.head}>
             <AppText variant="h2">{title}</AppText>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
               accessibilityLabel={t('common.close')}
-              style={[styles.close, { backgroundColor: colors.surfaceRaised }]}
+              style={[styles.close, { backgroundColor: colors.surface }]}
             >
               <X size={18} color={colors.text} />
             </Pressable>
@@ -47,11 +50,10 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
     borderTopLeftRadius: Radius.xxl,
     borderTopRightRadius: Radius.xxl,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingTop: Spacing.md,
+    paddingTop: Spacing.md + 2,
   },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.md },
-  close: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  close: { width: 38, height: 38, borderRadius: Radius.md - 1, alignItems: 'center', justifyContent: 'center' },
   body: { padding: Spacing.md, gap: Spacing.md },
   footer: { paddingHorizontal: Spacing.md },
 });

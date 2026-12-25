@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
-import { Radius, Spacing, Typography, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, Typography, useTheme } from '@/theme';
 import { AppText } from './app-text';
 
 type Props = TextInputProps & { label?: string; error?: string };
@@ -11,7 +11,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
   return (
     <View style={styles.wrap}>
       {label ? (
-        <AppText variant="caption" tone="secondary">
+        <AppText variant="caption" tone="secondary" style={styles.label}>
           {label}
         </AppText>
       ) : null}
@@ -31,8 +31,8 @@ export function TextField({ label, error, style, ...rest }: Props) {
           Typography.bodyRegular,
           {
             color: colors.text,
-            backgroundColor: colors.surfaceRaised,
-            borderColor: error ? colors.bad : focused ? colors.accent : colors.border,
+            backgroundColor: colors.surface,
+            borderColor: error ? colors.bad : focused ? colors.accentText : colors.text,
           },
           style,
         ]}
@@ -48,5 +48,7 @@ export function TextField({ label, error, style, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: 6, flex: 1 },
-  input: { minHeight: 48, borderRadius: Radius.md, borderWidth: 1, paddingHorizontal: Spacing.sm + 6, paddingVertical: 12 },
+  label: { fontFamily: Fonts.bold },
+  // The ink outline is the look's mark for "type here".
+  input: { minHeight: 52, borderRadius: Radius.lg, borderWidth: 2, paddingHorizontal: Spacing.md, paddingVertical: 12 },
 });

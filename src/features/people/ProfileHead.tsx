@@ -2,28 +2,30 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { serverUrl } from '@/services/api/client';
 import type { Profile } from '@/services/api/people';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { hue } from '../community/post-text';
 import { Avatar } from './Avatar';
+
+// Without a cover photo the top is one of the look's colour blocks, the same one for the same person.
+const COVERS = [Block.cobalt, Block.lime, Block.pink, Block.peri, Block.coral];
 
 /** The top of a profile: cover, avatar, name, ID, badges, bio, counts, then the buttons passed in. */
 export function ProfileHead({ p, actions }: { p: Profile; actions?: React.ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const h = hue(p.handle || p.name);
+  const cover = COVERS[hue(p.handle || p.name) % COVERS.length];
   const list = (side: 'followers' | 'following') => router.push({ pathname: '/user/[id]/[side]', params: { id: p.handle, side } });
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.cover}>
         {p.cover ? (
           <Image source={serverUrl(p.cover)} style={StyleSheet.absoluteFill} contentFit="cover" />
         ) : (
-          <LinearGradient colors={[`hsl(${h}, 30%, 28%)`, `hsl(${(h + 50) % 360}, 30%, 14%)`]} style={StyleSheet.absoluteFill} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: cover }]} />
         )}
       </View>
       <View style={styles.body}>
@@ -70,8 +72,8 @@ function Count({ n, label, onPress }: { n: number; label: string; onPress?: () =
 function Pill({ label, accent }: { label: string; accent?: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.pill, { backgroundColor: accent ? colors.accentSoft : colors.surfaceRaised }]}>
-      <AppText variant="tiny" tone={accent ? 'accent' : 'secondary'}>
+    <View style={[styles.pill, { backgroundColor: accent ? colors.accent : colors.surfaceRaised }]}>
+      <AppText variant="tiny" tone={accent ? 'onAccent' : 'secondary'}>
         {label}
       </AppText>
     </View>
@@ -87,11 +89,11 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
       accessibilityRole="button"
       style={({ pressed }) => [
         styles.btn,
-        primary ? { backgroundColor: colors.accent, borderColor: colors.accent } : { backgroundColor: colors.surfaceRaised, borderColor: colors.border },
+        primary ? { backgroundColor: colors.primary, borderColor: colors.primary } : { backgroundColor: colors.surface, borderColor: colors.border },
         pressed && styles.pressed,
       ]}
     >
-      <AppText variant="caption" tone={primary ? 'onAccent' : 'default'} style={styles.btnText}>
+      <AppText style={[styles.btnText, { color: primary ? colors.onPrimary : colors.text }]}>
         {label}
       </AppText>
     </Pressable>
@@ -99,7 +101,7 @@ export function ProfileButton({ label, onPress, primary }: { label: string; onPr
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  card: { borderRadius: Radius.xl, overflow: 'hidden' },
   cover: { height: 96 },
   body: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.md, gap: 4 },
   face: { marginTop: -38, alignSelf: 'flex-start', borderWidth: 3, borderRadius: 40 },
@@ -107,10 +109,10 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   counts: { flexDirection: 'row', gap: Spacing.lg, marginTop: 8 },
   count: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },
-  countN: { fontSize: 17, fontWeight: '800' },
+  countN: { fontSize: 18 },
   actions: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.sm },
-  pill: { borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 },
-  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 40, borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.full },
-  btnText: { fontWeight: '700' },
+  pill: { borderRadius: Radius.sm - 2, paddingHorizontal: 7, paddingVertical: 3 },
+  btn: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, borderWidth: 1.5, borderRadius: Radius.md },
+  btnText: { fontFamily: Fonts.bold, fontSize: 13.5 },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });

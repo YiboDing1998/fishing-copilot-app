@@ -43,7 +43,7 @@ export function ActivityScreen() {
       {items?.map((it, i) => (
         <Pressable
           key={`${it.who.handle}-${it.at}-${i}`}
-          style={[styles.row, it.new ? { backgroundColor: colors.accentSoft } : null]}
+          style={[styles.row, { backgroundColor: it.new ? colors.accentSoft : colors.surface }]}
           onPress={() => (it.post ? router.push({ pathname: '/post/[id]', params: { id: it.post } }) : person(it.who.handle))}
           accessibilityRole="link"
         >
@@ -75,7 +75,7 @@ export function ActivityScreen() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.md, padding: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, borderRadius: Radius.xl - 2, padding: 10, paddingRight: 12 },
   flex: { flex: 1, gap: 2 },
-  cover: { width: 48, height: 48, borderRadius: Radius.sm },
+  cover: { width: 48, height: 48, borderRadius: Radius.md - 2 },
 });

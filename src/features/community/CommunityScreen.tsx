@@ -5,12 +5,13 @@ import { Fish, MessageCircle, Plus, ScanSearch, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Screen } from '@/components/ui/screen';
+import { ToolButton } from '@/components/ui/tool-button';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { EmptyView, ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi } from '@/services/api/messages';
 import { LOCAL_MILES, type FeedScope } from '@/services/api/posts';
 import { useFeed, useRefreshOnFocus } from '@/services/queries';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Radius, Spacing, useTheme } from '@/theme';
 import { PostGrid } from './PostGrid';
 
 const TABS: FeedScope[] = ['local', 'national'];
@@ -43,17 +44,16 @@ export function CommunityScreen() {
           <View style={styles.tabs}>
             {TABS.map((k) => (
               <Pressable key={k} onPress={() => pick(k)} accessibilityRole="tab" accessibilityState={{ selected: tab === k }} style={styles.tab}>
-                <AppText variant={tab === k ? 'h2' : 'body'} tone={tab === k ? 'default' : 'secondary'}>
+                <AppText variant={tab === k ? 'h1' : 'body'} tone={tab === k ? 'default' : 'secondary'}>
                   {k === 'local' ? t('posts.nearby', { miles: LOCAL_MILES }) : t('posts.everyone')}
                 </AppText>
-                <View style={[styles.underline, { backgroundColor: tab === k ? colors.accent : 'transparent' }]} />
               </Pressable>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/messages')} accessibilityRole="button" accessibilityLabel={t('messages.title')} hitSlop={8}>
-            <MessageCircle size={24} color={colors.text} />
-            {unread ? <View style={[styles.badge, { backgroundColor: colors.bad }]} /> : null}
-          </Pressable>
+          <ToolButton label={t('messages.title')} onPress={() => router.push('/messages')}>
+            <MessageCircle size={22} color={colors.text} />
+            {unread ? <View style={[styles.badge, { borderColor: colors.surface }]} /> : null}
+          </ToolButton>
         </View>
         {error && !posts ? <ErrorView message={error} onRetry={load} /> : null}
         {!posts && !error ? <LoadingView /> : null}
@@ -84,25 +84,25 @@ function AddButton() {
   return (
     <View style={[styles.fab, { bottom }]} pointerEvents="box-none">
       {open ? (
-        <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.menu, { backgroundColor: colors.surface, borderColor: colors.text }]}>
           <Pressable onPress={() => go('/log')} style={styles.menuItem} accessibilityRole="menuitem">
-            <Fish size={20} color={colors.accentText} />
+            <Fish size={20} color={colors.text} />
             <AppText variant="body">{t('log.title')}</AppText>
           </Pressable>
           <Pressable onPress={() => go('/fish-id')} style={styles.menuItem} accessibilityRole="menuitem">
-            <ScanSearch size={20} color={colors.accentText} />
+            <ScanSearch size={20} color={colors.text} />
             <AppText variant="body">{t('fishId.title')}</AppText>
           </Pressable>
         </View>
       ) : null}
       <Pressable
         onPress={() => setOpen(!open)}
-        style={[styles.plus, { backgroundColor: colors.accent }]}
+        style={styles.plus}
         accessibilityRole="button"
         accessibilityLabel={t('posts.add')}
         accessibilityState={{ expanded: open }}
       >
-        {open ? <X size={26} color={colors.onAccent} /> : <Plus size={26} color={colors.onAccent} />}
+        {open ? <X size={26} color={Block.ink} strokeWidth={3} /> : <Plus size={26} color={Block.ink} strokeWidth={3} />}
       </Pressable>
     </View>
   );
@@ -111,23 +111,22 @@ function AddButton() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   fab: { position: 'absolute', right: Spacing.md, alignItems: 'flex-end', gap: Spacing.sm },
+  // The add button: a coral block with a thick ink outline.
   plus: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 58,
+    height: 58,
+    borderRadius: Radius.xl - 3,
+    borderWidth: 3,
+    borderColor: Block.ink,
+    backgroundColor: Block.coral,
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
   },
-  menu: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, paddingVertical: 4 },
+  menu: { borderRadius: Radius.lg, borderWidth: 2.5, paddingVertical: 4 },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingVertical: 12 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  tabs: { flexDirection: 'row', gap: Spacing.lg },
-  tab: { alignItems: 'center', gap: 4 },
-  underline: { height: 3, width: 22, borderRadius: 2 },
-  badge: { position: 'absolute', top: -2, right: -2, width: 9, height: 9, borderRadius: 5 },
+  // The open tab is the page's title; the other waits beside it in small grey type.
+  tabs: { flexDirection: 'row', alignItems: 'baseline', gap: Spacing.md },
+  tab: { justifyContent: 'flex-end' },
+  badge: { position: 'absolute', top: 9, right: 9, width: 12, height: 12, borderRadius: 6, borderWidth: 2, backgroundColor: Block.coral },
 });

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, Share, StyleSheet } from 'react-native';
+import { Share } from 'react-native';
 import { Share2 } from 'lucide-react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
+import { ToolButton } from '@/components/ui/tool-button';
 import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { postsApi } from '@/services/api/posts';
@@ -80,10 +81,8 @@ function ProfileShare({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('posts.share')} style={styles.share}>
+    <ToolButton label={t('posts.share')} onPress={onPress}>
       <Share2 size={20} color={colors.text} />
-    </Pressable>
+    </ToolButton>
   );
 }
-
-const styles = StyleSheet.create({ share: { padding: 8 } });

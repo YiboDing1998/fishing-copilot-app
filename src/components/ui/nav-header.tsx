@@ -1,11 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { Spacing, useTheme } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { AppText } from './app-text';
+import { ToolButton } from './tool-button';
 
 type Props = {
   title: string;
@@ -30,9 +31,9 @@ export function NavHeader({ title, subtitle, right, onBack }: Props) {
         },
       ]}
     >
-      <Pressable onPress={back} accessibilityRole="button" accessibilityLabel={t('common.back')} hitSlop={10} style={styles.back}>
+      <ToolButton label={t('common.back')} onPress={back}>
         <ChevronLeft size={24} color={colors.text} />
-      </Pressable>
+      </ToolButton>
       {title || subtitle ? (
         <View style={styles.titles}>
           <AppText variant="h3" numberOfLines={1} style={styles.title}>
@@ -54,19 +55,11 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.sm,
-    paddingRight: Spacing.md,
+    gap: Spacing.sm + 4,
+    paddingHorizontal: Spacing.md,
     paddingBottom: Spacing.sm,
   },
-  back: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   titles: { flex: 1 },
-  title: { fontSize: 17, fontWeight: '700', letterSpacing: -0.2 },
+  title: { fontFamily: Fonts.black, fontSize: 20, lineHeight: 25, letterSpacing: -0.3 },
   right: { alignItems: 'flex-end', justifyContent: 'center' },
 });

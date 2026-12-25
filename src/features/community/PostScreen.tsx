@@ -3,15 +3,16 @@ import { Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDi
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { Heart, MessageCircle, MoreHorizontal, Play, Send, Share2 } from 'lucide-react-native';
+import { Heart, MessageCircle, MoreHorizontal, Play, Share2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
+import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { FollowButton } from '../people/FollowButton';
 import { methodLabel } from '../log/methods';
@@ -99,7 +100,9 @@ export function PostScreen() {
   // The photo box takes the tallest photo's shape, kept between 16:9 and 3:4. A photo of another shape sits on a blurred
   // copy of itself rather than black bars.
   const boxRatio = Math.min(4 / 3, Math.max(9 / 16, tallest || 1));
-  const mediaH = width * boxRatio;
+  // The photos sit in a rounded frame inside the page's side padding.
+  const mediaW = width - Spacing.md * 2;
+  const mediaH = mediaW * boxRatio;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -147,15 +150,15 @@ export function PostScreen() {
       />
       <KeyboardChatScrollView offset={insets.bottom} keyboardShouldPersistTaps="handled">
         {post.photos.length ? (
-          <View>
+          <View style={styles.media}>
             <ScrollView
               horizontal
               pagingEnabled
               showsHorizontalScrollIndicator={false}
-              onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}
+              onMomentumScrollEnd={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / mediaW))}
             >
               {post.photos.map((ph) => (
-                <View key={ph.id} style={{ width, height: mediaH, backgroundColor: colors.surface, overflow: 'hidden' }}>
+                <View key={ph.id} style={{ width: mediaW, height: mediaH, backgroundColor: colors.surface, overflow: 'hidden' }}>
                   {Math.abs(ph.height / Math.max(1, ph.width) - boxRatio) > 0.02 ? (
                     <Image source={photoUrl(ph, !!ph.video)} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={30} />
                   ) : null}
@@ -171,7 +174,7 @@ export function PostScreen() {
             {post.photos.length > 1 ? (
               <View style={styles.dots}>
                 {post.photos.map((ph, i) => (
-                  <View key={ph.id} style={[styles.dot, { backgroundColor: i === page ? colors.accent : 'rgba(255,255,255,0.5)' }]} />
+                  <View key={ph.id} style={[styles.dot, { backgroundColor: i === page ? Block.lime : 'rgba(255,255,255,0.6)' }]} />
                 ))}
               </View>
             ) : null}
@@ -183,7 +186,7 @@ export function PostScreen() {
           <AppText variant="h2">{title}</AppText>
           {post.note ? <AppText variant="bodyRegular">{post.note}</AppText> : null}
           {post.method || post.rig ? (
-            <View style={[styles.rig, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.rig, { backgroundColor: colors.surface }]}>
               <AppText variant="tiny" tone="secondary">
                 {t('posts.caughtOn')}
               </AppText>
@@ -202,13 +205,15 @@ export function PostScreen() {
                   <AppText variant="tiny" tone="secondary">
                     {label}
                   </AppText>
-                  <AppText variant="caption">{value}</AppText>
+                  <AppText variant="caption" style={styles.strong}>
+                    {value}
+                  </AppText>
                 </View>
               ))}
             </View>
           ) : null}
           {tags.length ? (
-            <AppText variant="caption" tone="accent">
+            <AppText variant="caption" tone="accent" style={styles.strong}>
               {tags.join('  ')}
             </AppText>
           ) : null}
@@ -217,7 +222,7 @@ export function PostScreen() {
             {meta}
           </AppText>
         </View>
-        <View style={[styles.comments, { borderTopColor: colors.divider }]}>
+        <View style={[styles.comments, { backgroundColor: colors.surface }]}>
           <AppText variant="h3">{comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}</AppText>
           {comments.map((c) => (
             <View key={c.id} style={styles.comment}>
@@ -226,12 +231,12 @@ export function PostScreen() {
               </Pressable>
               <View style={styles.flex}>
                 <View style={styles.row}>
-                  <AppText variant="caption" tone="secondary">
+                  <AppText variant="caption" tone="secondary" style={styles.strong}>
                     {c.mine ? t('posts.me') : c.author}
                   </AppText>
                   {c.by_owner ? (
-                    <View style={[styles.op, { backgroundColor: colors.accentSoft }]}>
-                      <AppText variant="tiny" tone="accent">
+                    <View style={[styles.op, { backgroundColor: colors.accent }]}>
+                      <AppText variant="tiny" tone="onAccent">
                         {t('posts.author')}
                       </AppText>
                     </View>
@@ -261,7 +266,7 @@ export function PostScreen() {
         </View>
       </KeyboardChatScrollView>
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}>
         <TextInput
           value={words}
           onChangeText={setWords}
@@ -271,18 +276,10 @@ export function PostScreen() {
           editable={!sending}
           onSubmitEditing={() => void send()}
           returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surface, color: colors.text }]}
+          style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.text, color: colors.text }]}
         />
         {words.trim() ? (
-          <Pressable
-            onPress={() => void send()}
-            disabled={sending}
-            style={[styles.send, { backgroundColor: colors.accent }]}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.send')}
-          >
-            <Send size={18} color={colors.onAccent} />
-          </Pressable>
+          <SendButton onPress={() => void send()} disabled={sending} />
         ) : (
           <>
             <Pressable
@@ -292,12 +289,16 @@ export function PostScreen() {
               accessibilityLabel={t('posts.like')}
               accessibilityState={{ selected: post.liked }}
             >
-              <Heart size={22} color={post.liked ? colors.bad : colors.text} fill={post.liked ? colors.bad : 'transparent'} />
-              <AppText variant="caption">{post.likes || ''}</AppText>
+              <Heart size={23} color={colors.text} fill={post.liked ? Block.coral : 'transparent'} />
+              <AppText variant="caption" style={styles.strong}>
+                {post.likes || ''}
+              </AppText>
             </Pressable>
             <View style={styles.act}>
-              <MessageCircle size={22} color={colors.text} />
-              <AppText variant="caption">{comments.length || ''}</AppText>
+              <MessageCircle size={23} color={colors.text} />
+              <AppText variant="caption" style={styles.strong}>
+                {comments.length || ''}
+              </AppText>
             </View>
           </>
         )}
@@ -309,15 +310,14 @@ export function PostScreen() {
 /** The catch over the photo: the fish (× count), or "No catch". */
 function CatchTag({ post, inline }: { post: Post; inline?: boolean }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const label = post.count
     ? `${nice(post.species) || t('posts.catch')}${post.count > 1 ? ` × ${post.count}` : ''}`
     : post.species
       ? t('posts.noSpecies', { species: nice(post.species) })
       : t('posts.noCatch');
   return (
-    <View style={[styles.tag, inline ? styles.tagInline : null, { backgroundColor: post.count ? colors.accent : colors.surfaceRaised }]}>
-      <AppText variant="caption" tone={post.count ? 'onAccent' : 'secondary'}>
+    <View style={[styles.tag, inline ? styles.tagInline : null, { backgroundColor: post.count ? Block.lime : '#FFFFFF' }]}>
+      <AppText variant="caption" style={styles.tagText}>
         {label}
       </AppText>
     </View>
@@ -330,21 +330,24 @@ const styles = StyleSheet.create({
   flexShrink: { flexShrink: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-  playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 30, padding: 14 },
+  media: { marginHorizontal: Spacing.md, borderRadius: Radius.xxl, overflow: 'hidden' },
+  playBig: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: Block.ink, borderRadius: Radius.lg, padding: 14 },
   dots: { position: 'absolute', bottom: 10, alignSelf: 'center', flexDirection: 'row', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  // The catch as a tag on the photo: a lime block with the ink outline (white when nothing was caught).
+  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.md, borderWidth: 2.5, borderColor: Block.ink, paddingHorizontal: 11, paddingVertical: 5 },
+  tagText: { fontFamily: Fonts.black, color: Block.ink },
+  strong: { fontFamily: Fonts.bold },
   tagInline: { position: 'relative', left: 0, bottom: 0, alignSelf: 'flex-start' },
   text: { padding: Spacing.md, gap: Spacing.sm },
-  rig: { borderRadius: Radius.md, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.sm, gap: 2 },
+  rig: { borderRadius: Radius.lg, paddingHorizontal: 14, paddingVertical: 12, gap: 3 },
   nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  num: { borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 6, gap: 2 },
-  comments: { borderTopWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.md },
+  num: { borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8, gap: 2 },
+  comments: { marginHorizontal: Spacing.md, marginBottom: Spacing.md, borderRadius: Radius.xl, padding: Spacing.md, gap: Spacing.md },
   comment: { flexDirection: 'row', gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  op: { borderRadius: 6, paddingHorizontal: 5, paddingVertical: 1 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 9, fontSize: 15 },
-  send: { borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  op: { borderRadius: Radius.xs, paddingHorizontal: 6, paddingVertical: 2 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8 },
+  input: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: Radius.lg, borderWidth: 2.5, paddingHorizontal: 14, paddingVertical: 9, fontFamily: Fonts.medium, fontSize: 15 },
   act: { flexDirection: 'row', alignItems: 'center', gap: 3 },
 });

@@ -2,15 +2,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Send } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
+import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { messagesApi, type DirectMessage } from '@/services/api/messages';
 import type { PersonCard } from '@/services/api/people';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { when } from './when';
 
@@ -101,10 +101,10 @@ export function ChatScreen() {
                 <View
                   style={[
                     styles.bubble,
-                    m.mine ? [styles.mine, { backgroundColor: colors.accent }] : [styles.theirs, { backgroundColor: colors.surfaceRaised }],
+                    m.mine ? [styles.mine, { backgroundColor: colors.primary }] : [styles.theirs, { backgroundColor: colors.surface }],
                   ]}
                 >
-                  <AppText variant="bodyRegular" tone={m.mine ? 'onAccent' : 'default'}>
+                  <AppText variant="bodyRegular" style={{ color: m.mine ? colors.onPrimary : colors.text }}>
                     {m.body}
                   </AppText>
                 </View>
@@ -114,7 +114,7 @@ export function ChatScreen() {
         </KeyboardChatScrollView>
       )}
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.bar, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}>
         <TextInput
           value={words}
           onChangeText={setWords}
@@ -123,17 +123,9 @@ export function ChatScreen() {
           maxLength={1000}
           onSubmitEditing={() => void send()}
           returnKeyType="send"
-          style={[styles.input, { backgroundColor: colors.surface, color: colors.text }]}
+          style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.text, color: colors.text }]}
         />
-        <Pressable
-          onPress={() => void send()}
-          disabled={!words.trim()}
-          style={[styles.send, { backgroundColor: words.trim() ? colors.accent : colors.surfaceRaised }]}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.send')}
-        >
-          <Send size={18} color={words.trim() ? colors.onAccent : colors.muted} />
-        </Pressable>
+        <SendButton onPress={() => void send()} disabled={!words.trim()} />
       </KeyboardStickyView>
     </View>
   );
@@ -145,10 +137,9 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   list: { padding: Spacing.md, gap: 8 },
   center: { textAlign: 'center', marginVertical: 6 },
-  bubble: { maxWidth: '78%', borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: 8 },
-  mine: { alignSelf: 'flex-end', borderBottomRightRadius: 4 },
-  theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: 4 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 9, fontSize: 15 },
-  send: { borderRadius: 18, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  bubble: { maxWidth: '78%', borderRadius: Radius.xl - 4, paddingHorizontal: 14, paddingVertical: 10 },
+  mine: { alignSelf: 'flex-end', borderBottomRightRadius: Radius.xs },
+  theirs: { alignSelf: 'flex-start', borderBottomLeftRadius: Radius.xs },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: Spacing.md, paddingTop: 8 },
+  input: { flex: 1, minWidth: 0, minHeight: 48, borderRadius: Radius.lg, borderWidth: 2.5, paddingHorizontal: 14, paddingVertical: 9, fontFamily: Fonts.medium, fontSize: 15 },
 });

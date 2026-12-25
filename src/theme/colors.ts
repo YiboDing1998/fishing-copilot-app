@@ -1,58 +1,54 @@
 import type { ThemeColors } from './types';
-
-/** Brand lime of the existing web app; the whole palette is built around it. */
-const LIME = '#B5EA79';
+import { Block } from './tokens';
 
 /**
- * Dark: near-black page, neutral grey cards. Green is only for what can be pressed or is switched on, and for good
- * states (Jimmy, 2026-12-23: the green page was too much).
- */
-export const darkColors: ThemeColors = {
-  background: '#0C0C0D',
-  surface: '#17171A',
-  surfaceRaised: '#212124',
-  border: '#343438',
-  divider: '#28282B',
-  text: '#F2F2F3',
-  textSecondary: '#A3A3A9',
-  accent: LIME,
-  accentText: LIME,
-  onAccent: '#182515',
-  accentSoft: 'rgba(181, 234, 121, 0.14)',
-  go: '#8FD86A',
-  ok: '#78BC75',
-  warn: '#F2B84B',
-  bad: '#FF8A7A',
-  muted: '#7F7F86',
-  userBubble: '#2B2B2F',
-  overlay: 'rgba(0, 0, 0, 0.55)',
-  tabBar: 'rgba(18, 18, 20, 0.96)',
-  statusBarStyle: 'light',
-};
-
-/**
- * Light: near-white page, white cards, neutral greys, the same green for buttons. Lime on white is only ~1.4:1,
- * so text-level accent uses a deep moss green (accentText, 6.9:1 on white).
+ * The "bait box" look (Jimmy, 2026-12-25): a cool grey page, white tiles, near-black ink for text, outlines and the
+ * main button, and a few loud colour blocks (Block in tokens.ts). Light is the designed look.
  */
 export const lightColors: ThemeColors = {
-  background: '#FAFAFA',
+  background: '#E9EBF0',
   surface: '#FFFFFF',
-  surfaceRaised: '#F0F0F1',
-  border: '#DFDFE2',
-  divider: '#EAEAEC',
-  text: '#161618',
-  textSecondary: '#636368',
-  accent: '#9AD65A',
-  accentText: '#2F6B1F',
-  onAccent: '#142410',
-  accentSoft: 'rgba(110, 170, 60, 0.14)',
-  go: '#2F8A3A',
-  ok: '#3C8C4A',
-  warn: '#A86A00',
-  bad: '#C8402E',
-  muted: '#85858B',
-  userBubble: '#EBEBED',
-  overlay: 'rgba(12, 12, 14, 0.45)',
-  tabBar: 'rgba(255, 255, 255, 0.97)',
+  surfaceRaised: '#F1F2F6',
+  border: '#D3D6DF',
+  divider: '#ECEEF2',
+  text: Block.ink,
+  textSecondary: '#5A5A66',
+  muted: '#8B8C99',
+  primary: Block.ink,
+  onPrimary: '#FFFFFF',
+  accent: Block.lime,
+  onAccent: Block.ink,
+  // Lime on white is unreadable (1.2:1), so accent-coloured text and icons are cobalt here (5.9:1 on white).
+  accentText: Block.cobalt,
+  accentSoft: '#E2E6FF',
+  go: '#1B8A3A',
+  ok: '#1B8A3A',
+  warn: '#A96400',
+  bad: '#D2391C',
+  overlay: 'rgba(20, 20, 24, 0.5)',
   statusBarStyle: 'dark',
+};
+
+/** Dark: the same blocks on an ink page. The main button turns white, accent text turns lime. */
+export const darkColors: ThemeColors = {
+  background: '#0E0E11',
+  surface: '#1B1B20',
+  surfaceRaised: '#27272E',
+  border: '#3A3A44',
+  divider: '#26262C',
+  text: '#F4F4F6',
+  textSecondary: '#A9AAB6',
+  muted: '#777885',
+  primary: '#F4F4F6',
+  onPrimary: Block.ink,
+  accent: Block.lime,
+  onAccent: Block.ink,
+  accentText: Block.lime,
+  accentSoft: 'rgba(221, 242, 71, 0.16)',
+  go: '#A5E65A',
+  ok: '#A5E65A',
+  warn: '#FFC94A',
+  bad: '#FF7B5C',
+  overlay: 'rgba(0, 0, 0, 0.6)',
+  statusBarStyle: 'light',
 };

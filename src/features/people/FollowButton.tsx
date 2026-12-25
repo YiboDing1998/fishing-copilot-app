@@ -3,7 +3,7 @@ import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { peopleApi } from '@/services/api/people';
-import { Radius, useTheme } from '@/theme';
+import { Fonts, Radius, useTheme } from '@/theme';
 
 /** Follow / Following, on posts, profiles and lists. */
 export function FollowButton({
@@ -40,9 +40,13 @@ export function FollowButton({
       disabled={busy}
       accessibilityRole="button"
       accessibilityState={{ selected: on }}
-      style={[styles.btn, wide ? styles.wide : null, on ? { borderColor: colors.border } : { backgroundColor: colors.accent, borderColor: colors.accent }]}
+      style={[
+        styles.btn,
+        wide ? styles.wide : null,
+        on ? { backgroundColor: colors.surface, borderColor: colors.border } : { backgroundColor: colors.primary, borderColor: colors.primary },
+      ]}
     >
-      <AppText variant="caption" tone={on ? 'secondary' : 'onAccent'}>
+      <AppText style={[styles.label, { color: on ? colors.textSecondary : colors.onPrimary }]}>
         {t(on ? 'people.following' : 'people.follow')}
       </AppText>
     </Pressable>
@@ -50,6 +54,7 @@ export function FollowButton({
 }
 
 const styles = StyleSheet.create({
-  btn: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 14, paddingVertical: 6 },
-  wide: { flex: 1, alignItems: 'center', paddingVertical: 8 },
+  btn: { borderWidth: 1.5, borderRadius: Radius.md - 2, paddingHorizontal: 14, minHeight: 34, justifyContent: 'center' },
+  wide: { flex: 1, alignItems: 'center', minHeight: 44, borderRadius: Radius.md },
+  label: { fontFamily: Fonts.bold, fontSize: 13.5 },
 });

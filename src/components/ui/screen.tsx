@@ -39,7 +39,7 @@ export function Screen({ children, onRefresh, refreshing = false, header, tabBar
         keyboardDismissMode="interactive"
         bottomOffset={Spacing.lg}
         refreshControl={
-          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} /> : undefined
+          onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} /> : undefined
         }
       >
         {children}

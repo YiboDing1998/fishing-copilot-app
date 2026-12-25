@@ -2,10 +2,12 @@ import '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
+import { LucideProvider } from 'lucide-react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useIsRestoring } from '@tanstack/react-query';
@@ -14,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
-import { ThemeProvider, useTheme } from '@/theme';
+import { Fonts, ThemeProvider, useTheme } from '@/theme';
 
 void SplashScreen.preventAutoHideAsync();
 // The app is upright; the pond and the garage let go of this lock while they are open (useFreeRotation).
@@ -104,12 +106,22 @@ function RootStack() {
 }
 
 export default function RootLayout() {
+  // The splash screen stays up until the app's own fonts are in; if they fail to load, the phone's font shows instead.
+  const [fontsLoaded, fontsError] = useFonts({
+    [Fonts.medium]: require('../../assets/fonts/BaitBox-Medium.ttf'),
+    [Fonts.bold]: require('../../assets/fonts/BaitBox-Bold.ttf'),
+    [Fonts.black]: require('../../assets/fonts/BaitBox-Black.ttf'),
+  });
+  if (!fontsLoaded && !fontsError) return null;
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <SafeAreaProvider>
         <KeyboardProvider>
           <ThemeProvider>
-            <RootStack />
+            {/* Every icon is drawn with the same heavy line, to sit with the bold type. */}
+            <LucideProvider strokeWidth={2.4}>
+              <RootStack />
+            </LucideProvider>
           </ThemeProvider>
         </KeyboardProvider>
       </SafeAreaProvider>

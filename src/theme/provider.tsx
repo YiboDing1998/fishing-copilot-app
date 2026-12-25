@@ -4,17 +4,19 @@ import { prefs } from '@/storage';
 import { darkColors, lightColors } from './colors';
 import type { ThemeContextValue, ThemeMode } from './types';
 
-const STORAGE_KEY = 'theme-mode';
+// A new key with the bait-box look (2026-12-25): a choice made for the old look says nothing about this one,
+// so everyone starts on light, the designed look.
+const STORAGE_KEY = 'look-mode';
 
 function readStoredMode(): ThemeMode {
   const stored = prefs.get(STORAGE_KEY);
-  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+  return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'light';
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  colors: darkColors,
-  themeMode: 'system',
-  resolvedMode: 'dark',
+  colors: lightColors,
+  themeMode: 'light',
+  resolvedMode: 'light',
   setThemeMode: () => {},
 });
 
@@ -26,8 +28,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setMode(mode);
     prefs.set(STORAGE_KEY, mode);
   }, []);
-  // The app is designed dark first: an unknown system scheme resolves to dark.
-  const resolvedMode = themeMode === 'system' ? (system === 'light' ? 'light' : 'dark') : themeMode;
+  // The app is designed light first: an unknown system scheme resolves to light.
+  const resolvedMode = themeMode === 'system' ? (system === 'dark' ? 'dark' : 'light') : themeMode;
   const value = useMemo(
     () => ({ colors: resolvedMode === 'dark' ? darkColors : lightColors, themeMode, resolvedMode, setThemeMode }),
     [resolvedMode, themeMode, setThemeMode],

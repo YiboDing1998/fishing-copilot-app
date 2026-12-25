@@ -4,31 +4,34 @@ export type ResolvedMode = 'light' | 'dark';
 export interface ThemeColors {
   /** Page background. */
   background: string;
-  /** Cards and grouped rows. */
+  /** Tiles, cards and grouped rows. */
   surface: string;
-  /** A step above surface: inputs, chips, nested blocks. */
+  /** A step away from surface: nested blocks, icon tiles, pressed rows. */
   surfaceRaised: string;
+  /** A quiet line: only where a white shape can sit on a white tile. */
   border: string;
   divider: string;
+  /** Ink: text, icons and the thick outlines (inputs, tags, floating buttons). */
   text: string;
   textSecondary: string;
-  /** Brand lime. On dark backgrounds it is text-safe; on light ones use accentText for text. */
+  muted: string;
+  /** The main button and whatever is switched on (selected chip, own chat bubble). */
+  primary: string;
+  onPrimary: string;
+  /** Lime: highlights, tags, good news. Filled shapes only; for text use accentText. */
   accent: string;
-  /** Accent used as text or icon on the page background (≥ 4.5:1 in both themes). */
-  accentText: string;
-  /** Text and icons on a filled accent button. */
+  /** Text and icons on lime. */
   onAccent: string;
+  /** Accent used as text or icon on the page or a tile (≥ 4.5:1 in both themes). */
+  accentText: string;
+  /** A light wash behind accentText. */
   accentSoft: string;
-  /** Verdict and status tones. */
+  /** Verdict and status tones, as text. */
   go: string;
   ok: string;
   warn: string;
   bad: string;
-  muted: string;
-  /** User chat bubble. */
-  userBubble: string;
   overlay: string;
-  tabBar: string;
   statusBarStyle: 'light' | 'dark';
 }
 
