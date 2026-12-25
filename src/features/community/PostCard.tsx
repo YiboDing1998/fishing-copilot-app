@@ -6,6 +6,7 @@ import { Heart, Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
+import { queryClient } from '@/services/query';
 import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { hue, nice, postTitle } from './post-text';
@@ -35,6 +36,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
     try {
       const r = await postsApi.like(post.id);
       setLike({ liked: r.liked, likes: r.likes });
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
     } catch {
       // Stays as it was; the next load shows the server's count.
     }

@@ -22,7 +22,7 @@ export const queryClient = new QueryClient({
 const persister = createAsyncStoragePersister({ storage: cacheStorage, key: 'server-cache', throttleTime: 1000 });
 
 /** Bump buster when a cached response shape changes, so old caches are thrown away instead of misread. */
-export const persistOptions = { persister, maxAge: 7 * DAY, buster: '3' };
+export const persistOptions = { persister, maxAge: 7 * DAY, buster: '4' };
 
 /** Forgets everything the last account loaded, in memory and on the phone (sign-in, sign-out, account deletion). */
 export async function clearServerCache() {

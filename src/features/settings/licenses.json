@@ -115,6 +115,11 @@
     "url": "https://github.com/expo/expo"
   },
   {
+    "name": "expo-video",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
     "name": "expo-web-browser",
     "license": "MIT",
     "url": "https://github.com/expo/expo"

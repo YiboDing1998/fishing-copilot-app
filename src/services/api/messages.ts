@@ -1,4 +1,4 @@
-/** Private messages and the activity lists: likes, new followers, comments on my posts (copilot/dm.py). */
+/** Private messages and the activity lists: likes, new followers, comments on my posts and my comments (copilot/dm.py). */
 import type { PersonCard } from './people';
 import { request } from './client';
 
@@ -6,7 +6,17 @@ export type Thread = { with: PersonCard; last: string; last_mine: boolean; updat
 export type DirectMessage = { id: string; body: string; created: number; mine: boolean };
 export type ActivityKind = 'likes' | 'followers' | 'comments';
 export const ACTIVITY_KINDS: ActivityKind[] = ['likes', 'followers', 'comments'];
-export type Activity = { who: PersonCard; at: number; new: boolean; post: string; cover: string; words: string; species: string };
+export type Activity = {
+  who: PersonCard;
+  at: number;
+  new: boolean;
+  post: string;
+  cover: string;
+  words: string;
+  species: string;
+  /** What was liked or answered: my post, or a comment of mine. */
+  on: 'post' | 'comment';
+};
 
 /** Who may start a conversation with me. Someone I wrote to first can always answer. */
 export const DM_FROM = ['everyone', 'following', 'nobody'] as const;
@@ -43,6 +53,8 @@ export const messagesApi = {
     return toDmFrom(await request('/api/messages/settings', { method: 'POST', body: { from } }));
   },
   async activity(kind: ActivityKind): Promise<Activity[]> {
-    return arr<Activity>((await request<{ items?: Activity[] }>(`/api/messages/activity/${kind}`)).items);
+    const items = arr<Partial<Activity>>((await request<{ items?: unknown }>(`/api/messages/activity/${kind}`)).items);
+    // A server before fishing-copilot-v2 PR 169 has no `on`: everything there is about a post.
+    return items.map((it) => ({ ...it, on: it.on === 'comment' ? 'comment' : 'post' }) as Activity);
   },
 };

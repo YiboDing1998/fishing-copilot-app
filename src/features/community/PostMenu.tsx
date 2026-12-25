@@ -1,16 +1,24 @@
-import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import i18n from '@/i18n';
 import { postsApi, type Post } from '@/services/api/posts';
 import { queryClient } from '@/services/query';
+import { blockPerson } from '../people/block';
+import { showMenu, type MenuItem } from './menu';
 
-type Item = { label: string; go: () => void; danger?: boolean };
+type Hooks = {
+  /** The post changed (gone: it was deleted, or its angler is now blocked). */
+  after: (gone: boolean) => void;
+  /** Opens the report sheet for this post. */
+  report: () => void;
+};
 
-/** The ⋯ menu of a post: Report for someone else's; Open the plan, Public/Private, Delete for my own. */
-export function postMenu(p: Post, after: (gone: boolean) => void) {
+/** The ⋯ menu of a post: Report and Block for someone else's; Edit, Open the plan, Public/Private, Delete for my own. */
+export function postMenu(p: Post, { after, report }: Hooks) {
   const t = i18n.t.bind(i18n);
   const fail = (err: unknown) => Alert.alert(t('common.error'), (err as Error).message);
-  const items: Item[] = p.mine
+  const author = p.author_handle && !p.sample ? { handle: p.author_handle, name: p.author } : null;
+  const items: MenuItem[] = p.mine
     ? [
         { label: t('posts.edit'), go: () => router.push({ pathname: '/log', params: { edit: p.id } }) },
         ...(p.conversation_id
@@ -37,29 +45,9 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
         },
       ]
     : [
-        {
-          label: t('posts.report'),
-          danger: true,
-          go: () =>
-            Alert.alert(t('posts.reportAsk'), undefined, [
-              { text: t('common.cancel'), style: 'cancel' },
-              { text: t('posts.report'), style: 'destructive', onPress: () => void postsApi.report(p.id).then(() => Alert.alert(t('posts.reported')), fail) },
-            ]),
-        },
+        { label: t('posts.report'), danger: true, go: report },
+        // The official account's example posts can be reported but its account cannot be blocked.
+        ...(author ? [{ label: t('people.blockName', { name: author.name }), danger: true, go: () => blockPerson(author, () => after(true)) }] : []),
       ];
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        options: [...items.map((i) => i.label), t('common.cancel')],
-        cancelButtonIndex: items.length,
-        destructiveButtonIndex: items.map((i, k) => (i.danger ? k : -1)).filter((k) => k >= 0),
-      },
-      (k) => items[k]?.go(),
-    );
-    return;
-  }
-  Alert.alert(t('posts.more'), undefined, [
-    ...items.map((i) => ({ text: i.label, style: i.danger ? ('destructive' as const) : ('default' as const), onPress: i.go })),
-    { text: t('common.cancel'), style: 'cancel' as const },
-  ]);
+  showMenu(items);
 }
