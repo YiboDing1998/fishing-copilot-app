@@ -5,9 +5,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Glass } from '@/components/ui/glass';
-import { Block, Fonts, Radius, Spacing } from '@/theme';
-import { darkColors } from '@/theme/colors';
+import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { bi } from '../collection/bi';
 import { useCollection, useGear } from '../collection/queries';
 import { FishCard } from '../collection/components/FishCard';
@@ -36,11 +34,12 @@ function PictureTile({ source, title, sub, onPress }: { source: number; title: s
 }
 
 /**
- * "My collection" on the Me page, which lies on a dark picture in both modes: the fish cards on dark glass, then My
- * pond and My garage as two pictures side by side. The type is fixed white, as on the rest of that page.
+ * "My collection" on the Me page, below its picture: the fish cards on a tile of the theme, then My pond and My
+ * garage as two pictures side by side (their labels are white on the picture in both modes).
  */
 export function CollectionTiles() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { data: collection, error } = useCollection();
   const gear = useGear().data?.items ?? [];
@@ -61,47 +60,42 @@ export function CollectionTiles() {
         onPress={() => router.push('/me/cards')}
         accessibilityRole="button"
         accessibilityLabel={t('cards.title')}
-        style={({ pressed }) => pressed && styles.pressed}
+        style={({ pressed }) => [styles.dex, { backgroundColor: colors.surface }, pressed && styles.pressed]}
       >
-        <Glass scheme="dark" radius={Radius.xxl}>
-          {/* In a View so the web paints the content above the glass layers. */}
-          <View style={styles.dex}>
-            <View style={[styles.fan, { width: fanW * 2.1, height: (fanW * 88) / 63 + 10 }]}>
-              {fan.map((c, i) => (
-                <View
-                  key={c.species.code}
-                  style={[styles.fanCard, { left: i * fanW * 0.55, transform: [{ rotate: `${(i - 1) * 9}deg` }], zIndex: i === 1 ? 3 : 1 }]}
-                >
-                  <FishCard card={c} width={fanW} compact />
-                </View>
-              ))}
-              {!fan.length ? (
-                <View style={[styles.fanEmpty, { width: fanW, height: (fanW * 88) / 63 }]}>
-                  <AppText style={styles.white}>?</AppText>
-                </View>
-              ) : null}
+        <View style={[styles.fan, { width: fanW * 2.1, height: (fanW * 88) / 63 + 10 }]}>
+          {fan.map((c, i) => (
+            <View
+              key={c.species.code}
+              style={[styles.fanCard, { left: i * fanW * 0.55, transform: [{ rotate: `${(i - 1) * 9}deg` }], zIndex: i === 1 ? 3 : 1 }]}
+            >
+              <FishCard card={c} width={fanW} compact />
             </View>
-            <View style={styles.flex}>
-              <AppText variant="h2" style={styles.white}>
-                {t('cards.title')}
-              </AppText>
-              <AppText variant="small" style={styles.dim}>
-                LV.{title.level} {bi(title.name)}
-              </AppText>
-              <AppText style={styles.owned}>
-                {owned.length}
-                <AppText style={styles.total}>/{cards.length || '–'}</AppText>
-              </AppText>
+          ))}
+          {!fan.length ? (
+            <View style={[styles.fanEmpty, { width: fanW, height: (fanW * 88) / 63, borderColor: colors.border }]}>
+              <AppText tone="secondary">?</AppText>
             </View>
-          </View>
-        </Glass>
+          ) : null}
+        </View>
+        <View style={styles.flex}>
+          <AppText variant="h2">{t('cards.title')}</AppText>
+          <AppText variant="small" tone="secondary">
+            LV.{title.level} {bi(title.name)}
+          </AppText>
+          <AppText tone="accent" style={styles.owned}>
+            {owned.length}
+            <AppText tone="secondary" style={styles.total}>
+              /{cards.length || '–'}
+            </AppText>
+          </AppText>
+        </View>
       </Pressable>
 
       <View style={styles.pair}>
         <PictureTile source={POND} title={t('pond.title')} sub={t('me.pondSub', { count: owned.length })} onPress={() => router.push('/me/pond')} />
         <PictureTile source={GARAGE} title={t('garage.title')} sub={t('me.gearSub', { rods, count: gear.length })} onPress={() => router.push('/me/gear')} />
       </View>
-      {error && !collection ? <AppText style={styles.bad}>{error.message}</AppText> : null}
+      {error && !collection ? <AppText style={{ color: colors.bad }}>{error.message}</AppText> : null}
     </View>
   );
 }
@@ -110,14 +104,13 @@ const styles = StyleSheet.create({
   stack: { gap: Spacing.sm + 4 },
   white: { color: '#FFFFFF' },
   dim: { color: 'rgba(255, 255, 255, 0.78)' },
-  bad: { color: darkColors.bad },
-  dex: { flexDirection: 'row', alignItems: 'center', padding: Spacing.md, gap: Spacing.md },
+  dex: { flexDirection: 'row', alignItems: 'center', padding: Spacing.md, gap: Spacing.md, borderRadius: Radius.xxl },
   fan: { position: 'relative' },
   fanCard: { position: 'absolute', top: 4 },
-  fanEmpty: { borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255, 255, 255, 0.6)', alignItems: 'center', justifyContent: 'center' },
+  fanEmpty: { borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
-  owned: { fontFamily: Fonts.black, fontSize: 34, lineHeight: 40, color: Block.lime, marginTop: 4 },
-  total: { fontFamily: Fonts.bold, fontSize: 17, color: 'rgba(255, 255, 255, 0.78)' },
+  owned: { fontFamily: Fonts.black, fontSize: 34, lineHeight: 40, marginTop: 4 },
+  total: { fontFamily: Fonts.bold, fontSize: 17 },
   pair: { flexDirection: 'row', gap: Spacing.sm + 4 },
   picture: {
     flex: 1,
@@ -125,8 +118,6 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     overflow: 'hidden',
     justifyContent: 'flex-end',
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   pictureText: { padding: 12, gap: 1 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
