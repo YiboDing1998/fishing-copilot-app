@@ -14,7 +14,7 @@ import { TextField } from '@/components/ui/text-field';
 import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
-import { Radius, useTheme } from '@/theme';
+import { Block, Fonts, Radius, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 
 const NAME_MAX = 24;
@@ -81,7 +81,7 @@ export function EditProfileScreen() {
         <>
           <Pressable
             onPress={() => void pick('cover')}
-            style={[styles.cover, { backgroundColor: colors.surfaceRaised }]}
+            style={[styles.cover, { backgroundColor: colors.surface }]}
             accessibilityRole="button"
             accessibilityLabel={t('people.changeCover')}
           >
@@ -95,8 +95,8 @@ export function EditProfileScreen() {
           </Pressable>
           <Pressable onPress={() => void pick('avatar')} style={styles.face} accessibilityRole="button" accessibilityLabel={t('people.changeAvatar')}>
             <Avatar name={name || p.name} url={p.avatar} size={84} />
-            <View style={[styles.cam, { backgroundColor: colors.accent, borderColor: colors.background }]}>
-              <Camera size={14} color={colors.onAccent} />
+            <View style={[styles.cam, { borderColor: colors.background }]}>
+              <Camera size={15} color={Block.ink} />
             </View>
           </Pressable>
           {busy === 'avatar' ? (
@@ -128,19 +128,19 @@ export function EditProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  cover: { height: 110, borderRadius: Radius.lg, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  cover: { height: 116, borderRadius: Radius.xl, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   coverHint: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.45)',
-    borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+    backgroundColor: Block.ink,
+    borderRadius: Radius.md - 2,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
   },
-  white: { color: '#fff' },
+  white: { color: '#FFFFFF', fontFamily: Fonts.bold },
   face: { alignSelf: 'center', marginTop: -50 },
-  cam: { position: 'absolute', right: 0, bottom: 0, width: 28, height: 28, borderRadius: 14, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  cam: { position: 'absolute', right: -4, bottom: -2, width: 32, height: 32, borderRadius: 11, borderWidth: 2.5, backgroundColor: Block.lime, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
   right: { textAlign: 'right' },
   bio: { minHeight: 80, textAlignVertical: 'top' },

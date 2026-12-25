@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { appRoute } from '@/services/api/echo';
-import { Spacing, Typography, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, Typography, useTheme } from '@/theme';
 import { parseMarkdown, type Inline } from './markdown-parse';
 
 /** Opens http(s) links in the in-app browser and the server's web links (#/c/<id> plans...) as app screens. */
@@ -87,11 +87,11 @@ export function Markdown({ text }: { text: string }) {
 const styles = StyleSheet.create({
   box: { gap: Spacing.sm },
   line: { lineHeight: 23 },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: Fonts.black },
   list: { gap: 4 },
   item: { flexDirection: 'row', gap: Spacing.sm },
   flex: { flex: 1 },
-  table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, overflow: 'hidden' },
-  tr: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
+  table: { borderWidth: 1, borderRadius: Radius.md, overflow: 'hidden' },
+  tr: { flexDirection: 'row', borderBottomWidth: 1 },
   td: { width: 130, padding: 8 },
 });

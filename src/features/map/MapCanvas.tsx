@@ -4,7 +4,10 @@ import MapView, { Marker, Polyline, UrlTile } from 'react-native-maps';
 import { Star } from 'lucide-react-native';
 import { NOAA_CHART } from '@/services/api/map';
 import type { Post } from '@/services/api/posts';
+import { Block } from '@/theme';
 import { PIN, type CanvasHandle, type CanvasProps } from './map-types';
+
+const INK = Block.ink;
 
 /**
  * The native map (Apple Maps on iOS, Google Maps on Android) with the app's layers on it. Memoized: the screen
@@ -89,7 +92,7 @@ export const MapCanvas = memo(
                 tracksViewChanges={false}
               >
                 <View style={styles.star}>
-                  <Star size={16} color="#3A2A00" fill={PIN.mine} />
+                  <Star size={16} color={INK} fill={INK} />
                 </View>
               </Marker>
             ))
@@ -100,7 +103,8 @@ export const MapCanvas = memo(
 );
 
 const styles = StyleSheet.create({
-  place: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, borderColor: '#fff' },
-  catch: { width: 16, height: 16, borderRadius: 8, borderWidth: 2.5, borderColor: '#fff' },
-  star: { backgroundColor: PIN.mine, borderRadius: 14, padding: 4, borderWidth: 2, borderColor: '#fff' },
+  // Pins are small colour blocks with an ink outline, so they read on the light map and on satellite.
+  place: { width: 14, height: 14, borderRadius: 5, borderWidth: 2, borderColor: INK },
+  catch: { width: 18, height: 18, borderRadius: 6, borderWidth: 2.5, borderColor: INK },
+  star: { backgroundColor: PIN.mine, borderRadius: 11, padding: 5, borderWidth: 2.5, borderColor: INK },
 });

@@ -7,7 +7,7 @@ import { Chip } from '@/components/ui/chip';
 import { Sheet } from '@/components/ui/sheet';
 import { TextField } from '@/components/ui/text-field';
 import { GEAR_KINDS, GEAR_TIERS, gearApi, groupOf, WALL_SIZE, type GearItem, type GearKind, type GearTier } from '@/services/api/gear';
-import { Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { bi } from '../bi';
 import { GEAR_BRANDS, type GearBrand } from '../data/gear-catalog';
 import { GEAR_TIER_NAMES } from '../data/species-art';
@@ -134,19 +134,21 @@ export function AddGearSheet({
         <>
           <TextField value={query} onChangeText={setQuery} placeholder={t('gear.search')} autoCorrect={false} maxLength={40} />
           {q ? (
-            <View style={[styles.list, { borderColor: colors.border }]}>
+            <View style={styles.list}>
               {hits.map(({ b, s }) => (
                 <Pressable
                   key={`${b.name}/${s}`}
                   onPress={() => pickBrand(b, s)}
-                  style={[styles.hit, { borderBottomColor: colors.border }]}
+                  style={[styles.hit, { backgroundColor: colors.surface }]}
                   accessibilityRole="button"
                 >
-                  <Wordmark brand={b} size={13} />
-                  <AppText>{s}</AppText>
+                  <View style={styles.mark}>
+                    <Wordmark brand={b} size={13} />
+                  </View>
+                  <AppText variant="body">{s}</AppText>
                 </Pressable>
               ))}
-              <Pressable onPress={() => pickBrand('other')} style={styles.hit} accessibilityRole="button">
+              <Pressable onPress={() => pickBrand('other')} style={[styles.hit, { backgroundColor: colors.surface }]} accessibilityRole="button">
                 <AppText tone="secondary">{hits.length ? t('gear.otherBrand') : t('gear.noMatch')}</AppText>
               </Pressable>
             </View>
@@ -161,8 +163,12 @@ export function AddGearSheet({
                     <Wordmark brand={b} size={15} />
                   </Pressable>
                 ))}
-                <Pressable onPress={() => pickBrand('other')} style={[styles.tile, styles.other]} accessibilityRole="button">
-                  <Text style={styles.otherText}>{t('gear.otherBrand')}</Text>
+                <Pressable
+                  onPress={() => pickBrand('other')}
+                  style={[styles.tile, styles.other, { backgroundColor: colors.surface, borderColor: colors.text }]}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.otherText, { color: colors.text }]}>{t('gear.otherBrand')}</Text>
                 </Pressable>
               </View>
             </>
@@ -177,7 +183,7 @@ export function AddGearSheet({
               <Wordmark brand={brand} size={14} />
             </View>
             <Pressable onPress={() => pickBrand(null)} hitSlop={8} accessibilityRole="button">
-              <AppText variant="caption" style={{ color: colors.accentText }}>
+              <AppText variant="body" tone="accent">
                 {t('gear.changeBrand')}
               </AppText>
             </Pressable>
@@ -216,7 +222,7 @@ export function AddGearSheet({
             <View style={styles.head}>
               <AppText variant="h3">{t('gear.otherBrand')}</AppText>
               <Pressable onPress={() => pickBrand(null)} hitSlop={8} accessibilityRole="button">
-                <AppText variant="caption" style={{ color: colors.accentText }}>
+                <AppText variant="body" tone="accent">
                   {t('gear.changeBrand')}
                 </AppText>
               </Pressable>
@@ -251,7 +257,7 @@ export function AddGearSheet({
 /** A brand's name as a text wordmark in its color (no logos). */
 function Wordmark({ brand, size }: { brand: GearBrand; size: number }) {
   return (
-    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: brand.color, fontSize: size, fontWeight: '900', fontStyle: brand.italic ? 'italic' : 'normal' }}>
+    <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: brand.color, fontSize: size, fontFamily: Fonts.black, fontStyle: brand.italic ? 'italic' : 'normal' }}>
       {brand.name.toUpperCase()}
     </Text>
   );
@@ -261,23 +267,22 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   row: { flexDirection: 'row', gap: Spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  // Wordmark tiles stay dark in both themes so every brand color reads.
+  // Wordmark tiles are ink blocks in both themes so every brand colour reads.
   tile: {
     flexBasis: '31%',
     flexGrow: 1,
-    height: 52,
-    borderRadius: 12,
-    backgroundColor: '#0e1a1d',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.08)',
+    height: 54,
+    borderRadius: Radius.md,
+    backgroundColor: Block.ink,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 8,
   },
-  tileSmall: { height: 40, borderRadius: 10, backgroundColor: '#0e1a1d', justifyContent: 'center', paddingHorizontal: 14 },
-  other: { borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.3)' },
-  otherText: { color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: '700' },
+  tileSmall: { height: 42, borderRadius: Radius.md - 2, backgroundColor: Block.ink, justifyContent: 'center', paddingHorizontal: 14 },
+  mark: { height: 30, maxWidth: 130, borderRadius: Radius.sm - 2, backgroundColor: Block.ink, justifyContent: 'center', paddingHorizontal: 10 },
+  other: { borderWidth: 2, borderStyle: 'dashed' },
+  otherText: { fontSize: 13.5, fontFamily: Fonts.bold },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  list: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
-  hit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.md, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  list: { gap: 6 },
+  hit: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, paddingHorizontal: 12, minHeight: 52, borderRadius: Radius.lg - 2 },
 });

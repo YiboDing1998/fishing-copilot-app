@@ -100,7 +100,7 @@ export function GearWallScreen() {
             </AppText>
           )}
           {actionError ? <AppText tone="bad">{actionError}</AppText> : null}
-          <View style={[styles.levelRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.levelRow, { backgroundColor: colors.surface }]}>
             <AppText variant="display">{wall.count}</AppText>
             <View style={styles.flex}>
               <AppText variant="body">{t('gear.onWall')}</AppText>
@@ -108,7 +108,7 @@ export function GearWallScreen() {
                 {wall.next_level_at ? t('gear.toNext', { count: wall.next_level_at - wall.count }) : t('gear.topLevel')}
               </AppText>
             </View>
-            <Button small label={t('gear.add')} icon={<Plus size={16} color={colors.onAccent} />} onPress={() => setAdding(true)} />
+            <Button small label={t('gear.add')} icon={<Plus size={17} color={colors.onPrimary} strokeWidth={3} />} onPress={() => setAdding(true)} />
           </View>
         </>
       ) : null}
@@ -139,8 +139,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm + 4,
-    borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.xl,
     padding: Spacing.md,
   },
 });

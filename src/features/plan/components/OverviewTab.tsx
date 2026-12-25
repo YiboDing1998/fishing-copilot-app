@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Chip } from '@/components/ui/chip';
 import { currentLanguage } from '@/i18n';
 import type { Candidate, JobState, Regulation } from '@/services/api/plan-types';
-import { Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing } from '@/theme';
 import { Bullets, Heading, KeyValue, LinkText, Quote, StatusBadge } from './bits';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
@@ -18,7 +18,6 @@ const byRank = (a: Candidate, b: Candidate) => (a.rank ?? 99) - (b.rank ?? 99);
 
 export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text: string) => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const rec = state.recommendation ?? {};
   const candidates = state.candidates ?? [];
   const primary = candidates.find((c) => c.id === rec.primary_id);
@@ -57,15 +56,13 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
               label={`${t('plan.openMaps')} · ${primary.coordinates.latitude.toFixed(4)}, ${primary.coordinates.longitude.toFixed(4)}`}
             />
           ) : null}
-          <View style={[styles.window, { backgroundColor: colors.accentSoft }]}>
-            <AppText variant="small" tone="secondary">
+          <View style={styles.window}>
+            <AppText variant="small" style={styles.windowLabel}>
               {t('plan.bestWindow')}
             </AppText>
-            <AppText variant="h3" tone="accent">
-              {rec.window ? `${rec.window.start} – ${rec.window.end}` : t('plan.noWindow')}
-            </AppText>
+            <AppText style={styles.windowTime}>{rec.window ? `${rec.window.start} – ${rec.window.end}` : t('plan.noWindow')}</AppText>
             {rec.window?.reason ? (
-              <AppText variant="small" tone="secondary">
+              <AppText variant="small" style={styles.windowWhy}>
                 {rec.window.reason}
               </AppText>
             ) : null}
@@ -144,7 +141,11 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
 const styles = StyleSheet.create({
   stack: { gap: Spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  window: { borderRadius: 12, padding: Spacing.sm + 4, gap: 2 },
+  // The best hours sit on the cobalt block, as on the plan card.
+  window: { borderRadius: Radius.lg, padding: Spacing.md - 2, gap: 2, backgroundColor: Block.cobalt },
+  windowLabel: { color: '#FFFFFF', fontFamily: Fonts.bold },
+  windowTime: { color: '#FFFFFF', fontFamily: Fonts.black, fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
+  windowWhy: { color: '#FFFFFF', opacity: 0.86 },
   alt: { gap: 4, paddingVertical: 4 },
   altHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },

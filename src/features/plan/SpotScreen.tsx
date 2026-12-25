@@ -2,19 +2,20 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Send, Star } from 'lucide-react-native';
+import { Star } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
+import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Conversation, Job } from '@/services/api/plan-types';
 import { fisheryKey, watchesApi, type Watch } from '@/services/api/watches';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, Typography, useTheme } from '@/theme';
+import { Block, Radius, Spacing, Typography, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { arrangeConversation, type Arranged } from './arrange';
 import { AnswerView, AssistantBlock, ClarifyCard, FeedbackBar, ProgressView, UserBubble } from './components/JobViews';
@@ -176,10 +177,10 @@ export function SpotScreen() {
               onPress={toggleFollow}
               accessibilityRole="button"
               accessibilityState={{ selected: !!following }}
-              style={[styles.follow, { borderColor: following ? colors.accent : colors.border }]}
+              style={[styles.follow, { backgroundColor: following ? Block.lime : colors.surface }]}
             >
-              <Star size={16} color={colors.accentText} fill={following ? colors.accent : 'transparent'} />
-              <AppText variant="caption" tone="accent">
+              <Star size={17} color={following ? Block.ink : colors.text} fill={following ? Block.ink : 'transparent'} />
+              <AppText variant="body" style={{ color: following ? Block.ink : colors.text }}>
                 {t(following ? 'spot.following' : 'spot.follow')}
               </AppText>
             </Pressable>
@@ -229,7 +230,7 @@ export function SpotScreen() {
       </KeyboardChatScrollView>
 
       {/* Moves with the keyboard; its safe-area padding goes under the keyboard. */}
-      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.composer, { borderTopColor: colors.divider, paddingBottom: insets.bottom + Spacing.sm, backgroundColor: colors.background }]}>
+      <KeyboardStickyView offset={{ opened: insets.bottom }} style={[styles.composer, { paddingBottom: insets.bottom + Spacing.sm, backgroundColor: colors.background }]}>
         {arranged.nextQuestions.length && !runningId ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest}>
             {arranged.nextQuestions.map((q) => (
@@ -237,7 +238,7 @@ export function SpotScreen() {
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.inputRow, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+        <View style={[styles.inputRow, { backgroundColor: colors.surface, borderColor: colors.text }]}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
@@ -246,15 +247,7 @@ export function SpotScreen() {
             multiline
             style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
           />
-          <Pressable
-            onPress={() => send(draft)}
-            disabled={!draft.trim() || !!runningId}
-            accessibilityRole="button"
-            accessibilityLabel={t('common.send')}
-            style={[styles.send, { backgroundColor: colors.accent, opacity: !draft.trim() || runningId ? 0.4 : 1 }]}
-          >
-            <Send size={18} color={colors.onAccent} />
-          </Pressable>
+          <SendButton onPress={() => send(draft)} disabled={!draft.trim() || !!runningId} />
         </View>
         <AppText variant="tiny" tone="secondary" style={styles.note}>
           {t('chat.disclaimer')}
@@ -267,13 +260,12 @@ export function SpotScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { padding: Spacing.md, gap: Spacing.md, paddingBottom: Spacing.xl },
-  follow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 6 },
+  follow: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: Radius.md, paddingHorizontal: 12, height: 42 },
   older: { gap: Spacing.sm },
   olderBody: { marginTop: Spacing.sm },
-  composer: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.sm },
+  composer: { paddingHorizontal: Spacing.md, paddingTop: Spacing.sm, gap: Spacing.sm },
   suggest: { gap: Spacing.sm },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', borderWidth: 1, borderRadius: Radius.lg, padding: 6, gap: 6 },
-  input: { flex: 1, maxHeight: 120, paddingHorizontal: 8, paddingVertical: 8 },
-  send: { width: 40, height: 40, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', borderWidth: 2.5, borderRadius: 22, padding: 5, gap: 6 },
+  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 10, paddingVertical: 10 },
   note: { textAlign: 'center' },
 });

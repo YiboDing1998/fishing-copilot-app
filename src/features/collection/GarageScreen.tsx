@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView } from '@/components/ui/state-views';
+import { ToolButton } from '@/components/ui/tool-button';
 import { bi } from './bi';
 import { AddGearSheet } from './components/AddGearSheet';
 import { BoatSheet } from './components/BoatSheet';
@@ -16,7 +17,7 @@ import { TurnButton } from './components/TurnButton';
 import { WallOnPicture } from './components/WallOnPicture';
 import { GARAGE, type Box } from './data/scenes';
 import { WALL_LEVELS } from './data/species-art';
-import { useTheme } from '@/theme';
+import { Block, Fonts, Radius, useTheme } from '@/theme';
 import { useGear } from './queries';
 import { inQuad } from './quad';
 import { useFreeRotation } from './use-free-rotation';
@@ -163,8 +164,8 @@ export function GarageScreen() {
             boats[order] ? null : (
               <Pinned key={order} view={view} at={{ x: plate.x + ((s.box[0] + s.box[2]) / 2) * plate.w, y: plate.y + ((s.box[1] + s.box[3]) / 2) * plate.h }}>
                 <View style={styles.empty}>
-                  <Plus color="#fff" size={18} />
-                  <AppText variant="small" style={styles.white}>
+                  <Plus color={Block.ink} size={17} strokeWidth={3} />
+                  <AppText variant="small" style={styles.inkBold}>
                     {t('garage.emptySlot')}
                   </AppText>
                 </View>
@@ -191,47 +192,42 @@ export function GarageScreen() {
       ) : null}
 
       <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]} pointerEvents="box-none">
-        <Pressable
-          onPress={() => (near === null ? router.back() : setNear(null))}
-          style={styles.round}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-        >
-          <ChevronLeft color="#fff" size={24} />
-        </Pressable>
+        <ToolButton label={t('common.back')} onPress={() => (near === null ? router.back() : setNear(null))}>
+          <ChevronLeft color={colors.text} size={24} />
+        </ToolButton>
         <View style={styles.title} pointerEvents="none">
           <View style={styles.plaque}>
             <AppText variant="h3" style={styles.white}>
               {t(near === null ? 'garage.title' : 'garage.wallsTitle')}
             </AppText>
-            <AppText variant="small" style={styles.dim}>
+            <AppText variant="small" style={styles.dim} numberOfLines={1}>
               {data ? `LV.${level} ${bi(WALL_LEVELS[level - 1] ?? WALL_LEVELS[0])} · ` : ''}
               {t('garage.count', { gear: gear.length, boats: boats.length })}
             </AppText>
           </View>
         </View>
-        <TurnButton turn={turn} style={styles.round} />
-        <Pressable onPress={() => router.push('/me/gear-list')} style={styles.round} accessibilityRole="button" accessibilityLabel={t('gear.listTitle')}>
-          <List color="#fff" size={22} />
-        </Pressable>
+        <TurnButton turn={turn} />
+        <ToolButton label={t('gear.listTitle')} onPress={() => router.push('/me/gear-list')}>
+          <List color={colors.text} size={22} />
+        </ToolButton>
       </View>
       <View style={[styles.foot, { bottom: insets.bottom + 20 }]} pointerEvents="none">
         <View style={styles.hint}>
-          <AppText variant="small" style={styles.white}>
+          <AppText variant="small" style={styles.whiteBold}>
             {error && !data ? '' : t(near === null ? 'garage.hint' : 'garage.hintNear')}
           </AppText>
         </View>
       </View>
       <Pressable
         onPress={() => setAdding(true)}
-        style={[styles.add, { backgroundColor: colors.accent, right: insets.right + 16, bottom: insets.bottom + 20 }]}
+        style={({ pressed }) => [styles.add, { right: insets.right + 16, bottom: insets.bottom + 20 }, pressed && styles.pressed]}
         accessibilityRole="button"
         accessibilityLabel={t('gear.add')}
       >
-        <Plus color={colors.onAccent} size={26} />
+        <Plus color={Block.ink} size={28} strokeWidth={3} />
       </Pressable>
       {error && !data ? (
-        <View style={styles.error}>
+        <View style={[styles.error, { backgroundColor: colors.surface }]}>
           <ErrorView message={error.message} onRetry={() => void refetch()} />
         </View>
       ) : null}
@@ -258,36 +254,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.55)',
-    borderRadius: 18,
+    borderWidth: 2.5,
+    borderColor: Block.ink,
+    borderRadius: Radius.md,
     paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    paddingVertical: 7,
+    backgroundColor: Block.lime,
   },
   bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
-  white: { color: '#fff' },
-  // The title lies on the picture, over lamps and pale boards when it is dragged: the same dark glass as the buttons keeps it readable.
-  plaque: { alignItems: 'center', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.38)' },
-  dim: { color: 'rgba(255,255,255,0.75)' },
+  white: { color: '#FFFFFF' },
+  whiteBold: { color: '#FFFFFF', fontFamily: Fonts.bold },
+  inkBold: { color: Block.ink, fontFamily: Fonts.bold },
+  // The title lies on the picture, over lamps and pale boards when it is dragged: an ink block keeps it readable.
+  plaque: { alignItems: 'center', maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.md, backgroundColor: Block.ink },
+  dim: { color: '#FFFFFF', opacity: 0.78 },
   // The hint keeps clear of the add button in the corner (it wraps on a narrow phone instead of running under it).
   foot: { position: 'absolute', left: 84, right: 84, alignItems: 'center' },
   add: {
     position: 'absolute',
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 58,
+    height: 58,
+    borderRadius: 21,
+    borderWidth: 3,
+    borderColor: Block.ink,
+    backgroundColor: Block.coral,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 6,
   },
-  hint: { backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7 },
-  error: { position: 'absolute', left: 16, right: 16, top: '40%', backgroundColor: 'rgba(11,19,20,0.9)', borderRadius: 16 },
+  pressed: { opacity: 0.88, transform: [{ scale: 0.95 }] },
+  hint: { backgroundColor: Block.ink, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 8 },
+  error: { position: 'absolute', left: 16, right: 16, top: '40%', borderRadius: Radius.xl },
 });

@@ -38,7 +38,7 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
       },
     });
   return (
-    <Pressable onPress={openAndroid} accessibilityRole="button" style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <Pressable onPress={openAndroid} accessibilityRole="button" style={[styles.box, { backgroundColor: colors.surface, borderColor: colors.text }]}>
       <AppText>{toDate(value).toLocaleString(currentLocale(), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</AppText>
     </Pressable>
   );
@@ -46,5 +46,5 @@ export function TimeField({ value, onChange }: { value: string; onChange: (v: st
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
-  box: { borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 12 },
+  box: { borderWidth: 2, borderRadius: Radius.lg, paddingHorizontal: 14, minHeight: 52, justifyContent: 'center' },
 });

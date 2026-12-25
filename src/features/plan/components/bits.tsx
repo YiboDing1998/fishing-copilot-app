@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { STATUS } from '../labels';
 import { openLink } from '../Markdown';
 
@@ -31,7 +31,7 @@ export function Quote({ text, url }: { text?: string; url?: string }) {
   const { colors } = useTheme();
   if (!text) return null;
   return (
-    <View style={[styles.quote, { borderLeftColor: colors.accent, backgroundColor: colors.surfaceRaised }]}>
+    <View style={[styles.quote, { borderLeftColor: colors.text, backgroundColor: colors.surfaceRaised }]}>
       <AppText variant="small">“{text}”</AppText>
       {url ? <LinkText url={url} /> : null}
     </View>
@@ -97,11 +97,11 @@ export function Metric({ label, value }: { label: string; value: string }) {
 
 const styles = StyleSheet.create({
   kv: { gap: 2 },
-  quote: { borderLeftWidth: 3, borderRadius: Radius.sm, padding: Spacing.sm + 2, gap: 6 },
+  quote: { borderLeftWidth: 4, borderRadius: Radius.sm, padding: Spacing.sm + 4, gap: 6 },
   list: { gap: 6 },
   item: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'flex-start' },
-  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 8 },
+  dot: { width: 7, height: 7, borderRadius: 2, marginTop: 8 },
   flex: { flex: 1 },
-  heading: { marginTop: Spacing.xs, textTransform: 'uppercase', letterSpacing: 1 },
-  metric: { flexGrow: 1, flexBasis: '45%', borderRadius: Radius.md, padding: Spacing.sm + 2, gap: 2 },
+  heading: { marginTop: Spacing.xs, fontFamily: Fonts.black, fontSize: 13.5, textTransform: 'uppercase', letterSpacing: 0.6 },
+  metric: { flexGrow: 1, flexBasis: '45%', borderRadius: Radius.md, padding: Spacing.sm + 4, gap: 2 },
 });

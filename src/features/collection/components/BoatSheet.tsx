@@ -88,7 +88,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
         </AppText>
       ) : null}
       {boats.map((boat, i) => (
-        <View key={boat.id} style={[styles.row, { borderColor: boat === here ? colors.accent : colors.border }]}>
+        <View key={boat.id} style={[styles.row, { backgroundColor: colors.surface, borderColor: boat === here ? colors.text : 'transparent' }]}>
           <Image source={BOAT_THUMBS[boat.type]} style={styles.thumb} contentFit="contain" />
           <View style={styles.flex}>
             <AppText variant="body">{label(boat)}</AppText>
@@ -118,7 +118,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
             accessibilityRole="button"
             accessibilityState={{ selected: type === k }}
             accessibilityLabel={t(`garage.boat.${k}`)}
-            style={[styles.type, { borderColor: type === k ? colors.accent : colors.border, backgroundColor: colors.surfaceRaised }]}
+            style={[styles.type, { borderColor: type === k ? colors.text : 'transparent', backgroundColor: colors.surface }]}
           >
             <Image source={BOAT_THUMBS[k]} style={styles.typeArt} contentFit="contain" />
             <AppText variant="small">{t(`garage.boat.${k}`)}</AppText>
@@ -153,10 +153,10 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 2.5, borderRadius: Radius.lg, padding: Spacing.sm },
   thumb: { width: 72, height: 44 },
   flex: { flex: 1, gap: 2 },
   types: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  type: { width: '31%', alignItems: 'center', gap: 4, borderWidth: 1.5, borderRadius: Radius.md, paddingVertical: Spacing.sm },
+  type: { width: '31%', alignItems: 'center', gap: 4, borderWidth: 2.5, borderRadius: Radius.lg - 2, paddingVertical: Spacing.sm },
   typeArt: { width: '90%', height: 46 },
 });

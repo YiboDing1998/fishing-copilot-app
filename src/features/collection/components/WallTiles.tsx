@@ -80,7 +80,7 @@ export function WallTiles({
 
 const styles = StyleSheet.create({
   grid: { position: 'absolute', left: 0, flexDirection: 'row', flexWrap: 'wrap' },
-  tile: { borderRadius: 12, overflow: 'hidden', backgroundColor: '#2a2018' },
-  ring: { borderRadius: 12, borderWidth: 3 },
+  tile: { borderRadius: 14, overflow: 'hidden', backgroundColor: '#2a2018' },
+  ring: { borderRadius: 14, borderWidth: 3.5 },
   label: { color: 'rgba(255,255,255,0.85)', height: LABEL, paddingTop: 5, paddingLeft: 2 },
 });

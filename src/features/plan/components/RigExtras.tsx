@@ -146,7 +146,7 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
       {products?.items?.length ? (
         <View style={styles.stack}>
           {products.items.map((p) => (
-            <View key={`${p.component}-${p.url}`} style={[styles.product, { borderColor: colors.border }]}>
+            <View key={`${p.component}-${p.url}`} style={[styles.product, { backgroundColor: colors.surfaceRaised }]}>
               {p.photo_file ? <Image source={serverUrl(`/api/rig-files/${p.photo_file}`)} style={styles.photo} contentFit="contain" /> : null}
               <View style={styles.flex}>
                 <AppText variant="tiny" tone="accent">
@@ -185,7 +185,7 @@ const styles = StyleSheet.create({
   stack: { gap: Spacing.sm },
   flex: { flex: 1, gap: 2 },
   picture: { width: '100%', aspectRatio: 1, borderRadius: Radius.md },
-  badge: { borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3 },
-  product: { flexDirection: 'row', gap: Spacing.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm },
-  photo: { width: 64, height: 64, borderRadius: Radius.sm, backgroundColor: '#fff' },
+  badge: { borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4 },
+  product: { flexDirection: 'row', gap: Spacing.sm + 2, borderRadius: Radius.lg, padding: Spacing.sm },
+  photo: { width: 64, height: 64, borderRadius: Radius.md, backgroundColor: '#fff' },
 });

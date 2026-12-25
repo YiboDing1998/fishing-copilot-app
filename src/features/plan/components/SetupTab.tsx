@@ -31,8 +31,8 @@ export function SetupTab({ state, jobId }: { state: JobState; jobId: string }) {
           {parts.map((c, i) => (
             <View key={i} style={styles.part}>
               <View style={styles.rail}>
-                <View style={[styles.node, { borderColor: colors.accent, backgroundColor: c.basis === 'local_source' ? colors.accent : 'transparent' }]}>
-                  <AppText variant="tiny" style={{ color: c.basis === 'local_source' ? colors.onAccent : colors.accentText }}>
+                <View style={[styles.node, { backgroundColor: c.basis === 'local_source' ? colors.primary : colors.surfaceRaised }]}>
+                  <AppText variant="tiny" style={{ color: c.basis === 'local_source' ? colors.onPrimary : colors.text }}>
                     {i + 1}
                   </AppText>
                 </View>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   stack: { gap: Spacing.md },
   part: { flexDirection: 'row', gap: Spacing.sm + 4 },
   rail: { alignItems: 'center', width: 26 },
-  node: { width: 24, height: 24, borderRadius: Radius.full, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  node: { width: 26, height: 26, borderRadius: Radius.sm - 2, alignItems: 'center', justifyContent: 'center' },
   line: { width: 2, flex: 1, minHeight: 14 },
   partBody: { flex: 1, gap: 2, paddingBottom: Spacing.md },
 });

@@ -8,7 +8,7 @@ import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Candidate, HourlyWeather, Job } from '@/services/api/plan-types';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, ToneBlock, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { SkyIcon, skyOf } from '../conditions/wx';
 import { nearHour } from '../conditions/WeatherCards';
@@ -19,8 +19,6 @@ import { plainRule } from './OverviewTab';
 
 const NOT_PLAN = new Set(['answered', 'clarify', 'digest']);
 const ACTIVE = new Set(['queued', 'running']);
-// The verdict tile takes its colour from the verdict; the type on it is ink.
-const VERDICT_BLOCK = { go: Block.lime, ok: Block.lime, warn: '#FFC94A', bad: Block.coral, muted: '#D3D6DF' } as const;
 // Hills in the spot pictures: two steps between the periwinkle sky and the cobalt water.
 const FAR_HILL = '#7E90FF';
 const NEAR_HILL = '#5068FF';
@@ -162,7 +160,7 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${t(v.key)} ${where}`}>
-        <View style={[styles.hero, { backgroundColor: VERDICT_BLOCK[v.tone] }]}>
+        <View style={[styles.hero, { backgroundColor: ToneBlock[v.tone] }]}>
           <View style={styles.row}>
             <View style={styles.flex}>
               <Text style={styles.kicker} numberOfLines={1}>

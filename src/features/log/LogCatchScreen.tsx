@@ -17,7 +17,7 @@ import { TextField } from '@/components/ui/text-field';
 import { currentLanguage } from '@/i18n';
 import { placeOf, watersNear } from '@/services/api/geo';
 import { photoUrl, postsApi, type FishGuess, type Moment, type Post, type PostDraft } from '@/services/api/posts';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { momentNumbers, nice } from '../community/post-text';
 import { guessMethod, methodLabel, METHODS } from './methods';
 import { asUpload, exifPoint, exifTime, localNow } from './picked';
@@ -246,17 +246,22 @@ export function LogCatchScreen() {
       <NavHeader title={editing ? t('log.editTitle') : t('log.title')} subtitle={t('log.stepOf', { n: step + 1, total: STEPS.length })} />
       <View style={styles.rail}>
         {STEPS.map((label, i) => (
-          <Pressable key={label} onPress={i < step ? () => go(i) : undefined} disabled={i >= step} style={styles.railItem} accessibilityRole="button">
-            <View style={[styles.railDot, { backgroundColor: i <= step ? colors.accent : colors.surfaceRaised }]}>
+          // One tile per step: the current one is lime, the finished ones ink with a tick.
+          <Pressable
+            key={label}
+            onPress={i < step ? () => go(i) : undefined}
+            disabled={i >= step}
+            style={[styles.railItem, { backgroundColor: i === step ? Block.lime : i < step ? colors.primary : colors.surface }]}
+            accessibilityRole="button"
+          >
+            <View style={styles.railDot}>
               {i < step ? (
-                <Check size={12} color={colors.onAccent} />
+                <Check size={16} color={colors.onPrimary} strokeWidth={3.4} />
               ) : (
-                <AppText variant="tiny" tone={i === step ? 'onAccent' : 'secondary'}>
-                  {i + 1}
-                </AppText>
+                <AppText style={[styles.railNum, { color: i === step ? Block.ink : colors.textSecondary }]}>{i + 1}</AppText>
               )}
             </View>
-            <AppText variant="tiny" tone={i === step ? 'default' : 'secondary'}>
+            <AppText variant="tiny" numberOfLines={1} style={{ color: i === step ? Block.ink : i < step ? colors.onPrimary : colors.textSecondary }}>
               {label}
             </AppText>
           </Pressable>
@@ -266,7 +271,7 @@ export function LogCatchScreen() {
       <KeyboardAwareScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" bottomOffset={Spacing.lg}>
         {step === 0 ? (
           <>
-            <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.stage, { backgroundColor: colors.surface }]}>
               {current ? (
                 <>
                   <Image source={current.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -279,8 +284,8 @@ export function LogCatchScreen() {
                     <X size={16} color="#fff" />
                   </Pressable>
                   {fish || ai.species ? (
-                    <View style={[styles.tag, { backgroundColor: fish ? colors.accent : 'rgba(0,0,0,0.55)' }]}>
-                      <AppText variant="caption" tone={fish ? 'onAccent' : 'default'} style={fish ? undefined : styles.white}>
+                    <View style={[styles.tag, { backgroundColor: fish ? Block.lime : Block.ink }]}>
+                      <AppText variant="body" style={fish ? styles.ink : styles.white}>
                         {fish ? nice(fish) : `${nice(ai.species)} ?`}
                       </AppText>
                     </View>
@@ -290,17 +295,17 @@ export function LogCatchScreen() {
                 <View style={styles.empty}>
                   <Pressable
                     onPress={() => void add(true)}
-                    style={[styles.shutter, { borderColor: colors.accent }]}
+                    style={styles.shutter}
                     accessibilityRole="button"
                     accessibilityLabel={t('log.takePhoto')}
                   >
-                    <Camera size={30} color={colors.accentText} />
+                    <Camera size={32} color={Block.ink} />
                   </Pressable>
                   <AppText tone="secondary" style={styles.center}>
                     {t('log.snap')}
                   </AppText>
                   <Pressable onPress={() => void add(false)} accessibilityRole="button">
-                    <AppText variant="caption" tone="accent">
+                    <AppText variant="body" tone="accent">
                       {t('log.fromAlbum')}
                     </AppText>
                   </Pressable>
@@ -332,7 +337,7 @@ export function LogCatchScreen() {
                   <Pressable
                     key={s.id}
                     onPress={() => setShown(i)}
-                    style={[styles.thumb, { borderColor: i === shown ? colors.accent : 'transparent' }]}
+                    style={[styles.thumb, { borderColor: i === shown ? colors.text : 'transparent' }]}
                     accessibilityRole="button"
                   >
                     <Image source={s.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -346,7 +351,7 @@ export function LogCatchScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={t('log.takeAnother')}
                     >
-                      <Camera size={18} color={colors.textSecondary} />
+                      <Camera size={20} color={colors.text} />
                     </Pressable>
                     <Pressable
                       onPress={() => void add(false)}
@@ -354,7 +359,7 @@ export function LogCatchScreen() {
                       accessibilityRole="button"
                       accessibilityLabel={t('log.addFromAlbum')}
                     >
-                      <ImagePlus size={18} color={colors.textSecondary} />
+                      <ImagePlus size={20} color={colors.text} />
                     </Pressable>
                   </>
                 ) : null}
@@ -417,8 +422,10 @@ export function LogCatchScreen() {
                 style={[styles.locate, { backgroundColor: colors.surface }]}
                 accessibilityRole="button"
               >
-                <LocateFixed size={15} color={colors.text} />
-                <AppText variant="small">{t('log.myLocation')}</AppText>
+                <LocateFixed size={16} color={colors.text} />
+                <AppText variant="small" style={styles.strong}>
+                  {t('log.myLocation')}
+                </AppText>
               </Pressable>
             </View>
             <TextField
@@ -456,9 +463,11 @@ export function LogCatchScreen() {
                 onPress={() => setExact(v)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: exact === v }}
-                style={[styles.priv, { borderColor: exact === v ? colors.accent : colors.border, backgroundColor: colors.surface }]}
+                style={[styles.priv, { borderColor: exact === v ? colors.text : 'transparent', backgroundColor: colors.surface }]}
               >
-                {v ? <MapPin size={20} color={colors.accentText} /> : <Lock size={20} color={colors.accentText} />}
+                <View style={[styles.privIcon, { backgroundColor: exact === v ? Block.lime : colors.background }]}>
+                  {v ? <MapPin size={20} color={exact === v ? Block.ink : colors.text} /> : <Lock size={20} color={exact === v ? Block.ink : colors.text} />}
+                </View>
                 <View style={styles.flex}>
                   <AppText variant="body">{t(v ? 'log.exactSpot' : 'log.secretSpot')}</AppText>
                   <AppText variant="small" tone="secondary">
@@ -508,7 +517,7 @@ export function LogCatchScreen() {
 
         {step === 3 ? (
           <>
-            <View style={[styles.review, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={[styles.review, { backgroundColor: colors.surface }]}>
               {shots[0] ? <Image source={shots[0].uri} style={styles.reviewPhoto} contentFit="cover" /> : null}
               <Row label={t('log.catch')} value={[nice(fish), size].filter(Boolean).join(' · ')} onEdit={() => go(2)} />
               <Row
@@ -559,14 +568,14 @@ export function LogCatchScreen() {
                   onPress={() => setVisibility(v)}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: visibility === v }}
-                  style={[styles.segItem, { backgroundColor: visibility === v ? colors.accent : colors.surface, borderColor: colors.border }]}
+                  style={[styles.segItem, { backgroundColor: visibility === v ? colors.primary : colors.surface }]}
                 >
                   {v === 'public' ? (
-                    <Globe size={16} color={visibility === v ? colors.onAccent : colors.text} />
+                    <Globe size={17} color={visibility === v ? colors.onPrimary : colors.text} />
                   ) : (
-                    <Lock size={16} color={visibility === v ? colors.onAccent : colors.text} />
+                    <Lock size={17} color={visibility === v ? colors.onPrimary : colors.text} />
                   )}
-                  <AppText variant="caption" tone={visibility === v ? 'onAccent' : 'default'}>
+                  <AppText variant="body" style={{ color: visibility === v ? colors.onPrimary : colors.text }}>
                     {t(v === 'public' ? 'log.shareCommunity' : 'log.justMe')}
                   </AppText>
                 </Pressable>
@@ -578,7 +587,7 @@ export function LogCatchScreen() {
           </>
         ) : null}
       </KeyboardAwareScrollView>
-      <View style={[styles.bar, { paddingBottom: insets.bottom + 8, borderTopColor: colors.divider, backgroundColor: colors.background }]}>
+      <View style={[styles.bar, { paddingBottom: insets.bottom + 8, backgroundColor: colors.background }]}>
         {msg ? (
           <AppText variant="small" tone="bad">
             {msg}
@@ -615,8 +624,8 @@ function Label({ text }: { text: string }) {
 function Found({ ok, text }: { ok: boolean; text: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.foundItem, { backgroundColor: ok ? colors.accentSoft : colors.surface }]}>
-      <AppText variant="tiny" tone={ok ? 'accent' : 'secondary'}>
+    <View style={[styles.foundItem, { backgroundColor: ok ? Block.lime : colors.surface }]}>
+      <AppText variant="tiny" style={{ color: ok ? Block.ink : colors.textSecondary }}>
         {ok ? '✓ ' : ''}
         {text}
       </AppText>
@@ -627,7 +636,7 @@ function Found({ ok, text }: { ok: boolean; text: string }) {
 function Num({ value, onChange, placeholder, unit }: { value: string; onChange: (v: string) => void; placeholder: string; unit: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.numBox, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.numBox, { backgroundColor: colors.surface, borderColor: colors.text }]}>
       <TextInput
         value={value}
         onChangeText={(v) => onChange(v.replace(/[^0-9.]/g, ''))}
@@ -654,7 +663,7 @@ function Row({ label, value, onEdit }: { label: string; value: string; onEdit: (
         </AppText>
         <AppText variant="body">{value || t('log.notSet')}</AppText>
       </View>
-      <AppText variant="small" tone="accent">
+      <AppText variant="caption" tone="accent" style={styles.strong}>
         {t('log.edit')}
       </AppText>
     </Pressable>
@@ -664,23 +673,26 @@ function Row({ label, value, onEdit }: { label: string; value: string; onEdit: (
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  white: { color: '#fff' },
+  white: { color: '#FFFFFF' },
+  ink: { color: Block.ink },
+  strong: { fontFamily: Fonts.bold },
   center: { textAlign: 'center' },
-  rail: { flexDirection: 'row', justifyContent: 'space-around', paddingVertical: Spacing.sm },
-  railItem: { alignItems: 'center', gap: 4 },
-  railDot: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  rail: { flexDirection: 'row', gap: 6, paddingHorizontal: Spacing.md, paddingBottom: Spacing.xs },
+  railItem: { flex: 1, gap: 2, borderRadius: Radius.lg - 2, paddingHorizontal: 10, paddingVertical: 9 },
+  railDot: { height: 20, justifyContent: 'center' },
+  railNum: { fontFamily: Fonts.black, fontSize: 16, lineHeight: 20 },
   body: { padding: Spacing.md, gap: Spacing.sm, paddingBottom: Spacing.xl },
-  stage: { height: 300, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  stage: { height: 300, borderRadius: Radius.xxl, overflow: 'hidden' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm, padding: Spacing.lg },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  play: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 24, padding: 12 },
-  drop: { position: 'absolute', top: 10, right: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 14, padding: 6 },
-  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
-  busy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center' },
+  shutter: { width: 84, height: 84, borderRadius: Radius.xxl, borderWidth: 2.5, borderColor: Block.ink, backgroundColor: Block.lime, alignItems: 'center', justifyContent: 'center' },
+  play: { position: 'absolute', alignSelf: 'center', top: '42%', backgroundColor: Block.ink, borderRadius: Radius.lg, padding: 12 },
+  drop: { position: 'absolute', top: 10, right: 10, backgroundColor: Block.ink, borderRadius: Radius.sm + 2, padding: 7 },
+  tag: { position: 'absolute', left: 12, bottom: 12, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 7 },
+  busy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: Block.ink, alignItems: 'center' },
   found: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  foundItem: { borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  foundItem: { borderRadius: Radius.sm - 2, paddingHorizontal: 10, paddingVertical: 5 },
   thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { width: 56, height: 56, borderRadius: Radius.md, overflow: 'hidden', borderWidth: 2 },
+  thumb: { width: 58, height: 58, borderRadius: Radius.lg - 2, overflow: 'hidden', borderWidth: 2.5 },
   addThumb: { alignItems: 'center', justifyContent: 'center', borderColor: 'transparent' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   locate: {
@@ -690,23 +702,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderRadius: Radius.full,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    borderRadius: Radius.md - 2,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  priv: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1.5, borderRadius: Radius.lg, padding: Spacing.sm + 4 },
+  priv: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, borderWidth: 2.5, borderRadius: Radius.xl - 2, padding: Spacing.sm + 2 },
+  privIcon: { width: 42, height: 42, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
   size: { flexDirection: 'row', gap: Spacing.sm },
-  numBox: { flex: 1, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: 12 },
-  numInput: { flex: 1, paddingVertical: 12, fontSize: 15 },
-  review: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  numBox: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: 52, borderWidth: 2, borderRadius: Radius.lg, paddingHorizontal: 14 },
+  numInput: { flex: 1, minWidth: 0, paddingVertical: 12, fontSize: 16, fontFamily: Fonts.bold },
+  review: { borderRadius: Radius.xl, overflow: 'hidden' },
   reviewPhoto: { height: 160 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 11,
+    borderTopWidth: 1,
   },
   cond: { padding: Spacing.md, gap: Spacing.sm },
   nums: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -718,10 +731,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    borderWidth: 1,
-    borderRadius: Radius.full,
-    paddingVertical: 10,
+    minHeight: 50,
+    borderRadius: Radius.lg - 2,
   },
-  bar: { paddingHorizontal: Spacing.md, paddingTop: 10, gap: 6, borderTopWidth: StyleSheet.hairlineWidth },
+  bar: { paddingHorizontal: Spacing.md, paddingTop: 10, gap: 6 },
   barRow: { flexDirection: 'row', gap: Spacing.sm },
 });
