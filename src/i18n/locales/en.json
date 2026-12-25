@@ -439,8 +439,7 @@
     "myPostsSub_other": "{{count}} public · private ones are here too",
     "messagesSub": "Conversations with anglers",
     "noPostsTitle": "No posts yet",
-    "noPostsText": "Catches you log show up here.",
-    "settingsSub": "Account, notifications, privacy, appearance, about"
+    "noPostsText": "Catches you log show up here."
   },
   "map": {
     "title": "Map",

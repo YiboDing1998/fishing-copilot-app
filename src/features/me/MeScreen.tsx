@@ -1,19 +1,20 @@
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, MessageCircle, Settings, Sparkles } from 'lucide-react-native';
+import { BookOpen, MessageCircle, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { Screen } from '@/components/ui/screen';
 import { SectionTitle } from '@/components/ui/section-title';
+import { TOOL_BUTTON_SIZE, ToolButton } from '@/components/ui/tool-button';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { Block, useTheme } from '@/theme';
+import { Block, Spacing, useTheme } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 
-/** Me: my profile, posts, messages and collection. Everything to set is behind the two rows at the bottom. */
+/** Me: my profile, posts, messages and collection. Everything to set is behind the button at the top right. */
 export function MeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -39,17 +40,23 @@ export function MeScreen() {
 
   return (
     <Screen tabBarSpace onRefresh={load}>
-      {me ? (
-        <ProfileHead
-          p={me}
-          actions={
-            <>
-              <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
-              <ProfileButton label={t('me.myPage')} onPress={() => router.push({ pathname: '/user/[id]', params: { id: me.handle } })} />
-            </>
-          }
-        />
-      ) : null}
+      {/* Settings floats on the profile's cover. The box keeps the button's height, so it is there before the profile is. */}
+      <View style={styles.top}>
+        {me ? (
+          <ProfileHead
+            p={me}
+            actions={
+              <>
+                <ProfileButton label={t('people.editProfile')} onPress={() => router.push('/me/edit')} />
+                <ProfileButton label={t('me.myPage')} onPress={() => router.push({ pathname: '/user/[id]', params: { id: me.handle } })} />
+              </>
+            }
+          />
+        ) : null}
+        <ToolButton outlined label={t('settings.title')} onPress={() => router.push('/settings')} style={styles.settings}>
+          <Settings size={22} color={colors.text} />
+        </ToolButton>
+      </View>
       <RowGroup>
         <RowItem
           icon={<BookOpen size={19} color={colors.text} />}
@@ -68,25 +75,14 @@ export function MeScreen() {
 
       <SectionTitle title={t('me.collection')} />
       <CollectionTiles />
-
-      <RowGroup>
-        <RowItem
-          icon={<Sparkles size={19} color={colors.text} />}
-          title={t('settings.echo.title')}
-          subtitle={t('settings.echo.sub')}
-          onPress={() => router.push('/settings/echo')}
-        />
-        <RowItem
-          icon={<Settings size={19} color={colors.text} />}
-          title={t('settings.title')}
-          subtitle={t('me.settingsSub')}
-          onPress={() => router.push('/settings')}
-        />
-      </RowGroup>
     </Screen>
   );
 }
 
+const EDGE = Spacing.sm + 4;
+
 const styles = StyleSheet.create({
+  top: { minHeight: TOOL_BUTTON_SIZE + EDGE * 2 },
+  settings: { position: 'absolute', top: EDGE, right: EDGE },
   dot: { width: 11, height: 11, borderRadius: 6, backgroundColor: Block.coral },
 });

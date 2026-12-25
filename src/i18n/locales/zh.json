@@ -426,8 +426,7 @@
     "myPostsSub_other": "公开 {{count}} 条 · 私人记录也在这里",
     "messagesSub": "和钓友的对话",
     "noPostsTitle": "还没有帖子",
-    "noPostsText": "你记录的渔获会出现在这里。",
-    "settingsSub": "账号、通知、隐私、外观、关于"
+    "noPostsText": "你记录的渔获会出现在这里。"
   },
   "map": {
     "title": "地图",

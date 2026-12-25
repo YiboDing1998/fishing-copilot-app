@@ -505,8 +505,10 @@ Content, wording and the order of things on each page did not change with the lo
 ## Decision (2026-12-25): settings are a section of their own, after Circle's
 
 Jimmy: "你看看设置页面，缺少啥功能，你去参考 Circle 里的设置功能很全面了已经…补充完整". The seven rows that sat at the
-bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me keeps two
-rows: "Echo & memory" and "Settings". What Circle has that a chat app needs and this app does not (chat backup,
+bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me has one
+way in: a settings button at the top right, on the profile's cover (Jimmy, the same day: "应该在我的右上角加一个设置按钮，
+然后所有设置相关的内容都在那里面"); it first had two rows at the bottom, which are gone. Nothing to set sits on Me
+itself, "Echo & memory" included. What Circle has that a chat app needs and this app does not (chat backup,
 auto-reply, message receipts, device list, 20-odd more) was left out on purpose; the settings doc lists them.
 
 - **No switch without something behind it.** Phone notifications, a device list, changing the email, password reset by
