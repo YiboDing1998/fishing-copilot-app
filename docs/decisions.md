@@ -507,10 +507,9 @@ Content, wording and the order of things on each page did not change with the lo
 
 Jimmy: "你看看设置页面，缺少啥功能，你去参考 Circle 里的设置功能很全面了已经…补充完整". The seven rows that sat at the
 bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me has one
-way in: a settings button at the top right of the profile card's white part, under the cover (`corner` of
-`ProfileHead`). Jimmy, the same day: "应该在我的右上角加一个设置按钮，然后所有设置相关的内容都在那里面", and, after seeing
-it float on the cover, "不要放在背景里吧，不好看，放在下面白色区域". The two rows Me first had at the bottom are gone.
-Nothing to set sits on Me itself, "Echo & memory" included. What Circle has that a chat app needs and this app does not (chat backup,
+way in: the round settings button at its top right (Jimmy, the same day: "应该在我的右上角加一个设置按钮，然后所有设置相关
+的内容都在那里面"). The two rows Me first had at the bottom are gone. Nothing to set sits on Me itself, "Echo & memory"
+included. Where the button sits changed twice that day with the page's look; see the decision on Me below. What Circle has that a chat app needs and this app does not (chat backup,
 auto-reply, message receipts, device list, 20-odd more) was left out on purpose; the settings doc lists them.
 
 - **No switch without something behind it.** Phone notifications, a device list, changing the email, password reset by
@@ -540,3 +539,25 @@ auto-reply, message receipts, device list, 20-odd more) was left out on purpose;
   server's `main` does not yet remove posts with the account.
 - **Licenses**: `src/features/settings/licenses.json` is written by `node scripts/licenses.mjs` from
   `package.json`'s dependencies; a test fails when a dependency is missing from it.
+
+## Decision (2026-12-25): Me lies on a picture that fills the page
+
+Jimmy, with a picture of the "lake glass" mock-up of Me: "这个背景图也太小了，整个页面也不好看，做成这个效果的". Me is
+the one tab that does not use `Screen` and white tiles. It keeps the look's fonts and its lime and coral.
+
+- **The picture** fills the page from its top edge and stays put while the page scrolls: my cover photo, or without
+  one the lake of My pond as it looks at this hour (`lookAt`, the same answer the pond page uses), drawn larger than
+  the screen with the waterfall left of the name. It fades into a near-black (`NIGHT`) that the tiles stand on. How
+  much it is dimmed behind the name depends on the hour (`SHADE`); the sky at the very top is left clear, or a day
+  picture turns grey.
+- **Type is fixed white** on this page in light and dark mode, like type on a colour block, and the status bar is
+  light while the tab is open. `Glass` takes `scheme="dark"` for this: glass that does not follow the app's mode.
+- **Pills are allowed here**: the three glass buttons (Edit profile, My posts, Messages) and the round settings
+  button are the picture's shapes, as he showed them. The rest of the app keeps "no pills".
+- **My page** has no button any more: a tap on the face or the name opens it (the mock-up has three buttons).
+- **The settings button** is the round glass one at the top right. He first had it float on the old profile card's
+  cover as a white square and disliked it there ("不要放在背景里吧，不好看"), then asked for the card's white part; that
+  card is gone, so on this page it is glass like the other buttons. `ProfileHead` is other people's profile only.
+- **My collection**: the fish cards on dark glass with the caught count in lime, then My pond and My garage as two
+  pictures side by side (`assets/garage/thumb.webp` is `garage.webp` at 600 wide). The mini gear wall the old tile
+  drew is gone, and with it `mini` in `GearWallView` and `wallSlots`.

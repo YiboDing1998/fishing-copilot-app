@@ -418,13 +418,10 @@
   },
   "me": {
     "collection": "我的收藏",
-    "enter": "进入",
     "pondSub_other": "{{count}} 种鱼在游",
     "gearSub": "{{rods}} 根竿 · 共 {{count}} 件",
     "myPage": "我的主页",
     "myPosts": "我的帖子",
-    "myPostsSub_other": "公开 {{count}} 条 · 私人记录也在这里",
-    "messagesSub": "和钓友的对话",
     "noPostsTitle": "还没有帖子",
     "noPostsText": "你记录的渔获会出现在这里。"
   },

@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { TOOL_BUTTON_SIZE } from '@/components/ui/tool-button';
 import { serverUrl } from '@/services/api/client';
 import type { Profile } from '@/services/api/people';
 import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
@@ -14,15 +13,8 @@ import { Avatar } from './Avatar';
 // Without a cover photo the top is one of the look's colour blocks, the same one for the same person.
 const COVERS = [Block.cobalt, Block.lime, Block.pink, Block.peri, Block.coral];
 
-type Props = {
-  p: Profile;
-  actions?: React.ReactNode;
-  /** One tool at the top right of the white part, under the cover (Settings on Me). */
-  corner?: React.ReactNode;
-};
-
 /** The top of a profile: cover, avatar, name, ID, badges, bio, counts, then the buttons passed in. */
-export function ProfileHead({ p, actions, corner }: Props) {
+export function ProfileHead({ p, actions }: { p: Profile; actions?: React.ReactNode }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const cover = COVERS[hue(p.handle || p.name) % COVERS.length];
@@ -37,11 +29,10 @@ export function ProfileHead({ p, actions, corner }: Props) {
         )}
       </View>
       <View style={styles.body}>
-        {corner ? <View style={styles.corner}>{corner}</View> : null}
         <View style={[styles.face, { borderColor: colors.surface }]}>
           <Avatar name={p.name} url={p.avatar} size={68} />
         </View>
-        <View style={[styles.nameRow, corner ? styles.besideCorner : null]}>
+        <View style={styles.nameRow}>
           <AppText variant="h2" numberOfLines={1} style={styles.shrink}>
             {p.name}
           </AppText>
@@ -115,9 +106,6 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: Spacing.md, paddingBottom: Spacing.md, gap: 4 },
   face: { marginTop: -38, alignSelf: 'flex-start', borderWidth: 3, borderRadius: 40 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  corner: { position: 'absolute', top: Spacing.sm + 2, right: Spacing.md, zIndex: 1 },
-  // The corner tool reaches down beside the name, so a long name stops short of it.
-  besideCorner: { paddingRight: TOOL_BUTTON_SIZE + Spacing.sm },
   shrink: { flexShrink: 1 },
   counts: { flexDirection: 'row', gap: Spacing.lg, marginTop: 8 },
   count: { flexDirection: 'row', alignItems: 'baseline', gap: 4 },

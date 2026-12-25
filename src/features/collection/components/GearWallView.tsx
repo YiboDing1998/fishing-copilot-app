@@ -18,8 +18,6 @@ type Props = {
   onReorder?: (ids: string[]) => void;
   /** True while an item is being dragged (the page holds its scroll still). */
   onDragging?: (dragging: boolean) => void;
-  /** Rods row only (the Me page tile). */
-  mini?: boolean;
   /** Which of the garage's walls this is (0 = the first); each wall shows the next items of every kind. */
   wall?: number;
 };
@@ -31,11 +29,11 @@ type Point = { x: number; y: number };
  * accessories. Shows the first items of each kind that fit; the full list is under the wall. Long-press an item to
  * lift it, drag it onto another slot in its row to swap the two (or onto an empty slot), and the order is saved.
  */
-export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd, onReorder, onDragging, mini, wall = 0 }: Props) {
+export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd, onReorder, onDragging, wall = 0 }: Props) {
   const [w, setW] = useState(0);
   const [drag, setDrag] = useState<{ id: string; at: Point } | null>(null);
-  const height = mini ? 150 : 430;
-  const slots = w > 0 ? wallSlots(w, height, mini) : [];
+  const height = 430;
+  const slots = w > 0 ? wallSlots(w, height) : [];
   const hung = hangOnWall(items, slots, wall);
   const lures = hung.filter((h) => h.slot.group === 'lure').length;
   const dragged = drag ? items.find((g) => g.id === drag.id) : undefined;
@@ -84,7 +82,7 @@ export function GearWallView({ items, filter = 'all', selected, onSelect, onAdd,
           style={[styles.target, { left: s.x - 3, top: s.y - 3, width: s.w + 6, height: s.h + 6 }, s === over && styles.targetOver]}
         />
       ))}
-      {!mini && !drag && lures < WALL_SIZE.lure && w > 0 ? (
+      {!drag && lures < WALL_SIZE.lure && w > 0 ? (
         <Pressable
           onPress={onAdd}
           disabled={!onAdd}

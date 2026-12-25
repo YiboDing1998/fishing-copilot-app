@@ -429,15 +429,11 @@
   },
   "me": {
     "collection": "My collection",
-    "enter": "Enter",
     "pondSub_one": "{{count}} fish swimming",
     "pondSub_other": "{{count}} fish swimming",
     "gearSub": "{{rods}} rods · {{count}} items",
     "myPage": "My page",
     "myPosts": "My posts",
-    "myPostsSub_one": "{{count}} public · private ones are here too",
-    "myPostsSub_other": "{{count}} public · private ones are here too",
-    "messagesSub": "Conversations with anglers",
     "noPostsTitle": "No posts yet",
     "noPostsText": "Catches you log show up here."
   },
