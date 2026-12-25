@@ -2,14 +2,12 @@ import { groupOf, WALL_SIZE, type GearItem, type WallGroup } from '@/services/ap
 
 export type Slot = { group: WallGroup; index: number; x: number; y: number; w: number; h: number };
 
-/** The wall's slots for a wall `w` wide and `height` tall (the mini wall on the Me page has the rods only). */
-export function wallSlots(w: number, height: number, mini?: boolean): Slot[] {
+/** The wall's slots for a wall `w` wide and `height` tall. */
+export function wallSlots(w: number, height: number): Slot[] {
   const row = (group: WallGroup, n: number, at: (i: number) => Omit<Slot, 'group' | 'index'>) =>
     Array.from({ length: n }, (_, i) => ({ group, index: i, ...at(i) }));
-  const rods = row('rod', WALL_SIZE.rod, (i) => ({ x: w * 0.04, y: 18 + i * 33, w: w * 0.92, h: 24 }));
-  if (mini) return rods;
   return [
-    ...rods,
+    ...row('rod', WALL_SIZE.rod, (i) => ({ x: w * 0.04, y: 18 + i * 33, w: w * 0.92, h: 24 })),
     ...row('mid', WALL_SIZE.mid, (i) => ({ x: w * (0.04 + i * 0.158), y: 160, w: w * 0.135, h: 70 })),
     ...row('lure', WALL_SIZE.lure, (i) => ({ x: w * (0.045 + i * 0.116), y: 256, w: w * 0.085, h: 74 })),
     ...row('acc', WALL_SIZE.acc, (i) => ({ x: w * (0.04 + i * 0.158), y: height - 32 - 72, w: w * 0.135, h: 72 })),

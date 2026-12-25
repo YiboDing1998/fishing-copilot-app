@@ -429,48 +429,11 @@
   },
   "me": {
     "collection": "My collection",
-    "enter": "Enter",
     "pondSub_one": "{{count}} fish swimming",
     "pondSub_other": "{{count}} fish swimming",
     "gearSub": "{{rods}} rods · {{count}} items",
-    "aboutYou": "About you",
-    "aboutNote": "What Fishing Copilot remembers about how you fish, used to pick spots, rigs and answers that suit you. Only fishing-related, and you can edit or delete it anytime.",
-    "learn": "Learn from my chats",
-    "learnSub": "Off: nothing new is saved and saved notes are not used",
-    "add": "Add",
-    "addPh": "e.g. I fish from shore, no boat",
-    "removeFact": "Remove",
-    "settings": "Settings",
-    "language": "Language",
-    "theme": "Appearance",
-    "themeMode": {
-      "system": "Follow system",
-      "dark": "Dark",
-      "light": "Light"
-    },
-    "account": "Account",
-    "signOut": "Sign out",
-    "forget": "Forget everything",
-    "forgetSub": "Deletes everything remembered about you",
-    "forgetTitle": "Forget everything?",
-    "forgetText": "Everything Fishing Copilot remembered about you is deleted. Your plans stay.",
-    "delete": "Delete account",
-    "deleteSub": "Deletes your account, plans and memory",
-    "deleteText": "This cannot be undone. Enter your password to confirm.",
-    "deleteConfirm": "Delete my account",
     "myPage": "My page",
     "myPosts": "My posts",
-    "myPostsSub_one": "{{count}} public · private ones are here too",
-    "myPostsSub_other": "{{count}} public · private ones are here too",
-    "messagesSub": "Conversations with anglers",
-    "echoMay": "What Echo may do for me",
-    "perm": {
-      "act": "Follow, unfollow, remember",
-      "spend": "Start or update plans"
-    },
-    "permSub": "On: Echo does it; off: it asks first",
-    "personalize": "Tailor plans with my fishing log",
-    "personalizeSub": "For you only",
     "postsSide": {
       "mine": "Posted",
       "saved": "Saved",
@@ -1055,6 +1018,267 @@
       "gear": "Gear",
       "post": "Post",
       "place": "Location"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "search": "Search settings",
+    "noResults": "Nothing matches “{{query}}”",
+    "signOut": "Sign out",
+    "signOutAsk": "Sign out?",
+    "signOutText": "The data cached on this phone is cleared and loads again when you sign back in.",
+    "sourcesSub": "Where research looks for reports",
+    "sections": {
+      "account": "Account",
+      "general": "General",
+      "about": "About"
+    },
+    "profile": {
+      "title": "Profile",
+      "sub": "Photo, name, bio"
+    },
+    "account": {
+      "title": "Account & security",
+      "sub": "Email, password, signed-in devices",
+      "email": "Sign-in email",
+      "emailNote": "The email can't be changed yet.",
+      "password": "Change password",
+      "passwordSub": "Your other devices are signed out",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least 8 characters",
+      "again": "New password again",
+      "tooShort": "Use a new password of at least 8 characters.",
+      "mismatch": "The two new passwords don't match.",
+      "same": "The new password must differ from the current one.",
+      "changed": "Password changed",
+      "changedText": "Your other devices were signed out. This phone stays signed in.",
+      "others": "Sign out other devices",
+      "othersSub": "Every other phone and browser signed in to this account",
+      "othersAsk": "Sign out every other device?",
+      "othersText": "This phone stays signed in.",
+      "othersDone": "Other devices were signed out",
+      "delete": "Delete account",
+      "deleteSub": "Deletes your account, plans and memory for good",
+      "deleteText": "This cannot be undone. Enter your password to confirm.",
+      "deleteConfirm": "Delete my account"
+    },
+    "notifications": {
+      "title": "Notifications & reminders",
+      "sub": "Spots, licenses, seasons, trips",
+      "intro": "Choose what Echo reminds you about. Reminders show on the Echo page.",
+      "pushNote": "Phone notifications are not available yet. When they are, they follow these switches too.",
+      "spots": {
+        "title": "Followed spots",
+        "sub": "Daily water changes and new catch reports"
+      },
+      "licenses": {
+        "title": "Fishing licenses",
+        "sub": "Before yours expires"
+      },
+      "seasons": {
+        "title": "Seasons",
+        "sub": "Before a season opens near you"
+      },
+      "trip": {
+        "title": "Before and after a trip",
+        "sub": "What to pack, then logging the catch and restocking"
+      }
+    },
+    "appearance": {
+      "title": "Appearance & display",
+      "sub": "Theme, language, temperature unit",
+      "theme": "Theme",
+      "themeMode": {
+        "system": "Follow the phone",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "language": "Language",
+      "followPhone": "Follow the phone",
+      "temperature": "Temperature unit",
+      "unit": {
+        "F": "Fahrenheit °F",
+        "C": "Celsius °C"
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "sub": "Messages, blocked people, location",
+      "dm": "Who can message me",
+      "from": {
+        "everyone": "Everyone",
+        "following": "People I follow",
+        "nobody": "Nobody"
+      },
+      "dmNote": "Someone you wrote to first can always answer you.",
+      "data": "My data",
+      "personalize": "Tailor plans with my fishing log",
+      "personalizeSub": "Used for your own plans only",
+      "location": "Reminders use my rough location",
+      "locationSub": "Only your state and a point within about 6 miles are kept, for license dates and seasons nearby",
+      "locationSaved": "The server now has: around {{state}}, updated {{date}}.",
+      "locationSavedNoState": "The server now has a rough location, updated {{date}}.",
+      "locationNone": "The server has no location of yours.",
+      "locationDenied": "The phone has not allowed location",
+      "locationDeniedText": "Allow location in Settings > System permissions for this switch to take effect.",
+      "memory": "What Echo remembers",
+      "memorySub": "Read it, correct it, or have it all forgotten"
+    },
+    "blocked": {
+      "title": "Blocked people",
+      "sub": "People you blocked",
+      "intro": "Someone you block can't see your posts or profile or message you, and you don't see theirs. Block someone from their profile or one of their posts.",
+      "unblock": "Unblock",
+      "none": "You haven't blocked anyone"
+    },
+    "permissions": {
+      "title": "System permissions",
+      "sub": "Location, camera, photos",
+      "intro": "The app asks for these only when it needs them. One you already answered is changed in the phone's own settings.",
+      "on": "Allowed",
+      "off": "Not allowed",
+      "notAsked": "Not asked yet",
+      "location": {
+        "title": "Location",
+        "sub": "Posts and spots nearby, the map, the rough location for reminders"
+      },
+      "camera": {
+        "title": "Camera",
+        "sub": "Catch photos and identifying a fish"
+      },
+      "photos": {
+        "title": "Photos",
+        "sub": "Picking catch photos and videos, your picture and cover"
+      },
+      "openSystem": "Open the phone's settings",
+      "openSystemSub": "Change this app's permissions there"
+    },
+    "storage": {
+      "title": "Storage & cache",
+      "sub": "Clear what is cached on this phone",
+      "intro": "The app keeps pages and pictures you have seen on this phone, so they open at once and without a network.",
+      "pages": "Pages",
+      "pagesSub": "Plans, posts, the collection and more, kept up to 7 days",
+      "pictures": "Pictures",
+      "picturesSub": "Post photos and profile pictures; they download again after clearing",
+      "clear": "Clear cache",
+      "cleared": "Cleared. Pages and pictures load again when you next open them.",
+      "note": "Clearing the cache doesn't sign you out or delete your posts, catches and plans: those are kept on the server."
+    },
+    "echo": {
+      "title": "Echo & memory",
+      "sub": "What Echo remembers and may do for you",
+      "note": "What Fishing Copilot remembers about how you fish, used to pick spots, rigs and answers that suit you. Only fishing-related, and you can edit or delete it anytime.",
+      "learn": "Learn from my chats",
+      "learnSub": "Off: nothing new is saved and saved notes are not used",
+      "facts": "What Echo remembers",
+      "noFacts": "Nothing remembered yet.",
+      "addPh": "e.g. I fish from shore, no boat",
+      "add": "Add",
+      "forget": "Forget everything",
+      "forgetSub": "Deletes everything remembered about you",
+      "forgetTitle": "Forget everything?",
+      "forgetText": "Everything Fishing Copilot remembered about you is deleted. Your plans stay.",
+      "may": "What Echo may do for me",
+      "perm": {
+        "act": "Follow, unfollow, remember",
+        "spend": "Start or update plans"
+      },
+      "permSub": "On: Echo does it; off: it asks first",
+      "editTitle": "Edit this note",
+      "remove": "Delete this note"
+    },
+    "about": {
+      "title": "About Fishing Copilot",
+      "sub": "Version, terms, credits",
+      "tagline": "Before you fish, Echo checks the rules, the weather, the water and the latest reports.",
+      "version": "App version",
+      "versionLine": "Fishing Copilot {{version}}",
+      "server": "Server version"
+    },
+    "legal": {
+      "updated": "Beta · updated December 25, 2026",
+      "terms": {
+        "title": "Terms of use",
+        "sections": [
+          {
+            "h": "What this is",
+            "p": "Fishing Copilot helps you prepare a fishing trip: it looks up rules, weather, water and reports, makes a plan, and keeps your catches. It is a beta: features can change, stop or be withdrawn. By using the app you agree to these terms."
+          },
+          {
+            "h": "Information, not advice",
+            "p": "Plans, rule summaries, weather, water conditions and fish identification are produced by software and AI from public sources and can be out of date or wrong. Before you go, the state agency's current regulations are what counts, and on the water, posted signs and officers are. Whether to wade or launch is your call, and your safety on and near the water is your responsibility."
+          },
+          {
+            "h": "Your account",
+            "p": "An account is for you alone. Keep your password safe. If someone else has used your account, change the password at once and sign out other devices in Account & security."
+          },
+          {
+            "h": "What you post",
+            "p": "Your posts, photos, comments and messages remain yours. Making something public lets us show it to other people in the app. Don't post anything illegal, harassing or infringing, ads unrelated to fishing, or other people's private information. We may remove content that breaks these rules and may suspend accounts for serious or repeated breaches. You can report content and block people."
+          },
+          {
+            "h": "Fair use",
+            "p": "Don't scrape or flood the service with automated requests, try to get around sign-in or into other people's data, or interfere with how the service runs."
+          },
+          {
+            "h": "Ending",
+            "p": "You can delete your account at any time in Account & security. We may stop providing the service to you when the beta ends or if you break these terms."
+          },
+          {
+            "h": "Changes",
+            "p": "We will tell you in the app when these terms change in a way that matters. Using the app after the change takes effect means you accept the new terms."
+          }
+        ]
+      },
+      "privacy": {
+        "title": "Privacy policy",
+        "sections": [
+          {
+            "h": "What we keep",
+            "p": "Your account: email, name, profile picture, cover and bio; of your password only a hash is kept, never the password itself. What you create: conversations and plans with Echo, catch logs, posts (photos, videos, species, place), comments, likes, follows, messages and gear. Echo's memory: things about how you fish, learned from your chats. Usage records: the time and device type of actions such as signing in or starting a plan, to fix problems and prevent abuse."
+          },
+          {
+            "h": "Location",
+            "p": "The app reads your location only after you allow it. Nearby and the map use where you are only to answer that request. Reminders keep just your state and a point within about 6 miles, which you can turn off and clear in Privacy. A post's place is what you choose when you post."
+          },
+          {
+            "h": "How we use it",
+            "p": "To provide the app: making plans, showing your collection and posts, sending reminders. When they are on, Echo uses its memory and your fishing log to make plans fit you; both can be turned off in Settings. We don't sell your personal information or use it for advertising."
+          },
+          {
+            "h": "Who else handles it",
+            "p": "For plans, chat and fish identification, your questions, the relevant memory and the photos you upload are sent to an AI model provider for processing. For weather and water conditions, a spot's coordinates are sent to weather and water data services. Beyond that, we give data to others only when the law requires it."
+          },
+          {
+            "h": "Kept on your phone",
+            "p": "On the phone: that you are signed in (one cookie), your preferences (language, theme, units, sources), and a cache of pages you have seen (up to 7 days). Signing out empties the cache, and you can clear it at any time in Storage & cache."
+          },
+          {
+            "h": "Your choices",
+            "p": "In the app you can read, correct or delete Echo's memory, turn personalization off, edit or delete your posts, choose who can message you, and block people. Deleting your account permanently removes the account, your plans and Echo's memory; delete any posts you don't want kept before you delete the account."
+          },
+          {
+            "h": "Children",
+            "p": "The app is not meant for children under 13."
+          },
+          {
+            "h": "Changes",
+            "p": "We will tell you in the app when this policy changes in a way that matters."
+          }
+        ]
+      }
+    },
+    "credits": {
+      "title": "Credits & licenses",
+      "sub": "Data sources, photos, fonts, open-source software",
+      "data": "Data sources",
+      "dataText": "Weather: the National Weather Service (NWS) and Open-Meteo. Water: the U.S. Geological Survey (USGS). Rules, seasons and stocking: what each state's fish and wildlife agency publishes. Reports come from public reports, forums and videos, and every one in a plan links to its source.",
+      "photos": "Fish photos",
+      "fonts": "Fonts",
+      "fontsText": "Bricolage Grotesque and Noto Sans SC, both under the SIL Open Font License 1.1, merged and renamed BaitBox.",
+      "code": "Open-source software"
     }
   },
   "report": {

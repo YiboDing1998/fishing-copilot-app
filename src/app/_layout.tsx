@@ -89,6 +89,18 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/posts" />
           <Stack.Screen dangerouslySingular name="me/edit" />
+          <Stack.Screen dangerouslySingular name="settings/index" />
+          <Stack.Screen dangerouslySingular name="settings/account" />
+          <Stack.Screen dangerouslySingular name="settings/notifications" />
+          <Stack.Screen dangerouslySingular name="settings/appearance" />
+          <Stack.Screen dangerouslySingular name="settings/privacy" />
+          <Stack.Screen dangerouslySingular name="settings/blocked" />
+          <Stack.Screen dangerouslySingular name="settings/permissions" />
+          <Stack.Screen dangerouslySingular name="settings/storage" />
+          <Stack.Screen dangerouslySingular name="settings/echo" />
+          <Stack.Screen dangerouslySingular name="settings/about" />
+          <Stack.Screen dangerouslySingular name="settings/legal/[doc]" />
+          <Stack.Screen dangerouslySingular name="settings/credits" />
           <Stack.Screen dangerouslySingular name="user/[id]/index" />
           <Stack.Screen dangerouslySingular name="user/[id]/[side]" />
           <Stack.Screen dangerouslySingular name="messages/index" />

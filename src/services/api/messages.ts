@@ -18,7 +18,12 @@ export type Activity = {
   on: 'post' | 'comment';
 };
 
+/** Who may start a conversation with me. Someone I wrote to first can always answer. */
+export const DM_FROM = ['everyone', 'following', 'nobody'] as const;
+export type DmFrom = (typeof DM_FROM)[number];
+
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const toDmFrom = (raw: { from?: unknown }): DmFrom => (DM_FROM.includes(raw.from as DmFrom) ? (raw.from as DmFrom) : 'everyone');
 
 export const messagesApi = {
   async threads(): Promise<Thread[]> {
@@ -40,6 +45,12 @@ export const messagesApi = {
   async news(): Promise<Record<ActivityKind, number>> {
     const raw = await request<Partial<Record<ActivityKind, number>>>('/api/messages/activity');
     return { likes: raw.likes ?? 0, followers: raw.followers ?? 0, comments: raw.comments ?? 0 };
+  },
+  async from(): Promise<DmFrom> {
+    return toDmFrom(await request('/api/messages/settings'));
+  },
+  async setFrom(from: DmFrom): Promise<DmFrom> {
+    return toDmFrom(await request('/api/messages/settings', { method: 'POST', body: { from } }));
   },
   async activity(kind: ActivityKind): Promise<Activity[]> {
     const items = arr<Partial<Activity>>((await request<{ items?: unknown }>(`/api/messages/activity/${kind}`)).items);

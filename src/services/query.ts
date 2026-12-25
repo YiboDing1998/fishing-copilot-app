@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, dehydrate } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
 import { cacheStorage } from '@/storage';
 
@@ -28,4 +28,19 @@ export const persistOptions = { persister, maxAge: 7 * DAY, buster: '4' };
 export async function clearServerCache() {
   queryClient.clear();
   await persister.removeClient();
+}
+
+/**
+ * Settings > Storage: drops the pages kept on the phone but not who is signed in, so the app stays open (and still
+ * opens offline). Pages on screen load again from the server; the rest load when they are next opened.
+ */
+export async function clearCachedPages() {
+  const notAccount = (query: { queryKey: readonly unknown[] }) => query.queryKey[0] !== 'auth';
+  queryClient.removeQueries({ predicate: notAccount, type: 'inactive' });
+  await queryClient.invalidateQueries({ predicate: notAccount });
+}
+
+/** About how many bytes the cached pages take on the phone: the size of what the persister writes. */
+export function cachedPagesBytes(): number {
+  return new TextEncoder().encode(JSON.stringify(dehydrate(queryClient))).length;
 }

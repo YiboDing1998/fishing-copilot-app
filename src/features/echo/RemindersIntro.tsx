@@ -18,8 +18,12 @@ const KINDS = [
   { key: 'trip', color: Block.pink },
 ] as const;
 
-/** Sends the rough location the reminders use, when the phone already allows it; silent otherwise. */
+/** Set when Settings > Privacy has "reminders use my rough location" off: the phone then never sends where it is. */
+export const LOCATION_OFF = 'reminders.locationOff';
+
+/** Sends the rough location the reminders use, when the phone and the privacy setting allow it; silent otherwise. */
 export async function sendLocation(): Promise<void> {
+  if (prefs.get(LOCATION_OFF)) return;
   const perm = await Location.getForegroundPermissionsAsync();
   if (!perm.granted) return;
   const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
@@ -37,6 +41,7 @@ export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: 
   const insets = useSafeAreaInsets();
   const finish = async (allow: boolean) => {
     prefs.set(INTRO_SEEN, '1');
+    if (allow) prefs.remove(LOCATION_OFF); // "Allow location" here is the same choice as the switch in Settings > Privacy
     if (allow && (await Location.requestForegroundPermissionsAsync()).granted) await sendLocation().catch(() => undefined);
     await echoApi.setReminderPrefs({ onboarded: true }).catch(() => undefined);
     onDone();
