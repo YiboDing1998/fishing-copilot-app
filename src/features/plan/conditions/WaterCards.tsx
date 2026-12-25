@@ -9,7 +9,7 @@ import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
 import { Badge } from '@/components/ui/badge';
 import type { TimedPoint } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Fonts, Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { Quote } from '../components/bits';
 import { moonDay, seriesTrend, solunar, tideAt, type SeriesTrend, fmt, num } from './wx-logic';
 import { BigReading, MoonGlyph, Pill, Small, Sources, Stat, Tabs, WxCard, WXC, wxStyles, type Ctx } from './wx';
@@ -141,7 +141,7 @@ export function WaterQualityCard({ ctx }: { ctx: Ctx }) {
               const hi = tv(r.max_7d);
               const now = tv(r.latest);
               return (
-                <View key={k} style={[styles.gauge, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+                <View key={k} style={[styles.gauge, { backgroundColor: colors.surfaceRaised }]}>
                   <AppText variant="tiny" tone="secondary">
                     {t(`wx.wq.${k}`, { defaultValue: k })}
                   </AppText>
@@ -247,9 +247,9 @@ export function TideCard({ ctx }: { ctx: Ctx }) {
       ) : null}
       <View style={wxStyles.row}>
         {events.map((e, i) => (
-          <View key={i} style={[styles.tideChip, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+          <View key={i} style={[styles.tideChip, { backgroundColor: colors.surfaceRaised }]}>
             <AppText variant="small">
-              <AppText variant="small" style={{ color: WXC.tide, fontWeight: '600' }}>
+              <AppText variant="small" style={{ color: WXC.tide, fontFamily: Fonts.bold }}>
                 {e.type === 'High' ? t('wx.highTide') : t('wx.lowTide')}
               </AppText>{' '}
               {kit.time(e.time)} · {fmt(e.height_ft, 1)} ft
@@ -343,7 +343,7 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
             <Svg width={width} height={64}>
               {Number.isFinite(rise) ? <Rect x={0} y={4} width={Math.max(0, x(rise))} height={52} fill={withAlpha(colors.background, 0.9)} /> : null}
               {Number.isFinite(set) ? <Rect x={x(set)} y={4} width={Math.max(0, width - x(set))} height={52} fill={withAlpha(colors.background, 0.9)} /> : null}
-              {win ? <Rect x={x(win.start)} y={4} width={Math.max(2, x(win.end) - x(win.start))} height={52} fill={withAlpha(colors.accent, 0.16)} /> : null}
+              {win ? <Rect x={x(win.start)} y={4} width={Math.max(2, x(win.end) - x(win.start))} height={52} fill={colors.accentSoft} /> : null}
               {periods.map((p, i) => (
                 <Rect
                   key={i}
@@ -413,12 +413,12 @@ export function SkyCard({ ctx }: { ctx: Ctx }) {
 
 const styles = StyleSheet.create({
   gauges: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  gauge: { flexBasis: '47%', flexGrow: 1, borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.md, padding: 10, gap: 4 },
-  range: { height: 4, borderRadius: 2, marginVertical: 4 },
-  rangeDot: { position: 'absolute', top: -3, width: 10, height: 10, marginLeft: -5, borderRadius: 5 },
+  gauge: { flexBasis: '47%', flexGrow: 1, borderRadius: Radius.md, padding: 12, gap: 4 },
+  range: { height: 5, borderRadius: 3, marginVertical: 4 },
+  rangeDot: { position: 'absolute', top: -4, width: 12, height: 12, marginLeft: -6, borderRadius: 4 },
   findings: { gap: Spacing.md },
   finding: { gap: 6 },
-  tideChip: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 4 },
+  tideChip: { borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 6 },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
   moonFacts: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, flexWrap: 'wrap' },
   moonPhase: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

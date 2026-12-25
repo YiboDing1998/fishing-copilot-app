@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { Card } from '@/services/api/collection';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { Spacing } from '@/theme';
+import { Block, Fonts, Radius, Spacing } from '@/theme';
 import { postFor } from '../card-post';
 import { CardBack } from './CardBack';
 import { FishCard } from './FishCard';
@@ -48,7 +48,7 @@ export function CardModal({
       <View style={styles.backdrop}>
         {banner ? (
           <View style={styles.banner}>
-            <AppText variant="caption" style={{ color: '#fff' }}>
+            <AppText variant="caption" style={styles.bannerText}>
               {banner}
             </AppText>
           </View>
@@ -70,13 +70,13 @@ export function CardModal({
         </View>
         <View style={styles.nav}>
           <Pressable onPress={() => step(-1)} style={styles.round} accessibilityLabel={t('cards.prev')}>
-            <ChevronLeft color="#fff" size={22} />
+            <ChevronLeft color="#FFFFFF" size={24} />
           </Pressable>
           <Pressable onPress={onClose} style={[styles.round, styles.close]} accessibilityLabel={t('common.close')}>
-            <X color="#fff" size={22} />
+            <X color={Block.ink} size={24} />
           </Pressable>
           <Pressable onPress={() => step(1)} style={styles.round} accessibilityLabel={t('cards.next')}>
-            <ChevronRight color="#fff" size={22} />
+            <ChevronRight color="#FFFFFF" size={24} />
           </Pressable>
         </View>
       </View>
@@ -85,11 +85,12 @@ export function CardModal({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(3,8,9,0.88)', alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
-  banner: { backgroundColor: 'rgba(181,234,121,0.18)', borderColor: '#B5EA79', borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
+  backdrop: { flex: 1, backgroundColor: 'rgba(14,14,17,0.92)', alignItems: 'center', justifyContent: 'center', gap: Spacing.md },
+  banner: { backgroundColor: Block.lime, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 8 },
+  bannerText: { color: Block.ink, fontFamily: Fonts.bold },
   tipRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   tip: { color: 'rgba(255,255,255,0.6)' },
   nav: { flexDirection: 'row', gap: Spacing.lg },
-  round: { width: 48, height: 48, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.3)', backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
-  close: { backgroundColor: 'rgba(255,255,255,0.16)' },
+  round: { width: 50, height: 50, borderRadius: Radius.lg - 2, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
+  close: { backgroundColor: '#FFFFFF' },
 });

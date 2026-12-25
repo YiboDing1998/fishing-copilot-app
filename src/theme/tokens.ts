@@ -60,6 +60,9 @@ export const Block = {
   peri: '#A9B8FF',
 } as const;
 
+/** The block a status is shown on (verdicts, status tags). Text on it is Block.ink. */
+export const ToneBlock = { go: Block.lime, ok: '#BFEBAA', warn: '#FFC94A', bad: Block.coral, muted: '#D3D6DF' } as const;
+
 /** Card rarity tiers: the accent of each tier's badge and frame. Same in both themes (the cards are always dark art). */
 export const Rarity = {
   R: '#5AA6FF',

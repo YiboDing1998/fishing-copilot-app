@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
 import { postsApi, type FishGuess } from '@/services/api/posts';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { nice } from '../community/post-text';
 import { asUpload } from './picked';
 
@@ -45,7 +45,7 @@ export function FishIdScreen() {
 
   return (
     <Screen header={<NavHeader title={t('fishId.title')} />}>
-      <View style={[styles.stage, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.stage, { backgroundColor: colors.surface }]}>
         {photo ? (
           <>
             <Image source={photo.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -61,15 +61,15 @@ export function FishIdScreen() {
           <View style={styles.empty}>
             <Pressable
               onPress={() => void pick(true)}
-              style={[styles.shutter, { borderColor: colors.accent }]}
+              style={styles.shutter}
               accessibilityRole="button"
               accessibilityLabel={t('log.takePhoto')}
             >
-              <Camera size={30} color={colors.accentText} />
+              <Camera size={32} color={Block.ink} />
             </Pressable>
             <AppText tone="secondary">{t('fishId.snap')}</AppText>
             <Pressable onPress={() => void pick(false)} accessibilityRole="button">
-              <AppText variant="caption" tone="accent">
+              <AppText variant="body" tone="accent">
                 {t('fishId.fromAlbum')}
               </AppText>
             </Pressable>
@@ -78,20 +78,23 @@ export function FishIdScreen() {
       </View>
       {error ? <AppText tone="bad">{error}</AppText> : null}
       {guess ? (
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        // The answer sits on the lime block when a fish was found; the type on it is ink in both themes.
+        <View style={[styles.card, { backgroundColor: guess.fish_visible && guess.species ? Block.lime : colors.surface }]}>
           {guess.fish_visible && guess.species ? (
             <>
-              <AppText variant="small" tone="secondary">
+              <AppText variant="caption" style={styles.onBlock}>
                 {t('fishId.mostLikely')}
               </AppText>
-              <AppText variant="h1">{nice(guess.species)}</AppText>
+              <AppText variant="display" style={styles.ink}>
+                {nice(guess.species)}
+              </AppText>
               {guess.confidence ? (
-                <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
-                  <View style={[styles.fill, { width: `${Math.round(guess.confidence * 100)}%`, backgroundColor: colors.accent }]} />
+                <View style={styles.bar}>
+                  <View style={[styles.fill, { width: `${Math.round(guess.confidence * 100)}%` }]} />
                 </View>
               ) : null}
               {guess.confidence ? (
-                <AppText variant="small" tone="secondary">
+                <AppText variant="small" style={styles.onBlock}>
                   {t('fishId.sure', { n: Math.round(guess.confidence * 100) })}
                 </AppText>
               ) : null}
@@ -100,7 +103,7 @@ export function FishIdScreen() {
             <AppText variant="h2">{t('fishId.noFish')}</AppText>
           )}
           {guess.alternatives?.length ? (
-            <AppText variant="caption" tone="secondary">
+            <AppText variant="caption" tone="secondary" style={guess.fish_visible && guess.species ? styles.onBlock : undefined}>
               {t('fishId.couldBe')} {guess.alternatives.map(nice).join(' · ')}
             </AppText>
           ) : null}
@@ -127,13 +130,15 @@ export function FishIdScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  white: { color: '#fff' },
-  stage: { height: 320, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  white: { color: '#FFFFFF' },
+  ink: { color: Block.ink },
+  onBlock: { color: Block.ink, fontFamily: Fonts.bold },
+  stage: { height: 320, borderRadius: Radius.xxl, overflow: 'hidden' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: Spacing.sm },
-  shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
-  busy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center' },
-  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: 6 },
-  bar: { height: 6, borderRadius: 3, overflow: 'hidden' },
-  fill: { height: 6, borderRadius: 3 },
+  shutter: { width: 84, height: 84, borderRadius: Radius.xxl, borderWidth: 2.5, borderColor: Block.ink, backgroundColor: Block.lime, alignItems: 'center', justifyContent: 'center' },
+  busy: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 10, backgroundColor: Block.ink, alignItems: 'center' },
+  card: { borderRadius: Radius.xl, padding: Spacing.md + 2, gap: 6 },
+  bar: { height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: 'rgba(20,20,24,0.16)' },
+  fill: { height: 10, borderRadius: 5, backgroundColor: Block.ink },
   actions: { flexDirection: 'row', gap: Spacing.sm },
 });

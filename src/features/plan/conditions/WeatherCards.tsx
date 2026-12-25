@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import type { HourlyWeather } from '@/services/api/plan-types';
-import { Spacing, useTheme, withAlpha } from '@/theme';
+import { Fonts, Spacing, useTheme } from '@/theme';
 import { Bullets } from '../components/bits';
 import { pressureTrend, type ChartKind, type PressureTrend, bearing, fmt, inHg, num } from './wx-logic';
 import { SkyIcon, skyOf, Small, Sources, Stat, Tabs, WindArrow, WxCard, WXC, wxStyles, type Ctx } from './wx';
@@ -144,7 +144,7 @@ export function HourlyCard({ ctx }: { ctx: Ctx }) {
             const sky = skyOf(h, sun);
             const wet = num(h.rain_chance) && h.rain_chance >= 30;
             return (
-              <View key={h.time} style={[styles.col, inWin(h) && { backgroundColor: withAlpha(colors.accent, 0.12) }]}>
+              <View key={h.time} style={[styles.col, inWin(h) && { backgroundColor: colors.accentSoft }]}>
                 <AppText variant="tiny" tone="secondary" style={styles.cell}>
                   {kit.time(h.time, { hour: 'numeric' })}
                 </AppText>
@@ -226,14 +226,14 @@ export function TrendCard({ ctx, firstChart }: { ctx: Ctx; firstChart: ChartKind
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   heroMain: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md },
-  heroTemp: { fontSize: 56, fontWeight: '300', letterSpacing: -2 },
+  heroTemp: { fontFamily: Fonts.black, fontSize: 60, lineHeight: 64, letterSpacing: -2.5 },
   rainDays: { flexDirection: 'row', gap: 10, alignItems: 'flex-end' },
   rainDay: { alignItems: 'center', gap: 2 },
-  rainBar: { width: 16, borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: WXC.rain },
+  rainBar: { width: 16, borderRadius: 5, backgroundColor: WXC.rain },
   strip: { flexDirection: 'row' },
-  labels: { borderRightWidth: StyleSheet.hairlineWidth, paddingRight: 6, maxWidth: 92 },
+  labels: { borderRightWidth: 1, paddingRight: 6, maxWidth: 92 },
   col: { width: COL, alignItems: 'center', borderRadius: 10 },
   cell: { height: 26, textAlignVertical: 'center', lineHeight: 26, justifyContent: 'center' },
-  bold: { fontWeight: '700' },
+  bold: { fontFamily: Fonts.black },
   wind: { flexDirection: 'row', alignItems: 'center', gap: 2 },
 });

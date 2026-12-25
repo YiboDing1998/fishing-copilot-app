@@ -9,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { ErrorView } from '@/components/ui/state-views';
+import { ToolButton } from '@/components/ui/tool-button';
+import { Block, Fonts, Radius, useTheme } from '@/theme';
 import { useCollection, useSky } from './queries';
 import { Birds } from './components/Birds';
 import { CardModal } from './components/CardModal';
@@ -52,6 +54,7 @@ const ROOT_CLEAR = 'rgba(11,19,20,0)';
 export function PondScreen() {
   const turn = useFreeRotation();
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: collection, error, refetch } = useCollection();
@@ -172,8 +175,8 @@ export function PondScreen() {
         {/* The garage's label, over the picture so it stays sharp at any zoom: on the roof's edge. */}
         <Pinned view={view} at={{ x: ((SHORE.garage[0] + SHORE.garage[2]) / 2) * plate.w, y: SHORE.garage[1] * plate.h }}>
           <View style={styles.tag}>
-            <Sailboat color="#fff" size={14} />
-            <AppText variant="small" style={styles.white}>
+            <Sailboat color={Block.ink} size={15} />
+            <AppText variant="small" style={styles.inkBold}>
               {t('garage.title')}
             </AppText>
           </View>
@@ -221,34 +224,31 @@ export function PondScreen() {
       </Animated.View>
 
       <View style={[styles.bar, { paddingTop: insets.top + 8, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }]}>
-        <Pressable onPress={() => router.back()} style={styles.round} accessibilityRole="button" accessibilityLabel={t('common.back')}>
-          <ChevronLeft color="#fff" size={24} />
-        </Pressable>
+        <ToolButton label={t('common.back')} onPress={() => router.back()}>
+          <ChevronLeft color={colors.text} size={24} />
+        </ToolButton>
         <View style={styles.title}>
-          <AppText variant="h3" style={styles.white}>
-            {t('pond.title')}
-          </AppText>
-          <AppText variant="small" style={styles.dim}>
-            {t('pond.count', { count: owned.length })}
-          </AppText>
+          <View style={styles.plaque}>
+            <AppText variant="h3" style={styles.white}>
+              {t('pond.title')}
+            </AppText>
+            <AppText variant="small" style={styles.dim}>
+              {t('pond.count', { count: owned.length })}
+            </AppText>
+          </View>
         </View>
-        <TurnButton turn={turn} style={styles.round} />
-        <Pressable
-          onPress={() => setUnder((u) => !u)}
-          style={styles.round}
-          accessibilityRole="button"
-          accessibilityLabel={t(under ? 'pond.surface' : 'pond.dive')}
-        >
-          {under ? <ArrowUp color="#fff" size={22} /> : <ArrowDown color="#fff" size={22} />}
-        </Pressable>
+        <TurnButton turn={turn} />
+        <ToolButton label={t(under ? 'pond.surface' : 'pond.dive')} onPress={() => setUnder((u) => !u)}>
+          {under ? <ArrowUp color={colors.text} size={22} strokeWidth={3} /> : <ArrowDown color={colors.text} size={22} strokeWidth={3} />}
+        </ToolButton>
       </View>
       <View style={[styles.hint, { bottom: insets.bottom + 24 }]} pointerEvents="none">
-        <AppText variant="small" style={styles.white}>
+        <AppText variant="small" style={styles.whiteBold}>
           {error && !collection ? '' : t(under ? (owned.length ? 'pond.hintUnder' : 'pond.emptyUnder') : 'pond.hintShore')}
         </AppText>
       </View>
       {error && !collection ? (
-        <View style={styles.error}>
+        <View style={[styles.error, { backgroundColor: colors.surface }]}>
           <ErrorView message={error.message} onRetry={() => void refetch()} />
         </View>
       ) : null}
@@ -263,12 +263,15 @@ const styles = StyleSheet.create({
   deep: { backgroundColor: '#04101c' },
   still: { position: 'absolute', left: 0, right: 0 },
   edge: { position: 'absolute', left: 0, right: 0 },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: Block.lime, borderWidth: 2.5, borderColor: Block.ink, borderRadius: Radius.md, paddingHorizontal: 10, paddingVertical: 5 },
   bar: { position: 'absolute', left: 0, right: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  round: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, alignItems: 'center' },
-  white: { color: '#fff' },
-  dim: { color: 'rgba(255,255,255,0.75)' },
-  hint: { position: 'absolute', alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7 },
-  error: { position: 'absolute', left: 16, right: 16, top: '40%', backgroundColor: 'rgba(11,19,20,0.9)', borderRadius: 16 },
+  // The title lies on the picture (bright sky, pale water): an ink block keeps it readable, as in the garage.
+  plaque: { alignItems: 'center', paddingHorizontal: 14, paddingVertical: 6, borderRadius: Radius.md, backgroundColor: Block.ink },
+  white: { color: '#FFFFFF' },
+  whiteBold: { color: '#FFFFFF', fontFamily: Fonts.bold },
+  inkBold: { color: Block.ink, fontFamily: Fonts.bold },
+  dim: { color: '#FFFFFF', opacity: 0.78 },
+  hint: { position: 'absolute', alignSelf: 'center', maxWidth: '90%', backgroundColor: Block.ink, borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 8 },
+  error: { position: 'absolute', left: 16, right: 16, top: '40%', borderRadius: Radius.xl },
 });

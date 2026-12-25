@@ -7,15 +7,15 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { echoApi } from '@/services/api/echo';
 import { prefs } from '@/storage';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Radius, Spacing, useTheme } from '@/theme';
 
 /** Per device as well as per account: a reinstalled app asks again (the web app's rule). */
 export const INTRO_SEEN = 'reminders.introSeen';
 const KINDS = [
-  { key: 'spot', color: '#B5EA79' },
-  { key: 'license', color: '#F3D89A' },
-  { key: 'season', color: '#8CC8FF' },
-  { key: 'trip', color: '#D6B8FF' },
+  { key: 'spot', color: Block.lime },
+  { key: 'license', color: '#FFC94A' },
+  { key: 'season', color: Block.peri },
+  { key: 'trip', color: Block.pink },
 ] as const;
 
 /** Sends the rough location the reminders use, when the phone already allows it; silent otherwise. */
@@ -46,12 +46,13 @@ export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: 
       <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top + Spacing.lg, paddingBottom: insets.bottom + Spacing.md }]}>
         <View style={styles.stack}>
           {KINDS.map((k) => (
-            <View key={k.key} style={[styles.notif, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={[styles.dot, { backgroundColor: k.color }]} />
+            <View key={k.key} style={[styles.notif, { backgroundColor: colors.surface }]}>
               <View style={styles.flex}>
-                <AppText variant="tiny" style={{ color: k.color }}>
-                  {t(`intro.${k.key}.tag`)}
-                </AppText>
+                <View style={[styles.tag, { backgroundColor: k.color }]}>
+                  <AppText variant="tiny" style={styles.tagText}>
+                    {t(`intro.${k.key}.tag`)}
+                  </AppText>
+                </View>
                 <AppText variant="body">{t(`intro.${k.key}.title`)}</AppText>
                 <AppText variant="small" tone="secondary">
                   {t(`intro.${k.key}.text`)}
@@ -73,8 +74,9 @@ export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: 
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: Spacing.lg, gap: Spacing.sm },
   stack: { gap: Spacing.sm, marginBottom: Spacing.lg },
-  notif: { flexDirection: 'row', gap: Spacing.sm, borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.sm + 4 },
-  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 4 },
-  flex: { flex: 1, gap: 2 },
+  notif: { flexDirection: 'row', gap: Spacing.sm, borderRadius: Radius.xl - 4, padding: Spacing.sm + 6 },
+  tag: { alignSelf: 'flex-start', borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4, marginBottom: 2 },
+  tagText: { color: Block.ink },
+  flex: { flex: 1, gap: 3 },
   grow: { flex: 1 },
 });

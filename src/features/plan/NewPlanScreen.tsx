@@ -135,13 +135,13 @@ export function NewPlanScreen() {
         <Pressable
           onPress={() => router.push('/sources')}
           accessibilityRole="button"
-          style={[styles.sources, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}
+          style={[styles.sources, { backgroundColor: colors.background }]}
         >
           <AppText variant="body">{t('sources.title')}</AppText>
           <AppText variant="small" tone="secondary" style={styles.flex}>
             {t('sources.summary', { count: enabled.length })}
           </AppText>
-          <ChevronRight size={18} color={colors.textSecondary} />
+          <ChevronRight size={18} color={colors.text} strokeWidth={3} />
         </Pressable>
         <Button label={t('newPlan.research')} onPress={research} loading={busy} />
       </Card>
@@ -170,6 +170,6 @@ const styles = StyleSheet.create({
   welcome: { alignItems: 'center', gap: Spacing.sm, marginVertical: Spacing.md },
   center: { textAlign: 'center' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
-  sources: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.sm + 4 },
+  sources: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.lg, paddingHorizontal: Spacing.md - 2, minHeight: 52 },
   flex: { flex: 1, textAlign: 'right' },
 });

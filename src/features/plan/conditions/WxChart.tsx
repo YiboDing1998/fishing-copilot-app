@@ -3,7 +3,7 @@ import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } 
 import { useTranslation } from 'react-i18next';
 import Svg, { Line, Path, Rect, Circle, Text as SvgText } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
-import { useTheme, withAlpha } from '@/theme';
+import { useTheme, withAlpha, Fonts } from '@/theme';
 import { fmt, num, type Kit } from './wx-logic';
 
 export type Series = { rows: { time: string; value: number | null | undefined }[]; label: string; color: string; dashed?: boolean };
@@ -79,7 +79,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
       .join(' ');
   const inspect = (e: GestureResponderEvent) => setTouched(minX + ((e.nativeEvent.locationX - l) / (width - l - r)) * (maxX - minX));
   const ticks = width < 340 ? 4 : 6;
-  const axis = { fill: colors.textSecondary, fontSize: 10 };
+  const axis = { fill: colors.textSecondary, fontSize: 10, fontFamily: Fonts.medium };
 
   return (
     <View style={styles.block}>
@@ -109,7 +109,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
                 width={x(Math.min(maxX, window.end)) - x(Math.max(minX, window.start))}
                 height={height - top - b}
                 rx={4}
-                fill={withAlpha(colors.accent, 0.14)}
+                fill={colors.accentSoft}
               />
             ) : null}
             {[lo, (lo + hi) / 2, hi].map((v, i) => (
@@ -134,7 +134,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
               return (
                 <React.Fragment key={i}>
                   <Line x1={x(at)} x2={x(at)} y1={top} y2={height - b} stroke={colors.border} strokeDasharray="2 3" />
-                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill={colors.text} fontSize={10} fontWeight="600">
+                  <SvgText x={x(at)} y={top + 9} textAnchor="middle" fill={colors.text} fontSize={10} fontFamily={Fonts.bold}>
                     {m.label}
                   </SvgText>
                 </React.Fragment>
@@ -154,7 +154,7 @@ export function WxChart({ series, kit, unit, digits = 0, window, observed = fals
                   key={s.label}
                   d={curve(s.data)}
                   stroke={s.color}
-                  strokeWidth={2}
+                  strokeWidth={2.6}
                   strokeOpacity={s.dashed ? 0.7 : 1}
                   strokeDasharray={s.dashed ? '4 4' : undefined}
                   fill="none"

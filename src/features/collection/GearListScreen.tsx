@@ -33,8 +33,8 @@ export function GearListScreen() {
   const [adding, setAdding] = useState(false);
   const gear = data?.items ?? [];
   const boats = data?.boats ?? [];
-  const block = [styles.block, { backgroundColor: colors.surface, borderColor: colors.border }];
-  const rule = { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider };
+  const block = [styles.block, { backgroundColor: colors.surface }];
+  const rule = { borderTopWidth: 1, borderTopColor: colors.divider };
 
   return (
     <Screen
@@ -42,7 +42,7 @@ export function GearListScreen() {
         <NavHeader
           title={t('gear.listTitle')}
           subtitle={data ? t('garage.count', { gear: gear.length, boats: boats.length }) : undefined}
-          right={<Button small label={t('gear.add')} icon={<Plus size={16} color={colors.onAccent} />} onPress={() => setAdding(true)} />}
+          right={<Button small label={t('gear.add')} icon={<Plus size={17} color={colors.onPrimary} strokeWidth={3} />} onPress={() => setAdding(true)} />}
         />
       }
       onRefresh={() => void refetch()}
@@ -132,10 +132,10 @@ export function GearListScreen() {
 
 const styles = StyleSheet.create({
   group: { gap: Spacing.sm },
-  block: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  block: { borderRadius: Radius.xl, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, paddingHorizontal: Spacing.md, paddingVertical: 10 },
   pressed: { opacity: 0.7 },
-  thumb: { width: 46, height: 36, borderRadius: Radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4a3524' },
+  thumb: { width: 48, height: 38, borderRadius: Radius.sm + 2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#4a3524' },
   // A whole rod is a hairline at this size: the thumbnail shows its handle end, larger, the rest cut off.
   rodThumb: { alignItems: 'flex-end', overflow: 'hidden', paddingRight: 4 },
   flex: { flex: 1, gap: 2 },

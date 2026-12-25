@@ -4,18 +4,19 @@ import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
-import { Layers as LayersIcon, LocateFixed, X } from 'lucide-react-native';
+import { ChevronRight, Layers as LayersIcon, LocateFixed, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Sheet } from '@/components/ui/sheet';
+import { ToolButton } from '@/components/ui/tool-button';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { CONTOUR_CELL, CONTOURS_ZOOM, cellsIn, mapApi, PLACE_CELL, PLACES_ZOOM, zoomOf, type Contour, type Place } from '@/services/api/map';
 import { photoUrl } from '@/services/api/posts';
 import { useFeed, useMyPosts, useRefreshOnFocus } from '@/services/queries';
 import { watchesApi } from '@/services/api/watches';
 import { prefs } from '@/storage';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Radius, Spacing, useTheme } from '@/theme';
 import { dayLabel, postTitle } from '../community/post-text';
 import { MapCanvas } from './MapCanvas';
 import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
@@ -152,32 +153,32 @@ export function MapScreen() {
         onPick={setPick}
       />
       <View style={[styles.tools, { top: insets.top + Spacing.sm }]}>
-        <RoundButton label={t('map.layers')} onPress={() => setPanel(true)}>
-          <LayersIcon size={20} color={colors.text} />
-        </RoundButton>
-        <RoundButton label={t('map.locate')} onPress={() => void locate()}>
-          <LocateFixed size={20} color={colors.text} />
-        </RoundButton>
+        <ToolButton outlined label={t('map.layers')} onPress={() => setPanel(true)}>
+          <LayersIcon size={21} color={colors.text} />
+        </ToolButton>
+        <ToolButton outlined label={t('map.locate')} onPress={() => void locate()}>
+          <LocateFixed size={21} color={colors.text} />
+        </ToolButton>
       </View>
       {hint ? (
-        <View style={[styles.hint, { top: insets.top + Spacing.sm, backgroundColor: colors.overlay }]}>
-          <AppText variant="small" style={styles.white}>
+        <View style={[styles.hint, { top: insets.top + Spacing.sm }]}>
+          <AppText variant="caption" style={styles.white}>
             {hint}
           </AppText>
         </View>
       ) : null}
       {noLocation && !pick ? (
-        <View style={[styles.card, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.card, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.text }]}>
           <AppText variant="caption" style={styles.flex}>
             {t('map.locationNote')}
           </AppText>
-          <Pressable onPress={() => void locate()} style={[styles.go, { backgroundColor: colors.accent }]} accessibilityRole="button">
-            <AppText variant="caption" tone="onAccent">
+          <Pressable onPress={() => void locate()} style={[styles.go, { backgroundColor: colors.primary }]} accessibilityRole="button">
+            <AppText variant="body" style={{ color: colors.onPrimary }}>
               {t('map.turnOn')}
             </AppText>
           </Pressable>
           <Pressable onPress={() => setNoLocation(false)} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-            <X size={16} color={colors.textSecondary} />
+            <X size={18} color={colors.text} />
           </Pressable>
         </View>
       ) : null}
@@ -190,11 +191,11 @@ export function MapScreen() {
             <Pressable
               key={k}
               onPress={() => save({ base: k, layers })}
-              style={[styles.base, { borderColor: base === k ? colors.accent : colors.border, backgroundColor: colors.surface }]}
+              style={[styles.base, { backgroundColor: base === k ? colors.primary : colors.surface }]}
               accessibilityRole="radio"
               accessibilityState={{ selected: base === k }}
             >
-              <AppText variant="caption" tone={base === k ? 'accent' : 'default'}>
+              <AppText variant="body" style={{ color: base === k ? colors.onPrimary : colors.text }}>
                 {t(`map.bases.${k}`)}
               </AppText>
             </Pressable>
@@ -202,7 +203,7 @@ export function MapScreen() {
         </View>
         <AppText variant="h3">{t('map.layerList')}</AppText>
         {LAYERS.map((k) => (
-          <View key={k} style={styles.layer}>
+          <View key={k} style={[styles.layer, { backgroundColor: colors.surface }]}>
             <View style={[styles.swatch, { backgroundColor: SWATCH[k] }]} />
             <AppText variant="body" style={styles.flex}>
               {t(`map.layer.${k}`)}
@@ -210,7 +211,7 @@ export function MapScreen() {
             <Switch
               value={layers[k]}
               onValueChange={(v) => save({ base, layers: { ...layers, [k]: v } })}
-              trackColor={{ true: colors.accent, false: colors.border }}
+              trackColor={{ true: Block.cobalt, false: colors.border }}
               accessibilityLabel={t(`map.layer.${k}`)}
             />
           </View>
@@ -230,24 +231,9 @@ const SWATCH: Record<keyof Layers, string> = {
   catches: PIN.catch,
 };
 
-function RoundButton({ label, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={[styles.round, { backgroundColor: colors.surface, borderColor: colors.border }]}
-    >
-      {children}
-    </Pressable>
-  );
-}
-
-/** What was tapped: a catch (photo, title, by, when, note), one of my spots, or a launch / fishing spot. */
+/** What was tapped: a catch (photo, title, by, when, note), one of my spots, or a launch / fishing spot. A pink block. */
 function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const tabSpace = useTabBarSpace();
   let title = '';
   let by = '';
@@ -273,32 +259,33 @@ function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
     by = p.name;
   }
   return (
-    <View style={[styles.card, styles.pick, { bottom: tabSpace, backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, styles.pick, { bottom: tabSpace }]}>
       {photo ? <Image source={photo} style={styles.photo} contentFit="cover" /> : null}
       <View style={styles.flex}>
-        <AppText variant="h3" numberOfLines={2}>
+        <AppText variant="h2" numberOfLines={2} style={styles.ink}>
           {title}
         </AppText>
         {by ? (
-          <AppText variant="small" tone="secondary" numberOfLines={1}>
+          <AppText variant="caption" numberOfLines={1} style={styles.ink}>
             {by}
           </AppText>
         ) : null}
         {note ? (
-          <AppText variant="caption" numberOfLines={2}>
+          <AppText variant="body" numberOfLines={2} style={styles.ink}>
             {note}
           </AppText>
         ) : null}
         {action ? (
           <Pressable onPress={action.go} accessibilityRole="link" style={styles.action}>
-            <AppText variant="caption" tone="accent">
-              {action.label} ›
+            <AppText variant="body" style={styles.white}>
+              {action.label}
             </AppText>
+            <ChevronRight size={16} color="#FFFFFF" strokeWidth={3} />
           </Pressable>
         ) : null}
       </View>
       <Pressable onPress={onClose} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('common.close')}>
-        <X size={18} color={colors.textSecondary} />
+        <X size={20} color={Block.ink} />
       </Pressable>
     </View>
   );
@@ -307,10 +294,10 @@ function PickCard({ pick, onClose }: { pick: Pick; onClose: () => void }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, gap: 2 },
-  white: { color: '#fff' },
+  white: { color: '#FFFFFF' },
+  ink: { color: Block.ink },
   tools: { position: 'absolute', right: Spacing.md, gap: Spacing.sm },
-  round: { width: 44, height: 44, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  hint: { position: 'absolute', alignSelf: 'center', borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
+  hint: { position: 'absolute', alignSelf: 'center', borderRadius: Radius.md, paddingHorizontal: 14, paddingVertical: 8, backgroundColor: Block.ink },
   card: {
     position: 'absolute',
     left: Spacing.md,
@@ -319,15 +306,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.sm,
     padding: Spacing.sm + 4,
-    borderRadius: Radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: Radius.xl,
+    borderWidth: 2.5,
   },
-  pick: { alignItems: 'flex-start' },
-  photo: { width: 72, height: 72, borderRadius: Radius.md },
-  action: { marginTop: 4 },
-  go: { borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
+  pick: { alignItems: 'flex-start', backgroundColor: Block.pink, borderColor: Block.ink },
+  photo: { width: 84, height: 84, borderRadius: Radius.lg - 2 },
+  action: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    marginTop: 6,
+    height: 38,
+    paddingLeft: 14,
+    paddingRight: 10,
+    borderRadius: Radius.md - 2,
+    backgroundColor: Block.ink,
+  },
+  go: { borderRadius: Radius.md - 2, paddingHorizontal: 14, height: 38, justifyContent: 'center' },
   bases: { flexDirection: 'row', gap: Spacing.sm },
-  base: { flex: 1, alignItems: 'center', paddingVertical: 12, borderRadius: Radius.md, borderWidth: 1.5 },
-  layer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingVertical: 4 },
-  swatch: { width: 14, height: 14, borderRadius: 4 },
+  base: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, borderRadius: Radius.md },
+  layer: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingLeft: 14, paddingRight: 10, minHeight: 52, borderRadius: Radius.lg - 2 },
+  swatch: { width: 16, height: 16, borderRadius: 5, borderWidth: 2, borderColor: Block.ink },
 });

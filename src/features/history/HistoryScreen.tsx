@@ -58,7 +58,7 @@ export function HistoryScreen() {
               key={r.id}
               title={r.title}
               subtitle={ago(r.updated)}
-              icon={query ? <Search size={18} color={colors.textSecondary} /> : <Clock size={18} color={colors.textSecondary} />}
+              icon={query ? <Search size={19} color={colors.text} /> : <Clock size={19} color={colors.text} />}
               onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.id } })}
             />
           ))}

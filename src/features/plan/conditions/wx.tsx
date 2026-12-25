@@ -8,22 +8,22 @@ import { ArrowUp, CircleHelp, Cloud, CloudFog, CloudHail, CloudLightning, CloudM
 import Svg, { Circle, Path } from 'react-native-svg';
 import { AppText } from '@/components/ui/app-text';
 import type { Candidate, HourlyWeather, JobState, Source } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { LinkText } from '../components/bits';
 import { num, type Kit } from './wx-logic';
 
-/** One color per measured thing, the same in both themes (as on the web). */
+/** One colour per measured thing, the same in both themes: strong enough for a line on a white or a dark tile. */
 export const WXC = {
-  temp: '#F2B866',
-  wind: '#3FC2AE',
-  press: '#9C8FEA',
-  rain: '#5AAEEB',
-  flow: '#4FA6F7',
-  tide: '#33B9D0',
-  wave: '#7298FA',
-  swell: '#A8B9F5',
-  sun: '#F7C25C',
-  moon: '#AEB9F0',
+  temp: Block.coral,
+  wind: '#12A594',
+  press: '#9A7BFF',
+  rain: '#4D6BFF',
+  flow: Block.cobalt,
+  tide: '#12A5C4',
+  wave: '#4D6BFF',
+  swell: Block.peri,
+  sun: '#F2A100',
+  moon: '#8A9CFF',
 };
 
 /** What every card gets for one spot. win = the fishing window as epoch ms; ymd / offset = the forecast's local day. */
@@ -101,7 +101,7 @@ const ICONS = {
 export function SkyIcon({ kind, size = 22, label }: { kind: SkyKind; size?: number; label?: string }) {
   const { colors } = useTheme();
   const [Icon, color] = ICONS[kind];
-  return <Icon size={size} color={color ?? colors.textSecondary} strokeWidth={1.6} accessibilityLabel={label} />;
+  return <Icon size={size} color={color ?? colors.textSecondary} strokeWidth={2} accessibilityLabel={label} />;
 }
 
 /** Points where the wind blows to (the compass letters next to it say where it comes from). */
@@ -109,7 +109,7 @@ export function WindArrow({ from, size = 12 }: { from?: number; size?: number })
   if (!num(from)) return null;
   return (
     <View style={{ transform: [{ rotate: `${(from + 180) % 360}deg` }] }}>
-      <ArrowUp size={size} color={WXC.wind} strokeWidth={2.2} />
+      <ArrowUp size={size} color={WXC.wind} strokeWidth={3} />
     </View>
   );
 }
@@ -134,11 +134,9 @@ export function MoonGlyph({ illumination, phase, size = 34 }: { illumination?: n
 export function WxCard({ title, note, right, children }: { title: string; note?: string; right?: React.ReactNode; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <View style={styles.head}>
-        <AppText variant="caption" tone="secondary">
-          {title}
-        </AppText>
+        <AppText variant="h3">{title}</AppText>
         {note ? (
           <AppText variant="tiny" tone="secondary" style={styles.note}>
             {note}
@@ -185,7 +183,7 @@ export function BigReading({ value, unit, pill, pillColor }: { value: string; un
 
 export function Pill({ text, color }: { text: string; color: string }) {
   return (
-    <View style={[styles.pill, { backgroundColor: withAlpha(color, 0.16) }]}>
+    <View style={[styles.pill, { backgroundColor: withAlpha(color, 0.18) }]}>
       <AppText variant="tiny" style={{ color }}>
         {text}
       </AppText>
@@ -203,9 +201,9 @@ export function Tabs<K extends string>({ options, value, onPick }: { options: [K
           onPress={() => onPick(key)}
           accessibilityRole="tab"
           accessibilityState={{ selected: key === value }}
-          style={[styles.tab, key === value && { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[styles.tab, key === value && { backgroundColor: colors.primary }]}
         >
-          <AppText variant="small" tone={key === value ? 'default' : 'secondary'} numberOfLines={1}>
+          <AppText variant="small" style={[styles.tabLabel, { color: key === value ? colors.onPrimary : colors.textSecondary }]} numberOfLines={1}>
             {label}
           </AppText>
         </Pressable>
@@ -239,23 +237,22 @@ export const wxStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.xl, padding: Spacing.md, gap: 10 },
+  card: { borderRadius: Radius.xl, padding: Spacing.md, gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   note: { flex: 1, textAlign: 'right' },
   stat: { width: '50%', paddingRight: Spacing.sm, gap: 2 },
   statValue: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   big: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8, rowGap: 4 },
   bigUnit: { flexShrink: 1 },
-  pill: { borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'center' },
-  tabs: { flexDirection: 'row', borderRadius: Radius.md, padding: 3, gap: 2 },
+  pill: { borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'center' },
+  tabs: { flexDirection: 'row', borderRadius: Radius.md, padding: 4, gap: 2 },
+  tabLabel: { fontFamily: Fonts.bold },
   tab: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 7,
     paddingHorizontal: 8,
     borderRadius: Radius.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'transparent',
   },
   sources: { gap: 2 },
 });
