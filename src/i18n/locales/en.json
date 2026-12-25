@@ -109,7 +109,22 @@
     "sources_one": "{{count}} source",
     "sources_other": "{{count}} sources",
     "stop": "Stop",
-    "stopping": "Stopping…"
+    "stopping": "Stopping…",
+    "step": {
+      "understand": "Understanding your question",
+      "think": "Working out the next step",
+      "pictures": "Looking at your pictures",
+      "look_up": "Looking through your plans and catches",
+      "web_search": "Searching the web",
+      "rules": "Checking the rules",
+      "conditions": "Checking weather and water",
+      "reports": "Finding recent reports",
+      "rig": "Working out the rig",
+      "act": "Doing what you asked",
+      "check_rules": "Checking the official pages",
+      "write": "Writing the answer"
+    },
+    "stepOf": ": "
   },
   "feedback": {
     "title": "Send feedback",
@@ -152,7 +167,7 @@
     "quickUpdate": "Quick update",
     "since": "Since the plan for {{date}}",
     "updateDay": "Update for this day",
-    "updateNote": "About a minute. Only what changes: rules, emergency rules, weather, new reports.",
+    "updateNote": "About three minutes. Checks conditions, reports and rules again, and makes the rig and its picture again.",
     "bestTime": "Best time",
     "season": "Season",
     "fishNow": "Fish now: {{where}}",

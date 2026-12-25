@@ -14,6 +14,7 @@ import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
 import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
+import { chatSteps } from '../chat-steps';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
@@ -131,11 +132,9 @@ function Dots() {
   );
 }
 
-/** A chat answer on its way (jobs.js thinkingView): the clock, Stop, the searches so far and how much they found. */
+/** What Echo is doing for this answer, step by step, with the time it has taken (owner 12/25: not a bar, nobody knows the total). */
 function ThinkingView({ job, secs }: { job: Job; secs: number }) {
-  const searches = job.state.searches ?? [];
-  const searching = job.events[job.events.length - 1]?.message === 'Searching the web';
-  const total = searches.reduce((n, q) => n + (q.sources ?? 0), 0);
+  const { t } = useTranslation();
   return (
     <View style={styles.thinking}>
       <View style={styles.thinkingHead}>
@@ -144,18 +143,13 @@ function ThinkingView({ job, secs }: { job: Job; secs: number }) {
         <AppText style={styles.thinkingTime}>{secs}s</AppText>
         <StopButton jobId={job.id} />
       </View>
-      {searches.length || searching ? (
-        <View style={styles.steps}>
-          {searches.slice(-5).map((q, i) => (
-            <AppText key={i} style={styles.step}>
-              <AppText style={[styles.step, { color: Skin.ink }]}>✓ </AppText>
-              {serverText(`Searched “${q.query || 'the web'}”${q.sources ? ` · ${q.sources} sources` : ''}`)}
-            </AppText>
-          ))}
-          {searching ? <AppText style={[styles.step, { color: Skin.ink }]}>⌕ {serverText('Searching the web…')}</AppText> : null}
-        </View>
-      ) : null}
-      {total ? <AppText style={styles.thinkingCount}>{serverText(`${total} sources collected`)}</AppText> : null}
+      <View style={styles.steps} accessibilityLiveRegion="polite">
+        {chatSteps(job.events).map((step, i) => (
+          <AppText key={i} style={[styles.step, !step.done && styles.stepNow]}>
+            {`${step.done ? '✓' : '●'} ${t(`chat.step.${step.key}`)}${step.detail ? `${t('chat.stepOf')}${step.detail}` : ''}`}
+          </AppText>
+        ))}
+      </View>
     </View>
   );
 }
@@ -533,7 +527,7 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: Skin.main },
   steps: { marginLeft: 4, paddingLeft: 14, borderLeftWidth: 2, borderLeftColor: Skin.line, gap: 5 },
   step: { fontSize: 13, lineHeight: 20, color: Skin.grey },
-  thinkingCount: { marginLeft: 4, fontSize: 12, lineHeight: 18, color: Skin.grey },
+  stepNow: { color: Skin.ink, fontWeight: '600' },
   stopPlan: { borderRadius: round(12), backgroundColor: Skin.noSoft, paddingVertical: 8, paddingHorizontal: 13 },
   stopPlanText: { color: Skin.noText, fontSize: 12 },
   progress: { borderRadius: round(24), padding: 23 },

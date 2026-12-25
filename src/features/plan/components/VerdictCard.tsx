@@ -15,7 +15,7 @@ import { Contours, Skin, round } from '@/theme';
 type Props = {
   job: Job;
   /** "Get the latest intel" for a date; omitted when it cannot update. */
-  onUpdate?: (date: string, tabs?: PlanTab[]) => Promise<void>;
+  onUpdate?: (date: string, tabs: PlanTab[]) => Promise<void>;
   /** Parts picked from the start, from the briefing that led here. */
   suggested?: string;
 };
@@ -123,18 +123,19 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [parts, setParts] = useState<PlanTab[]>(() => PARTS.filter((p) => suggested.includes(p))); // none picked: everything
+  const chosen = parts.length ? parts : PARTS; // named one by one: without names the server leaves the rig out (owner 12/25)
   const toggle = (part: PlanTab) => setParts((old) => PARTS.filter((p) => (p === part) !== old.includes(p)));
   const run = async (which: string, date: string) => {
     if (busy) return;
     setBusy(which);
     try {
-      await onUpdate(date, parts.length ? parts : undefined);
+      await onUpdate(date, chosen);
     } finally {
       setBusy(null);
     }
   };
   // A new day checks the conditions and the rules again whatever was picked (server plan_tabs.expand).
-  const estimated = parts.length && (past || (days && picked)) ? PARTS.filter((p) => parts.includes(p) || p === 'conditions' || p === 'regulations') : parts;
+  const estimated = past || (days && picked) ? PARTS.filter((p) => chosen.includes(p) || p === 'conditions' || p === 'regulations') : chosen;
   const choices = Array.from({ length: 7 }, (_, i) => addDays(new Date(), i)).filter((d) => isoDate(d) !== planDate);
   return (
     <View style={styles.update}>

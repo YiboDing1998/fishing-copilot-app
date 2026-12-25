@@ -136,7 +136,7 @@ export const plansApi = {
   },
 
   /** "Get the latest intel": a quick re-check of a finished plan for its day or another one; `tabs` for only those. */
-  refresh(jobId: string, date: string, language: 'en' | 'zh', tabs?: PlanTab[]): Promise<{ conversation_id: string; job_id: string }> {
+  refresh(jobId: string, date: string, language: 'en' | 'zh', tabs: PlanTab[]): Promise<{ conversation_id: string; job_id: string }> {
     return request(`/api/jobs/${encodeURIComponent(jobId)}/refresh`, { method: 'POST', body: { date, sidebar: ALL_SOURCES, language, tabs } });
   },
 };

@@ -297,3 +297,10 @@ own error offline until they move to the query cache.
 - Every conversation with Echo takes pictures and speech, through one input (`src/features/echo/Composer.tsx`): Echo's home
   and the conversation of a plan or a spot. Echo answers what is in the picture; the plan itself does not change. The New plan
   form takes no pictures, because the server does not accept them with it.
+
+## Decision (2026-12-25): "All" updates the rig too, and Echo shows its steps (owner)
+
+- "All" in the card on top of a plan names all four parts to the server, so the rig and its picture are made again each time.
+- While Echo answers, the app lists the steps the server reports (`echo.<key>` and `echo.<key>.done` events,
+  `src/features/plan/chat-steps.ts`), each ticked only by its own end. No progress bar: nobody knows how long an answer takes.
+  The words are in the language files.

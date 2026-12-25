@@ -24,6 +24,7 @@ import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { planLinks } from '../plan/plan-links';
+import { arrangeConversation } from '../plan/arrange';
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
@@ -78,6 +79,7 @@ export function EchoScreen() {
         },
         () => undefined,
       );
+      setRunningId((id) => id ?? arrangeConversation(conv.conversation.messages, conv.jobs).running); // opened while an answer is on its way
       setPending(null);
       setError(null);
     } catch (err) {

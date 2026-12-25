@@ -148,7 +148,7 @@ export function SpotScreen() {
   const send = (text: string, opts?: SendOptions) => ask(text, [], opts);
 
   const update = useCallback(
-    async (date: string, tabs?: PlanTab[]) => {
+    async (date: string, tabs: PlanTab[]) => {
       if (!latest) return;
       try {
         await plansApi.refresh(latest.id, date, currentLanguage(), tabs);

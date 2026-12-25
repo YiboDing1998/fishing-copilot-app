@@ -337,7 +337,7 @@ export type JobState = {
   options?: string[];
 };
 
-export type JobEvent = { message: string; time?: number };
+export type JobEvent = { message: string; stage: string; t?: number };
 
 export type Job = {
   id: string;

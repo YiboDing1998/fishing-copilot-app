@@ -104,7 +104,22 @@
     "researching": "正在调研你的行程",
     "sources_other": "{{count}} 个来源",
     "stop": "停止",
-    "stopping": "正在停止…"
+    "stopping": "正在停止…",
+    "step": {
+      "understand": "看懂你的问题",
+      "think": "正在想下一步",
+      "pictures": "看你发的图片",
+      "look_up": "翻你的方案和渔获记录",
+      "web_search": "搜索网页",
+      "rules": "查法规",
+      "conditions": "查天气和水情",
+      "reports": "找最近的鱼讯",
+      "rig": "配钓组",
+      "act": "按你的要求操作",
+      "check_rules": "核对官网原文",
+      "write": "整理回答"
+    },
+    "stepOf": "："
   },
   "feedback": {
     "title": "提建议",
@@ -147,7 +162,7 @@
     "quickUpdate": "快速更新",
     "since": "和 {{date}} 的方案相比",
     "updateDay": "按这天更新",
-    "updateNote": "大约一分钟。只查会变的：法规、紧急规定、天气、新鱼讯。",
+    "updateNote": "大约三分钟。水情天气、鱼讯、法规都重查，钓组和钓组图也会重做。",
     "bestTime": "最佳时段",
     "season": "鱼汛阶段",
     "fishNow": "鱼现在在：{{where}}",
