@@ -8,7 +8,7 @@ import { Screen } from '@/components/ui/screen';
 import { SectionTitle } from '@/components/ui/section-title';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { useTheme } from '@/theme';
+import { Block, useTheme } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
@@ -52,17 +52,17 @@ export function MeScreen() {
       ) : null}
       <RowGroup>
         <RowItem
-          icon={<BookOpen size={18} color={colors.accentText} />}
+          icon={<BookOpen size={19} color={colors.text} />}
           title={t('me.myPosts')}
           subtitle={t('me.myPostsSub', { count: publicPosts })}
           onPress={() => router.push('/me/posts')}
         />
         <RowItem
-          icon={<MessageCircle size={18} color={colors.accentText} />}
+          icon={<MessageCircle size={19} color={colors.text} />}
           title={t('messages.title')}
           subtitle={t('me.messagesSub')}
           onPress={() => router.push('/messages')}
-          right={unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
+          right={unread ? <View style={styles.dot} /> : undefined}
         />
       </RowGroup>
 
@@ -71,13 +71,13 @@ export function MeScreen() {
 
       <RowGroup>
         <RowItem
-          icon={<Sparkles size={18} color={colors.text} />}
+          icon={<Sparkles size={19} color={colors.text} />}
           title={t('settings.echo.title')}
           subtitle={t('settings.echo.sub')}
           onPress={() => router.push('/settings/echo')}
         />
         <RowItem
-          icon={<Settings size={18} color={colors.text} />}
+          icon={<Settings size={19} color={colors.text} />}
           title={t('settings.title')}
           subtitle={t('me.settingsSub')}
           onPress={() => router.push('/settings')}
@@ -88,5 +88,5 @@ export function MeScreen() {
 }
 
 const styles = StyleSheet.create({
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  dot: { width: 11, height: 11, borderRadius: 6, backgroundColor: Block.coral },
 });

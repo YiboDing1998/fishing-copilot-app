@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowUp, Menu, Mic, Plus, Star, X } from 'lucide-react-native';
+import { Menu, Mic, Plus, Star, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Glass } from '@/components/ui/glass';
+import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
@@ -22,7 +23,7 @@ import { postsApi } from '@/services/api/posts';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
+import { Block, Fonts, Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
 import { nice } from '../community/post-text';
 import { asUpload } from '../log/picked';
 import { withAttachments, type Attachment } from '../plan/attachments';
@@ -48,7 +49,7 @@ const HEADER = PORTRAIT + NAME - OVERLAP;
 type Row = { at: number; key: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home (laid out like a chat with one companion): round glass buttons for the side drawer
+ * Echo, the app's agent and home (laid out like a chat with one companion): square glass buttons for the side drawer
  * (left: start something, latest chats, settings) and the followed spots (right), Echo's portrait and glass name pill
  * in the middle, all floating over one thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the
  * user's questions, with the composer above the floating tab bar. Plans open as their own pages (a plan Echo offers starts its own conversation).
@@ -316,7 +317,7 @@ export function EchoScreen() {
           <AppText>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
         </EchoSaid>
         {!echo.tracking.length ? (
-          <View style={[styles.hero, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <View style={[styles.hero, { backgroundColor: colors.surface }]}>
             <HeroArt />
             <AppText variant="h3" style={styles.center}>
               {t('echo.emptyTitle')}
@@ -365,7 +366,7 @@ export function EchoScreen() {
         </RoundButton>
         <View style={styles.who} accessibilityRole="header" accessibilityLabel="Echo" pointerEvents="none">
           <EchoAvatar size={PORTRAIT} />
-          <Glass radius={NAME / 2} style={styles.name}>
+          <Glass radius={Radius.md} style={styles.name}>
             <AppText variant="h3" style={styles.nameText}>
               Echo
             </AppText>
@@ -384,11 +385,11 @@ export function EchoScreen() {
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.composer, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+        <View style={[styles.composer, { backgroundColor: colors.surface, borderColor: colors.text }]}>
           {attached.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
               {attached.map((a) => (
-                <View key={a.key} style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <View key={a.key} style={[styles.attached, { backgroundColor: colors.background }]}>
                   {a.image ? <Image source={a.image} style={styles.thumb} contentFit="cover" /> : null}
                   <View style={styles.attachedText}>
                     <AppText variant="tiny" tone="secondary">
@@ -415,7 +416,7 @@ export function EchoScreen() {
               style={styles.side}
             >
               <View style={panel && styles.turned}>
-                <Plus size={22} color={colors.text} />
+                <Plus size={23} color={colors.text} strokeWidth={2.8} />
               </View>
             </Pressable>
             <TextInput
@@ -429,20 +430,12 @@ export function EchoScreen() {
               style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
             />
             {draft.trim() || attached.length ? (
-              <Pressable
-                onPress={() => void send()}
-                disabled={!canSend}
-                accessibilityRole="button"
-                accessibilityLabel={t('common.send')}
-                style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
-              >
-                <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
-              </Pressable>
+              <SendButton onPress={() => void send()} disabled={!canSend} />
             ) : (
               // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
               // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
-              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
-                <Mic size={22} color={colors.text} />
+              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.mic}>
+                <Mic size={21} color={Block.ink} />
               </Pressable>
             )}
           </View>
@@ -462,18 +455,18 @@ export function EchoScreen() {
   );
 }
 
-/** A round glass button of the Echo header; the count badge sits on its edge, outside the glass. */
+/** A square glass button of the Echo header; the count badge sits on its corner, outside the glass. */
 function RoundButton({ label, onPress, badge = 0, children }: { label: string; onPress: () => void; badge?: number; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => pressed && styles.pressed}>
-      <Glass radius={23} interactive style={styles.round}>
+      <Glass radius={Radius.lg - 2} interactive style={styles.round}>
         {/* In a View so the web paints the icon above the glass layers. */}
         <View>{children}</View>
       </Glass>
       {badge ? (
-        <View style={[styles.badge, { backgroundColor: colors.warn, borderColor: colors.background }]}>
-          <AppText variant="tiny" style={{ color: colors.onAccent }}>
+        <View style={[styles.badge, { borderColor: colors.background }]}>
+          <AppText variant="tiny" style={styles.badgeText}>
             {badge > 9 ? '9+' : badge}
           </AppText>
         </View>
@@ -498,41 +491,43 @@ const styles = StyleSheet.create({
   pressed: { transform: [{ scale: 0.94 }] },
   badge: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
+    top: -5,
+    right: -5,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 3,
+    paddingHorizontal: 4,
+    backgroundColor: Block.coral,
   },
+  badgeText: { color: Block.ink },
   who: { alignItems: 'center' },
   name: { height: NAME, marginTop: -OVERLAP, paddingHorizontal: 20, alignItems: 'center', justifyContent: 'center' },
-  nameText: { fontSize: 17, fontWeight: '700' },
+  nameText: { fontFamily: Fonts.black, fontSize: 17 },
   thread: { padding: Spacing.md, gap: Spacing.md },
-  hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  hero: { alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.xl },
   center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
   hints: { gap: Spacing.sm },
-  composer: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 24, overflow: 'hidden' },
+  // The composer: a white block with the ink outline.
+  composer: { borderWidth: 2.5, borderRadius: Radius.xl - 2, overflow: 'hidden' },
   tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
   attached: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     maxWidth: 230,
-    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Radius.md,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
   attachedText: { flexShrink: 1 },
   thumb: { width: 34, height: 34, borderRadius: Radius.sm },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 48, paddingHorizontal: 6, paddingVertical: 4, gap: 4 },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 52, paddingHorizontal: 4, paddingVertical: 4, gap: 4 },
   turned: { transform: [{ rotate: '45deg' }] },
-  side: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  input: { flex: 1, maxHeight: 120, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 10 },
-  send: { width: 36, height: 36, margin: 2, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  side: { width: 42, height: 44, alignItems: 'center', justifyContent: 'center' },
+  mic: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: Block.coral },
+  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 4, paddingTop: 12, paddingBottom: 12 },
 });

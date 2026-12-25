@@ -8,16 +8,17 @@ import { Button } from '@/components/ui/button';
 import { currentLanguage } from '@/i18n';
 import type { PendingAction, Reminder } from '@/services/api/echo';
 import type { DigestSpot, Job, SeasonPhase } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { EchoAvatar } from './EchoAvatar';
 
+/** The block behind a season stage's tag; the words on it are ink. */
 export const PHASE_COLOR: Record<SeasonPhase, string> = {
-  early: '#8cc8ff',
-  peak: '#b5ea79',
-  late: '#f3d89a',
-  closed: '#f0997b',
-  off_season: '#9aa9a3',
-  unknown: '#5f7a72',
+  early: Block.peri,
+  peak: Block.lime,
+  late: '#FFC94A',
+  closed: Block.coral,
+  off_season: '#D3D6DF',
+  unknown: '#D3D6DF',
 };
 
 /** One message from Echo: its mark, name and time, then the content. */
@@ -50,7 +51,7 @@ export function EchoSaid({ at, children }: { at?: number; children: React.ReactN
 export function EchoCard({ title, text, children }: { title: string; text?: string; children?: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <AppText variant="h3">{title}</AppText>
       {text ? <AppText tone="secondary">{text}</AppText> : null}
       {children ? <View style={styles.actions}>{children}</View> : null}
@@ -64,7 +65,7 @@ export function DigestView({ job }: { job: Job }) {
   const { colors } = useTheme();
   const d = job.state.digest ?? {};
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <AppText variant="tiny" tone="accent">
         {t('echo.briefing', { date: d.date ?? '' })}
       </AppText>
@@ -74,22 +75,22 @@ export function DigestView({ job }: { job: Job }) {
         return (
           <View
             key={r.conversation_id + r.species}
-            style={[styles.digestRow, { borderTopColor: colors.divider }, r.news && { backgroundColor: withAlpha(colors.accent, 0.06) }]}
+            style={[styles.digestRow, { backgroundColor: r.news ? colors.accentSoft : colors.surfaceRaised }]}
           >
             <View style={styles.digestTop}>
               <AppText variant="body" style={styles.flex}>
                 {r.water} · {r.species}
               </AppText>
               {r.phase && r.phase !== 'unknown' ? (
-                <View style={[styles.phase, { borderColor: color }]}>
-                  <AppText variant="tiny" style={{ color }}>
+                <View style={[styles.phase, { backgroundColor: color }]}>
+                  <AppText variant="tiny" style={styles.ink}>
                     {(r.phase_changed ? t('echo.now') : '') + t(`echo.phase.${r.phase}`)}
                   </AppText>
                 </View>
               ) : null}
             </View>
             {r.line ? <AppText tone="secondary">{r.line}</AppText> : null}
-            <AppText variant="caption" tone="accent" onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
+            <AppText variant="caption" tone="accent" style={styles.strong} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: r.conversation_id } })}>
               {t('echo.openPlan')} ›
             </AppText>
           </View>
@@ -141,11 +142,14 @@ export function ReminderCard({
 const styles = StyleSheet.create({
   said: { gap: Spacing.sm },
   saidHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  saidName: { fontWeight: '700' },
-  card: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
+  saidName: { fontFamily: Fonts.black },
+  card: { borderRadius: Radius.xl, padding: Spacing.md, gap: Spacing.sm },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm, marginTop: 4 },
-  digestRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: Spacing.sm, gap: 4, borderRadius: 6 },
+  // Each followed spot is a block of its own inside the briefing; a spot with news is tinted.
+  digestRow: { padding: 12, gap: 4, borderRadius: Radius.lg - 2 },
   digestTop: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
-  phase: { borderWidth: 1, borderRadius: Radius.full, paddingHorizontal: 8, paddingVertical: 2 },
+  phase: { borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4 },
+  ink: { color: Block.ink },
+  strong: { fontFamily: Fonts.bold },
   flex: { flex: 1 },
 });

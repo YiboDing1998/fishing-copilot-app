@@ -106,7 +106,7 @@ function Plans({ echoId, attached, onToggle, onClose }: ListProps & { echoId: st
               key={p.id}
               title={p.title}
               subtitle={ago(p.updated)}
-              icon={<NotebookText size={18} color={colors.accentText} />}
+              icon={<NotebookText size={19} color={colors.text} />}
               selected={has(attached, `plan:${p.id}`)}
               onPress={() => onToggle({ key: `plan:${p.id}`, kind: 'plan', title: p.title, link: `#/c/${p.id}` })}
             />
@@ -199,7 +199,7 @@ function Posts({ attached, onToggle }: ListProps) {
                 key={key}
                 title={title}
                 subtitle={[all ? p.author : null, dayLabel(p.fished_on)].filter(Boolean).join(' · ')}
-                icon={image ? <Image source={image} style={styles.thumb} contentFit="cover" /> : <Fish size={18} color={colors.accentText} />}
+                icon={image ? <Image source={image} style={styles.thumb} contentFit="cover" /> : <Fish size={19} color={colors.text} />}
                 selected={has(attached, key)}
                 onPress={() => onToggle({ key, kind: 'post', title, detail: facts.filter(Boolean).join(' · '), link: `#/p/${p.id}`, image })}
               />
@@ -266,5 +266,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Spacing.sm },
   wrap: { flexWrap: 'wrap' },
   start: { alignSelf: 'flex-start' },
-  thumb: { width: 34, height: 34, borderRadius: 10 },
+  thumb: { width: 38, height: 38, borderRadius: 12 },
 });

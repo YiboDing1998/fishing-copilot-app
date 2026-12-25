@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight, Scale, TriangleAlert } from 'lucide-react-native';
-import Svg, { Circle, Defs, Ellipse, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
 import { currentLanguage } from '@/i18n';
 import { plansApi } from '@/services/api/plans';
 import type { Candidate, HourlyWeather, Job } from '@/services/api/plan-types';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, useTheme, withAlpha } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { dayLabel } from '@/utils/dates';
 import { SkyIcon, skyOf } from '../conditions/wx';
 import { nearHour } from '../conditions/WeatherCards';
@@ -20,7 +19,13 @@ import { plainRule } from './OverviewTab';
 
 const NOT_PLAN = new Set(['answered', 'clarify', 'digest']);
 const ACTIVE = new Set(['queued', 'running']);
-const HERO = ['#2c6a4c', '#0f2a24', '#07130f'] as const;
+// The verdict tile takes its colour from the verdict; the type on it is ink.
+const VERDICT_BLOCK = { go: Block.lime, ok: Block.lime, warn: '#FFC94A', bad: Block.coral, muted: '#D3D6DF' } as const;
+// Hills in the spot pictures: two steps between the periwinkle sky and the cobalt water.
+const FAR_HILL = '#7E90FF';
+const NEAR_HILL = '#5068FF';
+// The card is a white tile; its blocks sit this far inside it.
+const INSET = 6;
 const byRank = (a: Candidate, b: Candidate) => (a.rank ?? 99) - (b.rank ?? 99);
 
 /** The plan behind a "#/c/<id>" link: its latest research job, followed while it runs. */
@@ -51,9 +56,9 @@ function usePlan(id: string): { state: 'loading' } | { state: 'none' } | { state
 }
 
 /**
- * A plan Echo made or updated, as the prototype's trip answer: a forecast card (verdict, best window, air / wind /
- * water / sunrise, the day's hours with the window lit), the spots as illustrated cards, the first warning and the
- * rule, the rig, and a button to the full plan. While the plan is still being made it shows the steps.
+ * A plan Echo made or updated: a white tile holding colour blocks. The verdict block (verdict, best window, air /
+ * wind / water / sunrise, the day's hours with the window in ink), the spots as illustrated cards, the first warning
+ * and the rule, the rig, and a button to the full plan. While the plan is still being made it shows the steps.
  */
 export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
   const { t } = useTranslation();
@@ -63,15 +68,15 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
 
   if (plan.state === 'loading')
     return (
-      <LinearGradient colors={HERO} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={[styles.card, styles.loading]}>
-        <ActivityIndicator color="#c8f59a" />
-      </LinearGradient>
+      <View style={[styles.card, styles.loading, { backgroundColor: colors.surface }]}>
+        <ActivityIndicator color={colors.text} />
+      </View>
     );
   if (plan.state === 'none')
     return (
-      <Pressable onPress={open} accessibilityRole="button" style={[styles.simple, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
-        <Text style={[styles.flex, { color: colors.accentText, fontWeight: '700' }]}>{fallback}</Text>
-        <Text style={{ color: colors.accentText, fontWeight: '700' }}>{t('planCard.open')} ›</Text>
+      <Pressable onPress={open} accessibilityRole="button" style={[styles.simple, { backgroundColor: colors.surface }]}>
+        <Text style={[styles.flex, styles.simpleText, { color: colors.text }]}>{fallback}</Text>
+        <Text style={[styles.simpleText, { color: colors.accentText }]}>{t('planCard.open')} ›</Text>
       </Pressable>
     );
 
@@ -87,25 +92,25 @@ export function PlanCard({ id, fallback }: { id: string; fallback: string }) {
     const step = Math.min(STAGES.length, done.size + 1);
     const making = ACTIVE.has(job.status);
     return (
-      <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <LinearGradient colors={HERO} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={[styles.hero, styles.heroAlone]}>
-          <Text style={styles.kicker}>{[making ? t('planCard.making') : t('planCard.unfinished'), date].filter(Boolean).join(' · ')}</Text>
-          <Text style={styles.big} numberOfLines={2}>
+      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+        <View style={[styles.hero, styles.making]}>
+          <Text style={[styles.kicker, styles.onCobaltDim]}>{[making ? t('planCard.making') : t('planCard.unfinished'), date].filter(Boolean).join(' · ')}</Text>
+          <Text style={[styles.big, styles.onCobalt]} numberOfLines={2}>
             {where || t('planCard.newPlan')}
           </Text>
-          {trip.species ? <Text style={styles.line}>{trip.species}</Text> : null}
+          {trip.species ? <Text style={[styles.line, styles.onCobalt]}>{trip.species}</Text> : null}
           <View style={styles.steps}>
             {STAGES.map((k) => (
-              <View key={k} style={[styles.stepBar, { backgroundColor: done.has(k) ? '#b5ea79' : k === current && making ? '#ffffff' : 'rgba(255,255,255,0.14)' }]} />
+              <View key={k} style={[styles.stepBar, { backgroundColor: done.has(k) ? Block.lime : k === current && making ? '#FFFFFF' : 'rgba(255, 255, 255, 0.24)' }]} />
             ))}
           </View>
           {making ? (
             <View style={styles.row}>
-              <ActivityIndicator color="#c8f59a" size="small" />
-              <Text style={styles.line}>{t('planCard.step', { n: step, total: STAGES.length, stage: t(`stage.${current ?? 'intake'}`) })}</Text>
+              <ActivityIndicator color="#FFFFFF" size="small" />
+              <Text style={[styles.line, styles.onCobalt]}>{t('planCard.step', { n: step, total: STAGES.length, stage: t(`stage.${current ?? 'intake'}`) })}</Text>
             </View>
           ) : null}
-        </LinearGradient>
+        </View>
         <OpenButton label={making ? t('planCard.watch') : t('planCard.open')} onPress={open} />
       </View>
     );
@@ -121,7 +126,6 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
   const s = job.state;
   const rec = s.recommendation ?? {};
   const v = verdictOf(rec.kind);
-  const tone = { go: colors.go, ok: colors.ok, warn: colors.warn, bad: colors.bad, muted: colors.muted }[v.tone];
   const cands = [...(s.candidates ?? [])].sort(byRank);
   const primary = cands.find((c) => c.id === rec.primary_id);
   const spots = (primary ? [primary, ...cands.filter((c) => c !== primary)] : cands).slice(0, 3);
@@ -153,21 +157,18 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
   const warnings = [...(c.hazards ?? []), ...(c.cautions ?? [])].map(kit.degText);
   const rule = lead?.regulation ? plainRule(lead.regulation, 'species_rule_summary') : '';
   const rig = s.setup?.components ?? [];
-  const tileW = spots.length > 1 ? 190 : width - Spacing.md * 2 - 2 * Spacing.sm - 2;
+  const tileW = spots.length > 1 ? 190 : width - Spacing.md * 2 - 2 * INSET;
 
   return (
-    <View style={[styles.card, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+    <View style={[styles.card, { backgroundColor: colors.surface }]}>
       <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${t(v.key)} ${where}`}>
-        <LinearGradient colors={HERO} locations={[0, 0.5, 1]} start={{ x: 1, y: 0 }} end={{ x: 0.1, y: 1 }} style={styles.hero}>
+        <View style={[styles.hero, { backgroundColor: VERDICT_BLOCK[v.tone] }]}>
           <View style={styles.row}>
             <View style={styles.flex}>
               <Text style={styles.kicker} numberOfLines={1}>
                 {[t('planCard.plan'), date, s.trip?.species].filter(Boolean).join(' · ')}
               </Text>
-              <View style={[styles.row, { marginTop: 4 }]}>
-                <View style={[styles.dot, { backgroundColor: tone }]} />
-                <Text style={styles.big}>{t(v.key)}</Text>
-              </View>
+              <Text style={styles.big}>{t(v.key)}</Text>
               <Text style={styles.line}>
                 {rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}
               </Text>
@@ -200,7 +201,7 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
                       style={[
                         styles.bar,
                         { height: `${25 + (75 * ((h.temp_f ?? lo) - lo)) / span}%` },
-                        lit ? styles.barLit : { backgroundColor: 'rgba(255,255,255,0.22)' },
+                        lit ? styles.barLit : styles.barDim,
                       ]}
                     />
                   );
@@ -215,7 +216,7 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
               </View>
             </>
           ) : null}
-        </LinearGradient>
+        </View>
       </Pressable>
 
       <View style={styles.body}>
@@ -237,25 +238,25 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
         ) : null}
 
         {warnings.length ? (
-          <View style={[styles.alert, { backgroundColor: withAlpha(colors.warn, 0.12), borderColor: withAlpha(colors.warn, 0.3) }]}>
-            <View style={[styles.alertIcon, { backgroundColor: withAlpha(colors.warn, 0.18) }]}>
-              <TriangleAlert size={16} color={colors.warn} strokeWidth={2.4} />
+          <View style={[styles.alert, styles.warning]}>
+            <View style={[styles.alertIcon, styles.onBlockIcon]}>
+              <TriangleAlert size={17} color={Block.ink} />
             </View>
             <View style={styles.flex}>
-              <Text style={[styles.alertTitle, { color: colors.text }]}>
+              <Text style={[styles.alertTitle, styles.ink]}>
                 {t('planCard.heads')}
                 {warnings.length > 1 ? ` · ${warnings.length}` : ''}
               </Text>
-              <Text style={[styles.alertText, { color: colors.textSecondary }]} numberOfLines={3}>
+              <Text style={[styles.alertText, styles.ink]} numberOfLines={3}>
                 {warnings[0]}
               </Text>
             </View>
           </View>
         ) : null}
         {rule ? (
-          <View style={[styles.alert, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-            <View style={[styles.alertIcon, { backgroundColor: colors.accentSoft }]}>
-              <Scale size={16} color={colors.accentText} strokeWidth={2.2} />
+          <View style={[styles.alert, { backgroundColor: colors.surfaceRaised }]}>
+            <View style={[styles.alertIcon, { backgroundColor: colors.surface }]}>
+              <Scale size={17} color={colors.text} />
             </View>
             <View style={styles.flex}>
               <Text style={[styles.alertTitle, { color: colors.text }]}>
@@ -270,24 +271,26 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
         ) : null}
 
         {rig.length ? (
-          <View style={[styles.rig, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
+          <View style={styles.rig}>
             <View style={styles.rigHead}>
-              <Text style={[styles.rigTitle, { color: colors.text }]} numberOfLines={1}>
+              <Text style={[styles.rigTitle, styles.ink]} numberOfLines={1}>
                 {[t('planCard.rig'), s.setup?.rig_name].filter(Boolean).join(' · ')}
               </Text>
-              <Text style={[styles.rigCount, { color: colors.accentText }]}>{t('planCard.items', { count: rig.length })}</Text>
+              <View style={styles.rigCount}>
+                <Text style={styles.rigCountText}>{t('planCard.items', { count: rig.length })}</Text>
+              </View>
             </View>
             {rig.slice(0, 4).map((r, i) => (
-              <View key={`${r.name}${i}`} style={[styles.rigRow, { borderTopColor: colors.divider }]}>
-                <View style={[styles.rigIcon, { backgroundColor: withAlpha(colors.accent, 0.12) }]}>
+              <View key={`${r.name}${i}`} style={styles.rigRow}>
+                <View style={[styles.rigIcon, styles.onBlockIcon]}>
                   <Text style={styles.rigEmoji}>{gearEmoji(`${r.placement ?? ''} ${r.name}`)}</Text>
                 </View>
                 <View style={styles.flex}>
-                  <Text style={[styles.rigName, { color: colors.text }]} numberOfLines={1}>
+                  <Text style={[styles.rigName, styles.ink]} numberOfLines={1}>
                     {r.name}
                   </Text>
                   {r.spec ? (
-                    <Text style={[styles.rigSpec, { color: colors.textSecondary }]} numberOfLines={1}>
+                    <Text style={[styles.rigSpec, styles.ink]} numberOfLines={1}>
                       {r.spec}
                     </Text>
                   ) : null}
@@ -305,21 +308,22 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
 function OpenButton({ label, onPress }: { label: string; onPress: () => void }) {
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
-      <LinearGradient colors={['#d9f7b4', colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.openFill}>
-        <Text style={[styles.openText, { color: colors.onAccent }]}>{label}</Text>
-        <ChevronRight size={17} color={colors.onAccent} strokeWidth={2.6} />
-      </LinearGradient>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.open, { backgroundColor: colors.primary }, pressed && styles.pressed]}
+    >
+      <Text style={[styles.openText, { color: colors.onPrimary }]}>{label}</Text>
+      <ChevronRight size={17} color={colors.onPrimary} strokeWidth={3} />
     </Pressable>
   );
 }
 
-/** A spot as the prototype's illustrated card: a drawn lake, river or shore at dawn, the name and two tags. */
+/** A spot as an illustrated card: a lake, river or shore drawn flat in the look's blues, the name and two tags. */
 function SpotTile({ spot, width, tags, onPress }: { spot: Candidate; width: number; tags: string[]; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.tile, { width }]}>
       <SpotArt kind={spot.water_type ?? 'lake'} />
-      <LinearGradient colors={['rgba(4,14,12,0.75)', 'rgba(4,14,12,0)']} locations={[0, 0.6]} style={StyleSheet.absoluteFill} />
       <View style={styles.tileText}>
         <Text style={styles.tileName} numberOfLines={2}>
           {spot.name}
@@ -336,7 +340,7 @@ function SpotTile({ spot, width, tags, onPress }: { spot: Candidate; width: numb
   );
 }
 
-/** Hills, water and reeds in the app's night greens; rivers bend through, the coast is open sea. */
+/** Hills, water and reeds as flat shapes: periwinkle sky, lime sun, cobalt water; rivers bend through, the coast is open sea. */
 function SpotArt({ kind }: { kind: string }) {
   const river = kind === 'river' || kind === 'tidal_river';
   const coast = kind === 'coast';
@@ -347,37 +351,27 @@ function SpotArt({ kind }: { kind: string }) {
   });
   return (
     <Svg width="100%" height="100%" viewBox="0 0 190 160" preserveAspectRatio="xMidYMid slice" style={StyleSheet.absoluteFill}>
-      <Defs>
-        <SvgGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#1b3d36" />
-          <Stop offset="1" stopColor="#4a6b4f" />
-        </SvgGradient>
-        <SvgGradient id="water" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={coast ? '#2b6a74' : '#2f6e66'} />
-          <Stop offset="1" stopColor="#0d2f30" />
-        </SvgGradient>
-      </Defs>
-      <Rect width="190" height="160" fill="url(#sky)" />
-      <Circle cx="148" cy="62" r="17" fill="#fff3cf" opacity={0.85} />
-      <Ellipse cx="44" cy="40" rx="24" ry="6" fill="#ffffff" opacity={0.18} />
+      <Rect width="190" height="160" fill={Block.peri} />
+      <Circle cx="148" cy="62" r="17" fill={Block.lime} />
+      <Ellipse cx="44" cy="46" rx="24" ry="6" fill="#FFFFFF" opacity={0.55} />
       {coast ? (
-        <Path d="M0 98 L40 90 L70 96 V100 H0Z" fill="#183a33" />
+        <Path d="M0 98 L40 90 L70 96 V100 H0Z" fill={FAR_HILL} />
       ) : (
         <>
-          <Path d="M0 88 L30 68 L58 80 L92 58 L128 80 L160 66 L190 76 V100 H0Z" fill="#1f4a3e" />
-          <Path d="M0 96 L40 84 L86 94 L132 82 L190 90 V104 H0Z" fill="#163b32" />
+          <Path d="M0 88 L30 68 L58 80 L92 58 L128 80 L160 66 L190 76 V100 H0Z" fill={FAR_HILL} />
+          <Path d="M0 96 L40 84 L86 94 L132 82 L190 90 V104 H0Z" fill={NEAR_HILL} />
         </>
       )}
       {river ? (
         <>
-          <Rect y="100" width="190" height="60" fill="#163b32" />
-          <Path d="M70 100 C90 112 40 128 70 160 H140 C110 130 160 114 120 100Z" fill="url(#water)" />
+          <Rect y="100" width="190" height="60" fill={NEAR_HILL} />
+          <Path d="M70 100 C90 112 40 128 70 160 H140 C110 130 160 114 120 100Z" fill={Block.cobalt} />
         </>
       ) : (
-        <Rect y="100" width="190" height="60" fill="url(#water)" />
+        <Rect y="100" width="190" height="60" fill={Block.cobalt} />
       )}
-      <Path d="M118 114h28M126 121h16M110 129h36" stroke="#ffffff" strokeWidth={1.6} strokeLinecap="round" opacity={0.35} />
-      {coast ? null : reeds.map((d, i) => <Path key={i} d={d} stroke="#3f7a52" strokeWidth={2.2} fill="none" strokeLinecap="round" />)}
+      <Path d="M118 114h28M126 121h16M110 129h36" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" opacity={0.7} />
+      {coast ? null : reeds.map((d, i) => <Path key={i} d={d} stroke={Block.ink} strokeWidth={2.4} fill="none" strokeLinecap="round" />)}
     </Svg>
   );
 }
@@ -417,50 +411,59 @@ function gearEmoji(text: string) {
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  card: { borderRadius: 22, borderWidth: 1, overflow: 'hidden', marginTop: Spacing.xs },
-  loading: { height: 120, alignItems: 'center', justifyContent: 'center', borderWidth: 0 },
-  simple: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderWidth: 1, borderRadius: Radius.md, padding: Spacing.sm + 4 },
-  hero: { padding: 14, paddingBottom: 12, gap: 2 },
-  heroAlone: { marginBottom: Spacing.sm },
-  kicker: { fontSize: 11.5, fontWeight: '700', letterSpacing: 0.2, color: '#a9d79a' },
-  big: { fontSize: 26, fontWeight: '800', letterSpacing: -0.5, color: '#ffffff' },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  line: { fontSize: 12.5, fontWeight: '600', color: '#d3e6d8' },
-  stats: { flexDirection: 'row', marginTop: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 16, paddingVertical: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  ink: { color: Block.ink },
+  card: { borderRadius: Radius.xl, padding: INSET, gap: INSET, marginTop: Spacing.xs },
+  loading: { height: 120, alignItems: 'center', justifyContent: 'center' },
+  simple: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, borderRadius: Radius.lg, paddingHorizontal: 14, paddingVertical: 13 },
+  simpleText: { fontFamily: Fonts.bold, fontSize: 14 },
+  hero: { borderRadius: Radius.xl - INSET, padding: 14, paddingBottom: 12, gap: 2 },
+  // A plan still being made waits on a cobalt block; the type on it is white.
+  making: { backgroundColor: Block.cobalt },
+  onCobalt: { color: '#FFFFFF' },
+  onCobaltDim: { color: 'rgba(255, 255, 255, 0.82)' },
+  kicker: { fontFamily: Fonts.bold, fontSize: 12, color: Block.ink },
+  big: { fontFamily: Fonts.black, fontSize: 34, lineHeight: 39, letterSpacing: -1, color: Block.ink },
+  line: { fontFamily: Fonts.bold, fontSize: 13, color: Block.ink },
+  // The four numbers sit on an ink bar across the verdict block.
+  stats: { flexDirection: 'row', marginTop: 12, backgroundColor: Block.ink, borderRadius: Radius.lg - 2, paddingVertical: 9 },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
-  statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.08)' },
-  statValue: { fontSize: 14, fontWeight: '800', color: '#ffffff' },
-  statLabel: { marginTop: 1, fontSize: 10.5, fontWeight: '600', color: '#a9c2b3' },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 28, marginTop: 10 },
-  bar: { flex: 1, borderRadius: 3 },
-  barLit: { backgroundColor: '#e9ffd0', shadowColor: '#c8f59a', shadowOpacity: 0.9, shadowRadius: 5, shadowOffset: { width: 0, height: 0 } },
+  statRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(255, 255, 255, 0.14)' },
+  statValue: { fontFamily: Fonts.black, fontSize: 15, color: '#FFFFFF' },
+  statLabel: { marginTop: 1, fontFamily: Fonts.bold, fontSize: 10.5, color: '#A9AAB6' },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 30, marginTop: 12 },
+  bar: { flex: 1, borderRadius: 4 },
+  barLit: { backgroundColor: Block.ink },
+  barDim: { backgroundColor: 'rgba(20, 20, 24, 0.16)' },
   axis: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-  axisText: { fontSize: 10, fontWeight: '600', color: '#a9c2b3' },
+  axisText: { fontFamily: Fonts.bold, fontSize: 10, color: 'rgba(20, 20, 24, 0.62)' },
   steps: { flexDirection: 'row', gap: 4, marginTop: 12, marginBottom: 8 },
-  stepBar: { flex: 1, height: 5, borderRadius: 3, transform: [{ skewX: '-20deg' }] },
+  stepBar: { flex: 1, height: 6, borderRadius: 3 },
 
-  body: { padding: Spacing.sm, gap: Spacing.sm },
-  spots: { gap: 10 },
-  tile: { height: 150, borderRadius: 18, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(200,245,154,0.16)' },
-  tileText: { position: 'absolute', left: 12, right: 12, top: 12 },
-  tileName: { fontSize: 16, fontWeight: '800', letterSpacing: -0.2, color: '#ffffff' },
+  body: { gap: INSET },
+  spots: { gap: INSET },
+  tile: { height: 150, borderRadius: Radius.lg, overflow: 'hidden' },
+  tileText: { position: 'absolute', left: 12, right: 12, top: 11 },
+  tileName: { fontFamily: Fonts.black, fontSize: 16, lineHeight: 20, letterSpacing: -0.2, color: Block.ink },
   tags: { position: 'absolute', left: 8, right: 8, bottom: 8, flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  tag: { overflow: 'hidden', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, fontSize: 11, fontWeight: '700', color: '#eaf6ee', backgroundColor: 'rgba(6,22,18,0.6)' },
-  alert: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, paddingVertical: 12 },
-  alertIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  alertTitle: { fontSize: 13.5, fontWeight: '800' },
-  alertText: { marginTop: 2, fontSize: 12.5, lineHeight: 18 },
-  rig: { borderRadius: 18, borderWidth: 1, paddingHorizontal: 12, paddingBottom: 4 },
+  tag: { overflow: 'hidden', borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4, fontFamily: Fonts.bold, fontSize: 11, color: '#FFFFFF', backgroundColor: Block.ink },
+  alert: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', borderRadius: Radius.lg, paddingHorizontal: 12, paddingVertical: 12 },
+  warning: { backgroundColor: Block.coral },
+  alertIcon: { width: 34, height: 34, borderRadius: Radius.md - 3, alignItems: 'center', justifyContent: 'center' },
+  // An icon square on a colour block: a wash of white.
+  onBlockIcon: { backgroundColor: 'rgba(255, 255, 255, 0.5)' },
+  alertTitle: { fontFamily: Fonts.black, fontSize: 14 },
+  alertText: { marginTop: 2, fontFamily: Fonts.medium, fontSize: 12.5, lineHeight: 18 },
+  rig: { borderRadius: Radius.lg, paddingHorizontal: 12, paddingBottom: 4, backgroundColor: Block.pink },
   rigHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10 },
-  rigTitle: { flex: 1, fontSize: 13, fontWeight: '800' },
-  rigCount: { fontSize: 12, fontWeight: '700' },
-  rigRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth },
-  rigIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  rigTitle: { flex: 1, fontFamily: Fonts.black, fontSize: 14 },
+  rigCount: { backgroundColor: Block.ink, borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 3 },
+  rigCountText: { fontFamily: Fonts.bold, fontSize: 11.5, color: '#FFFFFF' },
+  rigRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8, borderTopWidth: 1, borderTopColor: 'rgba(20, 20, 24, 0.1)' },
+  rigIcon: { width: 34, height: 34, borderRadius: Radius.md - 3, alignItems: 'center', justifyContent: 'center' },
   rigEmoji: { fontSize: 17 },
-  rigName: { fontSize: 13.5, fontWeight: '700' },
-  rigSpec: { marginTop: 1, fontSize: 12 },
-  open: { paddingHorizontal: Spacing.sm, paddingBottom: Spacing.sm },
-  openFill: { borderRadius: 14, paddingVertical: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  rigName: { fontFamily: Fonts.bold, fontSize: 13.5 },
+  rigSpec: { marginTop: 1, fontFamily: Fonts.medium, fontSize: 12, opacity: 0.75 },
+  open: { minHeight: 46, borderRadius: Radius.lg - 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   pressed: { opacity: 0.9, transform: [{ scale: 0.98 }] },
-  openText: { fontSize: 14.5, fontWeight: '800' },
+  openText: { fontFamily: Fonts.black, fontSize: 15 },
 });

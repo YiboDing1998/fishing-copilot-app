@@ -10,7 +10,7 @@ import { TextField } from '@/components/ui/text-field';
 import { appRoute } from '@/services/api/echo';
 import { plansApi } from '@/services/api/plans';
 import type { Job, Source } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { STAGES } from '../labels';
 import { Markdown } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
@@ -38,9 +38,9 @@ export function UserBubble({ text: message }: { text: string }) {
             disabled={!to}
             onPress={() => to && router.push({ pathname: to.pathname as '/spot/[id]', params: { id: to.id } })}
             accessibilityRole={to ? 'link' : undefined}
-            style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            style={[styles.attached, { backgroundColor: colors.surface }]}
           >
-            <Paperclip size={14} color={colors.accentText} style={styles.noShrink} />
+            <Paperclip size={14} color={colors.text} style={styles.noShrink} />
             <AppText variant="caption" tone={to ? 'accent' : 'default'} style={styles.shrink}>
               {a.label}
             </AppText>
@@ -104,9 +104,9 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
     const searches = (s.searches ?? []).slice(-4);
     return (
       <AssistantBlock>
-        <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.panel, { backgroundColor: colors.surface }]}>
           <View style={styles.head}>
-            <ActivityIndicator color={colors.accent} size="small" />
+            <ActivityIndicator color={colors.text} size="small" />
             <AppText variant="body" style={styles.flex}>
               {t('chat.thinking')}
             </AppText>
@@ -129,7 +129,7 @@ export function ProgressView({ job, started }: { job: Job; started: number }) {
   const lastEvents = job.events.slice(-3);
   return (
     <AssistantBlock>
-      <View style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View style={[styles.panel, { backgroundColor: colors.surface }]}>
         <View style={styles.head}>
           <AppText variant="h3" style={styles.flex}>
             {t('chat.researching')}
@@ -213,7 +213,7 @@ function SourcesList({ sources }: { sources: Source[] }) {
   return (
     <View style={styles.sources}>
       <Pressable onPress={() => setOpen((o) => !o)} accessibilityRole="button">
-        <AppText variant="caption" tone="accent">
+        <AppText variant="caption" tone="accent" style={styles.strong}>
           {t('chat.sources', { count: sources.length })} {open ? '▴' : '▾'}
         </AppText>
       </Pressable>
@@ -271,16 +271,15 @@ export function AnswerView({
 
 /** Something Echo did for the user (echo_tools.py); a plan it started or updated also gets a PlanCard below. */
 function DoneAction({ text, link }: { text: string; link?: string }) {
-  const { colors } = useTheme();
   const to = appRoute(link);
   return (
     <Pressable
       onPress={to ? () => router.push({ pathname: to.pathname as never, params: { id: to.id } }) : undefined}
       disabled={!to}
-      style={[styles.done, { backgroundColor: colors.accentSoft }]}
+      style={styles.done}
     >
-      <Check size={13} color={colors.ok} strokeWidth={3} />
-      <AppText variant="small" tone="ok" style={styles.doneText}>
+      <Check size={13} color={Block.ink} strokeWidth={3.4} />
+      <AppText variant="small" style={styles.doneText}>
         {text}
       </AppText>
     </Pressable>
@@ -327,11 +326,11 @@ export function FeedbackBar({ job, plan }: { job: Job; plan?: boolean }) {
             hitSlop={6}
             style={({ pressed }) => [
               styles.rate,
-              { backgroundColor: on ? colors.accentSoft : 'transparent', borderColor: on ? colors.accent : colors.border },
+              { backgroundColor: on ? colors.primary : colors.surface },
               pressed && styles.pressed,
             ]}
           >
-            <Icon size={15} color={on ? colors.accentText : colors.textSecondary} strokeWidth={2.2} />
+            <Icon size={16} color={on ? colors.onPrimary : colors.text} />
           </Pressable>
           );
         })}
@@ -361,15 +360,15 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     maxWidth: '85%',
     borderRadius: Radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 12,
     paddingVertical: Spacing.sm,
   },
   shrink: { flexShrink: 1 },
   noShrink: { flexShrink: 0 },
-  user: { maxWidth: '85%', borderRadius: 18, borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
+  // What the angler said: an ink block, squared off at the corner it speaks from.
+  user: { maxWidth: '85%', borderRadius: Radius.xl - 4, borderBottomRightRadius: Radius.xs, paddingHorizontal: 15, paddingVertical: 11 },
   assistant: { gap: Spacing.sm },
-  panel: { borderRadius: Radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: Spacing.md, gap: Spacing.sm },
+  panel: { borderRadius: Radius.xl, padding: Spacing.md, gap: Spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
   stage: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
@@ -377,9 +376,11 @@ const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   sources: { gap: 6 },
   feedback: { gap: Spacing.sm, marginTop: Spacing.xs },
-  rate: { width: 32, height: 32, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
+  rate: { width: 36, height: 36, borderRadius: Radius.md - 2, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.94 }] },
-  who: { fontWeight: '700' },
-  done: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.full, paddingHorizontal: 10, paddingVertical: 5 },
-  doneText: { fontWeight: '600' },
+  who: { fontFamily: Fonts.black },
+  strong: { fontFamily: Fonts.bold },
+  // Something Echo did: a lime tag with a tick.
+  done: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: Radius.sm, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: Block.lime },
+  doneText: { fontFamily: Fonts.bold, color: Block.ink, flexShrink: 1 },
 });

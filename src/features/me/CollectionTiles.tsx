@@ -2,11 +2,10 @@ import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing } from '@/theme';
 import { bi } from '../collection/bi';
 import { useCollection, useGear } from '../collection/queries';
 import { FishCard } from '../collection/components/FishCard';
@@ -16,19 +15,21 @@ import { collectorTitle } from '../collection/titles';
 
 const THUMB = require('../../../assets/pond/thumb.webp');
 
-function Go({ round }: { round?: boolean }) {
-  const { colors } = useTheme();
+/** The arrow at a tile's right edge: white on the cobalt tile, ink on the coral one. */
+function Go({ on }: { on: 'cobalt' | 'coral' }) {
   return (
-    <View style={[styles.go, { backgroundColor: colors.accent }, round && styles.goRound]}>
-      <ChevronRight size={18} color={colors.onAccent} />
+    <View style={[styles.go, { backgroundColor: on === 'cobalt' ? '#FFFFFF' : Block.ink }]}>
+      <ChevronRight size={18} color={on === 'cobalt' ? Block.ink : '#FFFFFF'} strokeWidth={3} />
     </View>
   );
 }
 
-/** "My collection" on the Me page: My pond, Fish cards and My gear. */
+/**
+ * "My collection" on the Me page: My pond (its picture), Fish cards (a cobalt block) and My gear (a coral block).
+ * The blocks are the same in light and dark, so the type on them is fixed: white on cobalt, ink on coral.
+ */
 export function CollectionTiles() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const { data: collection, error } = useCollection();
   const gear = useGear().data?.items ?? [];
@@ -42,7 +43,6 @@ export function CollectionTiles() {
     .slice(0, 3);
   const fanW = Math.min(78, width * 0.2);
   const rods = gear.filter((g) => g.kind === 'rod').length;
-  const surface = { backgroundColor: colors.surface, borderColor: colors.border };
 
   return (
     <View style={styles.stack}>
@@ -50,17 +50,16 @@ export function CollectionTiles() {
         onPress={() => router.push('/me/pond')}
         accessibilityRole="button"
         accessibilityLabel={t('pond.title')}
-        style={[styles.tile, styles.pond, surface]}
+        style={[styles.tile, styles.pond]}
       >
         <Image source={THUMB} style={StyleSheet.absoluteFill} contentFit="cover" />
-        <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.65)']} style={StyleSheet.absoluteFill} />
         <View style={styles.tag}>
           <AppText variant="tiny" style={styles.white}>
             MY POND
           </AppText>
         </View>
         <View style={styles.pondText}>
-          <View style={styles.flex}>
+          <View style={styles.pondLabel}>
             <AppText variant="h2" style={styles.white}>
               {t('pond.title')}
             </AppText>
@@ -68,10 +67,9 @@ export function CollectionTiles() {
               {t('me.pondSub', { count: owned.length })}
             </AppText>
           </View>
-          <View style={[styles.enter, { backgroundColor: colors.accent }]}>
-            <AppText variant="caption" tone="onAccent">
-              {t('me.enter')} ›
-            </AppText>
+          <View style={styles.enter}>
+            <AppText style={styles.enterText}>{t('me.enter')}</AppText>
+            <ChevronRight size={15} color={Block.ink} strokeWidth={3} />
           </View>
         </View>
       </Pressable>
@@ -80,7 +78,7 @@ export function CollectionTiles() {
         onPress={() => router.push('/me/cards')}
         accessibilityRole="button"
         accessibilityLabel={t('cards.title')}
-        style={[styles.tile, styles.dex, surface]}
+        style={[styles.tile, styles.dex]}
       >
         <View style={[styles.fan, { width: fanW * 2.1, height: (fanW * 88) / 63 + 10 }]}>
           {fan.map((c, i) => (
@@ -92,43 +90,47 @@ export function CollectionTiles() {
             </View>
           ))}
           {!fan.length ? (
-            <View style={[styles.fanEmpty, { width: fanW, height: (fanW * 88) / 63, borderColor: colors.border }]}>
-              <AppText tone="secondary">?</AppText>
+            <View style={[styles.fanEmpty, { width: fanW, height: (fanW * 88) / 63 }]}>
+              <AppText style={styles.white}>?</AppText>
             </View>
           ) : null}
         </View>
         <View style={styles.flex}>
-          <AppText variant="tiny" tone="accent">
+          <AppText variant="tiny" style={styles.lime}>
             COLLECTION
           </AppText>
-          <AppText variant="h2">{t('cards.title')}</AppText>
-          <AppText variant="small" tone="secondary">
+          <AppText variant="h2" style={styles.white}>
+            {t('cards.title')}
+          </AppText>
+          <AppText variant="small" style={styles.dim}>
             LV.{title.level} {bi(title.name)} · {owned.length}/{cards.length || '–'}
           </AppText>
-          <View style={[styles.bar, { backgroundColor: colors.surfaceRaised }]}>
-            <View style={{ width: `${cards.length ? (owned.length / cards.length) * 100 : 0}%`, height: '100%', backgroundColor: colors.accent }} />
+          <View style={styles.bar}>
+            <View style={{ width: `${cards.length ? (owned.length / cards.length) * 100 : 0}%`, height: '100%', backgroundColor: Block.lime }} />
           </View>
         </View>
-        <Go round />
+        <Go on="cobalt" />
       </Pressable>
 
       <Pressable
         onPress={() => router.push('/me/gear')}
         accessibilityRole="button"
         accessibilityLabel={t('gear.title')}
-        style={[styles.tile, styles.gear, surface]}
+        style={[styles.tile, styles.gear]}
       >
         <View style={styles.gearHead}>
           <View style={styles.flex}>
-            <AppText variant="tiny" tone="accent">
+            <AppText variant="tiny" style={styles.ink}>
               MY GEAR
             </AppText>
-            <AppText variant="h2">{t('gear.title')}</AppText>
+            <AppText variant="h2" style={styles.ink}>
+              {t('gear.title')}
+            </AppText>
           </View>
-          <AppText variant="small" tone="secondary">
+          <AppText variant="small" style={[styles.ink, styles.strong]}>
             {t('me.gearSub', { rods, count: gear.length })}
           </AppText>
-          <Go round />
+          <Go on="coral" />
         </View>
         <GearWallView items={gear} mini />
       </Pressable>
@@ -138,22 +140,27 @@ export function CollectionTiles() {
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Spacing.sm + 4 },
-  tile: { borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
-  pond: { height: 170, justifyContent: 'flex-end' },
-  tag: { position: 'absolute', top: 12, left: 12, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  pondText: { flexDirection: 'row', alignItems: 'flex-end', padding: Spacing.md, gap: Spacing.sm },
-  white: { color: '#fff' },
-  dim: { color: 'rgba(255,255,255,0.8)' },
-  enter: { borderRadius: Radius.full, paddingHorizontal: 12, paddingVertical: 6 },
-  dex: { flexDirection: 'row', alignItems: 'center', padding: Spacing.md, gap: Spacing.md },
+  stack: { gap: Spacing.sm },
+  tile: { borderRadius: Radius.xl, overflow: 'hidden' },
+  pond: { height: 176, justifyContent: 'flex-end' },
+  tag: { position: 'absolute', top: 12, left: 12, backgroundColor: Block.ink, borderRadius: Radius.sm - 2, paddingHorizontal: 8, paddingVertical: 4 },
+  pondText: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: 12, gap: Spacing.sm },
+  // The pond's name sits on an ink label, not on a darkened photo.
+  pondLabel: { flexShrink: 1, backgroundColor: Block.ink, borderRadius: Radius.md, paddingHorizontal: 12, paddingVertical: 8, gap: 1 },
+  white: { color: '#FFFFFF' },
+  dim: { color: 'rgba(255, 255, 255, 0.82)' },
+  lime: { color: Block.lime },
+  ink: { color: Block.ink },
+  strong: { fontFamily: Fonts.bold },
+  enter: { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: Block.lime, borderRadius: Radius.md, borderWidth: 2.5, borderColor: Block.ink, paddingLeft: 12, paddingRight: 8, paddingVertical: 6 },
+  enterText: { fontFamily: Fonts.black, fontSize: 13.5, color: Block.ink },
+  dex: { flexDirection: 'row', alignItems: 'center', padding: Spacing.md, gap: Spacing.md, backgroundColor: Block.cobalt },
   fan: { position: 'relative' },
   fanCard: { position: 'absolute', top: 4 },
-  fanEmpty: { borderRadius: 8, borderWidth: 1, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center' },
+  fanEmpty: { borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(255, 255, 255, 0.6)', alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1, gap: 2 },
-  bar: { height: 4, borderRadius: 2, overflow: 'hidden', marginTop: 6 },
-  go: { width: 30, height: 30, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  goRound: { borderRadius: 15 },
-  gear: { padding: Spacing.md, gap: Spacing.sm + 4 },
+  bar: { height: 6, borderRadius: 3, overflow: 'hidden', marginTop: 7, backgroundColor: 'rgba(255, 255, 255, 0.28)' },
+  go: { width: 34, height: 34, borderRadius: Radius.md - 2, alignItems: 'center', justifyContent: 'center' },
+  gear: { padding: Spacing.md, gap: Spacing.sm + 4, backgroundColor: Block.coral },
   gearHead: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
 });
