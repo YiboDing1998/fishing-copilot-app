@@ -4,17 +4,18 @@ import { Backpack, Camera, Image as Album, MapPin, Newspaper, NotebookText } fro
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Fonts, Radius, Spacing } from '@/theme';
 
 export type AttachChoice = 'album' | 'camera' | 'plan' | 'gear' | 'post' | 'place';
 
+// Each choice is a colour block; the icon on it is ink, on cobalt white.
 const CHOICES = [
-  { key: 'album', icon: Album },
-  { key: 'camera', icon: Camera },
-  { key: 'plan', icon: NotebookText },
-  { key: 'gear', icon: Backpack },
-  { key: 'post', icon: Newspaper },
-  { key: 'place', icon: MapPin },
+  { key: 'album', icon: Album, block: Block.lime, on: Block.ink },
+  { key: 'camera', icon: Camera, block: Block.coral, on: Block.ink },
+  { key: 'plan', icon: NotebookText, block: Block.cobalt, on: '#FFFFFF' },
+  { key: 'gear', icon: Backpack, block: Block.pink, on: Block.ink },
+  { key: 'post', icon: Newspaper, block: Block.peri, on: Block.ink },
+  { key: 'place', icon: MapPin, block: '#FFFFFF', on: Block.ink },
 ] as const;
 const TILE = 60;
 const LABEL = 18;
@@ -25,7 +26,6 @@ export const PANEL_MS = 220;
 /** What the ＋ of Echo's composer opens under it: the things a message can carry. */
 export function AttachPanel({ open, onPick }: { open: boolean; onPick: (choice: AttachChoice) => void }) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const height = useSharedValue(0);
   useEffect(() => {
     height.set(withTiming(open ? HEIGHT : 0, { duration: PANEL_MS }));
@@ -34,7 +34,7 @@ export function AttachPanel({ open, onPick }: { open: boolean; onPick: (choice: 
   return (
     <Animated.View style={[styles.clip, grow]} accessibilityElementsHidden={!open} importantForAccessibility={open ? 'auto' : 'no-hide-descendants'}>
       <View style={styles.grid}>
-        {CHOICES.map(({ key, icon: Icon }) => (
+        {CHOICES.map(({ key, icon: Icon, block, on }) => (
           <Pressable
             key={key}
             onPress={() => onPick(key)}
@@ -42,8 +42,8 @@ export function AttachPanel({ open, onPick }: { open: boolean; onPick: (choice: 
             accessibilityLabel={t(`attach.${key}`)}
             style={({ pressed }) => [styles.item, pressed && styles.pressed]}
           >
-            <View style={[styles.tile, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-              <Icon size={24} color={colors.accentText} />
+            <View style={[styles.tile, { backgroundColor: block }]}>
+              <Icon size={25} color={on} />
             </View>
             <AppText variant="small" tone="secondary" style={styles.label}>
               {t(`attach.${key}`)}
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: Spacing.md, paddingTop: Spacing.md, paddingHorizontal: Spacing.md },
   item: { width: '25%', height: ROW, alignItems: 'center', gap: 6 },
-  tile: { width: TILE, height: TILE, borderRadius: Radius.xl, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center' },
-  label: { lineHeight: LABEL },
+  tile: { width: TILE, height: TILE, borderRadius: Radius.xl - 4, alignItems: 'center', justifyContent: 'center' },
+  label: { lineHeight: LABEL, fontFamily: Fonts.bold },
   pressed: { opacity: 0.85, transform: [{ scale: 0.95 }] },
 });

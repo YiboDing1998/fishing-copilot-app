@@ -18,7 +18,7 @@ import { useMyPosts, useMyProfile } from '@/services/queries';
 import { postsApi } from '@/services/api/posts';
 import { useAuthStore } from '@/stores/authStore';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
+import { Block, Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
@@ -117,17 +117,17 @@ export function MeScreen() {
       ) : null}
       <RowGroup>
         <RowItem
-          icon={<BookOpen size={18} color={colors.accentText} />}
+          icon={<BookOpen size={19} color={colors.text} />}
           title={t('me.myPosts')}
           subtitle={t('me.myPostsSub', { count: publicPosts })}
           onPress={() => router.push('/me/posts')}
         />
         <RowItem
-          icon={<MessageCircle size={18} color={colors.accentText} />}
+          icon={<MessageCircle size={19} color={colors.text} />}
           title={t('messages.title')}
           subtitle={t('me.messagesSub')}
           onPress={() => router.push('/messages')}
-          right={unread ? <View style={[styles.dot, { backgroundColor: colors.bad }]} /> : undefined}
+          right={unread ? <View style={styles.dot} /> : undefined}
         />
       </RowGroup>
 
@@ -274,7 +274,7 @@ export function MeScreen() {
 }
 
 const styles = StyleSheet.create({
-  dot: { width: 9, height: 9, borderRadius: 5 },
+  dot: { width: 11, height: 11, borderRadius: 6, backgroundColor: Block.coral },
   flex: { flex: 1 },
   fact: {
     flexDirection: 'row',

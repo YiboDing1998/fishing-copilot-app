@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { plansApi } from '@/services/api/plans';
 import type { ConversationSummary } from '@/services/api/plan-types';
-import { Radius, Spacing, useTheme } from '@/theme';
+import { Block, Radius, Spacing, useTheme } from '@/theme';
 import { daysAgo } from '@/utils/dates';
 import { EchoAvatar } from './EchoAvatar';
 
@@ -21,7 +21,7 @@ type Props = { urgent: number; onClose: () => void };
 
 /**
  * Echo's side drawer (the ☰ button): what to start (a plan, a catch, a fish ID), the followed spots, the latest
- * chats and the settings. Mounted while open; slides in from the left over everything, tab bar included. Tap
+ * chats and the settings. A page-coloured panel of white tiles; "New plan" is the ink one. Mounted while open; slides in from the left over everything, tab bar included. Tap
  * outside or drag it left to close.
  */
 export function EchoDrawer({ urgent, onClose }: Props) {
@@ -88,8 +88,7 @@ export function EchoDrawer({ urgent, onClose }: Props) {
             width,
             paddingTop: insets.top + Spacing.sm,
             paddingBottom: insets.bottom + Spacing.sm,
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
+            backgroundColor: colors.background,
           },
           panel,
         ]}
@@ -105,20 +104,20 @@ export function EchoDrawer({ urgent, onClose }: Props) {
         </View>
 
         <View style={styles.actions}>
-          {actions.map((a) => (
+          {actions.map((a, i) => (
             <Pressable
               key={a.label}
               onPress={() => go(a.href)}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.action, { backgroundColor: pressed ? colors.surfaceRaised : 'transparent' }]}
+              style={({ pressed }) => [styles.action, { backgroundColor: i ? colors.surface : colors.primary }, pressed && styles.pressed]}
             >
-              <a.icon size={20} color={colors.text} />
-              <AppText variant="body" style={styles.flex}>
+              <a.icon size={20} color={i ? colors.text : colors.onPrimary} strokeWidth={i ? undefined : 3} />
+              <AppText variant="body" style={[styles.flex, { color: i ? colors.text : colors.onPrimary }]}>
                 {a.label}
               </AppText>
               {a.badge ? (
-                <View style={[styles.badge, { backgroundColor: colors.warn }]}>
-                  <AppText variant="tiny" style={{ color: colors.onAccent }}>
+                <View style={styles.badge}>
+                  <AppText variant="tiny" style={styles.badgeText}>
                     {a.badge > 9 ? '9+' : a.badge}
                   </AppText>
                 </View>
@@ -127,7 +126,6 @@ export function EchoDrawer({ urgent, onClose }: Props) {
           ))}
         </View>
 
-        <View style={[styles.divider, { backgroundColor: colors.divider }]} />
         <AppText variant="kicker" tone="secondary" style={styles.section}>
           {t('echo.recent')}
         </AppText>
@@ -137,7 +135,7 @@ export function EchoDrawer({ urgent, onClose }: Props) {
               key={c.id}
               onPress={() => go({ pathname: '/spot/[id]', params: { id: c.id } })}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.chat, { backgroundColor: pressed ? colors.surfaceRaised : 'transparent' }]}
+              style={({ pressed }) => [styles.chat, { backgroundColor: colors.surface }, pressed && styles.pressed]}
             >
               <AppText variant="body" numberOfLines={1}>
                 {c.title}
@@ -153,18 +151,17 @@ export function EchoDrawer({ urgent, onClose }: Props) {
             </AppText>
           ) : null}
           <Pressable onPress={() => go('/history')} accessibilityRole="button" style={styles.all}>
-            <AppText variant="caption" tone="accent">
+            <AppText variant="body" tone="accent">
               {t('echo.allHistory')}
             </AppText>
-            <ChevronRight size={16} color={colors.accentText} />
+            <ChevronRight size={16} color={colors.accentText} strokeWidth={3} />
           </Pressable>
         </ScrollView>
 
-        <View style={[styles.divider, { backgroundColor: colors.divider }]} />
         <Pressable
           onPress={() => go('/sources')}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.action, { backgroundColor: pressed ? colors.surfaceRaised : 'transparent' }]}
+          style={({ pressed }) => [styles.action, styles.settings, { backgroundColor: colors.surface }, pressed && styles.pressed]}
         >
           <Settings2 size={20} color={colors.textSecondary} />
           <AppText variant="body" tone="secondary">
@@ -182,19 +179,20 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     left: 0,
-    paddingHorizontal: Spacing.sm,
-    borderRightWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: Spacing.sm + 4,
     borderTopRightRadius: Radius.xxl,
     borderBottomRightRadius: Radius.xxl,
   },
   flex: { flex: 1 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingHorizontal: Spacing.sm, paddingVertical: Spacing.md },
-  actions: { gap: 2 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingHorizontal: Spacing.sm + 4, paddingVertical: 12, borderRadius: Radius.md },
-  badge: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
-  divider: { height: StyleSheet.hairlineWidth, marginVertical: Spacing.sm, marginHorizontal: Spacing.sm },
-  section: { paddingHorizontal: Spacing.sm + 4, paddingVertical: Spacing.xs },
-  recent: { gap: 2, paddingBottom: Spacing.sm },
-  chat: { gap: 2, paddingHorizontal: Spacing.sm + 4, paddingVertical: 10, borderRadius: Radius.md },
-  all: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: Spacing.sm + 4, paddingVertical: 10 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 2, paddingHorizontal: 4, paddingVertical: Spacing.md },
+  actions: { gap: 6 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm + 4, paddingHorizontal: 14, minHeight: 50, borderRadius: Radius.lg - 2 },
+  pressed: { opacity: 0.85 },
+  badge: { minWidth: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5, backgroundColor: Block.coral },
+  badgeText: { color: Block.ink },
+  section: { paddingHorizontal: 4, paddingTop: Spacing.md + 2, paddingBottom: Spacing.sm },
+  recent: { gap: 6, paddingBottom: Spacing.sm },
+  chat: { gap: 2, paddingHorizontal: 14, paddingVertical: 10, borderRadius: Radius.lg - 2 },
+  all: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 4, paddingVertical: 10 },
+  settings: { marginTop: Spacing.sm },
 });
