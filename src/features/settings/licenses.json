@@ -1,0 +1,197 @@
+[
+  {
+    "name": "@expo/metro-runtime",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "@react-native-community/datetimepicker",
+    "license": "MIT",
+    "url": "https://github.com/react-native-datetimepicker/datetimepicker"
+  },
+  {
+    "name": "@tanstack/query-async-storage-persister",
+    "license": "MIT",
+    "url": "https://github.com/TanStack/query"
+  },
+  {
+    "name": "@tanstack/react-query",
+    "license": "MIT",
+    "url": "https://github.com/TanStack/query"
+  },
+  {
+    "name": "@tanstack/react-query-persist-client",
+    "license": "MIT",
+    "url": "https://github.com/TanStack/query"
+  },
+  {
+    "name": "expo",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-blur",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-constants",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-font",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-glass-effect",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-haptics",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-image",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-image-picker",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-linear-gradient",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-linking",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-localization",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-location",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-router",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-screen-orientation",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-splash-screen",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-sqlite",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-status-bar",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-system-ui",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "expo-web-browser",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
+    "name": "i18next",
+    "license": "MIT",
+    "url": "https://github.com/i18next/i18next"
+  },
+  {
+    "name": "lucide-react-native",
+    "license": "ISC",
+    "url": "https://github.com/lucide-icons/lucide"
+  },
+  {
+    "name": "react",
+    "license": "MIT",
+    "url": "https://github.com/react/react"
+  },
+  {
+    "name": "react-dom",
+    "license": "MIT",
+    "url": "https://github.com/react/react"
+  },
+  {
+    "name": "react-i18next",
+    "license": "MIT",
+    "url": "https://github.com/i18next/react-i18next"
+  },
+  {
+    "name": "react-native",
+    "license": "MIT",
+    "url": "https://github.com/react/react-native"
+  },
+  {
+    "name": "react-native-keyboard-controller",
+    "license": "MIT",
+    "url": "https://github.com/kirillzyusko/react-native-keyboard-controller"
+  },
+  {
+    "name": "react-native-maps",
+    "license": "MIT",
+    "url": "https://github.com/react-native-maps/react-native-maps"
+  },
+  {
+    "name": "react-native-reanimated",
+    "license": "MIT",
+    "url": "https://github.com/software-mansion/react-native-reanimated"
+  },
+  {
+    "name": "react-native-safe-area-context",
+    "license": "MIT",
+    "url": "https://github.com/appandflow/react-native-safe-area-context"
+  },
+  {
+    "name": "react-native-screens",
+    "license": "MIT",
+    "url": "https://github.com/software-mansion/react-native-screens"
+  },
+  {
+    "name": "react-native-svg",
+    "license": "MIT",
+    "url": "https://github.com/software-mansion/react-native-svg"
+  },
+  {
+    "name": "react-native-web",
+    "license": "MIT",
+    "url": "https://github.com/necolas/react-native-web"
+  },
+  {
+    "name": "react-native-worklets",
+    "license": "MIT",
+    "url": "https://github.com/software-mansion/react-native-reanimated"
+  },
+  {
+    "name": "zustand",
+    "license": "MIT",
+    "url": "https://github.com/pmndrs/zustand"
+  }
+]

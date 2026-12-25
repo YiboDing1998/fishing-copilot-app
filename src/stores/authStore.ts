@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import i18next, { currentLanguage } from '@/i18n';
 import { ApiError } from '@/services/api/api-error';
 import { authApi, type AuthState, type User } from '@/services/api/auth';
 import { registerUnauthorizedHandler } from '@/services/api/client';
@@ -47,6 +48,8 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
       admin: auth.admin,
       signupCodeRequired: auth.signup_code_required,
     });
+    // The server writes this account's reminders in its language: keep that the language this phone shows.
+    if (auth.signed_in && auth.language !== currentLanguage()) authApi.setLanguage(currentLanguage()).catch(() => undefined);
   },
 
   async signIn(email, password) {
@@ -85,3 +88,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
 }));
 
 registerUnauthorizedHandler(() => useAuthStore.getState().clear());
+// Chosen in Settings (or on the sign-in page, where nobody is signed in yet): the account follows.
+i18next.on('languageChanged', () => {
+  if (useAuthStore.getState().status === 'signedIn') authApi.setLanguage(currentLanguage()).catch(() => undefined);
+});

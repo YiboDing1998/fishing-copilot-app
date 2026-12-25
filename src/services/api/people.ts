@@ -57,6 +57,13 @@ export const peopleApi = {
   follow(handle: string) {
     return request<{ following: boolean; followers: number }>(`/api/people/${encodeURIComponent(handle)}/follow`, { method: 'POST', body: {} });
   },
+  /** People I blocked (Settings > Privacy). Blocking itself is on posts, comments and profiles. */
+  async blocked(): Promise<PersonCard[]> {
+    return arr<PersonCard>((await request<{ items?: PersonCard[] }>('/api/people/blocked')).items);
+  },
+  unblock(handle: string) {
+    return request<{ ok: boolean }>(`/api/people/${encodeURIComponent(handle)}/block`, { method: 'DELETE' });
+  },
   async list(handle: string, side: 'followers' | 'following'): Promise<PersonCard[]> {
     return arr<PersonCard>((await request<{ items?: PersonCard[] }>(`/api/people/${encodeURIComponent(handle)}/${side}`)).items);
   },

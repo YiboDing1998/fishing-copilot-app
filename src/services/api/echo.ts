@@ -37,8 +37,24 @@ export type Reminder = {
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
-/** Reminder settings (copilot/reminder_prefs.py): whether the first-run guide was seen, and a rough location. */
-export type ReminderPrefs = { onboarded: boolean; location: { at?: number; state?: string } | null };
+/** The four kinds of reminders Echo sends (copilot/reminder_prefs.py KINDS). */
+export const REMINDER_KINDS = ['spots', 'licenses', 'seasons', 'trip'] as const;
+export type ReminderKind = (typeof REMINDER_KINDS)[number];
+/** Reminder settings: which kinds are on, whether the first-run guide was seen, and a rough location. */
+export type ReminderPrefs = { prefs: Record<ReminderKind, boolean>; onboarded: boolean; location: { at?: number; state?: string } | null };
+type ReminderPrefsBody = {
+  prefs?: Partial<Record<ReminderKind, boolean>>;
+  onboarded?: true;
+  location?: { latitude: number; longitude: number };
+  forget_location?: true;
+};
+
+// A kind the server did not mention is on, which is the server's own default.
+const toReminderPrefs = (raw: Partial<ReminderPrefs>): ReminderPrefs => ({
+  prefs: Object.fromEntries(REMINDER_KINDS.map((k) => [k, raw.prefs?.[k] !== false])) as Record<ReminderKind, boolean>,
+  onboarded: !!raw.onboarded,
+  location: raw.location ?? null,
+});
 
 export const echoApi = {
   async state(): Promise<EchoState> {
@@ -65,12 +81,11 @@ export const echoApi = {
     return arr<Reminder>((await request<{ items?: Reminder[] }>('/api/reminders')).items);
   },
   async reminderPrefs(): Promise<ReminderPrefs> {
-    const raw = await request<Partial<ReminderPrefs>>('/api/reminders/prefs');
-    return { onboarded: !!raw.onboarded, location: raw.location ?? null };
+    return toReminderPrefs(await request('/api/reminders/prefs'));
   },
   /** The server keeps only the state and a point rounded to about 10 km (for license dates and seasons nearby). */
-  setReminderPrefs(body: { onboarded?: true; location?: { latitude: number; longitude: number } }) {
-    return request('/api/reminders/prefs', { method: 'POST', body });
+  async setReminderPrefs(body: ReminderPrefsBody): Promise<ReminderPrefs> {
+    return toReminderPrefs(await request('/api/reminders/prefs', { method: 'POST', body }));
   },
   dismissReminder(id: string) {
     return request(`/api/reminders/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });

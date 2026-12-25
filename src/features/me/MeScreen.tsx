@@ -1,106 +1,41 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { BookOpen, Fish, Globe, ListFilter, LogOut, MessageCircle, Moon, Plus, Sparkles, Trash2, UserX, Wand2, X } from 'lucide-react-native';
+import { BookOpen, MessageCircle, Settings, Sparkles } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/app-text';
-import { Button } from '@/components/ui/button';
 import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { Screen } from '@/components/ui/screen';
 import { SectionTitle } from '@/components/ui/section-title';
-import { Sheet } from '@/components/ui/sheet';
-import { TextField } from '@/components/ui/text-field';
-import { currentLanguage, setLanguage } from '@/i18n';
-import { echoApi, type Permissions } from '@/services/api/echo';
-import { memoryApi, type MemoryState } from '@/services/api/memory';
 import { messagesApi } from '@/services/api/messages';
 import { useMyPosts, useMyProfile } from '@/services/queries';
-import { postsApi } from '@/services/api/posts';
-import { useAuthStore } from '@/stores/authStore';
-import { useResearchPrefs } from '@/stores/researchPrefsStore';
-import { Radius, Spacing, useTheme, type ThemeMode } from '@/theme';
+import { useTheme } from '@/theme';
 import { useQueryClient } from '@tanstack/react-query';
 import { ProfileButton, ProfileHead } from '../people/ProfileHead';
 import { CollectionTiles } from './CollectionTiles';
 
-const THEMES: ThemeMode[] = ['system', 'dark', 'light'];
-
+/** Me: my profile, posts, messages and collection. Everything to set is behind the two rows at the bottom. */
 export function MeScreen() {
   const { t } = useTranslation();
-  const { colors, themeMode, setThemeMode } = useTheme();
-  const signOut = useAuthStore((s) => s.signOut);
-  const deleteAccount = useAuthStore((s) => s.deleteAccount);
+  const { colors } = useTheme();
   const queryClient = useQueryClient();
-  const sourcesOn = useResearchPrefs((s) => s.enabled.length);
-  const [memory, setMemory] = useState<MemoryState | null>(null);
-  const [memoryError, setMemoryError] = useState<string | null>(null);
-  const [newFact, setNewFact] = useState('');
-  const [deleting, setDeleting] = useState(false);
-  const [password, setPassword] = useState('');
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [unread, setUnread] = useState(0);
-  const [perms, setPerms] = useState<Permissions | null>(null);
-  const [personalize, setPersonalize] = useState<boolean | null>(null);
   const { data: me } = useMyProfile();
   const { data: myPosts } = useMyPosts();
   const publicPosts = (myPosts ?? []).filter((x) => x.visibility === 'public').length;
 
-  const load = useCallback(async () => {
+  const load = useCallback(() => {
     // The profile, post count and collection tiles show the cache at once; each visit refreshes them behind.
     void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
     void queryClient.invalidateQueries({ queryKey: ['posts', 'mine'] });
     void queryClient.invalidateQueries({ queryKey: ['collection'] });
     void queryClient.invalidateQueries({ queryKey: ['gear'] });
     messagesApi.unread().then(setUnread, () => undefined);
-    echoApi.state().then(
-      (e) => setPerms(e.permissions),
-      () => undefined,
-    );
-    postsApi.settings().then(
-      (r) => setPersonalize(r.personalize),
-      () => undefined,
-    );
-    try {
-      setMemory(await memoryApi.list());
-      setMemoryError(null);
-    } catch (err) {
-      setMemoryError((err as Error).message);
-    }
   }, [queryClient]);
   useFocusEffect(
     useCallback(() => {
       void load();
     }, [load]),
   );
-
-  const memoryCall = async (fn: () => Promise<MemoryState>) => {
-    try {
-      setMemory(await fn());
-      setMemoryError(null);
-    } catch (err) {
-      setMemoryError((err as Error).message);
-    }
-  };
-
-  const confirmForget = () =>
-    Alert.alert(t('me.forgetTitle'), t('me.forgetText'), [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: t('me.forget'), style: 'destructive', onPress: () => void memoryCall(memoryApi.forgetAll) },
-    ]);
-
-  const confirmDelete = async () => {
-    setBusy(true);
-    setDeleteError(null);
-    try {
-      await deleteAccount(password);
-    } catch (err) {
-      const message = (err as Error).message;
-      setDeleteError(t(message, { defaultValue: message }));
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <Screen tabBarSpace onRefresh={load}>
@@ -134,155 +69,24 @@ export function MeScreen() {
       <SectionTitle title={t('me.collection')} />
       <CollectionTiles />
 
-      <SectionTitle title={t('me.aboutYou')} />
-      <AppText variant="small" tone="secondary">
-        {t('me.aboutNote')}
-      </AppText>
       <RowGroup>
         <RowItem
-          icon={<Sparkles size={18} color={colors.accentText} />}
-          title={t('me.learn')}
-          subtitle={t('me.learnSub')}
-          value={!!memory?.enabled}
-          onValueChange={(v) => void memoryCall(() => memoryApi.setEnabled(v))}
-        />
-        {(memory?.items ?? []).map((m) => (
-          <View key={m.id} style={[styles.fact, { borderTopColor: colors.divider }]}>
-            <AppText style={styles.flex}>{m.fact}</AppText>
-            <Pressable
-              onPress={() => void memoryCall(() => memoryApi.remove(m.id))}
-              accessibilityRole="button"
-              accessibilityLabel={t('me.removeFact')}
-              hitSlop={8}
-            >
-              <X size={16} color={colors.textSecondary} />
-            </Pressable>
-          </View>
-        ))}
-        <View style={[styles.fact, { borderTopColor: colors.divider }]}>
-          <TextField value={newFact} onChangeText={setNewFact} placeholder={t('me.addPh')} maxLength={300} />
-          <Pressable
-            onPress={() => {
-              const fact = newFact.trim();
-              if (!fact) return;
-              setNewFact('');
-              void memoryCall(() => memoryApi.add(fact));
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t('me.add')}
-            style={[styles.add, { backgroundColor: colors.accent }]}
-          >
-            <Plus size={18} color={colors.onAccent} />
-          </Pressable>
-        </View>
-      </RowGroup>
-      {memoryError ? <AppText tone="bad">{memoryError}</AppText> : null}
-
-      {perms ? (
-        <>
-          <SectionTitle title={t('me.echoMay')} />
-          <RowGroup>
-            {(['act', 'spend'] as const).map((key) => (
-              <RowItem
-                key={key}
-                icon={<Wand2 size={18} color={colors.accentText} />}
-                title={t(`me.perm.${key}`)}
-                subtitle={t('me.permSub')}
-                value={perms[key] === 'auto'}
-                onValueChange={(v) => {
-                  setPerms({ ...perms, [key]: v ? 'auto' : 'ask' });
-                  echoApi.setPermission(key, v ? 'auto' : 'ask').catch(() => setPerms(perms));
-                }}
-              />
-            ))}
-          </RowGroup>
-        </>
-      ) : null}
-
-      <SectionTitle title={t('me.settings')} />
-      <RowGroup>
-        {personalize != null ? (
-          <RowItem
-            icon={<Fish size={18} color={colors.accentText} />}
-            title={t('me.personalize')}
-            subtitle={t('me.personalizeSub')}
-            value={personalize}
-            onValueChange={(v) => {
-              setPersonalize(v);
-              postsApi.setPersonalize(v).catch(() => setPersonalize(!v));
-            }}
-          />
-        ) : null}
-        <RowItem
-          icon={<ListFilter size={18} color={colors.accentText} />}
-          title={t('sources.title')}
-          subtitle={t('sources.summary', { count: sourcesOn })}
-          onPress={() => router.push('/sources')}
+          icon={<Sparkles size={18} color={colors.text} />}
+          title={t('settings.echo.title')}
+          subtitle={t('settings.echo.sub')}
+          onPress={() => router.push('/settings/echo')}
         />
         <RowItem
-          icon={<Globe size={18} color={colors.accentText} />}
-          title={t('me.language')}
-          subtitle={currentLanguage() === 'zh' ? '中文' : 'English'}
-          onPress={() => setLanguage(currentLanguage() === 'zh' ? 'en' : 'zh')}
-        />
-        <RowItem
-          icon={<Moon size={18} color={colors.accentText} />}
-          title={t('me.theme')}
-          subtitle={t(`me.themeMode.${themeMode}`)}
-          onPress={() => setThemeMode(THEMES[(THEMES.indexOf(themeMode) + 1) % THEMES.length])}
+          icon={<Settings size={18} color={colors.text} />}
+          title={t('settings.title')}
+          subtitle={t('me.settingsSub')}
+          onPress={() => router.push('/settings')}
         />
       </RowGroup>
-
-      <SectionTitle title={t('me.account')} />
-      <RowGroup>
-        <RowItem icon={<LogOut size={18} color={colors.text} />} title={t('me.signOut')} onPress={() => void signOut()} />
-        <RowItem icon={<Trash2 size={18} color={colors.warn} />} tone="warn" title={t('me.forget')} subtitle={t('me.forgetSub')} onPress={confirmForget} />
-        <RowItem
-          icon={<UserX size={18} color={colors.bad} />}
-          tone="bad"
-          title={t('me.delete')}
-          subtitle={t('me.deleteSub')}
-          onPress={() => {
-            setPassword('');
-            setDeleteError(null);
-            setDeleting(true);
-          }}
-        />
-      </RowGroup>
-
-      <Sheet
-        visible={deleting}
-        title={t('me.delete')}
-        onClose={() => setDeleting(false)}
-        footer={
-          <Button
-            variant="secondary"
-            label={t('me.deleteConfirm')}
-            onPress={confirmDelete}
-            loading={busy}
-            disabled={!password}
-            style={{ borderColor: colors.bad }}
-          />
-        }
-      >
-        <AppText>{t('me.deleteText')}</AppText>
-        <TextField label={t('auth.password')} value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" />
-        {deleteError ? <AppText tone="bad">{deleteError}</AppText> : null}
-      </Sheet>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   dot: { width: 9, height: 9, borderRadius: 5 },
-  flex: { flex: 1 },
-  fact: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
-  add: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center' },
 });
