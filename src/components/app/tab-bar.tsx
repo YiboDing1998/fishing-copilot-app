@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
-import { Earth, MessagesSquare, User } from 'lucide-react-native';
+import { Earth, Fish, User } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,12 +11,12 @@ import { EchoAvatar } from '@/features/echo/EchoAvatar';
 import { useTheme, withAlpha } from '@/theme';
 
 // Echo's tab shows Echo's own face, the same whether its tab is open or not (the sliding pill marks the open tab);
-// the others a line icon (Jimmy, 2026-12-25: a globe for the map, not two people for the community, Echo's character
-// first, no ring round the face).
+// the others a line icon (Jimmy, 2026-12-25: a globe for the map; for the community neither two people nor speech
+// bubbles, so a fish, what people post there; Echo's character first, no ring round the face).
 const TABS = {
   index: { icon: null, label: 'tabs.echo' },
   map: { icon: Earth, label: 'tabs.map' },
-  community: { icon: MessagesSquare, label: 'tabs.community' },
+  community: { icon: Fish, label: 'tabs.community' },
   me: { icon: User, label: 'tabs.me' },
 } as const;
 const FACE = 30;

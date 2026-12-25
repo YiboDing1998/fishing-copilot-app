@@ -384,69 +384,78 @@ export function EchoScreen() {
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.composer, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
-          {attached.length ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
-              {attached.map((a) => (
-                <View key={a.key} style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  {a.image ? <Image source={a.image} style={styles.thumb} contentFit="cover" /> : null}
-                  <View style={styles.attachedText}>
-                    <AppText variant="tiny" tone="secondary">
-                      {t(`attach.line.${a.kind}`)}
-                    </AppText>
-                    <AppText variant="caption" numberOfLines={1}>
-                      {a.title}
-                    </AppText>
+        <Glass radius={Radius.xl}>
+          {/* In a View so the web paints the content above the glass layers; it also clips the attachments to the corners. */}
+          <View style={styles.composer}>
+            {attached.length ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
+                {attached.map((a) => (
+                  <View key={a.key} style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                    {a.image ? <Image source={a.image} style={styles.thumb} contentFit="cover" /> : null}
+                    <View style={styles.attachedText}>
+                      <AppText variant="tiny" tone="secondary">
+                        {t(`attach.line.${a.kind}`)}
+                      </AppText>
+                      <AppText variant="caption" numberOfLines={1}>
+                        {a.title}
+                      </AppText>
+                    </View>
+                    <Pressable onPress={() => toggle(a)} accessibilityRole="button" accessibilityLabel={t('attach.remove', { name: a.title })} hitSlop={10}>
+                      <X size={16} color={colors.textSecondary} />
+                    </Pressable>
                   </View>
-                  <Pressable onPress={() => toggle(a)} accessibilityRole="button" accessibilityLabel={t('attach.remove', { name: a.title })} hitSlop={10}>
-                    <X size={16} color={colors.textSecondary} />
-                  </Pressable>
-                </View>
-              ))}
-            </ScrollView>
-          ) : null}
-          <View style={styles.inputRow}>
-            <Pressable
-              onPress={togglePanel}
-              accessibilityRole="button"
-              accessibilityLabel={t('attach.open')}
-              accessibilityState={{ expanded: panel }}
-              hitSlop={6}
-              style={styles.side}
-            >
-              <View style={panel && styles.turned}>
-                <Plus size={22} color={colors.text} />
-              </View>
-            </Pressable>
-            <TextInput
-              ref={input}
-              value={draft}
-              onChangeText={setDraft}
-              onFocus={() => setPanel(false)}
-              placeholder={t('echo.askPh')}
-              placeholderTextColor={colors.muted}
-              multiline
-              style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
-            />
-            {draft.trim() || attached.length ? (
+                ))}
+              </ScrollView>
+            ) : null}
+            <View style={styles.inputRow}>
               <Pressable
-                onPress={() => void send()}
-                disabled={!canSend}
+                onPress={togglePanel}
                 accessibilityRole="button"
-                accessibilityLabel={t('common.send')}
-                style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+                accessibilityLabel={t('attach.open')}
+                accessibilityState={{ expanded: panel }}
+                hitSlop={6}
+                style={styles.side}
               >
-                <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
+                <View style={panel && styles.turned}>
+                  <Plus size={22} color={colors.text} />
+                </View>
               </Pressable>
-            ) : (
-              // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
-              // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
-              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
-                <Mic size={22} color={colors.text} />
-              </Pressable>
-            )}
+              <TextInput
+                ref={input}
+                value={draft}
+                onChangeText={setDraft}
+                onFocus={() => setPanel(false)}
+                placeholder={t('echo.askPh')}
+                placeholderTextColor={colors.muted}
+                multiline
+                style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
+              />
+              {draft.trim() || attached.length ? (
+                <Pressable
+                  onPress={() => void send()}
+                  disabled={!canSend}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('common.send')}
+                  style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+                >
+                  <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
+                </Pressable>
+              ) : (
+                // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
+                // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
+                <Pressable
+                  onPress={() => input.current?.focus()}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('echo.voice')}
+                  hitSlop={6}
+                  style={styles.side}
+                >
+                  <Mic size={22} color={colors.text} />
+                </Pressable>
+              )}
+            </View>
           </View>
-        </View>
+        </Glass>
       </KeyboardStickyView>
       <AttachPanel open={panel} onPick={choose} />
       <AttachSheet
@@ -518,9 +527,10 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
   hints: { gap: Spacing.sm },
-  // The composer keeps the soft look it had before the bait-box restyle: a pale box with a hairline edge, line icons
-  // and a small round send button (Jimmy, 2026-12-25, after trying the ink-outlined block and a pill).
-  composer: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.xl, overflow: 'hidden' },
+  // The composer keeps the soft shape it had before the bait-box restyle (line icons, a small round send button) and
+  // is clear glass like the header's buttons and the tab bar under it (Jimmy, 2026-12-25, after trying the
+  // ink-outlined block and a pill).
+  composer: { borderRadius: Radius.xl, overflow: 'hidden' },
   tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
   attached: {
     flexDirection: 'row',

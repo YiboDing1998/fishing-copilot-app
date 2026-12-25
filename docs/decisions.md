@@ -479,17 +479,18 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
   `Radius.full` is for round things (avatars, dots) only. A thick ink outline marks what you type into, tags on
   photos and floating buttons.
   Echo's own composer is the exception (Jimmy, 2026-12-25): he tried the ink-outlined block, then a pill with a
-  round mic, and asked for the box from before the restyle back. It is a pale box (`surfaceRaised`, hairline edge,
-  24 corners) with line icons and its own small round send button in the accent colour; do not give it the ink
-  outline or `SendButton` again.
+  round mic, and asked for the box from before the restyle back, "the clear glass one". It has that box's shape (24
+  corners, line icons, its own small round send button in the accent colour) on the shared `Glass` surface, like the
+  header's buttons; before the restyle it was a flat pale box, never glass. Do not give it the ink outline or
+  `SendButton` again.
 - **Icons**: lucide with one stroke width for the whole app (`LucideProvider` in `src/app/_layout.tsx`); pass
   `strokeWidth` only where a shape must be heavier (the plus, the send arrow).
 - **Shared pieces**: `ToolButton` (the white square icon button: back, close, page tools), `SendButton`, and the
   existing `Button`, `Chip`, `Card`, `RowItem`, `Sheet`, `TextField`, `Badge`. A sheet is page-coloured, so tiles and
   chips look the same on it as on a page.
 - **Tab bar**: unchanged glass pill (`src/components/app/tab-bar.tsx`); only its colours follow the palette. Its
-  icons (Jimmy, 2026-12-25): Echo's face for Echo, a globe for the map, speech bubbles for the community (two people
-  looked too much like the one person of Me), a person for Me. Echo's face has no ring when its tab is open (he asked for
+  icons (Jimmy, 2026-12-25): Echo's face for Echo, a globe for the map, a fish for the community (he turned down
+  two people and then speech bubbles), a person for Me. Echo's face has no ring when its tab is open (he asked for
   the ring to go); the sliding pill marks the open tab.
 - **Status blocks** (`ToneBlock`): a status (go, ok, warn, bad, muted) is shown as a block with ink text: the
   verdict at the top of a plan and of a spot page, and every `Badge`. The best fishing hours sit on cobalt with
