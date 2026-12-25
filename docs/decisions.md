@@ -478,6 +478,10 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
 - **Shapes** (`Radius`): tiles 24, buttons and inputs 18, chips and tool buttons 14 to 16, tags 8 to 10. No pills:
   `Radius.full` is for round things (avatars, dots) only. A thick ink outline marks what you type into, tags on
   photos and floating buttons.
+  The card collection page (`CardsScreen`, `CardModal`) is an exception too (Jimmy, 2026-12-25: the block version
+  was "不好看", design back to before, theme kept): it keeps its pre-restyle design, with the gradient hero card,
+  pills, leaning figures and the rarity counts inside the hero; only the fonts and the palette are the theme's (hero
+  from a cobalt corner into ink, lime for what is reached). Figures lean by `skewX`, since the fonts have no slanted cut.
   Echo's own composer is the exception (Jimmy, 2026-12-25): he tried the ink-outlined block, then a pill with a
   round mic, and asked for the box from before the restyle back, "the clear glass one". It has that box's shape (24
   corners, line icons, its own small round send button in the accent colour) on the shared `Glass` surface, like the
