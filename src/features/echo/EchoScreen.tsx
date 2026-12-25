@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Menu, Mic, Plus, Star, X } from 'lucide-react-native';
+import { ArrowUp, Menu, Mic, Plus, Star, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +12,6 @@ import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Glass } from '@/components/ui/glass';
-import { SendButton } from '@/components/ui/send-button';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { currentLanguage } from '@/i18n';
@@ -385,11 +384,11 @@ export function EchoScreen() {
             ))}
           </ScrollView>
         ) : null}
-        <View style={[styles.composer, { backgroundColor: colors.surface, borderColor: colors.text }]}>
+        <View style={[styles.composer, { backgroundColor: colors.surfaceRaised, borderColor: colors.border }]}>
           {attached.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tray} keyboardShouldPersistTaps="handled">
               {attached.map((a) => (
-                <View key={a.key} style={[styles.attached, { backgroundColor: colors.background }]}>
+                <View key={a.key} style={[styles.attached, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                   {a.image ? <Image source={a.image} style={styles.thumb} contentFit="cover" /> : null}
                   <View style={styles.attachedText}>
                     <AppText variant="tiny" tone="secondary">
@@ -416,7 +415,7 @@ export function EchoScreen() {
               style={styles.side}
             >
               <View style={panel && styles.turned}>
-                <Plus size={23} color={colors.text} strokeWidth={2.8} />
+                <Plus size={22} color={colors.text} />
               </View>
             </Pressable>
             <TextInput
@@ -430,12 +429,20 @@ export function EchoScreen() {
               style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
             />
             {draft.trim() || attached.length ? (
-              <SendButton onPress={() => void send()} disabled={!canSend} />
+              <Pressable
+                onPress={() => void send()}
+                disabled={!canSend}
+                accessibilityRole="button"
+                accessibilityLabel={t('common.send')}
+                style={[styles.send, { backgroundColor: colors.accent, opacity: canSend ? 1 : 0.4 }]}
+              >
+                <ArrowUp size={18} color={colors.onAccent} strokeWidth={2.6} />
+              </Pressable>
             ) : (
               // No speech recognition in Expo Go: the mic opens the keyboard, whose own mic key dictates.
               // Upgrade to in-app voice (expo-speech-recognition) once the app ships as a development build.
-              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.mic}>
-                <Mic size={21} color={Block.ink} />
+              <Pressable onPress={() => input.current?.focus()} accessibilityRole="button" accessibilityLabel={t('echo.voice')} hitSlop={6} style={styles.side}>
+                <Mic size={22} color={colors.text} />
               </Pressable>
             )}
           </View>
@@ -511,23 +518,25 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   dock: { paddingHorizontal: Spacing.md, paddingTop: Spacing.xs, gap: Spacing.sm },
   hints: { gap: Spacing.sm },
-  // The composer: a white block with the ink outline.
-  composer: { borderWidth: 2.5, borderRadius: Radius.xl - 2, overflow: 'hidden' },
+  // The composer keeps the soft look it had before the bait-box restyle: a pale box with a hairline edge, line icons
+  // and a small round send button (Jimmy, 2026-12-25, after trying the ink-outlined block and a pill).
+  composer: { borderWidth: StyleSheet.hairlineWidth, borderRadius: Radius.xl, overflow: 'hidden' },
   tray: { gap: Spacing.sm, paddingHorizontal: Spacing.sm + 4, paddingTop: Spacing.sm + 4 },
   attached: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     maxWidth: 230,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: Radius.md,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
   attachedText: { flexShrink: 1 },
   thumb: { width: 34, height: 34, borderRadius: Radius.sm },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 52, paddingHorizontal: 4, paddingVertical: 4, gap: 4 },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', minHeight: 48, paddingHorizontal: 6, paddingVertical: 4, gap: 4 },
   turned: { transform: [{ rotate: '45deg' }] },
-  side: { width: 42, height: 44, alignItems: 'center', justifyContent: 'center' },
-  mic: { width: 44, height: 44, borderRadius: Radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: Block.coral },
-  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 4, paddingTop: 12, paddingBottom: 12 },
+  side: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minWidth: 0, maxHeight: 120, paddingHorizontal: 4, paddingTop: 10, paddingBottom: 10 },
+  send: { width: 36, height: 36, margin: 2, borderRadius: Radius.full, alignItems: 'center', justifyContent: 'center' },
 });

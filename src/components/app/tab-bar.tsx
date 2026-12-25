@@ -2,19 +2,24 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { BlurView } from 'expo-blur';
-import { Map, Sparkles, User, Users } from 'lucide-react-native';
+import { Earth, MessagesSquare, User } from 'lucide-react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { TAB_BAR_HEIGHT, tabBarBottom } from '@/components/ui/tab-bar-space';
+import { EchoAvatar } from '@/features/echo/EchoAvatar';
 import { useTheme, withAlpha } from '@/theme';
 
+// Echo's tab shows Echo's own face, the same whether its tab is open or not (the sliding pill marks the open tab);
+// the others a line icon (Jimmy, 2026-12-25: a globe for the map, not two people for the community, Echo's character
+// first, no ring round the face).
 const TABS = {
-  index: { icon: Sparkles, label: 'tabs.echo' },
-  map: { icon: Map, label: 'tabs.map' },
-  community: { icon: Users, label: 'tabs.community' },
+  index: { icon: null, label: 'tabs.echo' },
+  map: { icon: Earth, label: 'tabs.map' },
+  community: { icon: MessagesSquare, label: 'tabs.community' },
   me: { icon: User, label: 'tabs.me' },
 } as const;
+const FACE = 30;
 
 const HEIGHT = TAB_BAR_HEIGHT;
 const PAD = 6;
@@ -110,7 +115,7 @@ function TabIcon({ icon: Icon, focused, color }: { icon: (typeof TABS)[keyof typ
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <Animated.View style={style}>
-      <Icon size={24} color={color} strokeWidth={focused ? 2.2 : 1.8} />
+      {Icon ? <Icon size={24} color={color} strokeWidth={focused ? 2.2 : 1.8} /> : <EchoAvatar size={FACE} />}
     </Animated.View>
   );
 }
