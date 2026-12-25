@@ -483,7 +483,9 @@ glass tab bar. It replaces the neutral pages above. The rules, so new pages come
 - **Shared pieces**: `ToolButton` (the white square icon button: back, close, page tools), `SendButton`, and the
   existing `Button`, `Chip`, `Card`, `RowItem`, `Sheet`, `TextField`, `Badge`. A sheet is page-coloured, so tiles and
   chips look the same on it as on a page.
-- **Tab bar**: unchanged glass pill (`src/components/app/tab-bar.tsx`); only its colours follow the palette.
+- **Tab bar**: unchanged glass pill (`src/components/app/tab-bar.tsx`); only its colours follow the palette. Its
+  icons (Jimmy, 2026-12-25): Echo's face for Echo, a globe for the map, speech bubbles for the community (two people
+  looked too much like the one person of Me), a person for Me.
 - **Status blocks** (`ToneBlock`): a status (go, ok, warn, bad, muted) is shown as a block with ink text: the
   verdict at the top of a plan and of a spot page, and every `Badge`. The best fishing hours sit on cobalt with
   white type.
