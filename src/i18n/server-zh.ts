@@ -689,12 +689,18 @@ export const ZH: Record<string, string> = {
   "Checking the rules again": "正在重新核对法规",
   "Checking weather and water again": "正在重新查水情天气",
   "Looking for new community posts": "正在找新的社群帖子",
+  "No rig is given: the one designed does not keep to the gear rules here. See the Regulations tab for what may be used.": "没给钓组：配出来的钓组不符合这里的装备规定。能用什么见“法规”标签。",
 };
 
 export const PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^Using what Echo already checked: (.+)$/, (m, parts) => `沿用 Echo 刚查过的：${parts.split(', ').map(p => ({ rules: '法规', reports: '渔讯', rig: '钓组' }[p] || p)).join('、')}`],
   [/^May be out of date: (.+)$/, (m, tabs) => `可能已过时：${tabs.split(', ').map(t => ({ rules: '法规', 'weather and water': '水情天气', reports: '渔讯', rig: '钓组' }[t] || t)).join('、')}`],
   [/^Updating (.+) for (\d{4}-\d{2}-\d{2})$/, (m, tabs, day) => `正在更新${tabs.split(', ').map(t => ({ conditions: '水情天气', reports: '渔讯', regulations: '法规', setup: '钓组' }[t] || t)).join('、')}（${day}）`],
+  [/^The rules for (.+) were not found under that name, and the official rules list (.+)\. It is not certain that the statewide rules apply here\.$/, (m, water, names) => `官方规定里没有「${water}」这个名字，但有相近的：${names.split('; ').join('、')}。不能确定这里按全州规定。`],
+  [/^The rules differ between parts of this water, and the spot could not be found on the map\.$/, () => '这个水域各处规定不同，地图上又没找到这个钓点。'],
+  [/^The sea rules and closures here go by marine area, and which area this spot is in was not established\.$/, () => '这里的海水规定和关闭是按海区定的，还不能确定这个钓点属于第几海区。'],
+  [/^(.+) is a stretch of the (.+), whose own rules hold here, not those for lakes\.$/, (m, water, river) => `「${water}」是 ${river} 的一段，要按 ${river} 的规定，不能按湖的规定。`],
+  [/^It is not certain whether this is fresh or salt water, and their rules differ\.$/, () => '没能认出这里是淡水还是海水，两边规定不同。'],
   [/^At most (\d+) pictures in one message\.$/, "一条消息最多 $1 张图片。"],
   [/^Heavy rain forecast \(([\d.]+) in on the trip day\)\.$/, "预报出钓当天有大雨（$1 英寸）。"],
   [/^Waves up to (\d+) ft around the (\d\d:\d\d) low tide([.:])(?: stay back from the surf and watch for sneaker waves\.)?$/, (m, a, b, c) => `${b} 低潮前后浪高最高 ${a} 英尺${c === ':' ? '：离浪远一点，小心突然打上来的大浪。' : '。'}`],
