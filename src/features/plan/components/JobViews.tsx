@@ -10,8 +10,9 @@ import { currentLanguage } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
 import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
+import { serverUrl } from '@/services/api/client';
 import { plansApi } from '@/services/api/plans';
-import type { Job, Source } from '@/services/api/plan-types';
+import type { FishPhoto, Job, Source } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
 import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
 import { chatSteps } from '../chat-steps';
@@ -349,6 +350,9 @@ export function AnswerView({
   const plans = planLinks(job).filter((p) => showPlan(p.id));
   return (
     <AssistantBlock label={label} at={at}>
+      {(s.fish_photos ?? []).map((fish) => (
+        <FishFigure key={fish.code} fish={fish} />
+      ))}
       <Markdown text={s.answer ?? ''} plain={useContext(InEcho)} />
       {(s.echo?.done ?? []).map((a) => (
         <DoneAction key={a.text} text={a.text} link={a.link} />
@@ -369,6 +373,31 @@ export function AnswerView({
       ))}
       {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}
     </AssistantBlock>
+  );
+}
+
+/** A photo of the fish asked about, over the answer (answers.css .answer-fish); gone when the picture does not load. */
+function FishFigure({ fish }: { fish: FishPhoto }) {
+  const { colors } = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <View style={styles.fish}>
+      {/* A cut-out: the light box keeps a dark fish visible on a dark page */}
+      <View style={styles.fishBox}>
+        <Image
+          source={serverUrl(fish.url)}
+          style={{ width: '100%', aspectRatio: 1 / fish.aspect }}
+          contentFit="contain"
+          accessibilityLabel={fish.name}
+          onError={() => setFailed(true)}
+        />
+      </View>
+      <AppText style={[styles.fishName, { color: colors.text }]}>
+        {fish.name} <AppText style={styles.fishLatin}>{fish.scientific_name}</AppText>
+      </AppText>
+      <AppText style={styles.fishCredit}>{fish.credit}</AppText>
+    </View>
   );
 }
 
@@ -460,6 +489,11 @@ export function FeedbackBar({ job }: { job: Job }) {
 }
 
 const styles = StyleSheet.create({
+  fish: { width: '100%', maxWidth: 320, marginBottom: 14 },
+  fishBox: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: round(14), backgroundColor: '#9fb7b3' },
+  fishName: { marginTop: 8, fontSize: 14, lineHeight: 20, fontWeight: '600' },
+  fishLatin: { fontSize: 13, fontStyle: 'italic', fontWeight: '400', color: Skin.grey },
+  fishCredit: { marginTop: 2, fontSize: 12, lineHeight: 17, color: Skin.grey },
   userPictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
   userPicture: { width: 88, height: 88, borderRadius: round(10) },
   // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done

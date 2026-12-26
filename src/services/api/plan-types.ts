@@ -322,6 +322,8 @@ export type JobState = {
   searches?: { query?: string; sources?: number }[];
   // Chat answers
   answer?: string;
+  /** The fish an Echo answer is about, two at most (copilot/grounded.py). */
+  fish_photos?: FishPhoto[];
   sources?: Source[] | Record<string, { state?: string }>;
   plan_offers?: { label: string; request: string; anyway?: boolean }[];
   /** Echo's daily briefing (copilot/digest.py), on a job whose status is digest. */
@@ -338,6 +340,9 @@ export type JobState = {
   question?: string;
   options?: string[];
 };
+
+/** A catalog photo: names in the answer's language, url on the server, aspect height / width. The license asks for the credit. */
+export type FishPhoto = { code: string; name: string; scientific_name: string; url: string; aspect: number; credit: string };
 
 export type JobEvent = { message: string; stage: string; t?: number };
 
