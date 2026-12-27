@@ -344,9 +344,9 @@ export function AnswerView({
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
   return (
     <AssistantBlock label={label} at={at}>
-      {(s.fish_photos ?? []).map((fish) => (
-        <FishFigure key={fish.url} fish={fish} />
-      ))}
+      {(s.fish_photos ?? []).map((fish) =>
+        fish.pictures?.length ? <FishPhotos key={fish.url} fish={fish} pictures={fish.pictures} /> : <FishFigure key={fish.url} fish={fish} />,
+      )}
       <Markdown text={s.answer ?? ''} plain={useContext(InEcho)} />
       {/* A plan the words above already link to is not linked a second time */}
       {(s.echo?.done ?? [])
@@ -375,7 +375,6 @@ export function AnswerView({
  * article, and its credit the photo's own page; an answer from before 2026-12-27 has the app's own cut-out, on a light box.
  */
 function FishFigure({ fish }: { fish: FishPhoto }) {
-  const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   const whole = !!fish.article;
@@ -395,12 +394,47 @@ function FishFigure({ fish }: { fish: FishPhoto }) {
           onError={() => setFailed(true)}
         />
       </Pressable>
-      <AppText style={[styles.fishName, { color: colors.text }]}>
-        {fish.name} <AppText style={styles.fishLatin}>{fish.scientific_name}</AppText>
-      </AppText>
+      <FishName fish={fish} />
       <AppText style={[styles.fishCredit, !!fish.page && styles.fishLink]} onPress={fish.page ? () => openLink(fish.page) : undefined}>
         {fish.credit}
       </AppText>
+    </View>
+  );
+}
+
+function FishName({ fish }: { fish: FishPhoto }) {
+  const { colors } = useTheme();
+  return (
+    <AppText style={[styles.fishName, { color: colors.text }]}>
+      {fish.name} <AppText style={styles.fishLatin}>{fish.scientific_name}</AppText>
+    </AppText>
+  );
+}
+
+/** Photos of the fish found on the web, two in a row, each over the site it is from; a tap opens its page. */
+function FishPhotos({ fish, pictures }: { fish: FishPhoto; pictures: NonNullable<FishPhoto['pictures']> }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const shown = pictures.filter((p) => !failed.includes(p.url));
+  if (!shown.length) return null;
+  return (
+    <View style={styles.fishes}>
+      <View style={styles.fishRow}>
+        {shown.map((p) => (
+          <Pressable
+            key={p.url}
+            onPress={() => openLink(p.page)}
+            accessibilityRole="link"
+            accessibilityLabel={p.title || fish.name}
+            style={{ width: shown.length > 1 ? '48.5%' : '100%' }}
+          >
+            <Image source={p.url} style={styles.fishCell} contentFit="cover" onError={() => setFailed((f) => [...f, p.url])} />
+            <AppText numberOfLines={1} style={styles.fishCredit}>
+              {p.source}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+      <FishName fish={fish} />
     </View>
   );
 }
@@ -495,6 +529,9 @@ export function FeedbackBar({ job }: { job: Job }) {
 
 const styles = StyleSheet.create({
   fish: { width: '100%', maxWidth: 320, marginBottom: 14 },
+  fishes: { width: '100%', maxWidth: 440, marginBottom: 14 },
+  fishRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 8 },
+  fishCell: { width: '100%', aspectRatio: 4 / 3, borderRadius: round(12), backgroundColor: Skin.soft },
   fishWhole: { width: '100%', maxHeight: 360, borderRadius: round(14) },
   fishBox: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: round(14), backgroundColor: '#9fb7b3' },
   fishName: { marginTop: 8, fontSize: 14, lineHeight: 20, fontWeight: '600' },

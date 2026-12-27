@@ -335,6 +335,8 @@ own error offline until they move to the query cache.
 
 - The server finds the photo; a tap opens the article, a tap on the credit the photo's own page. The author and the license
   are always shown. A photo that does not load is hidden with its caption.
+- Later the same day (owner): several photos from the whole web (`pictures`), two in a row, each over the name of its site; a
+  tap opens the page it is on. The single Wikipedia photo stays for when that search finds none.
 - Open point before an Android release: Wikimedia may refuse clients that send no name of their own. The app sends nothing
   about itself today; what to send is the owner's choice.
 

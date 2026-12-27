@@ -356,6 +356,8 @@ export type FishPhoto = {
   article?: string;
   article_title?: string;
   page?: string;
+  /** Up to four photos from the whole web, each with the page and the site it is on; the fields above hold the first. */
+  pictures?: { url: string; page: string; title?: string; source: string }[];
 };
 
 export type JobEvent = { message: string; stage: string; t?: number };
