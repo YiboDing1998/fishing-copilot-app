@@ -346,3 +346,12 @@ own error offline until they move to the query cache.
   and Overview tabs show; "do not eat" is in red. `regulation.shellfish` still shows in Regulations where a state's own
   notice closes the harvest.
 - A place that is shut itself (a pier, a park) reads "Place closed", not that the fish may not be caught.
+
+## Decision (2026-12-27): an answer shows words, not marks (owner)
+
+- `markdown-parse.ts` drops every mark it does not turn into something: asterisks without a partner, backticks, `>`, `---`; a
+  Chinese dash reads as a comma. Old answers are shown the same way.
+- A web link after a sentence is a source: only a small link mark, no name. A link inside a sentence keeps its words, with
+  the mark after them. Links to the app's own pages (a plan) stay underlined words.
+- Bold stays on a short label at the start of a line, and elsewhere only when an answer has one or two; more than that is
+  shown as plain text. A line that is only a short bold text is a heading.

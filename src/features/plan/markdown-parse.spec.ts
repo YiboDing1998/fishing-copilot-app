@@ -29,4 +29,34 @@ describe('chat answer formatting', () => {
   it('does not turn a javascript: link into a link', () => {
     expect(parseInline('[x](javascript:alert(1))').some((p) => p.url)).toBe(false);
   });
+
+  it('never shows an asterisk: italics inside bold, and marks without a partner', () => {
+    expect(parseInline('**White seabass（*Atractoscion nobilis*）是石首鱼**')).toEqual([
+      { text: 'White seabass（', bold: true },
+      { text: 'Atractoscion nobilis', italic: true, bold: true },
+      { text: '）是石首鱼', bold: true },
+    ]);
+    const shown = JSON.stringify(parseMarkdown('**开头没有结尾\n\n---\n\n***\n\n- 一条 **没配对\n\n5*3 磅，*半个'));
+    expect(shown).not.toMatch(/\*|---/);
+    expect(shown).toContain('5×3 磅');
+  });
+
+  it('shows a source after a sentence as a mark, and keeps the words of a link inside one', () => {
+    const [cited] = parseMarkdown('超过 60 磅的很少见到。[CDFW](https://wildlife.ca.gov/a)');
+    expect(cited).toMatchObject({ inline: [{ text: '超过 60 磅的很少见到。' }, { text: 'CDFW', cite: true }] });
+    const [two] = parseMarkdown('下巴没有须。[CDFW](https://a.gov)、[ADW](https://b.org)');
+    expect(two).toMatchObject({ inline: [{ text: '下巴没有须。' }, { cite: true }, { cite: true }] });
+    const [inside] = parseMarkdown('出发前看 [CDFW 官网](https://wildlife.ca.gov)，会写临时关闭。');
+    expect(inside).toMatchObject({ inline: [{ text: '出发前看 ' }, { text: 'CDFW 官网' }, { text: '，会写临时关闭。' }] });
+    expect(JSON.stringify(inside)).not.toContain('cite');
+  });
+
+  it('keeps one or two bold warnings, and none when bold is everywhere', () => {
+    expect(JSON.stringify(parseMarkdown('这条今天**不能留**，要放回去。[1](https://a.gov)'))).toContain('"text":"不能留","bold":true');
+    expect(JSON.stringify(parseMarkdown('有**一**，有**二**，有**三**。'))).not.toContain('bold');
+  });
+
+  it('keeps the numbers of steps, also with empty lines between them', () => {
+    expect(parseMarkdown('1. 量尺寸\n\n2. 拍照')).toMatchObject([{ type: 'list', items: [{ number: '1' }, { number: '2' }] }]);
+  });
 });

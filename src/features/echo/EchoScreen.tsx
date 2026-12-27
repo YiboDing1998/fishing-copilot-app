@@ -376,9 +376,11 @@ export function EchoScreen() {
       {/* The composer (echo.js); ＋ also starts a new plan */}
       <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { backgroundColor: Skin.dock }]}>
         {away ? (
-          <Pressable onPress={() => toEnd(true)} accessibilityRole="button" accessibilityLabel={t('echo.toEnd')} style={styles.toEnd}>
-            <ArrowDown size={20} color={Skin.onMain} strokeWidth={2.2} />
-          </Pressable>
+          <View style={[styles.toEndRow, { backgroundColor: Skin.dock }]}>
+            <Pressable onPress={() => toEnd(true)} accessibilityRole="button" accessibilityLabel={t('echo.toEnd')} hitSlop={8} style={styles.toEnd}>
+              <ArrowDown size={16} color={Skin.onMain} strokeWidth={2.2} />
+            </Pressable>
+          </View>
         ) : null}
         <Composer
           state={composer}
@@ -421,19 +423,9 @@ const styles = StyleSheet.create({
     borderColor: Skin.line,
   },
   askText: { flex: 1, fontSize: 14, lineHeight: 20 },
-  // Over the composer, so it rises with the keyboard
-  toEnd: {
-    position: 'absolute',
-    top: -48,
-    alignSelf: 'center',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Skin.main,
-    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
-  },
+  // A strip of its own over the composer (it rises with the keyboard), so the button never stands on the words
+  toEndRow: { position: 'absolute', top: -36, left: 0, right: 0, height: 36, alignItems: 'center', justifyContent: 'center' },
+  toEnd: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: Skin.main },
   thread: { paddingTop: 10, paddingBottom: 12, paddingHorizontal: 16, gap: 24 },
   text: { lineHeight: 24, fontSize: 15 },
   hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },

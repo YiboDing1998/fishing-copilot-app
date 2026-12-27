@@ -347,7 +347,7 @@ export function AnswerView({
       {(s.fish_photos ?? []).map((fish) =>
         fish.pictures?.length ? <FishPhotos key={fish.url} fish={fish} pictures={fish.pictures} /> : <FishFigure key={fish.url} fish={fish} />,
       )}
-      <Markdown text={s.answer ?? ''} plain={useContext(InEcho)} />
+      <Markdown text={s.answer ?? ''} />
       {/* A plan the words above already link to is not linked a second time */}
       {(s.echo?.done ?? [])
         .filter((a) => !a.link || !s.answer?.includes(`](${a.link})`))
@@ -362,7 +362,7 @@ export function AnswerView({
           accessibilityRole="button"
           style={styles.offer}
         >
-          <AppText style={styles.offerText}>{`⌁  ${serverText('Generate dashboard')}: ${o.label}`}</AppText>
+          <AppText style={styles.offerText}>{`${serverText('Generate dashboard')}: ${o.label}`}</AppText>
         </Pressable>
       ))}
       {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}
@@ -395,8 +395,9 @@ function FishFigure({ fish }: { fish: FishPhoto }) {
         />
       </Pressable>
       <FishName fish={fish} />
-      <AppText style={[styles.fishCredit, !!fish.page && styles.fishLink]} onPress={fish.page ? () => openLink(fish.page) : undefined}>
-        {fish.credit}
+      {/* "J. Doe (CC BY 4.0), Wikimedia Commons": the author and the license are owed, the site's name is not */}
+      <AppText style={styles.fishCredit} onPress={fish.page ? () => openLink(fish.page) : undefined}>
+        {fish.credit.replace(/ \(([^()]+)\), Wikimedia Commons$/, ' · $1')}
       </AppText>
     </View>
   );
@@ -536,8 +537,7 @@ const styles = StyleSheet.create({
   fishBox: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: round(14), backgroundColor: '#9fb7b3' },
   fishName: { marginTop: 8, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   fishLatin: { fontSize: 13, fontStyle: 'italic', fontWeight: '400', color: Skin.grey },
-  fishCredit: { marginTop: 2, fontSize: 12, lineHeight: 17, color: Skin.grey },
-  fishLink: { textDecorationLine: 'underline' },
+  fishCredit: { marginTop: 2, fontSize: 11.5, lineHeight: 16, color: Skin.grey },
   userPictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
   userPicture: { width: 88, height: 88, borderRadius: round(10) },
   // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done
