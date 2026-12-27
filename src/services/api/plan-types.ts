@@ -54,6 +54,8 @@ export type Regulation = {
   emergency_review?: { state?: string; reason?: string; url?: string; pages_read?: number; matches?: { title?: string; url?: string; text?: string }[] };
   /** Toxins and pollution, for a shellfish trip (pipeline/shellfish.py): what the agency says, its words, where to ask. */
   shellfish?: { status?: string; note: { en: string; zh: string }; quote?: string; url?: string; link?: string };
+  /** The place itself is shut (a pier, a park), whatever the season says: copilot/place_closed.py. */
+  place_closed?: { note: { en: string; zh: string }; quote?: string; url?: string; read_on?: string };
   spot_in_reach?: string;
   placement_reasoning?: string;
   gear_quote?: string;

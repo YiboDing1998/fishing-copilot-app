@@ -1,11 +1,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import { serverText as tr } from '@/i18n/server-text';
 import type { Candidate, JobState, Regulation } from '@/services/api/plan-types';
 import { useAuthStore } from '@/stores/authStore';
 import { Bullets, Clamp, DASH, Fold, Heading, IntelCard, KeyValue, LinkText, Muted, Note, Quote, StatusBadge } from './bits';
+import { statusOf } from '../labels';
 import { plainRule } from './OverviewTab';
 import { Skin, round } from '@/theme';
 
@@ -46,9 +48,10 @@ export function RegulationsTab({ state }: { state: JobState }) {
 }
 
 function SpotRules({ c, date }: { c: Candidate; date?: string }) {
+  const { t } = useTranslation();
   const admin = useAuthStore((st) => st.admin);
   const r = c.regulation;
-  const head = { title: c.name, rank: c.rank ?? '–', right: <StatusBadge status={c.status} /> };
+  const head = { title: c.name, rank: c.rank ?? '–', right: <StatusBadge status={statusOf(c)} /> };
   if (!r)
     return (
       <IntelCard {...head}>
@@ -96,7 +99,7 @@ function SpotRules({ c, date }: { c: Candidate; date?: string }) {
             <AppText style={[styles.ringMark, { color: LAW[season.tone].color }]}>{{ ok: '✓', bad: '✗', warn: '?' }[season.tone]}</AppText>
           </View>
           <View style={styles.flex}>
-            <AppText style={[styles.season, { color: LAW[season.tone].color }]}>{tr(season.label)}</AppText>
+            <AppText style={[styles.season, { color: LAW[season.tone].color }]}>{r.place_closed ? t('status.placeClosed') : tr(season.label)}</AppText>
             <AppText style={[styles.on, { color: LAW[season.tone].color }]}>{tr(`On ${date ?? ''}`)}</AppText>
           </View>
         </View>
@@ -111,7 +114,7 @@ function SpotRules({ c, date }: { c: Candidate; date?: string }) {
           </View>
         ) : null}
       </View>
-      <Clamp text={plainRule(r, 'species_rule_summary')} lines={2} style={styles.lead} />
+      <Clamp text={plainRule(r, 'species_rule_summary')} lines={r.place_closed ? 8 : 2} style={styles.lead} />
       <View>
         <RuleRow mark={calm ? '✓' : '!'} tone={calm ? 'ok' : 'warn'} title="Emergency rules" text={tr(emergency)} />
         {rules.map(([title, text]) => (text ? <RuleRow key={title} mark="·" tone="muted" title={title} text={text} /> : null))}

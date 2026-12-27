@@ -337,3 +337,10 @@ own error offline until they move to the query cache.
   are always shown. A photo that does not load is hidden with its caption.
 - Open point before an Android release: Wikimedia may refuse clients that send no name of their own. The app sends nothing
   about itself today; what to send is the owner's choice.
+
+## Decision (2026-12-27): toxins go with the weather and water, not with the rules (owner)
+
+- The rules say only whether one may catch it. The server puts the toxin note among a spot's cautions, which the Conditions
+  and Overview tabs show; "do not eat" is in red. `regulation.shellfish` still shows in Regulations where a state's own
+  notice closes the harvest.
+- A place that is shut itself (a pier, a park) reads "Place closed", not that the fish may not be caught.

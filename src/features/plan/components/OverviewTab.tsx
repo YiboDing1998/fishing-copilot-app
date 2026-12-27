@@ -9,6 +9,7 @@ import { FeasibilityCard } from './FeasibilityCard';
 import { NoPlanCard } from './NoPlanCard';
 import { Facts, GlanceTiles, SpotCard, WindowHero } from './SpotCards';
 import { WaterNoteCard } from './WaterNoteCard';
+import { isEatWarning, statusOf } from '../labels';
 import { Skin, round } from '@/theme';
 
 /** A rule summary in the reader's language when the server wrote one (official quotes stay as published). */
@@ -78,7 +79,7 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
             </Note>
           ))}
           {(primary.conditions?.cautions ?? []).map((text, i) => (
-            <Note key={`c${i}`} tone="warn">
+            <Note key={`c${i}`} tone={isEatWarning(text) ? 'bad' : 'warn'}>
               {text}
             </Note>
           ))}
@@ -106,7 +107,7 @@ export function OverviewTab({ state, onSend }: { state: JobState; onSend: (text:
                   <View style={styles.altHead}>
                     <Rank n={c.rank} />
                     <AppText style={styles.altName}>{c.name}</AppText>
-                    <StatusBadge status={c.status} />
+                    <StatusBadge status={statusOf(c)} />
                   </View>
                   <Clamp text={rec.alternative_notes?.[c.id] || c.status_reason} lines={2} style={styles.altNote} />
                 </View>

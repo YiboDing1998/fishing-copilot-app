@@ -154,7 +154,8 @@
     "conditionsRisk": "Unsafe conditions",
     "notChecked": "Not checked",
     "recommended": "Recommended",
-    "infeasible": "Not possible this way"
+    "infeasible": "Not possible this way",
+    "placeClosed": "Place closed"
   },
   "verdict": {
     "go": "Can go",

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Rect, Text as SvgText } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
+import { statusOf } from '../labels';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage } from '@/i18n';
 import type { JobState } from '@/services/api/plan-types';
@@ -138,7 +139,7 @@ function Spot({ c }: { c: NonNullable<JobState['candidates']>[number] | { id: st
     <View style={styles.spot}>
       <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={styles.spotHead}>
         <AppText style={[styles.spotName, open && { color: Skin.ink }]}>{c.name}</AppText>
-        <StatusBadge status={full.status} />
+        <StatusBadge status={statusOf(full)} />
       </Pressable>
       {open ? (
         <>

@@ -149,7 +149,8 @@
     "conditionsRisk": "水情不安全",
     "notChecked": "未检查",
     "recommended": "推荐",
-    "infeasible": "这种钓法不可行"
+    "infeasible": "这种钓法不可行",
+    "placeClosed": "地点关闭"
   },
   "verdict": {
     "go": "可以去",

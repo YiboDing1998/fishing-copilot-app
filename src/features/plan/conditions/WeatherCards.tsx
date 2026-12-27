@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { isEatWarning } from '../labels';
 import { AppText } from '@/components/ui/app-text';
 import { serverText } from '@/i18n/server-text';
 import type { HourlyWeather } from '@/services/api/plan-types';
@@ -99,8 +100,8 @@ export function HeroCard({ ctx, toggle }: { ctx: Ctx; toggle: React.ReactNode })
           {c.regional ? t('wx.regionalPoint') : t('conditions.forecastPoint')}: {c.point.label}
         </Small>
       ) : null}
-      <Warnings items={(c.hazards ?? []).map(kit.degText)} style={styles.hazard} />
-      <Warnings items={(c.cautions ?? []).map(kit.degText)} style={styles.caution} />
+      <Warnings items={[...(c.cautions ?? []).filter(isEatWarning), ...(c.hazards ?? []).map(kit.degText)]} style={styles.hazard} />
+      <Warnings items={(c.cautions ?? []).filter((x) => !isEatWarning(x)).map(kit.degText)} style={styles.caution} />
       <Warnings items={(c.alerts?.items ?? []).map((a) => `NWS ${a.event ?? ''}: ${a.headline ?? ''}`)} style={styles.hazard} />
       <Advice>{tips.join(' ')}</Advice>
     </View>

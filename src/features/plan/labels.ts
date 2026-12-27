@@ -1,4 +1,4 @@
-import type { JobState } from '@/services/api/plan-types';
+import type { Candidate, JobState } from '@/services/api/plan-types';
 import { Skin } from '@/theme/skin';
 
 type Tone = 'go' | 'ok' | 'warn' | 'bad' | 'muted';
@@ -9,6 +9,7 @@ export const STATUS: Record<string, { key: string; tone: Tone }> = {
   checking_regulations: { key: 'status.checking', tone: 'muted' },
   legal_open: { key: 'status.legalOpen', tone: 'ok' },
   closed: { key: 'status.closed', tone: 'bad' },
+  place_closed: { key: 'status.placeClosed', tone: 'bad' },
   unresolved: { key: 'status.unresolved', tone: 'warn' },
   conditions_ok: { key: 'status.conditionsOk', tone: 'ok' },
   conditions_risk: { key: 'status.conditionsRisk', tone: 'bad' },
@@ -16,6 +17,15 @@ export const STATUS: Record<string, { key: string; tone: Tone }> = {
   not_checked: { key: 'status.notChecked', tone: 'muted' },
   recommended: { key: 'status.recommended', tone: 'go' },
 };
+
+/** A spot's status for its badge: a place that is shut itself says so, not that the fish may not be caught. */
+export const statusOf = (c: Candidate) => (c.status === 'closed' && c.regulation?.place_closed ? 'place_closed' : c.status);
+
+/**
+ * A health agency's warning not to eat the catch. The server puts it first among a spot's cautions (owner 2026-12-27: with
+ * the weather and water, never with the rules); it shows in red like a hazard, the other cautions in yellow.
+ */
+export const isEatWarning = (caution: string) => /^(不要吃|Do not eat)/.test(caution);
 
 /** Research steps in the order the server runs them. */
 export const STAGES = ['intake', 'discovery', 'rank', 'regulation', 'conditions', 'setup', 'recommend'] as const;

@@ -10,6 +10,7 @@ import { HeroCard, HourlyCard, TrendCard } from '../conditions/WeatherCards';
 import { RiverCard, SkyCard, TideCard, WaterQualityCard, WavesCard } from '../conditions/WaterCards';
 import { layout, windowMs, wxKit } from '../conditions/wx-logic';
 import type { Ctx } from '../conditions/wx';
+import { isEatWarning } from '../labels';
 import { Bullets, StatusBadge } from './bits';
 
 /**
@@ -73,7 +74,13 @@ function SpotConditions({ spot, state }: { spot: Candidate; state: JobState }) {
         </View>
         {spot.status === 'unresolved' ? <AppText tone="warn">{t('conditions.scoutOnly')}</AppText> : null}
         {!c.hazards?.length && !c.cautions?.length ? <AppText style={styles.ok}>{t('conditions.noHazards')}</AppText> : null}
-        {!hours.length ? <Bullets items={c.hazards} tone="bad" /> : null}
+        {/* Without a forecast there is no weather card to hold them */}
+        {!hours.length ? (
+          <>
+            <Bullets items={[...(c.hazards ?? []), ...(c.cautions ?? []).filter(isEatWarning)]} tone="bad" />
+            <Bullets items={(c.cautions ?? []).filter((x) => !isEatWarning(x))} tone="warn" />
+          </>
+        ) : null}
         {c.gaps?.length ? (
           <AppText variant="small" tone="secondary">
             {t('conditions.notAvailable')}: {c.gaps.join('; ')}
