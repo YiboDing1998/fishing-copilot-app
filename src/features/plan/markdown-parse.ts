@@ -25,6 +25,7 @@ const plain = (text: string) =>
   text
     .replace(/(\d)\s*\*\s*(?=\d)/g, '$1×')
     .replace(/\\?[*`]|__/g, '')
+    .replace(/([\d日月年点时号])\s*——\s*(?=\d)/g, '$1–') // a range stays one
     .replace(/\s*——\s*/g, '，');
 
 export function parseInline(text: string): Inline[] {
@@ -46,6 +47,8 @@ export function parseInline(text: string): Inline[] {
 }
 
 const LABEL = 30;
+const SENTENCE_END = /[。！？.!?][”’」』）)"']*\s*$/;
+const isWeb = (p?: Inline) => !!p?.url && !p.url.startsWith('#');
 
 /**
  * A line's words as they are shown. Bold stays on a short label the line starts with; other short bold parts go into `mid`
@@ -62,20 +65,24 @@ function line(text: string, mid: Inline[]): Inline[] {
     if (i >= label) mid.push(kept);
     return kept;
   });
-  out.forEach((p, i) => {
-    if (!p.url || p.url.startsWith('#')) return;
+  for (let i = 0; i < out.length; i++) {
+    if (!isWeb(out[i])) continue;
+    let last = i; // links with only a space between them are the sources of one sentence
+    while (isWeb(out[last + 1]) || (/^\s+$/.test(out[last + 1]?.text) && isWeb(out[last + 2]))) last += isWeb(out[last + 1]) ? 1 : 2;
     const before = out[i - 1];
-    const after = out[i + 1];
-    if (before && !before.url && /[（(]\s*$/.test(before.text) && after && /^\s*[）)]/.test(after.text)) {
-      before.text = before.text.replace(/\s*[（(]\s*$/, '');
-      after.text = after.text.replace(/^\s*[）)]/, '');
-      p.cite = true;
-    } else if (before && !before.url && /^[\s、，,;；·|]*$/.test(before.text) && out[i - 2]?.cite) {
-      before.text = '';
-      p.cite = true; // the second source of the same sentence
-    } else if (before && (before.cite || (!before.url && /[。！？；.!?;”"」）)]\s*$/.test(before.text)))) p.cite = true;
-    if (p.cite && before && !before.url) before.text = before.text.trimEnd();
-  });
+    const after = out[last + 1];
+    const bracketed = !!before && !!after && /[（(]\s*$/.test(before.text) && /^\s*[）)]/.test(after.text);
+    // A link that the words go on from ("[Freedom](…) sails daily", "[A](…)、[B](…)") is part of a sentence: its name stays.
+    if (bracketed || (before && !before.url && SENTENCE_END.test(before.text) && !/^\s*[^\s。.！!？?；;）)"”]/.test(after?.text ?? ''))) {
+      before.text = before.text.replace(bracketed ? /\s*[（(]\s*$/ : /\s+$/, '');
+      if (bracketed) after.text = after.text.replace(/^\s*[）)]/, '');
+      for (const p of out.slice(i, last + 1)) {
+        if (p.url) p.cite = true;
+        else p.text = '';
+      }
+    }
+    i = last;
+  }
   return out.filter((p) => p.url || p.text);
 }
 
@@ -109,7 +116,8 @@ export function parseMarkdown(source: string): Block[] {
   };
   String(source || '')
     .split('\n')
-    .map((row) => row.replace(/^\s*>\s?/, ''))
+    // a quotation, but not "> 25 mph"
+    .map((row) => row.replace(/^\s*>\s?(?![\s$\d])/, ''))
     .forEach((row) => {
       if (/^\s*\|.*\|\s*$/.test(row)) {
         list = null;

@@ -44,11 +44,23 @@ describe('chat answer formatting', () => {
   it('shows a source after a sentence as a mark, and keeps the words of a link inside one', () => {
     const [cited] = parseMarkdown('超过 60 磅的很少见到。[CDFW](https://wildlife.ca.gov/a)');
     expect(cited).toMatchObject({ inline: [{ text: '超过 60 磅的很少见到。' }, { text: 'CDFW', cite: true }] });
-    const [two] = parseMarkdown('下巴没有须。[CDFW](https://a.gov)、[ADW](https://b.org)');
+    const [two] = parseMarkdown('下巴没有须。[CDFW](https://a.gov) [ADW](https://b.org)');
     expect(two).toMatchObject({ inline: [{ text: '下巴没有须。' }, { cite: true }, { cite: true }] });
     const [inside] = parseMarkdown('出发前看 [CDFW 官网](https://wildlife.ca.gov)，会写临时关闭。');
     expect(inside).toMatchObject({ inline: [{ text: '出发前看 ' }, { text: 'CDFW 官网' }, { text: '，会写临时关闭。' }] });
     expect(JSON.stringify(inside)).not.toContain('cite');
+  });
+
+  it('keeps the names of boats and pages that are part of the words', () => {
+    const names = (text: string) => JSON.stringify(parseMarkdown(text));
+    expect(names('坐船去。[Redondo Special](https://a.com)、[Monte Carlo](https://b.com) 都有半日班')).not.toContain('cite');
+    expect(names('坐船去。[Freedom](https://a.com) 每天开船。')).not.toContain('cite');
+    expect(names('CDFW：[法规](https://a.gov) · [执照](https://b.gov) · [紧急规则](https://c.gov)')).not.toContain('cite');
+  });
+
+  it('keeps the meaning of ranges and of "more than"', () => {
+    expect(parseMarkdown('6月1日——6月30日开放')).toMatchObject([{ inline: [{ text: '6月1日–6月30日开放' }] }]);
+    expect(parseMarkdown('> 25 mph 不要出海')).toMatchObject([{ inline: [{ text: '> 25 mph 不要出海' }] }]);
   });
 
   it('keeps one or two bold warnings, and none when bold is everywhere', () => {
