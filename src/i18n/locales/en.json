@@ -534,7 +534,6 @@
   "echo": {
     "subtitle": "Your fishing agent",
     "newPlan": "New plan",
-    "manage": "Manage",
     "hello": "I'm Echo. Every morning at 7 I brief you on the spots you follow: latest reports, water and season stage. I also remind you of license dates, the night before a trip and after it. Ask me anything.",
     "helloNew": "I'm Echo, your fishing agent. Tell me where and what you want to fish and I'll plan it; follow a spot and I'll brief you every morning at 7 and check in around your trips. I can look back at your past plans and your fishing log.",
     "emptyTitle": "No followed spots yet",
@@ -576,7 +575,6 @@
       "2": "two days ago"
     },
     "unfollowed": "Unfollowed",
-    "status": "Your fishing agent",
     "followedSpots": "Followed spots",
     "emptyGo": "+ Make a fishing plan",
     "add": "Add",
@@ -584,7 +582,10 @@
     "pickPhotos": "Choose photos",
     "removePicture": "Remove picture",
     "picturesFull": "At most 9 pictures in one message.",
-    "updateParts": "Update {{parts}} ›"
+    "updateParts": "Update {{parts}} ›",
+    "following_one": "Following {{count}} spot",
+    "following_other": "Following {{count}} spots",
+    "toEnd": "Back to the latest message"
   },
   "posts": {
     "needLocation": "Your location is needed",
@@ -1037,26 +1038,6 @@
     "rainSnowPast": "Rain & snow, past 3 days",
     "snow": "Snow",
     "sourceText": "Source text"
-  },
-  "planCard": {
-    "plan": "Plan",
-    "making": "Making your plan",
-    "unfinished": "Plan not finished",
-    "newPlan": "New plan",
-    "step": "Step {{n}} of {{total}} · {{stage}}",
-    "watch": "Watch progress",
-    "open": "Open the full plan",
-    "air": "Air",
-    "wind": "Wind mph",
-    "water": "Water",
-    "rain": "Rain",
-    "sunrise": "Sunrise",
-    "window": "Best window {{start}}–{{end}}",
-    "heads": "Heads up",
-    "rules": "Rules",
-    "rig": "Rig",
-    "items_one": "{{count}} item",
-    "items_other": "{{count}} items"
   },
   "app": {
     "brand": "Fishing Copilot"

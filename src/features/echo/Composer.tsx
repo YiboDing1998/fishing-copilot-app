@@ -27,8 +27,8 @@ export function useComposer(onProblem: (message: string | null) => void) {
 
 type Props = {
   state: ReturnType<typeof useComposer>;
-  /** Things to ask, sent as they are. */
-  hints: string[];
+  /** Things to ask, sent as they are (Echo's home has them at the end of its thread instead). */
+  hints?: string[];
   placeholder: string;
   busy: boolean;
   onSend: (text: string, pictures?: Picture[]) => void;
@@ -37,7 +37,7 @@ type Props = {
 };
 
 /** The box of every conversation with Echo (its home and each plan's page): things to ask, ＋ for a photo, the words, the microphone and Send. */
-export function Composer({ state, hints, placeholder, busy, onSend, more = [] }: Props) {
+export function Composer({ state, hints = [], placeholder, busy, onSend, more = [] }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [inputHeight, setInputHeight] = useState(38);

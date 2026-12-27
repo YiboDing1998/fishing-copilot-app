@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Check } from 'lucide-react-native';
+import { Check, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image } from 'expo-image';
 import { AppText } from '@/components/ui/app-text';
@@ -17,10 +17,8 @@ import { useAuthStore } from '@/stores/authStore';
 import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
 import { chatSteps } from '../chat-steps';
 import { STAGES } from '../labels';
-import { Markdown } from '../Markdown';
+import { Markdown, openLink } from '../Markdown';
 import { LinkText, StatusBadge } from './bits';
-import { PlanCard } from './PlanCard';
-import { planLinks } from '../plan-links';
 
 /** Inside Echo's thread (EchoSaid around each answer) rather than a spot page's chat (bubbles). */
 export const InEcho = createContext(false);
@@ -325,7 +323,7 @@ function SourcesList({ sources }: { sources: Source[] }) {
 }
 
 /**
- * A chat answer: Markdown text, what Echo did, a PlanCard for each plan it links to, sources, and offers to make a full
+ * A chat answer: Markdown text, what Echo did (one line each, which opens the plan), sources, and offers to make a full
  * plan. feedback=false hides "Was this helpful?" (Echo asks it only under its latest answer).
  */
 export function AnswerView({
@@ -334,32 +332,28 @@ export function AnswerView({
   label,
   at,
   feedback = true,
-  plans: showPlan = () => true,
 }: {
   job: Job;
   onSend: (text: string, opts?: { plan?: boolean; anyway?: boolean; from?: string }) => void;
   label?: string;
   at?: number;
   feedback?: boolean;
-  /** Which of the plans this answer mentions get their card here (Echo shows each plan once). */
-  plans?: (id: string) => boolean;
 }) {
   const s = job.state;
   const offers = s.plan_offers ?? (s.plan_offer ? [s.plan_offer] : []);
   const sources = Array.isArray(s.sources) ? s.sources.filter((x) => x && typeof x.url === 'string') : [];
-  const plans = planLinks(job).filter((p) => showPlan(p.id));
   return (
     <AssistantBlock label={label} at={at}>
       {(s.fish_photos ?? []).map((fish) => (
-        <FishFigure key={fish.code} fish={fish} />
+        <FishFigure key={fish.url} fish={fish} />
       ))}
       <Markdown text={s.answer ?? ''} plain={useContext(InEcho)} />
-      {(s.echo?.done ?? []).map((a) => (
-        <DoneAction key={a.text} text={a.text} link={a.link} />
-      ))}
-      {plans.map((p) => (
-        <PlanCard key={p.id} id={p.id} fallback={p.text} />
-      ))}
+      {/* A plan the words above already link to is not linked a second time */}
+      {(s.echo?.done ?? [])
+        .filter((a) => !a.link || !s.answer?.includes(`](${a.link})`))
+        .map((a) => (
+          <DoneAction key={a.text} text={a.text} link={a.link} />
+        ))}
       {sources.length ? <SourcesList sources={sources} /> : null}
       {offers.map((o) => (
         <Pressable
@@ -376,32 +370,42 @@ export function AnswerView({
   );
 }
 
-/** A photo of the fish asked about, over the answer (answers.css .answer-fish); gone when the picture does not load. */
+/**
+ * A photo of the fish asked about, over the answer; gone when the picture does not load. One from Wikipedia opens its
+ * article, and its credit the photo's own page; an answer from before 2026-12-27 has the app's own cut-out, on a light box.
+ */
 function FishFigure({ fish }: { fish: FishPhoto }) {
   const { colors } = useTheme();
   const [failed, setFailed] = useState(false);
   if (failed) return null;
+  const whole = !!fish.article;
   return (
     <View style={styles.fish}>
-      {/* A cut-out: the light box keeps a dark fish visible on a dark page */}
-      <View style={styles.fishBox}>
+      <Pressable
+        onPress={() => openLink(fish.article)}
+        disabled={!whole}
+        accessibilityRole={whole ? 'link' : 'image'}
+        accessibilityLabel={fish.article_title || fish.name}
+        style={whole ? null : styles.fishBox}
+      >
         <Image
           source={serverUrl(fish.url)}
-          style={{ width: '100%', aspectRatio: 1 / fish.aspect }}
-          contentFit="contain"
-          accessibilityLabel={fish.name}
+          style={[{ width: '100%', aspectRatio: 1 / fish.aspect }, whole && styles.fishWhole]}
+          contentFit={whole ? 'cover' : 'contain'}
           onError={() => setFailed(true)}
         />
-      </View>
+      </Pressable>
       <AppText style={[styles.fishName, { color: colors.text }]}>
         {fish.name} <AppText style={styles.fishLatin}>{fish.scientific_name}</AppText>
       </AppText>
-      <AppText style={styles.fishCredit}>{fish.credit}</AppText>
+      <AppText style={[styles.fishCredit, !!fish.page && styles.fishLink]} onPress={fish.page ? () => openLink(fish.page) : undefined}>
+        {fish.credit}
+      </AppText>
     </View>
   );
 }
 
-/** Something Echo did for the user (echo_tools.py); a plan it started or updated also gets a PlanCard below. */
+/** Something Echo did for the user (echo_tools.py): one line, which opens the plan it started or updated. */
 function DoneAction({ text, link }: { text: string; link?: string }) {
   const { colors } = useTheme();
   const to = appRoute(link);
@@ -415,6 +419,7 @@ function DoneAction({ text, link }: { text: string; link?: string }) {
       <AppText variant="small" tone="ok" style={styles.doneText}>
         {text}
       </AppText>
+      {to ? <ChevronRight size={14} color={colors.ok} strokeWidth={2.6} /> : null}
     </Pressable>
   );
 }
@@ -490,10 +495,12 @@ export function FeedbackBar({ job }: { job: Job }) {
 
 const styles = StyleSheet.create({
   fish: { width: '100%', maxWidth: 320, marginBottom: 14 },
+  fishWhole: { width: '100%', maxHeight: 360, borderRadius: round(14) },
   fishBox: { paddingVertical: 14, paddingHorizontal: 16, borderRadius: round(14), backgroundColor: '#9fb7b3' },
   fishName: { marginTop: 8, fontSize: 14, lineHeight: 20, fontWeight: '600' },
   fishLatin: { fontSize: 13, fontStyle: 'italic', fontWeight: '400', color: Skin.grey },
   fishCredit: { marginTop: 2, fontSize: 12, lineHeight: 17, color: Skin.grey },
+  fishLink: { textDecorationLine: 'underline' },
   userPictures: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 4 },
   userPicture: { width: 88, height: 88, borderRadius: round(10) },
   // shell.css .notify-offer / .notify-btn / .notify-sub / .notify-done
@@ -523,7 +530,7 @@ const styles = StyleSheet.create({
   rateSend: { backgroundColor: Skin.main, borderRadius: round(9), paddingVertical: 9, paddingHorizontal: 14 },
   rateSendText: { fontWeight: '700', color: Skin.onMain },
   user: { alignSelf: 'flex-end', maxWidth: '78%', borderRadius: round(18), borderBottomRightRadius: 4, paddingHorizontal: 14, paddingVertical: 10 },
-  userEcho: { maxWidth: '80%', borderRadius: round(17), borderBottomRightRadius: 3, paddingHorizontal: 18, paddingVertical: 14 },
+  userEcho: { maxWidth: '82%', borderRadius: round(17), borderBottomRightRadius: 3, paddingHorizontal: 14, paddingVertical: 10 },
   userTime: { textAlign: 'right', fontSize: 11, lineHeight: 14, color: Skin.onBubble, opacity: 0.7, marginBottom: 3 },
   userText: { fontSize: 15, lineHeight: 23, fontWeight: '600', color: Skin.onBubble },
   bubble: {

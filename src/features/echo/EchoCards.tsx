@@ -27,18 +27,18 @@ export function echoTime(at: number): string {
   return `${d.toLocaleDateString(currentLocale(), { month: 'numeric', day: 'numeric' })} ${time}`;
 }
 
-/** One message from Echo (echo.js said()): its small mark on the left, then "Echo · time" and the content. */
+/** One message from Echo : its small mark with "Echo · time" on one line, then the content over the whole width. */
 export function EchoSaid({ at, children }: { at?: number; children: React.ReactNode }) {
   return (
     <View style={styles.msg}>
-      <EchoAvatar size={24} />
-      <View style={styles.msgBody}>
+      <View style={styles.msgHead}>
+        <EchoAvatar size={20} />
         <AppText tone="secondary" style={styles.meta}>
           <AppText style={styles.metaName}>Echo</AppText>
           {at ? ` · ${echoTime(at)}` : ''}
         </AppText>
-        {children}
       </View>
+      {children}
     </View>
   );
 }
@@ -171,9 +171,9 @@ export function ReminderCard({
 }
 
 const styles = StyleSheet.create({
-  msg: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  msgBody: { flex: 1, minWidth: 0 },
-  meta: { fontSize: 12, lineHeight: 19, marginBottom: 6 },
+  msg: { gap: 6 },
+  msgHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  meta: { fontSize: 12, lineHeight: 19 },
   metaName: { fontSize: 12, lineHeight: 19, fontWeight: '600' },
   btn: {
     minHeight: 32,

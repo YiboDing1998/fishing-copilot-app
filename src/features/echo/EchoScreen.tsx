@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Plus } from 'lucide-react-native';
+import { ArrowDown, ChevronRight, Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
@@ -23,10 +23,9 @@ import { prefs } from '@/storage';
 import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
-import { planLinks } from '../plan/plan-links';
 import { arrangeConversation } from '../plan/arrange';
 import { useJobPolling } from '../plan/useJobPolling';
-import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, PHASE_COLOR, ReminderCard } from './EchoCards';
+import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { HeroArt } from './HeroArt';
 import { useOpeningQuestions } from './useOpeningQuestions';
@@ -36,9 +35,9 @@ type Loaded = { echo: EchoState; today: TodayData; reminders: Reminder[]; messag
 type Row = { at: number; key: string; reminder?: string; node: React.ReactNode };
 
 /**
- * Echo, the app's agent and home, laid out as the web app's echo.js: the top bar (Plans drawer, Echo, New plan), the
- * followed spots as chips (the last opens the Following sheet), one thread of what Echo did (daily briefings,
- * reminders, answers, actions waiting for an OK) and the user's questions, then the composer above the tab bar.
+ * Echo, the app's agent and home: one top bar (Plans drawer, Echo with the followed spots under it, New plan), one
+ * thread of what Echo did (daily briefings, reminders, answers, actions waiting for an OK) and the user's questions,
+ * ending with what to ask next, then the composer above the tab bar. It opens at its last message.
  * Plans open as their own pages (a plan Echo offers starts its own conversation).
  */
 export function EchoScreen() {
@@ -62,6 +61,24 @@ export function EchoScreen() {
   const left = useRef<string | undefined>(undefined);
   const shown = useRef<Loaded | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+
+  // The thread stays at its end while it grows, until the user scrolls up to read; then a button goes back down.
+  const [placed, setPlaced] = useState(false); // hidden until it stands where it opens, so nobody sees it move there
+  const [away, setAway] = useState(false);
+  const atEnd = useRef(true);
+  const lastY = useRef(0);
+  const onScroll = ({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const below = contentSize.height - layoutMeasurement.height - contentOffset.y;
+    if (below < 40) atEnd.current = true;
+    else if (contentOffset.y < lastY.current) atEnd.current = false;
+    lastY.current = contentOffset.y;
+    setAway(below > 160 && !atEnd.current);
+  };
+  const toEnd = (animated: boolean) => {
+    atEnd.current = true;
+    setAway(false);
+    scroll.current?.scrollToEnd({ animated });
+  };
 
   const [intro, setIntro] = useState<boolean | null>(null); // null: not known yet
   useOpeningQuestions(intro === false);
@@ -100,19 +117,23 @@ export function EchoScreen() {
     void load();
   });
   useEffect(() => {
-    const onCard = !!focus && at !== left.current && !!data?.reminders.some((r) => r.id === focus);
+    if (!data) return;
+    const onCard = !!focus && at !== left.current && data.reminders.some((r) => r.id === focus);
     if (onCard && shown.current === data) return;
     const id = setTimeout(
       () => {
-        if (!onCard) return scroll.current?.scrollToEnd({ animated: !!data });
-        shown.current = data;
-        scroll.current?.scrollTo({ y: Math.max(0, (cardY.current[focus] ?? 0) - 12), animated: true });
-        setFlash(focus);
+        if (onCard) {
+          shown.current = data;
+          atEnd.current = false;
+          scroll.current?.scrollTo({ y: Math.max(0, (cardY.current[focus] ?? 0) - 12), animated: false });
+          setFlash(focus);
+        } else if (atEnd.current) scroll.current?.scrollToEnd({ animated: false });
+        setPlaced(true);
       },
       onCard ? 300 : 80, // the whole thread is laid out before a card in the middle of it has its place
     );
     return () => clearTimeout(id);
-  }, [data, pending, live, focus, at]);
+  }, [data, focus, at]);
   useEffect(() => {
     if (!flash) return;
     const id = setTimeout(() => setFlash(null), 2400);
@@ -124,6 +145,7 @@ export function EchoScreen() {
     if ((!message && !withPictures.length) || runningId || !data) return;
     left.current = at;
     composer.clear();
+    toEnd(false);
     setPending({ text: message, pictures: withPictures.map((p) => p.uri) });
     setSendError(null);
     try {
@@ -183,12 +205,6 @@ export function EchoScreen() {
   const rows: Row[] = [];
   // "Was this helpful?" only under Echo's latest answer, not under every reply.
   const lastAnswer = data.messages.reduce<string | undefined>((id, m) => (m.job_id && data.jobs[m.job_id]?.status === 'answered' ? m.job_id : id), undefined);
-  // A plan's card shows once, under the latest answer that mentions it ("started" and later "done" are the same plan).
-  const planCardAt = new Map<string, string>();
-  data.messages.forEach((m) => {
-    const job = m.job_id ? data.jobs[m.job_id] : undefined;
-    if (job?.status === 'answered') planLinks(job).forEach((p) => planCardAt.set(p.id, job.id));
-  });
   data.messages.forEach((m, i) => {
     const job = m.job_id ? data.jobs[m.job_id] : undefined;
     const key = `m${i}`;
@@ -219,12 +235,7 @@ export function EchoScreen() {
         key,
         node: (
           <EchoSaid at={m.created}>
-            <AnswerView
-              job={job}
-              feedback={job.id === lastAnswer}
-              plans={(id) => planCardAt.get(id) === job.id}
-              onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))}
-            />
+            <AnswerView job={job} feedback={job.id === lastAnswer} onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))} />
           </EchoSaid>
         ),
       });
@@ -257,60 +268,51 @@ export function EchoScreen() {
   const urgent = today.notices.reduce((n, x) => n + x.count, 0);
   // What Echo's last answer suggests asking next (or which fish the photo shows), sent word for word; else a few of the app's own.
   const last = data.messages[data.messages.length - 1];
-  const next = (!runningId && last?.role === 'assistant' && last.job_id && data.jobs[last.job_id]?.state.next_questions) || [];
+  const next = (last?.role === 'assistant' && last.job_id && data.jobs[last.job_id]?.state.next_questions) || [];
   const starters = echo.tracking.length ? [t('echo.ask1'), t('echo.ask2'), t('echo.ask3')] : [t('echo.askNew1'), t('echo.askNew2')];
-  const hints = next.length ? next : starters;
+  const hints = runningId || pending ? [] : next.length ? next : starters;
 
   return (
     <Backdrop style={[styles.fill]}>
       <RemindersIntro visible={!!intro} onDone={() => setIntro(false)} />
-      {/* The top bar (echo.js agentHead): Plans (the history drawer), Echo, New plan */}
-      <View style={[styles.top, { paddingTop: insets.top + 8, borderBottomColor: LINE }]}>
+      {/* The top bar: Plans (the history drawer), Echo with the followed spots (the Following sheet), New plan */}
+      <View style={[styles.top, { paddingTop: insets.top + 4 }]}>
         <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel={t('history.title')} style={styles.iconBtn}>
           {/* echo.js agentHead: two long lines and a short one */}
           <Svg width={22} height={22} viewBox="0 0 24 24">
             <Path d="M4 7h16M4 12h16M4 17h10" stroke={colors.text} strokeWidth={1.8} strokeLinecap="round" fill="none" />
           </Svg>
         </Pressable>
-        <View style={styles.who} accessibilityRole="header">
-          <EchoAvatar size={30} />
+        <Pressable onPress={() => router.push('/following')} accessibilityRole="button" style={styles.who}>
+          <EchoAvatar size={28} />
           <View style={styles.name}>
             <AppText style={styles.title}>Echo</AppText>
-            {!echo.tracking.length ? (
+            <View style={styles.followed}>
               <AppText tone="secondary" numberOfLines={1} style={styles.status}>
-                {t('echo.status')}
+                {echo.tracking.length ? t('echo.following', { count: echo.tracking.length }) : t('echo.followedSpots')}
               </AppText>
-            ) : null}
+              <ChevronRight size={13} color={Skin.grey} />
+              {urgent ? <View style={[styles.urgent, { backgroundColor: colors.warn }]} /> : null}
+            </View>
           </View>
-        </View>
+        </Pressable>
         <Pressable onPress={() => router.push('/new')} accessibilityRole="button" style={[styles.newBtn, { backgroundColor: colors.accent }]}>
           <Plus size={16} color={Skin.onMain} strokeWidth={2.4} />
           <AppText style={styles.newText}>{t('echo.newPlan')}</AppText>
         </Pressable>
       </View>
-      {/* The followed spots as chips; the last chip opens the Following sheet (echo.js following()) */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.stripBox, { borderBottomColor: LINE }]} contentContainerStyle={styles.strip}>
-        {echo.tracking.map((x) => (
-          <Pressable key={x.id} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: x.conversation_id } })} style={styles.chip}>
-            <View style={[styles.dot, { backgroundColor: PHASE_COLOR[x.phase] ?? Skin.grey }]} />
-            <AppText style={styles.chipText}>{x.water}</AppText>
-            {x.trip_date ? <AppText style={styles.chipDate}>{x.trip_date.slice(5).replace('-', '/')}</AppText> : null}
-          </Pressable>
-        ))}
-        <Pressable onPress={() => router.push('/following')} style={[styles.chip, styles.manage]}>
-          <AppText tone="secondary" style={styles.chipText}>
-            {echo.tracking.length ? t('echo.manage') : t('echo.followedSpots')}
-          </AppText>
-          <AppText tone="secondary" style={styles.chev}>
-            ›
-          </AppText>
-          {urgent ? <View style={[styles.urgent, { backgroundColor: colors.warn }]} /> : null}
-        </Pressable>
-      </ScrollView>
-
       {/* The thread and the composer move with the keyboard frame by frame. */}
       <InEcho.Provider value>
-        <KeyboardChatScrollView ref={scroll} offset={lift} contentContainerStyle={styles.thread} keyboardShouldPersistTaps="handled">
+        <KeyboardChatScrollView
+          ref={scroll}
+          offset={lift}
+          style={{ opacity: placed ? 1 : 0 }}
+          contentContainerStyle={styles.thread}
+          keyboardShouldPersistTaps="handled"
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          onContentSizeChange={() => atEnd.current && scroll.current?.scrollToEnd({ animated: false })}
+        >
           <EchoSaid>
             <AppText style={styles.text}>{echo.tracking.length ? t('echo.hello') : t('echo.helloNew')}</AppText>
           </EchoSaid>
@@ -357,15 +359,29 @@ export function EchoScreen() {
               <ProgressView job={live} started={started} />
             </EchoSaid>
           ) : null}
+          {hints.length ? (
+            <View style={styles.asks}>
+              {hints.map((q) => (
+                <Pressable key={q} onPress={() => void ask(q)} accessibilityRole="button" style={styles.ask}>
+                  <AppText style={styles.askText}>{q}</AppText>
+                  <ChevronRight size={16} color={Skin.grey} />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
           {sendError ? <AppText tone="bad">{t(sendError, { defaultValue: sendError })}</AppText> : null}
         </KeyboardChatScrollView>
       </InEcho.Provider>
 
       {/* The composer (echo.js); ＋ also starts a new plan */}
-      <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { borderTopColor: LINE, backgroundColor: Skin.dock }]}>
+      <KeyboardStickyView offset={{ opened: lift }} style={[styles.dock, { backgroundColor: Skin.dock }]}>
+        {away ? (
+          <Pressable onPress={() => toEnd(true)} accessibilityRole="button" accessibilityLabel={t('echo.toEnd')} style={styles.toEnd}>
+            <ArrowDown size={20} color={Skin.onMain} strokeWidth={2.2} />
+          </Pressable>
+        ) : null}
         <Composer
           state={composer}
-          hints={hints}
           placeholder={t('echo.askPh')}
           busy={!!runningId}
           onSend={(text, pics) => void ask(text, pics)}
@@ -378,44 +394,52 @@ export function EchoScreen() {
   );
 }
 
-const LINE = 'transparent';
-
 const styles = StyleSheet.create({
   flash: { borderRadius: round(12) },
-  note: { textAlign: 'center', fontSize: 11, lineHeight: 15, color: Skin.grey, marginTop: 6 },
+  note: { textAlign: 'center', fontSize: 11, lineHeight: 15, color: Skin.grey, marginTop: 4 },
   fill: { flex: 1 },
-  // The web app's phone sizes (shell.css @media (max-width: 750px))
-  top: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, paddingBottom: 8, borderBottomWidth: 1 },
-  iconBtn: { width: 42, height: 42, borderRadius: round(15), backgroundColor: Skin.card, alignItems: 'center', justifyContent: 'center' },
-  who: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  name: { minWidth: 0 },
-  title: { fontSize: 20, fontWeight: Skin.heavy },
-  status: { fontSize: 12, marginTop: 2 },
-  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 14, borderRadius: round(999) },
-  newText: { fontSize: 13.5, fontWeight: '700', color: Skin.onMain },
-  stripBox: { flexGrow: 0, flexShrink: 0, borderBottomWidth: 1 },
-  strip: { gap: 8, paddingVertical: 8, paddingHorizontal: 12 },
-  chip: {
+  top: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 6, paddingRight: 14, paddingBottom: 6 },
+  iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  who: { flex: 1, minWidth: 0, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  name: { flexShrink: 1 },
+  title: { fontSize: 17, lineHeight: 22, fontWeight: Skin.heavy },
+  followed: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  status: { fontSize: 12, lineHeight: 16 },
+  urgent: { marginLeft: 4, width: 8, height: 8, borderRadius: 4 },
+  newBtn: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, paddingHorizontal: 13, borderRadius: round(999) },
+  newText: { fontSize: 13, fontWeight: '700', color: Skin.onMain },
+  asks: { gap: 8 },
+  ask: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    height: 34,
-    paddingHorizontal: 12,
-    borderRadius: round(12),
-    backgroundColor: Skin.card,
+    gap: 8,
+    minHeight: 44,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: round(14),
+    borderWidth: 1,
+    borderColor: Skin.line,
   },
-  manage: { backgroundColor: 'transparent' },
-  chipText: { fontSize: 13, fontWeight: '600' },
-  chipDate: { fontSize: 11.5, color: Skin.grey, fontWeight: '500' },
-  chev: { fontSize: 15 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  urgent: { position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4 },
-  thread: { paddingVertical: 14, paddingHorizontal: 12, gap: 20 },
+  askText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  // Over the composer, so it rises with the keyboard
+  toEnd: {
+    position: 'absolute',
+    top: -48,
+    alignSelf: 'center',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Skin.main,
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.12)',
+  },
+  thread: { paddingTop: 10, paddingBottom: 12, paddingHorizontal: 16, gap: 24 },
   text: { lineHeight: 24, fontSize: 15 },
   hero: { alignItems: 'center', paddingTop: 4, paddingHorizontal: 8, paddingBottom: 8 },
   heroTitle: { fontSize: 22, fontWeight: Skin.heavy, letterSpacing: -0.2, marginTop: 12, textAlign: 'center' },
   heroText: { marginTop: 6, marginBottom: 14, fontSize: 14, lineHeight: 22, color: Skin.grey, textAlign: 'center' },
   heroGo: { alignSelf: 'stretch', paddingVertical: 14, borderRadius: round(14), alignItems: 'center' },
   heroGoText: { fontSize: 15, fontWeight: '700', color: Skin.onMain },
-  dock: { paddingTop: 6, paddingHorizontal: 10, paddingBottom: 8, borderTopWidth: 1 },
+  dock: { paddingTop: 4, paddingHorizontal: 12, paddingBottom: 4 },
 });

@@ -321,3 +321,19 @@ own error offline until they move to the query cache.
 - Log a catch offers no sharing while it is closed: every new catch is saved as private, because the server shows a public
   one to other accounts (the web app) at once. A catch that is public already stays so and can be made private. The owner's
   12/23 plan (choose now, shown to others once the community opens) comes back together with a switch on the server.
+
+## Decision (2026-12-27): Echo's home is calmer and opens at its last message (owner)
+
+- No plan cards in a conversation: a plan is one line that opens its page (the link in Echo's words, else the line for what
+  Echo did). Every plan is also in the Plans drawer.
+- The thread opens at its last message without moving, stays there while an answer grows, and does not move once the user
+  has scrolled up; a round button over the box goes back down.
+- The followed spots are one line under Echo's name and open the Following sheet; what to ask next stands at the end of the
+  thread, not over the box. Only the box and the line that AI can make mistakes stay in place at the bottom.
+
+## Decision (2026-12-27): fish photos come from Wikipedia (owner)
+
+- The server finds the photo; a tap opens the article, a tap on the credit the photo's own page. The author and the license
+  are always shown. A photo that does not load is hidden with its caption.
+- Open point before an Android release: Wikimedia may refuse clients that send no name of their own. The app sends nothing
+  about itself today; what to send is the owner's choice.

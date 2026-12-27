@@ -342,7 +342,19 @@ export type JobState = {
 };
 
 /** A catalog photo: names in the answer's language, url on the server, aspect height / width. The license asks for the credit. */
-export type FishPhoto = { code: string; name: string; scientific_name: string; url: string; aspect: number; credit: string };
+export type FishPhoto = {
+  name: string;
+  scientific_name: string;
+  url: string;
+  /** Height over width. */
+  aspect: number;
+  /** The author and the license: always shown. */
+  credit: string;
+  /** A photo from Wikipedia: its article, that article's title, and the photo's own page. */
+  article?: string;
+  article_title?: string;
+  page?: string;
+};
 
 export type JobEvent = { message: string; stage: string; t?: number };
 

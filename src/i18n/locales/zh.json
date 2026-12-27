@@ -517,7 +517,6 @@
   "echo": {
     "subtitle": "你的钓鱼助手",
     "newPlan": "新方案",
-    "manage": "管理",
     "hello": "我是 Echo。每天早上 7 点，我把你关注的钓点的最新鱼讯、水情和鱼季变化整理成简报；证件到期、出发前一晚、出钓后也会提醒你。有问题直接问我。",
     "helloNew": "我是 Echo，你的钓鱼助手。告诉我想去哪钓、钓什么，我来做方案；关注钓点后，我每天早上 7 点给你发简报，出发前后也会提醒你。你以前的方案和渔获记录我都能查。",
     "emptyTitle": "还没有关注的钓点",
@@ -558,7 +557,6 @@
       "2": "前天"
     },
     "unfollowed": "已取消关注",
-    "status": "你的钓鱼助手",
     "followedSpots": "关注的钓点",
     "emptyGo": "+ 做一份出钓方案",
     "add": "添加",
@@ -566,7 +564,9 @@
     "pickPhotos": "从相册选",
     "removePicture": "移除图片",
     "picturesFull": "一条消息最多 9 张图片。",
-    "updateParts": "去更新{{parts}} ›"
+    "updateParts": "去更新{{parts}} ›",
+    "following_other": "关注 {{count}} 个钓点",
+    "toEnd": "回到最下面"
   },
   "posts": {
     "needLocation": "需要你的位置",
@@ -1015,25 +1015,6 @@
     "rainSnowPast": "前 3 天雨雪",
     "snow": "降雪",
     "sourceText": "原文"
-  },
-  "planCard": {
-    "plan": "方案",
-    "making": "正在做方案",
-    "unfinished": "方案没做完",
-    "newPlan": "新方案",
-    "step": "第 {{n}}/{{total}} 步 · {{stage}}",
-    "watch": "看进度",
-    "open": "查看完整方案",
-    "air": "气温",
-    "wind": "风 mph",
-    "water": "水温",
-    "rain": "降雨",
-    "sunrise": "日出",
-    "window": "最佳时段 {{start}}–{{end}}",
-    "heads": "注意",
-    "rules": "法规",
-    "rig": "钓组",
-    "items_other": "{{count}} 件"
   },
   "app": {
     "brand": "钓鱼助手 Fishing Copilot"
