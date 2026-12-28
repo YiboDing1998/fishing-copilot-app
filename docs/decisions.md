@@ -622,3 +622,25 @@ side is this entry. What was chosen, and what was left out on purpose:
 - **Not in this round**: phone push for likes and comments, @mentions, photos in comments, sharing a post to a
   friend in a message, a recommended or hot feed, topic pages, drafts, the list of who liked a post, an admin page
   for reports in the app, post translation.
+
+## Decision (2026-12-27): Discord notices, security checks, crash reports
+
+Jimmy asked for the monitoring Circle has. This is the app's side; the server's stack is in `fishing-copilot-v2`
+under `monitoring/`. How to switch each piece on: `docs/monitoring.md`.
+
+- **Discord**: a pull request opened or merged, and a failed CI or Security run, post to one channel through the
+  repository secret `DISCORD_WEBHOOK_URL`. One reusable workflow (`notify-failure.yml`) writes the failure message.
+- **Security workflow**: TruffleHog for live keys and an audit of the packages the app ships, on every pull request
+  and daily. The audit goes through `scripts/audit-prod.mjs` because `npm audit` cannot accept a single advisory:
+  two domutils advisories (under react-native-svg, reached only by `SvgCss`, which the app does not use) have no fix
+  that fits and would have kept the check red from the first day.
+- **Semgrep** is not added: its rule sets could not be downloaded where this was built, so the code was never seen
+  to pass. Add it after a clean run.
+- **Crash reports** use `@sentry/react-native` (a native module; part of Expo Go for SDK 58, where it reports
+  JavaScript errors only). Off unless the build has `EXPO_PUBLIC_SENTRY_DSN`. A report carries the error and the app,
+  system and device model, and nothing about the person: no account, request, typed text, location, screenshot or
+  trail of actions, and a failed server call is not sent. The privacy policy in the app gained a sentence about it.
+- **No Sentry config plugin yet**: it uploads source maps during a native build and needs an auth token there. Add
+  it, and native crash reports with it, at the first EAS build.
+- **No error screen was added**: a render error nothing catches still closes the app as before. What is new is that
+  it gets reported. A retry screen (an `ErrorBoundary` in the root layout) is a feature of its own.
