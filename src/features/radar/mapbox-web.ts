@@ -1,5 +1,5 @@
 /* Mapbox GL JS for the web preview (the web app's map.js), loaded from the server's own copy (/static/vendor/mapbox-gl):
-   no extra package. For the catch radar (RadarMap.web.tsx). */
+   no extra package. For the catch radar (RadarMap.web.tsx) and the pin when a catch is logged (PinMap.web.tsx). */
 import { serverUrl } from '@/services/api/client';
 
 export type GL = {
@@ -8,6 +8,14 @@ export type GL = {
   AttributionControl: new (o: Record<string, unknown>) => unknown;
   NavigationControl: new (o: Record<string, unknown>) => unknown;
   GeolocateControl: new (o: Record<string, unknown>) => unknown;
+  Marker: new (o: Record<string, unknown>) => GLMarker;
+};
+export type GLMarker = {
+  setLngLat: (p: [number, number]) => GLMarker;
+  getLngLat: () => { lat: number; lng: number };
+  addTo: (m: GLMap) => GLMarker;
+  remove: () => void;
+  on: (e: string, f: () => void) => void;
 };
 export type GLMap = {
   on: (e: string, a: unknown, b?: unknown) => void;
