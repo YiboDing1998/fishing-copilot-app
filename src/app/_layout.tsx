@@ -14,10 +14,13 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
+import { startErrorReports } from '@/services/error-reports';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { Fonts, ThemeProvider, useTheme } from '@/theme';
 
+// First, so an error while the app starts is reported too. Does nothing in a build without a Sentry address.
+startErrorReports();
 void SplashScreen.preventAutoHideAsync();
 // The app is upright; the pond and the garage let go of this lock while they are open (useFreeRotation).
 if (Platform.OS !== 'web') void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
