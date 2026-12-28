@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { KeyboardChatScrollView, KeyboardStickyView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -76,6 +76,7 @@ export function SpotScreen() {
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Watch | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
+  const [updateId, setUpdateId] = useState<string | null>(null); // the running job, when it updates the plan
   const [pending, setPending] = useState<{ text: string; pictures: string[] } | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sent, setSent] = useState<Record<string, string[]>>({}); // pictures, by the job they were sent with
@@ -94,6 +95,7 @@ export function SpotScreen() {
       setConversation(data.conversation);
       setArranged(next);
       setRunningId(next.running);
+      setUpdateId(next.running && data.jobs[next.running]?.state.refresh ? next.running : null);
       setSent(pictures);
       setPending(null);
       setError(null);
@@ -116,9 +118,36 @@ export function SpotScreen() {
     void load();
   });
 
+  // An update shows its progress above the plan, a question its answer at the end: the page goes there once, when it
+  // starts. After that a poll (every 1.5 s) only keeps a page already at its end there: it never takes an angler who
+  // scrolled up back down.
+  const updating = !!runningId && (updateId === runningId || !!live?.state.refresh);
+  const liveId = live?.id;
+  const atEnd = useRef(false);
+  const lastY = useRef(0);
+  const onScroll = ({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (contentSize.height - layoutMeasurement.height - contentOffset.y < 40) atEnd.current = true;
+    else if (contentOffset.y < lastY.current) atEnd.current = false;
+    lastY.current = contentOffset.y;
+  };
+  const toTop = () => scroll.current?.scrollTo({ y: 0, animated: true });
   useEffect(() => {
-    if (pending || live) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
-  }, [pending, live]);
+    if (!updating) return;
+    atEnd.current = false;
+    const timer = setTimeout(toTop, 50);
+    return () => clearTimeout(timer);
+  }, [updating]);
+  useEffect(() => {
+    if (updating || (!pending && !liveId)) return;
+    atEnd.current = true;
+    const timer = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+    return () => clearTimeout(timer);
+  }, [updating, pending, liveId]);
+  useEffect(() => {
+    if (!live || updating) return;
+    const timer = setTimeout(() => atEnd.current && scroll.current?.scrollToEnd({ animated: true }), 50);
+    return () => clearTimeout(timer);
+  }, [live, updating]);
 
   // With pictures Echo answers, looking at this plan; the plan itself does not change. They cannot start a plan.
   const ask = async (text: string, withPictures: Picture[] = [], opts?: SendOptions) => {
@@ -232,12 +261,26 @@ export function SpotScreen() {
           ) : undefined
         }
       />
-      <KeyboardChatScrollView ref={scroll} offset={insets.bottom} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardChatScrollView
+        ref={scroll}
+        offset={insets.bottom}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+      >
         {live?.state.refresh ? <ProgressView job={live} started={started} /> : null}
         {latest?.state.auto_update ? <AppText style={styles.banner}>{updateLine(latest)}</AppText> : null}
         {latest ? (
           <>
-            <VerdictCard key={suggested} job={latest} suggested={suggested} onUpdate={latest.status === 'done' ? update : undefined} />
+            <VerdictCard
+              key={suggested}
+              job={latest}
+              suggested={suggested}
+              onUpdate={latest.status === 'done' ? update : undefined}
+              running={!!runningId}
+              updating={updating}
+            />
             <PlanDashboard state={latest.state} jobId={latest.id} onSend={send} />
             {['done', 'stopped', 'failed'].includes(latest.status) ? <FeedbackBar job={latest} /> : null}
           </>
@@ -274,6 +317,12 @@ export function SpotScreen() {
             </AssistantBlock>
           ),
         )}
+        {/* The update's request is the last line here, its progress at the top of the page: say so. */}
+        {updating ? (
+          <Pressable onPress={toTop} accessibilityRole="button" style={styles.updating}>
+            <AppText style={styles.updatingText}>{t('spot.updating')}</AppText>
+          </Pressable>
+        ) : null}
         {pending ? <UserBubble text={pending.text} pictures={pending.pictures} /> : null}
         {live && !live.state.refresh ? (
           <>
@@ -317,6 +366,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: Skin.ink,
   },
+  updating: { alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 14, borderRadius: round(14), backgroundColor: Skin.soft },
+  updatingText: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: Skin.ink },
   early: { fontSize: 12, lineHeight: 18, letterSpacing: 0.3, color: Skin.ink },
   fill: { flex: 1 },
   content: { paddingTop: 14, paddingHorizontal: 12, gap: Spacing.md, paddingBottom: 20 },

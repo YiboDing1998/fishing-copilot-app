@@ -97,7 +97,8 @@
     "follow": "☆ Follow",
     "following": "★ Following",
     "autoUpdate": "Auto update",
-    "noChange": "No change"
+    "noChange": "No change",
+    "updating": "Updating. Progress is at the top of the page ↑"
   },
   "chat": {
     "who": "Fishing Copilot",
@@ -169,6 +170,7 @@
     "quickUpdate": "Quick update",
     "since": "Since the plan for {{date}}",
     "updateDay": "Update for this day",
+    "updating": "Updating…",
     "updateNote": "About three minutes. Checks conditions, reports and rules again, and makes the rig and its picture again.",
     "bestTime": "Best time",
     "season": "Season",

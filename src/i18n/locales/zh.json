@@ -93,7 +93,8 @@
     "follow": "☆ 关注",
     "following": "★ 已关注",
     "autoUpdate": "自动更新",
-    "noChange": "没有新变化"
+    "noChange": "没有新变化",
+    "updating": "正在更新，进度在页面最上面 ↑"
   },
   "chat": {
     "who": "钓鱼助手",
@@ -164,6 +165,7 @@
     "quickUpdate": "快速更新",
     "since": "和 {{date}} 的方案相比",
     "updateDay": "按这天更新",
+    "updating": "正在更新…",
     "updateNote": "大约三分钟。水情天气、鱼讯、法规都重查，钓组和钓组图也会重做。",
     "bestTime": "最佳时段",
     "season": "鱼汛阶段",

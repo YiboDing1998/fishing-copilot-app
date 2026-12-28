@@ -16,6 +16,10 @@ type Props = {
   job: Job;
   /** "Get the latest intel" for a date; omitted when it cannot update. */
   onUpdate?: (date: string, tabs: PlanTab[]) => Promise<void>;
+  /** A job of this conversation is running: no update can start. */
+  running?: boolean;
+  /** That job is an update: the button says so until it ends. */
+  updating?: boolean;
   /** Parts picked from the start, from the briefing that led here. */
   suggested?: string;
 };
@@ -28,7 +32,7 @@ const STAGE: Record<string, string> = { early: 'verdict.stage.early', peak: 'ver
  * The verdict at the top of a spot page (the web app's pages.js verdictCard): the day, the verdict, the summary, the
  * season stage, the best time, what changed since the last plan, then "Get the latest intel" / "Pick another day".
  */
-export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
+export function VerdictCard({ job, onUpdate, running = false, updating = false, suggested = '' }: Props) {
   const { t } = useTranslation();
   const s = job.state;
   const rec = s.recommendation ?? {};
@@ -67,7 +71,9 @@ export function VerdictCard({ job, onUpdate, suggested = '' }: Props) {
           </View>
         ) : null}
         <Changes state={s} />
-        {updatable && onUpdate ? <UpdateRow planDate={trip.date} onUpdate={onUpdate} status={s.tab_status} suggested={suggested.split(',')} /> : null}
+        {updatable && onUpdate ? (
+          <UpdateRow planDate={trip.date} onUpdate={onUpdate} running={running} updating={updating} status={s.tab_status} suggested={suggested.split(',')} />
+        ) : null}
       </View>
     </View>
   );
@@ -113,10 +119,10 @@ function SeasonStage({ phase }: { phase: NonNullable<Job['state']['run_phase']> 
   );
 }
 
-type UpdateProps = { planDate?: string; onUpdate: NonNullable<Props['onUpdate']>; status: Job['state']['tab_status']; suggested: string[] };
+type UpdateProps = { planDate?: string; onUpdate: NonNullable<Props['onUpdate']>; running: boolean; updating: boolean; status: Job['state']['tab_status']; suggested: string[] };
 
 /** What to update (everything, or some of the tabs) and for which day. "Get the latest intel" re-checks the plan's own day; "Pick another day" the same spot for a new day (pages.js updateRow). */
-function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
+function UpdateRow({ planDate, onUpdate, running, updating, status, suggested }: UpdateProps) {
   const { t } = useTranslation();
   const past = !planDate || planDate < isoDate(new Date());
   const [days, setDays] = useState(past);
@@ -125,8 +131,9 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
   const [parts, setParts] = useState<PlanTab[]>(() => PARTS.filter((p) => suggested.includes(p))); // none picked: everything
   const chosen = parts.length ? parts : PARTS; // named one by one: without names the server leaves the rig out (owner 12/25)
   const toggle = (part: PlanTab) => setParts((old) => PARTS.filter((p) => (p === part) !== old.includes(p)));
+  const off = running || !!busy;
   const run = async (which: string, date: string) => {
-    if (busy) return;
+    if (off) return;
     setBusy(which);
     try {
       await onUpdate(date, chosen);
@@ -153,8 +160,8 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
       </View>
       {!past ? (
         <View style={styles.actions}>
-          <Pressable onPress={() => planDate && void run('latest', planDate)} disabled={!!busy} style={[styles.go, busy && styles.off]}>
-            <AppText style={styles.goText}>{t(parts.length ? 'verdict.updateParts' : 'verdict.latest')}</AppText>
+          <Pressable onPress={() => planDate && void run('latest', planDate)} disabled={off} style={[styles.go, off && styles.off]}>
+            <AppText style={styles.goText}>{t(updating || busy ? 'verdict.updating' : parts.length ? 'verdict.updateParts' : 'verdict.latest')}</AppText>
           </Pressable>
           <Pressable onPress={() => setDays(!days)} accessibilityState={{ expanded: days }} style={[styles.other, days && styles.otherOn]}>
             <AppText style={[styles.otherText, days && { color: Skin.ink }]}>{t('verdict.otherDay')}</AppText>
@@ -183,10 +190,10 @@ function UpdateRow({ planDate, onUpdate, status, suggested }: UpdateProps) {
           </ScrollView>
           <Pressable
             onPress={() => picked && void run('day', picked)}
-            disabled={!picked || !!busy}
-            style={[styles.go, styles.goDay, (!picked || busy) && styles.off]}
+            disabled={!picked || off}
+            style={[styles.go, styles.goDay, (!picked || off) && styles.off]}
           >
-            <AppText style={styles.goText}>{t('verdict.updateDay')}</AppText>
+            <AppText style={styles.goText}>{t(updating || busy ? 'verdict.updating' : 'verdict.updateDay')}</AppText>
           </Pressable>
         </View>
       ) : null}
