@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { create } from 'zustand';
 import { useTheme } from '@/theme';
 import { AppText } from './app-text';
@@ -10,10 +10,16 @@ type Open = { title: string; message?: string; buttons: DialogButton[] };
 const useDialog = create<{ open: Open | null }>(() => ({ open: null }));
 
 /**
- * A message or a choice, drawn by the app so it looks the same on iPhone, Android and the web preview
- * (React Native's Alert does nothing on the web). Same arguments as Alert.alert; no buttons means one "OK".
+ * A message or a choice, with the arguments of Alert.alert; no buttons means one "OK".
+ * iPhone: the system's own alert. The dialog below hangs on the root screen, and iOS shows nothing over a screen that
+ * already has another one on top (history, new plan, log a catch): the question never appeared and the app stood still.
+ * Android and the web: drawn by the app (React Native's Alert does nothing on the web).
  */
 export function dialog(title: string, message?: string, buttons?: DialogButton[]) {
+  if (Platform.OS === 'ios') {
+    Alert.alert(title, message, buttons);
+    return;
+  }
   useDialog.setState({ open: { title, message, buttons: buttons?.length ? buttons : [{ text: 'OK' }] } });
 }
 
