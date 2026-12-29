@@ -251,7 +251,8 @@ function DatePicker({ value, onChange }: { value: string; onChange: (iso: string
 }
 
 const styles = StyleSheet.create({
-  form: { gap: 12 },
+  // Above the starter trips drawn after it: the open date menu hangs over them.
+  form: { gap: 12, zIndex: 1 },
   kicker: { fontSize: 10, lineHeight: 16, fontWeight: '700', letterSpacing: 1.8, color: Skin.grey },
   states: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
   stateLabel: { fontSize: 12, fontWeight: '500', color: Skin.grey, marginRight: 2 },
