@@ -18,7 +18,9 @@ export type Block =
   | { type: 'list'; items: Item[] }
   | { type: 'table'; head: Inline[][]; rows: Inline[][][] };
 
-const INLINE = /\[([^\]]+)\]\(((?:https?:\/\/|#\/)[^)\s]+)\)|\*\*(.+?)\*\*(?!\*)|(?<!\d)\*([^*\s](?:[^*]*[^*\s])?)\*|(https?:\/\/[^\s)）]+)/g;
+// An address may hold brackets in pairs (WDFW: …/Soos%20Creek%20(Green%20River)/…pdf); one without a partner ends it.
+const INLINE =
+  /\[([^\]]+)\]\(((?:https?:\/\/|#\/)(?:[^\s()]|\([^\s()]*\))+)\)|\*\*(.+?)\*\*(?!\*)|(?<!\d)\*([^*\s](?:[^*]*[^*\s])?)\*|(https?:\/\/(?:[^\s()）]|\([^\s()）]*\))+)/g;
 
 /** Marks without a partner are dropped (5*3 keeps its meaning), and a Chinese dash reads as a comma. */
 const plain = (text: string) =>

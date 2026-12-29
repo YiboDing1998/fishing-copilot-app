@@ -71,4 +71,14 @@ describe('chat answer formatting', () => {
   it('keeps the numbers of steps, also with empty lines between them', () => {
     expect(parseMarkdown('1. 量尺寸\n\n2. 拍照')).toMatchObject([{ type: 'list', items: [{ number: '1' }, { number: '2' }] }]);
   });
+
+  it('takes an address with brackets in it whole, and shows none of it', () => {
+    const url = 'https://wdfw.wa.gov/ESA%20Requirements/Soos%20Creek%20(Green%20River)/Green%20River%20NOAA%20Biological%20Opinion.pdf';
+    const shown = [{ type: 'list', items: [{ inline: [{ text: 'It is unclear if they spawn.' }, { url, cite: true }] }] }];
+    expect(parseMarkdown(`- It is unclear if they spawn. (${url})`)).toMatchObject(shown);
+    expect(parseMarkdown(`- It is unclear if they spawn. [NOAA](${url})`)).toMatchObject(shown);
+    const [creek] = parseMarkdown(`- Crisp Creek (Keta Creek)（${url}）`);
+    expect(creek).toMatchObject({ items: [{ inline: [{ text: 'Crisp Creek (Keta Creek)' }, { url, cite: true }] }] });
+    expect(JSON.stringify(creek).match(/Biological/g)).toHaveLength(1); // only in the address, never in the words
+  });
 });
