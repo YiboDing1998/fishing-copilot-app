@@ -4,22 +4,26 @@ import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { Settings } from 'lucide-react-native';
+import { ListFilter, Settings } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 import { AppText } from '@/components/ui/app-text';
 import { Glass } from '@/components/ui/glass';
+import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { useTabBarSpace } from '@/components/ui/tab-bar-space';
 import { serverUrl } from '@/services/api/client';
 import { messagesApi } from '@/services/api/messages';
 import type { Profile } from '@/services/api/people';
 import { useMyProfile } from '@/services/queries';
+import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Block, Fonts, Radius, Spacing, useTheme, withAlpha } from '@/theme';
 import { SHORE } from '../collection/data/scenes';
 import { useSky } from '../collection/queries';
 import { lookAt, type Phase } from '../collection/sky';
+import { EchoAvatar } from '../echo/EchoAvatar';
 import { Avatar } from '../people/Avatar';
+import { useMemory } from '../settings/queries';
 import { CollectionTiles } from './CollectionTiles';
 
 // The head lies on a picture that is dimmed with NIGHT in light and dark mode alike, so its type is fixed: white, like
@@ -152,8 +156,9 @@ function Head({ p }: { p: Profile }) {
 }
 
 /**
- * Me, on a picture that fills the page: who I am, my posts and messages, my collection. Everything to set is behind
- * the round button at the top right, which is there before the profile is.
+ * Me: who I am on a picture, my posts and messages, my collection, and Echo (what it remembers about me and how the
+ * AI works for me; Jimmy, 2026-12-30: "关于echo的内容和ai的设置移动到我的里面，不要放在设置里"). The app's own settings
+ * are behind the round button at the top right, which is there before the profile is.
  */
 export function MeScreen() {
   const { t } = useTranslation();
@@ -168,6 +173,8 @@ export function MeScreen() {
   // How tall the head is (it grows with the bio): the picture ends under it. A guess until it is laid out.
   const [head, setHead] = useState(() => Math.round(height * 0.55));
   const { data: me } = useMyProfile();
+  const remembered = useMemory().data?.items.length;
+  const sourcesOn = useResearchPrefs((s) => s.enabled.length);
 
   const load = useCallback(() => {
     // The profile and the collection tiles show the cache at once; each visit refreshes them behind, and the lake's hour.
@@ -175,6 +182,7 @@ export function MeScreen() {
     void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
     void queryClient.invalidateQueries({ queryKey: ['collection'] });
     void queryClient.invalidateQueries({ queryKey: ['gear'] });
+    void queryClient.invalidateQueries({ queryKey: ['memory'] });
     messagesApi.unread().then(setUnread, () => undefined);
   }, [queryClient]);
   useFocusEffect(
@@ -207,6 +215,23 @@ export function MeScreen() {
         <View style={[styles.lower, { backgroundColor: colors.background, paddingBottom: tabSpace }]}>
           <AppText variant="h2">{t('me.collection')}</AppText>
           <CollectionTiles />
+          <AppText variant="h2" style={styles.section}>
+            Echo
+          </AppText>
+          <RowGroup>
+            <RowItem
+              icon={<EchoAvatar size={38} />}
+              title={t('me.echo.title')}
+              subtitle={remembered ? t('me.echo.count', { count: remembered }) : t('me.echo.sub')}
+              onPress={() => router.push('/me/echo')}
+            />
+            <RowItem
+              icon={<ListFilter size={18} color={colors.text} />}
+              title={t('sources.title')}
+              subtitle={t('sources.summary', { count: sourcesOn })}
+              onPress={() => router.push('/sources')}
+            />
+          </RowGroup>
         </View>
       </ScrollView>
     </View>
@@ -241,5 +266,6 @@ const styles = StyleSheet.create({
   pillIn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: Spacing.sm },
   pillText: { flexShrink: 1, fontFamily: Fonts.bold, fontSize: 13.5, color: WHITE },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Block.coral },
+  section: { marginTop: Spacing.sm },
   pressed: { opacity: 0.85, transform: [{ scale: 0.97 }] },
 });
