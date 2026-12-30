@@ -571,7 +571,10 @@
     "following_other": "关注 {{count}} 个钓点",
     "toEnd": "回到最下面",
     "logTrip": "记录这趟出钓",
-    "tripLogged": "已记录，打开这条日志"
+    "tripLogged": "已记录，打开这条日志",
+    "whichTrip": "是哪趟出钓？",
+    "maybeLogged": "那天已有一条日志，可能就是这趟的",
+    "openLog": "打开日志"
   },
   "posts": {
     "needLocation": "需要你的位置",

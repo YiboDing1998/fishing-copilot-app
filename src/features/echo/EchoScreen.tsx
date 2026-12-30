@@ -21,6 +21,7 @@ import { plansApi } from '@/services/api/plans';
 import { watchesApi, type TodayData } from '@/services/api/watches';
 import { prefs } from '@/storage';
 import { Backdrop, Skin, Spacing, useTheme, round } from '@/theme';
+import type { Outing } from '../log/outing';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { arrangeConversation } from '../plan/arrange';
@@ -176,9 +177,10 @@ export function EchoScreen() {
   };
 
   // After a trip: go over the day in the spot's own conversation, where the plan is.
-  const lookBack = async (cid: string, when: string) => {
+  const lookBack = async (cid: string, when: string, { water, date }: Outing) => {
+    const trip = [water, date].filter(Boolean).join(', '); // the conversation may hold other trips
     try {
-      await plansApi.start({ message: t('echo.lookBackAsk', { when }), conversationId: cid, language: currentLanguage() });
+      await plansApi.start({ message: t('echo.lookBackAsk', { when: trip ? `${when} (${trip})` : when }), conversationId: cid, language: currentLanguage() });
     } catch {
       // The spot page shows the conversation either way.
     }
@@ -259,7 +261,7 @@ export function EchoScreen() {
         reminder: r.id,
         node: (
           <EchoSaid at={r.created}>
-            <ReminderCard item={r} onDone={() => void act(() => echoApi.dismissReminder(r.id))} onLookBack={lookBack} onOpenLink={openLink} />
+            <ReminderCard item={r} watches={today.watches} onDone={() => void act(() => echoApi.dismissReminder(r.id))} onLookBack={lookBack} onOpenLink={openLink} />
           </EchoSaid>
         ),
       }),

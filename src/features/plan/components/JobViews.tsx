@@ -6,6 +6,7 @@ import { Check, ChevronRight } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Image } from 'expo-image';
 import { AppText } from '@/components/ui/app-text';
+import { dialog } from '@/components/ui/dialog';
 import { currentLanguage } from '@/i18n';
 import { serverText } from '@/i18n/server-text';
 import { appRoute } from '@/services/api/echo';
@@ -17,6 +18,7 @@ import { useMyPosts } from '@/services/queries';
 import { useAuthStore } from '@/stores/authStore';
 import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
 import { logFromPlan } from '../../log/from-plan';
+import { logsOf } from '../../log/outing';
 import { chatSteps } from '../chat-steps';
 import { STAGES } from '../labels';
 import { Markdown, openLink } from '../Markdown';
@@ -375,18 +377,33 @@ export function AnswerView({
 
 /**
  * Under Echo's receipt of "we went" (the after-trip card is closed by then): the log form for that outing. Once a log
- * of that conversation and day is saved the button opens it instead, so reopening the chat cannot log the trip twice.
+ * of that conversation, day and water is saved the button opens it instead, so reopening the chat cannot log the trip
+ * twice. A log of that day that names no water may be this trip's or another's: a tap asks which.
  */
 function LogTrip({ trip }: { trip: TripLog }) {
   const { t } = useTranslation();
-  const saved = useMyPosts().data?.find((p) => p.conversation_id === trip.conversation_id && (!trip.date || p.fished_on === trip.date));
+  const { sure, maybe } = logsOf(useMyPosts().data ?? [], trip);
+  const open = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
+  const log = () => void logFromPlan(trip.conversation_id, trip);
+  const press = () => {
+    if (sure) return open(sure.id);
+    if (!maybe.length) return log();
+    dialog(t('echo.maybeLogged'), undefined, [
+      ...maybe.map((p, i) => ({
+        text: `${t('echo.openLog')}: ${[p.water, p.fished_on, p.species].filter(Boolean).join(' · ')}${maybe.length > 1 ? ` (${i + 1})` : ''}`,
+        onPress: () => open(p.id),
+      })),
+      { text: t('echo.logTrip'), onPress: log },
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
+  };
   return (
     <Pressable
-      onPress={() => (saved ? router.push({ pathname: '/post/[id]', params: { id: saved.id } }) : void logFromPlan(trip.conversation_id, trip))}
+      onPress={press}
       accessibilityRole="button"
       style={styles.offer}
     >
-      <AppText style={styles.offerText}>{t(saved ? 'echo.tripLogged' : 'echo.logTrip')}</AppText>
+      <AppText style={styles.offerText}>{t(sure ? 'echo.tripLogged' : 'echo.logTrip')}</AppText>
     </Pressable>
   );
 }

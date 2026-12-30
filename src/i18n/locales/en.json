@@ -590,7 +590,10 @@
     "following_other": "Following {{count}} spots",
     "toEnd": "Back to the latest message",
     "logTrip": "Log this trip",
-    "tripLogged": "Logged. Open the log"
+    "tripLogged": "Logged. Open the log",
+    "whichTrip": "Which trip?",
+    "maybeLogged": "A log of that day may already be this trip's",
+    "openLog": "Open the log"
   },
   "posts": {
     "needLocation": "Your location is needed",

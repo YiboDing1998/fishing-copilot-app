@@ -372,3 +372,13 @@ own error offline until they move to the query cache.
 - The log form has "Caught fish / No catch" on its first step. No catch: the photo is optional and no fish is looked for
   on it, the fish that was fished for may be named, no hour and no size are sent, `skunk: true` (the server stores a count
   of 0). Editing a saved no-catch log keeps it one; before, saving the edit turned it into one fish.
+
+## Decision (2026-12-30): one rule for which trip is meant (owner)
+
+- An outing is a water on a day. A conversation can hold plans for several waters, also on one day, so `src/features/log/outing.ts`
+  alone decides which plan or log is an outing's; the log form, "Logged" under Echo's receipt and the after-trip card all use it.
+- The water and day the caller names stay. A plan or log of another water is never used for them. When several outings fit,
+  the angler is asked; nothing is guessed.
+- The after-trip card gets its water from the followed spot in its key (`/api/today` watches). Not followed any more: the day
+  alone, so the angler is asked when that day has two waters.
+- Not handled: a water saved under a name in another language is not recognized as the same, so the form is offered again.

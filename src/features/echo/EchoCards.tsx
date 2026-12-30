@@ -2,11 +2,13 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { logFromPlan } from '../log/from-plan';
+import { logFromPlan, lookBackOn } from '../log/from-plan';
+import type { Outing } from '../log/outing';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage, currentLocale } from '@/i18n';
 import type { PendingAction, Reminder } from '@/services/api/echo';
 import type { DigestSpot, Job, SeasonPhase } from '@/services/api/plan-types';
+import type { Watch } from '@/services/api/watches';
 import { Skin, useTheme, round } from '@/theme';
 import { EchoAvatar } from './EchoAvatar';
 
@@ -140,17 +142,20 @@ export function PendingCard({ action, onApprove, onDismiss }: { action: PendingA
 /**
  * A reminder (echo.js reminder()): license dates, the night before a trip, after it. After a trip (owner 12/11: Echo
  * owns it) the card offers Log the catch and Go over the trip, named by the day: today, yesterday, two days ago
- * (key ...:d0|d1|d2:after, owner 12/13).
+ * (key ...:d0|d1|d2:after, owner 12/13). A conversation can hold trips to several waters: the followed spot in the key
+ * says which one this card is for; when it is no longer followed and several fit, the angler is asked.
  */
 export function ReminderCard({
   item,
+  watches,
   onDone,
   onLookBack,
   onOpenLink,
 }: {
   item: Reminder;
+  watches: Watch[];
   onDone: () => void;
-  onLookBack: (cid: string, when: string) => void;
+  onLookBack: (cid: string, when: string, outing: Outing) => void;
   onOpenLink: (url: string) => void;
 }) {
   const { t } = useTranslation();
@@ -159,12 +164,14 @@ export function ReminderCard({
   const after = /:after$/.test(item.key ?? '');
   const ago = Math.min(Number((item.key ?? '').match(/:d(\d):after$/)?.[1] ?? 0), 2);
   // trip:<followed spot>:<trip day>:d<days after>:after: the day the log is for, not the latest plan's
-  const date = (item.key ?? '').match(/^trip:[^:]+:(\d{4}-\d\d-\d\d):/)?.[1];
+  const [, spot, date] = (item.key ?? '').match(/^trip:([^:]+):(\d{4}-\d\d-\d\d):/) ?? [];
+  const watch = watches.find((w) => w.id === spot);
+  const outing: Outing = { date, water: watch?.trip.waterbody || watch?.trip.location, state: watch?.trip.state, job_id: watch?.job_id ?? undefined };
   const when = t(`echo.when.${ago}`);
   return (
     <EchoCard title={words.title ?? ''} text={words.body}>
-      {after && cid ? <EcButton kind="primary" label={t('echo.logCatch')} onPress={() => void logFromPlan(cid, { date })} /> : null}
-      {after && cid ? <EcButton label={t('echo.lookBack', { when })} onPress={() => onLookBack(cid, when)} /> : null}
+      {after && cid ? <EcButton kind="primary" label={t('echo.logCatch')} onPress={() => void logFromPlan(cid, outing)} /> : null}
+      {after && cid ? <EcButton label={t('echo.lookBack', { when })} onPress={() => void lookBackOn(cid, outing, (found) => onLookBack(cid, when, found))} /> : null}
       {!after && cid ? <EcButton label={t('echo.openConversation')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: cid } })} /> : null}
       {/^https?:/.test(item.url ?? '') ? <EcButton kind="primary" label={t('echo.openLink')} onPress={() => onOpenLink(item.url as string)} /> : null}
       <EcButton kind="ghost" label={t('echo.gotIt')} onPress={onDone} />
