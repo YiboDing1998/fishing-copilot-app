@@ -355,3 +355,20 @@ own error offline until they move to the query cache.
   the mark after them. Links to the app's own pages (a plan) stay underlined words.
 - Bold stays on a short label at the start of a line, and elsewhere only when an answer has one or two; more than that is
   shown as plain text. A line that is only a short bold text is a heading.
+
+## Decision (2026-12-30): a trip is logged from where Echo asks about it, with or without a catch (owner)
+
+- Owner's rule for Echo's after-trip question: a reply ends that trip's reminders and never writes a log by itself; Echo
+  asks whether to log it, and the existing log form does the saving. So the form must be reachable for that trip after
+  the card is gone, and nothing may say "saved" before the server saved it.
+- `logFromPlan(conversation, trip)` opens the form for one outing. `trip.date` is the outing's day: the plan of that day
+  fills the form, else the newest plan with the day kept. The after-trip card takes the day from its reminder key
+  (`trip:<followed spot>:<day>:d<n>:after`); before, the newest plan's day was used, which is another trip once the
+  conversation has a later plan.
+- An answer whose state has `trip_response.log_draft` (`{conversation_id, water, date, state}`, optional `skunk`) shows
+  "Log this trip" under it. The server sends it today only on the web branch under review (Phase 2C) and only for "caught";
+  the app reads `skunk` already, so a draft for a day without a fish needs no further change here. Once a log of that
+  conversation and day exists (`/api/posts/mine`), the button opens that log instead of a second form.
+- The log form has "Caught fish / No catch" on its first step. No catch: the photo is optional and no fish is looked for
+  on it, the fish that was fished for may be named, no hour and no size are sent, `skunk: true` (the server stores a count
+  of 0). Editing a saved no-catch log keeps it one; before, saving the edit turned it into one fish.

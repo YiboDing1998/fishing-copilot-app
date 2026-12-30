@@ -569,7 +569,9 @@
     "picturesFull": "一条消息最多 9 张图片。",
     "updateParts": "去更新{{parts}} ›",
     "following_other": "关注 {{count}} 个钓点",
-    "toEnd": "回到最下面"
+    "toEnd": "回到最下面",
+    "logTrip": "记录这趟出钓",
+    "tripLogged": "已记录，打开这条日志"
   },
   "posts": {
     "needLocation": "需要你的位置",
@@ -765,7 +767,11 @@
     "conditionsKept": "按钓到的时间和地点自动查询，保存时一起记下。",
     "preview": "发布后钓友看到的样子",
     "previewMine": "保存后的样子",
-    "check": "检查和修改"
+    "check": "检查和修改",
+    "caught": "钓到了",
+    "snapWater": "拍下今天的水面（可选）",
+    "fishingFor": "这趟想钓什么鱼？",
+    "typeTarget": "想钓的鱼，如 Steelhead"
   },
   "fishId": {
     "title": "识别鱼",

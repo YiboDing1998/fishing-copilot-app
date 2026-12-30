@@ -65,6 +65,8 @@ type Params = {
   state?: string;
   rig?: string;
   edit?: string;
+  /** '1': a day with no fish (the web app's skunk log, owner 12/10). */
+  skunk?: string;
 };
 
 function startTime(day?: string) {
@@ -76,6 +78,7 @@ function startTime(day?: string) {
  * Log a catch, one step at a time (the web app's posts_compose.js + posts_steps.js): 1 the photo and what fish it is,
  * 2 when and where (time and point from the photo when it has them) and whether the exact spot is shared, 3 size and
  * gear, 4 review with the conditions of that hour, then Just me / Share to community. Also edits a saved post.
+ * A day with no fish is logged the same way (owner 12/30): no fish to name, the photo is optional, no size.
  */
 export function LogCatchScreen() {
   const params = useLocalSearchParams<Params>();
@@ -85,6 +88,7 @@ export function LogCatchScreen() {
   const pin = useRef<PinMapHandle>(null);
   const [editing, setEditing] = useState<Post | null>(null);
   const [step, setStep] = useState(0);
+  const [skunk, setSkunk] = useState(params.skunk === '1');
   const [shots, setShots] = useState<Shot[]>([]);
   const [shown, setShown] = useState(0);
   const [busy, setBusy] = useState('');
@@ -131,6 +135,7 @@ export function LogCatchScreen() {
     postsApi.get(params.edit).then(
       (p) => {
         setEditing(p);
+        setSkunk(!p.count);
         setShots(p.photos.map((ph) => ({ id: ph.id, uri: photoUrl(ph, !!ph.video) ?? '', video: ph.video, duration: ph.duration })));
         setSpecies(p.species ?? '');
         setAi(p.species_ai ?? {});
@@ -181,7 +186,7 @@ export function LogCatchScreen() {
     const video = a.type === 'video';
     if (video && shots.some((s) => s.video)) return setMsg(t('log.oneVideo'));
     setMsg('');
-    const identify = !ai.species; // once is enough: every look uses the allowance
+    const identify = !skunk && !ai.species; // once is enough: every look uses the allowance; no fish to name on a day without one
     setBusy(video ? t('log.uploadingVideo') : t(identify ? 'log.looking' : 'log.uploading'));
     try {
       const file = await uploadFile(a);
@@ -225,7 +230,7 @@ export function LogCatchScreen() {
   const fish = species || typed;
   const draft = (): PostDraft => ({
     conversation_id: params.conversation_id ?? '',
-    skunk: false,
+    skunk,
     photo_ids: shots.map((s) => s.id),
     species: fish.trim(),
     species_ai: ai,
@@ -240,9 +245,10 @@ export function LogCatchScreen() {
     exact,
     note: note.trim(),
     fished_on: caughtAt.slice(0, 10),
-    caught_at: caughtAt,
-    length_in: length,
-    weight_lb: weight,
+    // no catch: the day and the fish that was fished for, no hour and no size (the web app's posts_compose.js)
+    caught_at: skunk ? '' : caughtAt,
+    length_in: skunk ? '' : length,
+    weight_lb: skunk ? '' : weight,
     meta,
   });
   const save = async () => {
@@ -250,7 +256,7 @@ export function LogCatchScreen() {
     setMsg('');
     try {
       const item = editing
-        ? await postsApi.update(editing.id, { ...draft(), count: Math.max(1, editing.count || 1) })
+        ? await postsApi.update(editing.id, { ...draft(), count: skunk ? 0 : Math.max(1, editing.count || 1) })
         : await postsApi.create({
             ...draft(),
             client_id: clientId,
@@ -269,7 +275,7 @@ export function LogCatchScreen() {
 
   const STEPS = [t('log.stepPhoto'), t('log.stepWhere'), t('log.stepCatch'), t('log.stepReview')];
   const problem = (k: number) =>
-    k === 0 ? (!shots.length ? (busy ? t('log.stillUploading') : t('log.needPhoto')) : fish.trim() ? '' : t('log.needFish')) : '';
+    k !== 0 ? '' : !shots.length ? (busy ? t('log.stillUploading') : skunk ? '' : t('log.needPhoto')) : skunk || fish.trim() ? '' : t('log.needFish');
   const go = (k: number) => {
     for (let i = step; i < k; i++) {
       const p = problem(i);
@@ -286,6 +292,8 @@ export function LogCatchScreen() {
   const names = [...new Set([ai.species, ...(ai.alternatives ?? []), params.species, species].filter(Boolean) as string[])];
   const current = shots[shown];
   const size = [length && `${length} in`, weight && `${weight} lb`].filter(Boolean).join(' · ');
+  // as a saved post reads on its photo (CatchTag)
+  const noCatch = fish.trim() ? t('posts.noSpecies', { species: nice(fish) }) : t('posts.noCatch');
   const gear = [methodLabel(method.replace(/:$/, '')), rig].filter(Boolean).join(' · ');
   const [kind, name] = method.split(':');
   const zh = currentLanguage() === 'zh';
@@ -325,7 +333,15 @@ export function LogCatchScreen() {
       >
         {step === 0 ? (
           <>
-            <PhotoStage busy={busy} hint={t('log.snap')} album={t('log.fromAlbum')} onPick={(camera) => void add(camera)}>
+            <Segments
+              options={[
+                ['catch', t('log.caught')],
+                ['skunk', t('posts.noCatch')],
+              ]}
+              value={skunk ? 'skunk' : 'catch'}
+              onPick={(v) => setSkunk(v === 'skunk')}
+            />
+            <PhotoStage busy={busy} hint={t(skunk ? 'log.snapWater' : 'log.snap')} album={t('log.fromAlbum')} onPick={(camera) => void add(camera)}>
               {current ? (
                 <>
                   <Image source={current.uri} style={StyleSheet.absoluteFill} contentFit="cover" />
@@ -337,7 +353,13 @@ export function LogCatchScreen() {
                   <Pressable onPress={() => removeShot(shown)} style={styles.drop} accessibilityRole="button" accessibilityLabel={t('log.removePhoto')}>
                     <X size={18} color="#fff" />
                   </Pressable>
-                  {fish ? <Tag name={nice(fish)} /> : ai.species ? <Tag look="guess" name={`${nice(ai.species)} ?`} /> : null}
+                  {skunk ? (
+                    <Tag look="none" name={noCatch} />
+                  ) : fish ? (
+                    <Tag name={nice(fish)} />
+                  ) : ai.species ? (
+                    <Tag look="guess" name={`${nice(ai.species)} ?`} />
+                  ) : null}
                 </>
               ) : null}
             </PhotoStage>
@@ -389,9 +411,10 @@ export function LogCatchScreen() {
                 ) : null}
               </View>
             ) : null}
+            {/* No catch: the fish that was fished for, as the web app's short form asks; it may stay empty. */}
             <View style={[styles.confirm, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <AppText style={styles.confirmTitle}>{t('log.whatFish')}</AppText>
-              {shots.length ? (
+              <AppText style={styles.confirmTitle}>{t(skunk ? 'log.fishingFor' : 'log.whatFish')}</AppText>
+              {shots.length && !skunk ? (
                 <AppText tone="secondary" style={styles.guess}>
                   {noGuess
                     ? t(`log.noGuess.${noGuess}`)
@@ -426,7 +449,7 @@ export function LogCatchScreen() {
                   setTyped(v);
                   setSpecies('');
                 }}
-                placeholder={t('log.typeFish')}
+                placeholder={t(skunk ? 'log.typeTarget' : 'log.typeFish')}
               />
             </View>
           </>
@@ -518,18 +541,20 @@ export function LogCatchScreen() {
 
         {step === 2 ? (
           <View>
-            <Field first label={t('log.size')}>
-              <View style={styles.size}>
-                <Num value={length} onChange={setLength} placeholder={t('log.length')} unit="in" />
-                <Num value={weight} onChange={setWeight} placeholder={t('log.weight')} unit="lb" />
-              </View>
-            </Field>
+            {skunk ? null : (
+              <Field first label={t('log.size')}>
+                <View style={styles.size}>
+                  <Num value={length} onChange={setLength} placeholder={t('log.length')} unit="in" />
+                  <Num value={weight} onChange={setWeight} placeholder={t('log.weight')} unit="lb" />
+                </View>
+              </Field>
+            )}
             {editing ? null : (
-              <Field label={t('tell.title')}>
+              <Field first={skunk} label={t('tell.title')}>
                 <TellBox words={words} onWords={setWords} kept={kept} onKept={setKept} voice={voice} />
               </Field>
             )}
-            <Field label={t('log.gear')}>
+            <Field first={skunk && !!editing} label={t('log.gear')}>
               <Segments
                 options={METHODS.map((m) => [m.kind, zh ? m.zh : m.en])}
                 value={(kind as MethodKind) || ''}
@@ -566,18 +591,18 @@ export function LogCatchScreen() {
                 <PostText
                   post={{
                     species: fish.trim(),
-                    count: 1,
+                    count: skunk ? 0 : 1,
                     note: note.trim(),
                     method: method.replace(/:$/, ''),
                     rig: rig.trim(),
                     conditions: {},
                     fished_on: caughtAt.slice(0, 10),
-                    caught_at: caughtAt,
+                    caught_at: skunk ? '' : caughtAt,
                     county: place.county,
                     state: place.state,
                     water: water.trim(),
-                    length_in: Number(length) || null,
-                    weight_lb: Number(weight) || null,
+                    length_in: skunk ? null : Number(length) || null,
+                    weight_lb: skunk ? null : Number(weight) || null,
                     approximate: canShare && !exact,
                   }}
                 />
@@ -599,11 +624,19 @@ export function LogCatchScreen() {
                 <AppText tone="secondary" style={styles.reviewHead}>
                   {t('log.check')}
                 </AppText>
-                <Row icon={Fish} label={t('log.catch')} value={[nice(fish), size].filter(Boolean).join(' · ')} onEdit={() => go(2)} />
+                <Row
+                  icon={Fish}
+                  label={t('log.catch')}
+                  value={skunk ? noCatch : [nice(fish), size].filter(Boolean).join(' · ')}
+                  onEdit={() => go(skunk ? 0 : 2)}
+                />
                 <Row
                   icon={Clock}
                   label={t('log.when')}
-                  value={new Date(`${caughtAt}:00`).toLocaleString(t('common.locale'), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}
+                  value={new Date(`${caughtAt}:00`).toLocaleString(
+                    t('common.locale'),
+                    skunk ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+                  )}
                   onEdit={() => go(1)}
                 />
                 <Row
@@ -640,7 +673,7 @@ export function LogCatchScreen() {
             <AppText style={styles.backText}>{step ? t('log.back') : t('common.cancel')}</AppText>
           </Pressable>
           <Button
-            label={step < STEPS.length - 1 ? t('log.next') : editing ? t('log.saveChanges') : t('log.save')}
+            label={step < STEPS.length - 1 ? t('log.next') : editing ? t('log.saveChanges') : t(skunk ? 'common.save' : 'log.save')}
             onPress={() => (step < STEPS.length - 1 ? go(step + 1) : void save())}
             loading={saving}
             disabled={!!busy || !!voice.bar}

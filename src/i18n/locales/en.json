@@ -588,7 +588,9 @@
     "updateParts": "Update {{parts}} ›",
     "following_one": "Following {{count}} spot",
     "following_other": "Following {{count}} spots",
-    "toEnd": "Back to the latest message"
+    "toEnd": "Back to the latest message",
+    "logTrip": "Log this trip",
+    "tripLogged": "Logged. Open the log"
   },
   "posts": {
     "needLocation": "Your location is needed",
@@ -786,7 +788,11 @@
     "conditionsKept": "Read for the time and spot of the catch, and kept with it.",
     "preview": "How anglers will see it",
     "previewMine": "How it will look",
-    "check": "Check and edit"
+    "check": "Check and edit",
+    "caught": "Caught fish",
+    "snapWater": "A photo of the water (optional)",
+    "fishingFor": "What were you fishing for?",
+    "typeTarget": "The fish you were after, e.g. Steelhead"
   },
   "fishId": {
     "title": "Identify a fish",

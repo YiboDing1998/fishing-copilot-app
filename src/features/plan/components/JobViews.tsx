@@ -12,9 +12,11 @@ import { appRoute } from '@/services/api/echo';
 import * as push from '@/services/push';
 import { serverUrl } from '@/services/api/client';
 import { plansApi } from '@/services/api/plans';
-import type { FishPhoto, Job, Source } from '@/services/api/plan-types';
+import type { FishPhoto, Job, Source, TripLog } from '@/services/api/plan-types';
+import { useMyPosts } from '@/services/queries';
 import { useAuthStore } from '@/stores/authStore';
 import { Radius, Skin, Spacing, useTheme, round } from '@/theme';
+import { logFromPlan } from '../../log/from-plan';
 import { chatSteps } from '../chat-steps';
 import { STAGES } from '../labels';
 import { Markdown, openLink } from '../Markdown';
@@ -355,6 +357,7 @@ export function AnswerView({
           <DoneAction key={a.text} text={a.text} link={a.link} />
         ))}
       {sources.length ? <SourcesList sources={sources} /> : null}
+      {s.trip_response?.log_draft ? <LogTrip trip={s.trip_response.log_draft} /> : null}
       {offers.map((o) => (
         <Pressable
           key={o.label}
@@ -367,6 +370,24 @@ export function AnswerView({
       ))}
       {feedback && !s.off_topic ? <FeedbackBar job={job} /> : null}
     </AssistantBlock>
+  );
+}
+
+/**
+ * Under Echo's receipt of "we went" (the after-trip card is closed by then): the log form for that outing. Once a log
+ * of that conversation and day is saved the button opens it instead, so reopening the chat cannot log the trip twice.
+ */
+function LogTrip({ trip }: { trip: TripLog }) {
+  const { t } = useTranslation();
+  const saved = useMyPosts().data?.find((p) => p.conversation_id === trip.conversation_id && (!trip.date || p.fished_on === trip.date));
+  return (
+    <Pressable
+      onPress={() => (saved ? router.push({ pathname: '/post/[id]', params: { id: saved.id } }) : void logFromPlan(trip.conversation_id, trip))}
+      accessibilityRole="button"
+      style={styles.offer}
+    >
+      <AppText style={styles.offerText}>{t(saved ? 'echo.tripLogged' : 'echo.logTrip')}</AppText>
+    </Pressable>
   );
 }
 

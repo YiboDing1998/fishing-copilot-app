@@ -158,10 +158,12 @@ export function ReminderCard({
   const cid = (item.url ?? '').match(/^\/#\/(?:c|post|today)\/(.+)$/)?.[1] ?? '';
   const after = /:after$/.test(item.key ?? '');
   const ago = Math.min(Number((item.key ?? '').match(/:d(\d):after$/)?.[1] ?? 0), 2);
+  // trip:<followed spot>:<trip day>:d<days after>:after: the day the log is for, not the latest plan's
+  const date = (item.key ?? '').match(/^trip:[^:]+:(\d{4}-\d\d-\d\d):/)?.[1];
   const when = t(`echo.when.${ago}`);
   return (
     <EchoCard title={words.title ?? ''} text={words.body}>
-      {after && cid ? <EcButton kind="primary" label={t('echo.logCatch')} onPress={() => void logFromPlan(cid)} /> : null}
+      {after && cid ? <EcButton kind="primary" label={t('echo.logCatch')} onPress={() => void logFromPlan(cid, { date })} /> : null}
       {after && cid ? <EcButton label={t('echo.lookBack', { when })} onPress={() => onLookBack(cid, when)} /> : null}
       {!after && cid ? <EcButton label={t('echo.openConversation')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: cid } })} /> : null}
       {/^https?:/.test(item.url ?? '') ? <EcButton kind="primary" label={t('echo.openLink')} onPress={() => onOpenLink(item.url as string)} /> : null}
