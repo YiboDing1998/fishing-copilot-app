@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import Constants from 'expo-constants';
-import { Bell, HardDrive, Info, ListFilter, Lock, Palette, ShieldCheck, Smartphone, Sparkles, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Bell, HardDrive, Info, Lock, Palette, ShieldCheck, Smartphone, UserRound, type LucideIcon } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -22,8 +22,6 @@ const ICONS: Record<PageId, LucideIcon> = {
   notifications: Bell,
   appearance: Palette,
   privacy: Lock,
-  echo: Sparkles,
-  sources: ListFilter,
   permissions: Smartphone,
   storage: HardDrive,
   about: Info,

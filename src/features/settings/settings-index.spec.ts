@@ -16,6 +16,13 @@ describe('settings search', () => {
     expect(searchSettings('blocked', i18n.getFixedT('en'))).toContainEqual(expect.objectContaining({ route: '/settings/blocked' }));
   });
 
+  it("offers nothing of Echo: its memory and the AI's settings open from Me, not from here", () => {
+    expect(searchSettings('Echo', i18n.getFixedT('en'))).toEqual([]);
+    expect(searchSettings('memory', i18n.getFixedT('en'))).toEqual([]);
+    expect(searchSettings('记忆', i18n.getFixedT('zh'))).toEqual([]);
+    expect(searchSettings('信息来源', i18n.getFixedT('zh'))).toEqual([]);
+  });
+
   it('finds nothing for an empty search', () => {
     expect(searchSettings('  ', i18n.getFixedT('en'))).toEqual([]);
   });

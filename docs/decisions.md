@@ -512,8 +512,9 @@ Content, wording and the order of things on each page did not change with the lo
 Jimmy: "你看看设置页面，缺少啥功能，你去参考 Circle 里的设置功能很全面了已经…补充完整". The seven rows that sat at the
 bottom of Me became `/settings` (home with search) and the pages behind it, in `src/features/settings`. Me has one
 way in: the round settings button at its top right (Jimmy, the same day: "应该在我的右上角加一个设置按钮，然后所有设置相关
-的内容都在那里面"). The two rows Me first had at the bottom are gone. Nothing to set sits on Me itself, "Echo & memory"
-included. Where the button sits changed twice that day with the page's look; see the decision on Me below. What Circle has that a chat app needs and this app does not (chat backup,
+的内容都在那里面"). The two rows Me first had at the bottom are gone. Where the button sits changed twice that day with the page's look;
+see the decision on Me below. Echo and the AI's settings went in with the rest at first and came back out five days
+later; see "Echo and the AI's settings open from Me" below. What Circle has that a chat app needs and this app does not (chat backup,
 auto-reply, message receipts, device list, 20-odd more) was left out on purpose; the settings doc lists them.
 
 - **No switch without something behind it.** Phone notifications, a device list, changing the email, password reset by
@@ -587,6 +588,23 @@ system photo sheet. What exactly failed on the phone was not seen (no error reac
 - The upload waits 120 s like a post's photo, not the 20 s of an ordinary call.
 - If he wants to choose the part of the photo for his avatar, add a crop step of the app's own; do not go back to
   `allowsEditing` without seeing it work on a phone.
+
+## Decision (2026-12-30): Echo and the AI's settings open from Me, not from Settings
+
+Jimmy, five days after everything to set had gone behind the settings button: "关于echo的内容和ai的设置移动到我的里面，
+不要放在设置里". Settings is for the app (account, notifications, appearance, privacy, permissions, storage); what
+Echo knows about me and how the AI works for me belong to me.
+
+- **Me has an "Echo" block** under My collection: "Echo & memory" (with how many things it remembers) and "Sources".
+  They are rows, not the lists themselves, so Me stays short; the pages are `/me/echo` and `/sources`.
+- **Settings has neither**: no row on its home, nothing in its search, no link from Privacy. A search for "memory"
+  there finds nothing on purpose. Do not add a second way in.
+- **"Tailor my plans with my fishing log"** moved from Privacy to "Echo & memory": it is a setting of the AI. Privacy
+  keeps who may message me, blocked people and the reminders' rough location.
+- **Reminders stay in Settings** ("Notifications & reminders"): they are the app's notifications, even though Echo
+  writes them. Not asked about; move them if he says so.
+- The page's code is `src/features/me/EchoMemoryScreen.tsx`, its copy is under `me.echo.*`; its server hooks are still
+  `useSetting` ones in `src/features/settings/queries.ts`. The privacy policy now says where the two switches are.
 
 ## Decision (2026-12-25): community posts filled out (following, search, pages, saves, replies, reports, blocks)
 

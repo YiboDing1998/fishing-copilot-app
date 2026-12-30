@@ -452,6 +452,33 @@
         "title": "No liked posts yet",
         "text": "Posts you like show up here."
       }
+    },
+    "echo": {
+      "title": "Echo & memory",
+      "sub": "What Echo remembers and may do for you",
+      "note": "What Fishing Copilot remembers about how you fish, used to pick spots, rigs and answers that suit you. Only fishing-related, and you can edit or delete it anytime.",
+      "learn": "Learn from my chats",
+      "learnSub": "Off: nothing new is saved and saved notes are not used",
+      "facts": "What Echo remembers",
+      "noFacts": "Nothing remembered yet.",
+      "addPh": "e.g. I fish from shore, no boat",
+      "add": "Add",
+      "forget": "Forget everything",
+      "forgetSub": "Deletes everything remembered about you",
+      "forgetTitle": "Forget everything?",
+      "forgetText": "Everything Fishing Copilot remembered about you is deleted. Your plans stay.",
+      "may": "What Echo may do for me",
+      "perm": {
+        "act": "Follow, unfollow, remember",
+        "spend": "Start or update plans"
+      },
+      "permSub": "On: Echo does it; off: it asks first",
+      "editTitle": "Edit this note",
+      "remove": "Delete this note",
+      "personalize": "Tailor plans with my fishing log",
+      "personalizeSub": "Used for your own plans only",
+      "count_one": "Remembers {{count}} thing about you",
+      "count_other": "Remembers {{count}} things about you"
     }
   },
   "map": {
@@ -1027,7 +1054,6 @@
     "signOut": "Sign out",
     "signOutAsk": "Sign out?",
     "signOutText": "The data cached on this phone is cleared and loads again when you sign back in.",
-    "sourcesSub": "Where research looks for reports",
     "sections": {
       "account": "Account",
       "general": "General",
@@ -1113,17 +1139,13 @@
       },
       "dmNote": "Someone you wrote to first can always answer you.",
       "data": "My data",
-      "personalize": "Tailor plans with my fishing log",
-      "personalizeSub": "Used for your own plans only",
       "location": "Reminders use my rough location",
       "locationSub": "Only your state and a point within about 6 miles are kept, for license dates and seasons nearby",
       "locationSaved": "The server now has: around {{state}}, updated {{date}}.",
       "locationSavedNoState": "The server now has a rough location, updated {{date}}.",
       "locationNone": "The server has no location of yours.",
       "locationDenied": "The phone has not allowed location",
-      "locationDeniedText": "Allow location in Settings > System permissions for this switch to take effect.",
-      "memory": "What Echo remembers",
-      "memorySub": "Read it, correct it, or have it all forgotten"
+      "locationDeniedText": "Allow location in Settings > System permissions for this switch to take effect."
     },
     "blocked": {
       "title": "Blocked people",
@@ -1165,29 +1187,6 @@
       "clear": "Clear cache",
       "cleared": "Cleared. Pages and pictures load again when you next open them.",
       "note": "Clearing the cache doesn't sign you out or delete your posts, catches and plans: those are kept on the server."
-    },
-    "echo": {
-      "title": "Echo & memory",
-      "sub": "What Echo remembers and may do for you",
-      "note": "What Fishing Copilot remembers about how you fish, used to pick spots, rigs and answers that suit you. Only fishing-related, and you can edit or delete it anytime.",
-      "learn": "Learn from my chats",
-      "learnSub": "Off: nothing new is saved and saved notes are not used",
-      "facts": "What Echo remembers",
-      "noFacts": "Nothing remembered yet.",
-      "addPh": "e.g. I fish from shore, no boat",
-      "add": "Add",
-      "forget": "Forget everything",
-      "forgetSub": "Deletes everything remembered about you",
-      "forgetTitle": "Forget everything?",
-      "forgetText": "Everything Fishing Copilot remembered about you is deleted. Your plans stay.",
-      "may": "What Echo may do for me",
-      "perm": {
-        "act": "Follow, unfollow, remember",
-        "spend": "Start or update plans"
-      },
-      "permSub": "On: Echo does it; off: it asks first",
-      "editTitle": "Edit this note",
-      "remove": "Delete this note"
     },
     "about": {
       "title": "About Fishing Copilot",
@@ -1245,7 +1244,7 @@
           },
           {
             "h": "How we use it",
-            "p": "To provide the app: making plans, showing your collection and posts, sending reminders. When they are on, Echo uses its memory and your fishing log to make plans fit you; both can be turned off in Settings. We don't sell your personal information or use it for advertising."
+            "p": "To provide the app: making plans, showing your collection and posts, sending reminders. When they are on, Echo uses its memory and your fishing log to make plans fit you; both can be turned off under Me > Echo & memory. We don't sell your personal information or use it for advertising."
           },
           {
             "h": "Who else handles it",
