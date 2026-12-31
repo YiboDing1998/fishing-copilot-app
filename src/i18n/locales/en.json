@@ -13,6 +13,7 @@
     "daysAgo_other": "{{count}} days ago",
     "error": "Something went wrong",
     "loading": "Loading…",
+    "more": "Load more",
     "retry": "Try again",
     "send": "Send",
     "today": "Today",

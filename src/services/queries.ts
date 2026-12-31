@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';
 import { infiniteQueryOptions, useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
 import { peopleApi } from './api/people';
-import { postsApi, type FeedScope, type PostPage } from './api/posts';
+import { postsApi, type FeedScope, type Post, type PostPage } from './api/posts';
 import { queryClient } from './query';
 
 /** My own posts, public and private, newest first (Me, My posts, the map, card backs). */
@@ -85,6 +85,21 @@ export function useSavedPosts() {
 /** The posts I liked, last liked first. */
 export function useLikedPosts() {
   return useQuery({ queryKey: ['posts', 'liked'], queryFn: postsApi.liked });
+}
+
+/**
+ * A like given or taken back: the new count goes into every cached list that holds the post (feeds, searches, mine,
+ * saved), so its card shows it everywhere without loading those lists again. The Liked list itself is loaded again.
+ */
+export function likeChanged(id: string, like: { liked: boolean; likes: number }) {
+  const fix = (p: Post) => (p.id === id ? { ...p, ...like } : p);
+  queryClient.setQueriesData<unknown>({ queryKey: ['posts'] }, (data: unknown) => {
+    if (Array.isArray(data)) return (data as Post[]).map(fix);
+    const paged = data as InfiniteData<PostPage> | undefined;
+    // Anything else under ['posts'] is not a list of posts and stays as it is.
+    return paged?.pages ? { ...paged, pages: paged.pages.map((page) => ({ ...page, posts: page.posts.map(fix) })) } : data;
+  });
+  void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
 }
 
 /**

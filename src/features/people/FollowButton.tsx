@@ -3,6 +3,7 @@ import { Alert, Pressable, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { peopleApi } from '@/services/api/people';
+import { queryClient } from '@/services/query';
 import { Fonts, Radius, useTheme } from '@/theme';
 
 /** Follow / Following, on posts, profiles and lists. */
@@ -21,6 +22,13 @@ export function FollowButton({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [on, setOn] = useState(!!followed);
+  // The page loaded again (followed on their profile, then back to the post): the button shows that, not what it
+  // began with, or the next tap would unfollow.
+  const [from, setFrom] = useState(followed);
+  if (from !== followed) {
+    setFrom(followed);
+    setOn(!!followed);
+  }
   const [busy, setBusy] = useState(false);
   const press = async () => {
     setBusy(true);
@@ -28,6 +36,9 @@ export function FollowButton({
       const r = await peopleApi.follow(handle);
       setOn(r.following);
       onChange?.(r);
+      // Their posts belong in Following from now on (or no longer), and my own counts changed.
+      void queryClient.invalidateQueries({ queryKey: ['posts', 'feed', 'following'] });
+      void queryClient.invalidateQueries({ queryKey: ['people'] });
     } catch (err) {
       Alert.alert(t('common.error'), (err as Error).message);
     } finally {

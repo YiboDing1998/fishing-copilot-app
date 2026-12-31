@@ -3,6 +3,8 @@ import { ActivityIndicator, Pressable, StyleSheet, TextInput, View } from 'react
 import { useLocalSearchParams } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
+import { AppText } from '@/components/ui/app-text';
+import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { NavHeader } from '@/components/ui/nav-header';
 import { Screen } from '@/components/ui/screen';
@@ -42,8 +44,9 @@ function SearchPage({ given }: { given: string }) {
   const people = usePeopleSearch(side === 'people' ? q : '');
   const found = side === 'posts' ? posts : people;
   const none = found.data && !found.data.length;
+  // After a page fails the list stops asking for it on every scroll; the row under the results asks again.
   const more = () => {
-    if (side === 'posts' && posts.hasNextPage && !posts.isFetchingNextPage && !posts.isFetchNextPageError) void posts.fetchNextPage();
+    if (side === 'posts' && posts.hasNextPage && !posts.isFetching && !posts.isFetchNextPageError) void posts.fetchNextPage();
   };
 
   return (
@@ -91,6 +94,12 @@ function SearchPage({ given }: { given: string }) {
       {q && side === 'posts' && posts.data?.length ? <PostGrid posts={posts.data} /> : null}
       {q && side === 'people' ? people.data?.map((c) => <PersonRow key={c.handle} c={c} />) : null}
       {posts.isFetchingNextPage ? <ActivityIndicator color={colors.text} /> : null}
+      {q && side === 'posts' && posts.isFetchNextPageError ? (
+        <>
+          <AppText tone="bad">{posts.error?.message}</AppText>
+          <Button small variant="secondary" label={t('common.retry')} onPress={() => void posts.fetchNextPage()} />
+        </>
+      ) : null}
     </Screen>
   );
 }

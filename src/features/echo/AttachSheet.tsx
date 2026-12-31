@@ -210,6 +210,10 @@ function Posts({ attached, onToggle }: ListProps) {
           })}
         </RowGroup>
       ) : null}
+      {/* Others' posts come a page at a time: the list is what the community tab has loaded, and reads on from here. */}
+      {all && feed.hasNextPage ? (
+        <Button small variant="secondary" label={t('common.more')} onPress={() => void feed.fetchNextPage()} loading={feed.isFetchingNextPage} />
+      ) : null}
     </>
   );
 }
