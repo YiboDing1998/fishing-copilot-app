@@ -34,14 +34,16 @@ export function InboxScreen() {
     messagesApi.news().then(setNews, () => undefined);
   }, []);
   useFocusEffect(load);
+  // Pulling down and "Try again": the counts on the tiles and the list of conversations.
+  const reload = () => {
+    load();
+    void refetch();
+  };
 
   return (
     <Screen
       header={<NavHeader title={t('messages.title')} />}
-      onRefresh={() => {
-        load();
-        void refetch();
-      }}
+      onRefresh={reload}
     >
       <View style={styles.tiles}>
         {ACTIVITY_KINDS.map((k) => {
@@ -71,7 +73,7 @@ export function InboxScreen() {
           );
         })}
       </View>
-      {error && !threads ? <ErrorView message={error} onRetry={load} /> : null}
+      {error && !threads ? <ErrorView message={error} onRetry={reload} /> : null}
       {!threads && !error ? <LoadingView /> : null}
       {threads && !threads.length ? <EmptyView title={t('messages.emptyTitle')} text={t('messages.emptyText')} /> : null}
       {threads?.map((th) => (
