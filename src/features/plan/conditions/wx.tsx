@@ -98,10 +98,11 @@ const ICONS = {
   unknown: [CircleHelp, null],
 } as const;
 
-export function SkyIcon({ kind, size = 22, label }: { kind: SkyKind; size?: number; label?: string }) {
+/** The sky as an icon in its own colour (an amber sun, a blue rain cloud); `color` draws it in one colour, for a coloured block. */
+export function SkyIcon({ kind, size = 22, label, color }: { kind: SkyKind; size?: number; label?: string; color?: string }) {
   const { colors } = useTheme();
-  const [Icon, color] = ICONS[kind];
-  return <Icon size={size} color={color ?? colors.textSecondary} strokeWidth={2} accessibilityLabel={label} />;
+  const [Icon, own] = ICONS[kind];
+  return <Icon size={size} color={color ?? own ?? colors.textSecondary} strokeWidth={2} accessibilityLabel={label} />;
 }
 
 /** Points where the wind blows to (the compass letters next to it say where it comes from). */
@@ -203,7 +204,14 @@ export function Tabs<K extends string>({ options, value, onPick }: { options: [K
           accessibilityState={{ selected: key === value }}
           style={[styles.tab, key === value && { backgroundColor: colors.primary }]}
         >
-          <AppText variant="small" style={[styles.tabLabel, { color: key === value ? colors.onPrimary : colors.textSecondary }]} numberOfLines={1}>
+          {/* The tabs are equal parts of the row: a long English label shrinks to fit rather than being cut off. */}
+          <AppText
+            variant="small"
+            style={[styles.tabLabel, { color: key === value ? colors.onPrimary : colors.textSecondary }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
+          >
             {label}
           </AppText>
         </Pressable>

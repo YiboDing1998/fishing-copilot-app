@@ -21,13 +21,29 @@ const KINDS = [
 /** Set when Settings > Privacy has "reminders use my rough location" off: the phone then never sends where it is. */
 export const LOCATION_OFF = 'reminders.locationOff';
 
+/**
+ * The answer on the first-run guide. "Allow location" and "Not now" are the same choice as the switch in
+ * Settings > Privacy: after "Not now" the phone sends nothing, even once the map or Nearby has the phone's permission,
+ * and the server is asked to forget what the account sent before (from another phone, or before a reinstall), so the
+ * switch does not say off while the server still uses a location.
+ */
+export async function chooseLocation(allow: boolean): Promise<void> {
+  if (allow) return prefs.remove(LOCATION_OFF);
+  prefs.set(LOCATION_OFF, '1');
+  await echoApi.setReminderPrefs({ forget_location: true }).catch(() => undefined);
+}
+
 /** Sends the rough location the reminders use, when the phone and the privacy setting allow it; silent otherwise. */
 export async function sendLocation(): Promise<void> {
   if (prefs.get(LOCATION_OFF)) return;
   const perm = await Location.getForegroundPermissionsAsync();
   if (!perm.granted) return;
   const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+  // Finding the phone takes seconds, and the switch may have been turned off meanwhile: then nothing is sent.
+  if (prefs.get(LOCATION_OFF)) return;
   await echoApi.setReminderPrefs({ location: { latitude: pos.coords.latitude, longitude: pos.coords.longitude } });
+  // Turned off while the location was on its way: the server may have taken "forget" first, so it is told again.
+  if (prefs.get(LOCATION_OFF)) await echoApi.setReminderPrefs({ forget_location: true });
 }
 
 /**
@@ -41,9 +57,10 @@ export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: 
   const insets = useSafeAreaInsets();
   const finish = async (allow: boolean) => {
     prefs.set(INTRO_SEEN, '1');
-    if (allow) prefs.remove(LOCATION_OFF); // "Allow location" here is the same choice as the switch in Settings > Privacy
+    // The choice is on the phone at once; after "Not now" the server forgets while the rest goes on.
+    const chosen = chooseLocation(allow);
     if (allow && (await Location.requestForegroundPermissionsAsync()).granted) await sendLocation().catch(() => undefined);
-    await echoApi.setReminderPrefs({ onboarded: true }).catch(() => undefined);
+    await Promise.all([chosen, echoApi.setReminderPrefs({ onboarded: true }).catch(() => undefined)]);
     onDone();
   };
   return (

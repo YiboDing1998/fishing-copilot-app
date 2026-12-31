@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
@@ -42,9 +42,18 @@ export function RigExtras({ jobId, initial }: { jobId: string; initial: RigState
     return () => clearInterval(timer);
   }, [busy, jobId]);
 
+  // Paid on the server: a second tap before the first one's answer must not start a second run.
+  const calling = useRef(false);
   const call = (kind: Parameters<typeof plansApi.rig>[1], body?: { feedback?: string }) => {
+    if (calling.current) return;
+    calling.current = true;
     setError('');
-    plansApi.rig(jobId, kind, body).then(setRig, (err: Error) => setError(err.message));
+    plansApi
+      .rig(jobId, kind, body)
+      .then(setRig, (err: Error) => setError(err.message))
+      .finally(() => {
+        calling.current = false;
+      });
   };
   const image = rig.image;
   const products = rig.products;

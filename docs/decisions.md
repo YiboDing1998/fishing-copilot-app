@@ -581,8 +581,8 @@ the edit page opened three times and not one `POST /api/people/me/photo` from th
 (`allowsEditing`), which on iOS is the old `UIImagePickerController`; every other page (posts, Echo, fish ID) uses the
 system photo sheet. What exactly failed on the phone was not seen (no error reached Metro's log).
 
-- The cover and the avatar are now picked like every other photo: no crop step, the whole photo is sent
-  (`asUpload`), and the server re-encodes it without EXIF as before. The cover fills the picture on Me, which a
+- The cover and the avatar are now picked like every other photo: no crop step, the whole photo is used, and the
+  server re-encodes it without EXIF as before. (Since 2026-12-31 the app sends a redrawn JPEG, not the file: below.) The cover fills the picture on Me, which a
   square (iOS) or 3:1 (Android) crop never fitted; the avatar is drawn round from the photo's middle.
 - A picker or upload that fails says why in an alert; before, a picker error was not caught.
 - The upload waits 120 s like a post's photo, not the 20 s of an ordinary call.
@@ -619,8 +619,8 @@ side is this entry. What was chosen, and what was left out on purpose:
   phone). Nearby opens first, as before.
 - **Pages**: a feed and a search load one page at a time. The server sends `next` (a cursor, null at the end) and
   the app sends it back as `before`; `useFeed` and `usePostSearch` are infinite queries and `Screen` has
-  `onEndReached`. A Nearby page carries the point it was asked around, so later pages use the same point and the
-  phone is located once per refresh. Saved, Liked and My posts are not paged (the server returns the newest 100):
+  `onEndReached`. Later Nearby pages are asked around the same point as the first, so the phone is located once per
+  refresh; that point is kept in memory only (2026-12-31, below). Saved, Liked and My posts are not paged (the server returns the newest 100):
   page them the same way if anglers get near that.
 - **Search** results stay in the cache for five minutes, not the week other lists do.
 - **Comments** have two levels: a reply to a reply hangs under the same first-level comment and names whom it
@@ -640,3 +640,61 @@ side is this entry. What was chosen, and what was left out on purpose:
 - **Not in this round**: phone push for likes and comments, @mentions, photos in comments, sharing a post to a
   friend in a message, a recommended or hot feed, topic pages, drafts, the list of who liked a post, an admin page
   for reports in the app, post translation.
+
+## Decision (2026-12-31): fixes from the review of PRs 1 to 8
+
+Jimmy asked for a review of every PR (2026-12-30) and then for every finding worth fixing to be fixed. What follows
+is what a later change must keep; the list of findings is in the PR.
+
+- **"Not now" is "location off".** The reminders guide's "Not now" writes the same device preference as the switch in
+  Settings > Privacy (`chooseLocation`), so the rough location is not sent later just because location was allowed
+  for the map. `sendLocation` reads the switch again after the phone was located, and tells the server to forget
+  once more if the switch went off while the location was on its way. "Not now" also asks the server to forget
+  (best effort): the account may have sent a location from another phone or before a reinstall, and the switch
+  must not say off while the server still uses one. An angler who tapped "Not now" before this change still has
+  the switch on: the app cannot tell that tap from a first run.
+- **Someone else's post goes to Echo as facts only** (`postFacts`): the day, the measured size, and the method when it
+  is one of the app's own (`METHODS`). The rig, the size as typed and a method of the author's own words are free
+  text that would reach Echo as if I had written it; the title is cut to 80 characters. This narrows what a
+  stranger can put into my message; the server should still read an attached post as quoted data.
+- **Profile photos leave the phone as a redrawn JPEG** (`profilePhoto`, `expo-image-manipulator`, part of Expo Go):
+  at most 800 px (picture) or 2000 px (cover) on the longest side. The system picker hands over an iPhone's HEIC
+  original untouched, with where it was taken inside and several MB large; `quality` does not change that. Catch
+  photos still go as picked (the post's time and place are read from them); whether the server strips the place
+  from a stored catch photo was not checked in this review and should be before release.
+- **The Nearby point is not cached.** It is a module variable in `src/services/queries.ts`; cached pages and their
+  cursors hold no coordinates (cache `buster` 4 -> 5 throws the old ones away). After a restart the next page
+  locates the phone again.
+- **Sign-in, sign-out and account deletion clear the picture cache too** (`clearServerCache`), as the privacy policy
+  says.
+- **No "Photos" permission.** Photos are picked in the system picker, which needs none; Settings > Permissions lists
+  location and camera only. Do not call `requestMediaLibraryPermissionsAsync` unless the app starts saving to the
+  library.
+- **One request per tap.** Anything that starts research, a plan, a paid picture or a post takes a lock in a ref
+  before the request leaves (state is a render late for a second tap in the same frame): Echo, the spot page,
+  `useStartPlan`, `RigExtras`, Log Catch.
+- **Echo follows a job the server says is running** when it opens (`arrangeConversation(...).running`), like the spot
+  page. If the server ever leaves a job "running" for good, both pages wait for it: end such jobs on the server.
+- **A like is written into the cached lists that hold the post** (`likeChanged`) instead of loading the lists
+  again: loading Nearby again would locate the phone on every like. The write does not make a list look freshly
+  loaded (it keeps its age and its "load again" mark), and it is repeated after a load that was under way, which
+  would otherwise end without it. Cards and the follow button take their state from their props again whenever
+  those change.
+- **Settings switches** (`settingMutation`): while another change to the same record is on its way an answer is not
+  shown, and after the last one the record is read again. Each answer is the whole record, and two can come back
+  in either order. A failed change steps back to what the server is known to hold (the record before the run of
+  changes, then each answer), not to what the row showed before it.
+- **Boats fill the garage's slots in order.** The server keeps one order, not a slot per boat, so the sheet opens on
+  the first empty slot and offers no move that would do nothing. A new boat counts as added once it is made; a
+  failed save of its place is not an error (a retry used to add a second boat).
+- **The map's catches layer reads on to 100 posts** of the Everyone feed; Echo's attach sheet has "Load more". When
+  the community outgrows that, the map needs its own request for the area in view.
+- **Fonts load beside the session check**, not before it; only the first screen waits for them.
+- **Left as they are**, each for a later change of its own: Android's dialog menu shows three actions (my own
+  post's fourth, Delete, needs a sheet; see 2026-12-25); alerts do nothing in the browser build (sign out there
+  has no confirm); video on Android is untried; Messages, History and the spot page keep server data in page state
+  (the chat got a guard against a poll undoing a send, not the move to TanStack Query); Android's reverse geocoder
+  may need the location permission for a pin dropped by hand; on an iPhone a sheet or a fish card opened while
+  the garage or the pond is held sideways still opens upright (letting the modal follow the window's shape was
+  tried and taken back: the card is sized from the width alone, so its close button left the screen, and a modal
+  that allows a turn the screen lock does not can crash on iOS; it needs a phone to get right).

@@ -87,6 +87,10 @@ export function LogCatchScreen() {
   const [moment, setMoment] = useState<Moment | null>(null);
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  // Set before the request leaves: a second tap on Save in the same moment must not make a second post.
+  const sent = useRef(false);
+  // Counts the points picked, so names that come back late for an earlier point are dropped.
+  const picked = useRef(0);
 
   // Editing: the same steps, filled in from the saved post.
   useEffect(() => {
@@ -109,6 +113,9 @@ export function LogCatchScreen() {
         setRig(p.rig ?? '');
         setNote(p.note ?? '');
         setVisibility(p.visibility);
+        // Where the time and the place came from was said when the post was made. Only what is changed now is sent
+        // again; a new post's "typed now, no photo" must not be written over it.
+        setMeta({});
       },
       (err: Error) => setMsg(err.message),
     );
@@ -116,10 +123,17 @@ export function LogCatchScreen() {
 
   // A new point: its county and state, and the waters near it (a name the angler chose stays).
   const pickPoint = (lat: number, lon: number, from: string) => {
+    const n = ++picked.current;
     setPoint({ lat, lon });
     setMeta((m) => ({ ...m, place_from: from }));
-    void placeOf(lat, lon).then((p) => setPlace((old) => ({ county: p.county || old.county, state: p.state || old.state })));
+    // What is found here replaces the last point's county and state whole (a county found without a state must not
+    // keep the old state). When the phone could not be asked, the old ones stay: they are most likely still right
+    // (the plan's state), and none at all would be saved otherwise.
+    void placeOf(lat, lon).then((p) => {
+      if (p && picked.current === n) setPlace(p);
+    });
     void watersNear(lat, lon).then((names) => {
+      if (picked.current !== n) return;
       setNearby(names);
       if (names.length && !waterTyped) setWater(names[0]);
     });
@@ -183,9 +197,11 @@ export function LogCatchScreen() {
   };
 
   const fish = species || typed;
+  // An edit keeps what this form does not show: the plan the post belongs to, and "no catch" on a post made as one on
+  // the web (count 0).
   const draft = (): PostDraft => ({
-    conversation_id: params.conversation_id ?? '',
-    skunk: false,
+    conversation_id: editing ? (editing.conversation_id ?? '') : (params.conversation_id ?? ''),
+    skunk: editing ? editing.count === 0 : false,
     photo_ids: shots.map((s) => s.id),
     species: fish.trim(),
     species_ai: ai,
@@ -203,19 +219,22 @@ export function LogCatchScreen() {
     caught_at: caughtAt,
     length_in: length,
     weight_lb: weight,
-    meta,
+    ...(Object.keys(meta).length ? { meta } : {}),
   });
   const save = async () => {
+    if (sent.current) return;
+    sent.current = true;
     setSaving(true);
     setMsg('');
     try {
-      const item = editing ? await postsApi.update(editing.id, { ...draft(), count: Math.max(1, editing.count || 1) }) : await postsApi.create(draft());
+      const item = editing ? await postsApi.update(editing.id, { ...draft(), count: editing.count ?? 1 }) : await postsApi.create(draft());
       void queryClient.invalidateQueries({ queryKey: ['posts'] });
       void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });
     } catch (err) {
       setMsg((err as Error).message);
       setSaving(false);
+      sent.current = false;
     }
   };
 
@@ -261,7 +280,14 @@ export function LogCatchScreen() {
                 <AppText style={[styles.railNum, { color: i === step ? Block.ink : colors.textSecondary }]}>{i + 1}</AppText>
               )}
             </View>
-            <AppText variant="tiny" numberOfLines={1} style={{ color: i === step ? Block.ink : i < step ? colors.onPrimary : colors.textSecondary }}>
+            {/* Four tiles share the row: "When & where" shrinks to fit rather than being cut off. */}
+            <AppText
+              variant="tiny"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={{ color: i === step ? Block.ink : i < step ? colors.onPrimary : colors.textSecondary }}
+            >
               {label}
             </AppText>
           </Pressable>
@@ -319,7 +345,7 @@ export function LogCatchScreen() {
                 </View>
               ) : null}
             </View>
-            {meta.photo_time !== 'none' ? (
+            {meta.photo_time && meta.photo_time !== 'none' ? (
               <View style={styles.found}>
                 <Found
                   ok={meta.time_from === 'photo'}

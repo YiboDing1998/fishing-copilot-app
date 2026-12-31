@@ -42,6 +42,9 @@ export function SpotScreen() {
   const [draft, setDraft] = useState('');
   const [openOlder, setOpenOlder] = useState<string | null>(null);
   const scroll = useRef<ScrollViewInstance>(null);
+  // Set before a request leaves and read in the same tap: state would still show the last render to a second tap.
+  const sending = useRef(false);
+  const acting = useRef(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -71,15 +74,19 @@ export function SpotScreen() {
     void load();
   });
 
+  // To the end when a question goes out and when its progress first shows, not on every poll: the angler can scroll
+  // up and read the plan while the answer is being worked on.
+  const working = !!live;
   useEffect(() => {
-    if (pending || live) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
-  }, [pending, live]);
+    if (pending || working) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+  }, [pending, working]);
 
+  /** Sends a question; false when it did not reach the server. */
   const send = useCallback(
     async (text: string, opts?: SendOptions) => {
       const message = text.trim();
-      if (!message || runningId || !id) return;
-      setDraft('');
+      if (!message || runningId || !id || sending.current) return false;
+      sending.current = true;
       setPending(message);
       setSendError(null);
       try {
@@ -94,23 +101,40 @@ export function SpotScreen() {
           language: currentLanguage(),
         });
         setRunningId(res.job_id);
+        return true;
       } catch (err) {
+        setPending(null);
         setSendError((err as Error).message);
+        return false;
+      } finally {
+        sending.current = false;
       }
     },
     [chosen, id, runningId],
   );
 
+  // The composer empties at once and gets its words back if the question did not go out (unless more was typed since).
+  const sendDraft = async () => {
+    // A second tap while the first is on its way: nothing, or it would put the question it finds back in the composer.
+    if (sending.current) return;
+    const typed = draft;
+    setDraft('');
+    if (!(await send(typed))) setDraft((now) => now || typed);
+  };
+
   const update = useCallback(
     async (date: string) => {
       const latest = arranged?.latest;
-      if (!latest) return;
+      if (!latest || acting.current) return;
+      acting.current = true;
       try {
         // An update re-reads only the community sources still ticked; other sources are not searched again.
         await plansApi.refresh(latest.id, date, chosen(), currentLanguage());
         await load();
       } catch (err) {
         setSendError((err as Error).message);
+      } finally {
+        acting.current = false;
       }
     },
     [arranged, chosen, load],
@@ -118,13 +142,16 @@ export function SpotScreen() {
 
   const toggleFollow = async () => {
     const latest = arranged?.latest;
-    if (!latest) return;
+    if (!latest || acting.current) return;
+    acting.current = true;
     try {
       if (following) await watchesApi.unfollow(following.id);
       else await watchesApi.follow(latest.id);
       await load();
     } catch (err) {
       setSendError((err as Error).message);
+    } finally {
+      acting.current = false;
     }
   };
 
@@ -234,7 +261,7 @@ export function SpotScreen() {
         {arranged.nextQuestions.length && !runningId ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggest}>
             {arranged.nextQuestions.map((q) => (
-              <Chip key={q} label={q} onPress={() => send(q)} />
+              <Chip key={q} label={q} onPress={() => void send(q)} />
             ))}
           </ScrollView>
         ) : null}
@@ -247,7 +274,7 @@ export function SpotScreen() {
             multiline
             style={[Typography.bodyRegular, styles.input, { color: colors.text }]}
           />
-          <SendButton onPress={() => send(draft)} disabled={!draft.trim() || !!runningId} />
+          <SendButton onPress={() => void sendDraft()} disabled={!draft.trim() || !!runningId} />
         </View>
         <AppText variant="tiny" tone="secondary" style={styles.note}>
           {t('chat.disclaimer')}

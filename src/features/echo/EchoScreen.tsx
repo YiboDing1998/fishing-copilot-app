@@ -25,6 +25,7 @@ import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Block, Fonts, Radius, Spacing, Typography, useTheme, withAlpha } from '@/theme';
 import { nice } from '../community/post-text';
 import { asUpload } from '../log/picked';
+import { arrangeConversation } from '../plan/arrange';
 import { withAttachments, type Attachment } from '../plan/attachments';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, AssistantBlock, ClarifyCard, ProgressView, UserBubble } from '../plan/components/JobViews';
@@ -75,11 +76,18 @@ export function EchoScreen() {
   const [attached, setAttached] = useState<Attachment[]>([]);
   const [intro, setIntro] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  // Set before a request leaves and read in the same tap: state would still show the last render to a second tap.
+  const sending = useRef(false);
+  const acting = useRef(false);
   const load = useCallback(async () => {
     try {
       const [echo, today, reminders] = await Promise.all([echoApi.state(), watchesApi.today(), echoApi.reminders().catch(() => [] as Reminder[])]);
       const conv = await plansApi.get(echo.conversation_id);
       setData({ echo, today, reminders, messages: conv.conversation.messages, jobs: conv.jobs });
+      // A question still being answered (the app was closed meanwhile): its progress shows again and no second one
+      // can be sent. One this page already follows stays; the poll ends it.
+      const { running } = arrangeConversation(conv.conversation.messages, conv.jobs);
+      setRunningId((now) => now ?? running);
       // First run on this device or account: the reminders guide; later, the rough location once a day.
       echoApi.reminderPrefs().then(
         (r) => {
@@ -104,15 +112,19 @@ export function EchoScreen() {
     setRunningId(null);
     void load();
   });
+  // To the end when the thread loads, a message goes out, its progress first shows or something went wrong (the error
+  // is the last line), not on every poll: the angler can scroll up and read while Echo is working.
+  const working = !!live;
   useEffect(() => {
     const id = setTimeout(() => scroll.current?.scrollToEnd({ animated: !!data }), 80);
     return () => clearTimeout(id);
-  }, [data, pending, live]);
+  }, [data, pending, working, sendError]);
 
   /** Sends a message; false when it did not reach the server. */
   const ask = async (text: string) => {
     const message = text.trim();
-    if (!message || runningId || !data) return false;
+    if (!message || runningId || !data || sending.current) return false;
+    sending.current = true;
     setPending(message);
     setSendError(null);
     try {
@@ -124,18 +136,24 @@ export function EchoScreen() {
       setPending(null);
       setSendError((err as Error).message);
       return false;
+    } finally {
+      sending.current = false;
     }
   };
 
-  // The composer empties at once and gets its content back if the message did not go out.
+  // The composer empties at once and gets its content back if the message did not go out. A request can take 20 s to
+  // fail: what was typed or attached meanwhile stays, and the old attachments come back beside it.
   const send = async () => {
+    // A second tap while the first is on its way: nothing, or it would put the message it finds back in the composer.
+    if (sending.current) return;
+    const typed = draft;
     const items = attached;
     setDraft('');
     setAttached([]);
     setPanel(false);
-    if (await ask(withAttachments(draft, items, (k) => t(`attach.line.${k}`)))) return;
-    setDraft(draft);
-    setAttached(items);
+    if (await ask(withAttachments(typed, items, (k) => t(`attach.line.${k}`)))) return;
+    setDraft((now) => now || typed);
+    setAttached((now) => [...now, ...items.filter((old) => !now.some((a) => a.key === old.key))]);
   };
 
   // Newest first, so what was just added is in view in the tray.
@@ -191,27 +209,38 @@ export function EchoScreen() {
 
   // A plan Echo offers starts its own conversation and opens as its own page.
   const startPlan = async (text: string, fromJob: string, anyway?: boolean) => {
+    if (sending.current) return;
+    sending.current = true;
     try {
       const { sources, social } = chosen();
       const res = await plansApi.start({ message: text, sources, social, forcePlan: true, planAnyway: anyway, fromJob, language: currentLanguage() });
       router.push({ pathname: '/spot/[id]', params: { id: res.conversation_id } });
     } catch (err) {
       setSendError((err as Error).message);
+    } finally {
+      sending.current = false;
     }
   };
 
   // After a trip: go over the day in the spot's own conversation, where the plan is.
   const lookBack = async (cid: string) => {
+    if (sending.current) return;
+    sending.current = true;
     try {
       const { sources, social } = chosen();
       await plansApi.start({ message: t('echo.lookBackAsk'), conversationId: cid, sources, social, language: currentLanguage() });
     } catch {
       // The spot page shows the conversation either way.
+    } finally {
+      sending.current = false;
     }
     router.push({ pathname: '/spot/[id]', params: { id: cid } });
   };
 
+  // An OK or a dismissal: one at a time, so a second tap on "OK" cannot run the action twice.
   const act = async (fn: () => Promise<unknown>) => {
+    if (acting.current) return;
+    acting.current = true;
     try {
       const res = (await fn()) as { link?: string } | undefined;
       if (res?.link) {
@@ -220,6 +249,8 @@ export function EchoScreen() {
       }
     } catch (err) {
       setSendError((err as Error).message);
+    } finally {
+      acting.current = false;
     }
     void load();
   };

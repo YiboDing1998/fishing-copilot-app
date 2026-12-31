@@ -18,13 +18,13 @@ function mapboxToken(): Promise<string> {
   return token;
 }
 
-/** County and state from the phone's own reverse geocoder. */
-export async function placeOf(lat: number, lon: number): Promise<{ county: string; state: string }> {
+/** County and state from the phone's own reverse geocoder; null when it could not be asked (offline, not allowed). */
+export async function placeOf(lat: number, lon: number): Promise<{ county: string; state: string } | null> {
   try {
     const [hit] = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon });
     return { county: (hit?.subregion ?? '').replace(/ County$/, ''), state: hit?.region ?? '' };
   } catch {
-    return { county: '', state: '' };
+    return null;
   }
 }
 

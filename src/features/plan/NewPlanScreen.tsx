@@ -57,11 +57,11 @@ export function NewPlanScreen() {
     if (!state) {
       setMissing('state');
       Alert.alert(t('newPlan.needState'));
-      return;
+      return false;
     }
     setBusy(true);
     try {
-      await startPlan(text, { state, ...extra });
+      return await startPlan(text, { state, ...extra });
     } finally {
       setBusy(false);
     }
@@ -77,7 +77,9 @@ export function NewPlanScreen() {
       currentLanguage() === 'zh'
         ? `我想在 ${label}（${date}）去 ${state} 的 ${location.trim()} 钓 ${species.trim()}。`
         : `I want to fish for ${species.trim()} at ${location.trim()}, ${state} on ${label} (${date}).`;
-    void run(text, { location: location.trim(), species: species.trim(), date, forcePlan: true }).then(() => {
+    // The form empties only once the plan started: with no state picked or a failed request, what was typed stays.
+    void run(text, { location: location.trim(), species: species.trim(), date, forcePlan: true }).then((started) => {
+      if (!started) return;
       setLocation('');
       setSpecies('');
     });

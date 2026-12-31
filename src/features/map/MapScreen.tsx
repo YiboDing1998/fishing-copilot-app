@@ -22,6 +22,7 @@ import { MapCanvas } from './MapCanvas';
 import { BASES, DEFAULT_LAYERS, LAYERS, PIN, SEATTLE, type BaseMap, type CanvasHandle, type Layers, type MySpot, type Pick, type Region } from './map-types';
 
 const SAVED = 'map.layers';
+const MAP_POSTS = 100;
 // One empty list for hidden layers, so the memoized map canvas sees the same props and keeps its markers.
 const NONE: never[] = [];
 
@@ -91,6 +92,14 @@ export function MapScreen() {
     [watches.data],
   );
   const posts = useMemo(() => (feed.data?.posts ?? NONE).filter((p) => !p.mine), [feed.data]);
+  // The catches layer is the Everyone feed, which comes a page at a time: the map reads on past the community tab's
+  // first page, up to MAP_POSTS posts. That covers the newest catches while the community is small; when it no longer
+  // does, the map needs its own request for the area in view.
+  const loaded = feed.data?.posts.length ?? 0;
+  const { hasNextPage, isFetching, isFetchNextPageError, fetchNextPage } = feed;
+  useEffect(() => {
+    if (layers.catches && hasNextPage && !isFetching && !isFetchNextPageError && loaded < MAP_POSTS) void fetchNextPage();
+  }, [layers.catches, hasNextPage, isFetching, isFetchNextPageError, loaded, fetchNextPage]);
   const mine = myPosts.data ?? NONE;
   useEffect(() => {
     // Start where the angler is when location is already allowed; ask only from the button or the note.

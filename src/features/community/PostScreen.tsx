@@ -13,6 +13,7 @@ import { ErrorView, LoadingView } from '@/components/ui/state-views';
 import { serverUrl } from '@/services/api/client';
 import { COMMENT_MAX, photoUrl, postsApi, type Comment, type Post } from '@/services/api/posts';
 import { queryClient } from '@/services/query';
+import { likeChanged } from '@/services/queries';
 import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { blockPerson } from '../people/block';
@@ -48,6 +49,8 @@ export function PostScreen() {
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const [viewing, setViewing] = useState<number | null>(null);
   const [reporting, setReporting] = useState<ReportTarget | null>(null);
+  // The first-level comment my last reply went under: its replies show unfolded, so the reply is seen to be there.
+  const [repliedIn, setRepliedIn] = useState('');
   const input = useRef<TextInputInstance>(null);
 
   const load = useCallback(async () => {
@@ -80,15 +83,16 @@ export function PostScreen() {
   const like = async () => {
     try {
       const r = await postsApi.like(post.id);
-      setPost({ ...post, liked: r.liked, likes: r.likes });
-      void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
+      // On top of the post as it is by then: a save tapped meanwhile must not be undone on screen by this answer.
+      setPost((p) => (p ? { ...p, liked: r.liked, likes: r.likes } : p));
+      likeChanged(post.id, { liked: r.liked, likes: r.likes });
     } catch {
       // Stays as it was.
     }
   };
   const save = () =>
     postsApi.save(post.id, !post.saved).then((r) => {
-      setPost({ ...post, ...r });
+      setPost((p) => (p ? { ...p, ...r } : p));
       void queryClient.invalidateQueries({ queryKey: ['posts', 'saved'] });
     }, fail);
   const send = async () => {
@@ -97,6 +101,7 @@ export function PostScreen() {
     setSending(true);
     try {
       setComments(await postsApi.comment(post.id, body, replyTo?.id));
+      setRepliedIn(replyTo ? replyTo.parent || replyTo.id : '');
       setWords('');
       setReplyTo(null);
     } catch (err) {
@@ -125,11 +130,14 @@ export function PostScreen() {
           }, fail),
       },
     ]);
+  // The post's own author blocked (from the post or from a comment of theirs): the post is no longer theirs to see, and
+  // liking or commenting would fail, so the page closes. Anyone else: their comments go from the list.
+  const afterBlock = (handle?: string) => (handle && handle === post.author_handle ? router.back() : void load());
   const commentMenu = (c: Comment) => {
     const who = c.author_handle ? { handle: c.author_handle, name: c.author } : undefined;
     showMenu([
       { label: t('posts.report'), danger: true, go: () => setReporting({ kind: 'comment', id: c.id, who }) },
-      ...(who ? [{ label: t('people.blockName', { name: who.name }), danger: true, go: () => blockPerson(who, () => void load()) }] : []),
+      ...(who ? [{ label: t('people.blockName', { name: who.name }), danger: true, go: () => blockPerson(who, () => afterBlock(who.handle)) }] : []),
     ]);
   };
   const reportPost = () =>
@@ -283,7 +291,14 @@ export function PostScreen() {
         </View>
         <View style={[styles.comments, { backgroundColor: colors.surface }]}>
           <AppText variant="h3">{comments.length ? t('posts.commentCount', { count: comments.length }) : t('posts.noComments')}</AppText>
-          <CommentThreads comments={comments} onReply={answer} onLike={(c) => void likeComment(c)} onDelete={removeComment} onMore={commentMenu} />
+          <CommentThreads
+            comments={comments}
+            openThread={repliedIn}
+            onReply={answer}
+            onLike={(c) => void likeComment(c)}
+            onDelete={removeComment}
+            onMore={commentMenu}
+          />
           {!comments.length ? (
             <AppText variant="caption" tone="secondary">
               {shareable ? t('posts.commentHint') : t('posts.privateHint')}
@@ -358,7 +373,7 @@ export function PostScreen() {
       <ReportSheet
         target={reporting}
         onClose={() => setReporting(null)}
-        onBlocked={(target) => (target.kind === 'post' ? router.back() : void load())}
+        onBlocked={(target) => afterBlock(target.who?.handle)}
       />
     </View>
   );

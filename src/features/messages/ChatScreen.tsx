@@ -28,10 +28,15 @@ export function ChatScreen() {
   const [error, setError] = useState<string | null>(null);
   const [words, setWords] = useState('');
   const scroll = useRef<ScrollViewInstance>(null);
+  // Goes up when a message leaves and again when its answer is in. A poll asked before either comes back without
+  // the new message and is dropped, or the message just sent would vanish until the next poll.
+  const sends = useRef(0);
 
   const load = useCallback(() => {
+    const asked = sends.current;
     messagesApi.thread(id).then(
       (r) => {
+        if (asked !== sends.current) return;
         setWho(r.who);
         setItems(r.items);
         setError(null);
@@ -55,8 +60,11 @@ export function ChatScreen() {
     const body = words.trim();
     if (!body) return;
     setWords('');
+    sends.current += 1;
     try {
-      setItems(await messagesApi.send(id, body));
+      const items = await messagesApi.send(id, body);
+      sends.current += 1;
+      setItems(items);
     } catch (err) {
       setWords(body);
       Alert.alert(t('common.error'), (err as Error).message);
