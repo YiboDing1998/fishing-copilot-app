@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { ListFilter, Plus, Sparkles, Trash2, Wand2 } from 'lucide-react-native';
+import { Fish, ListFilter, Plus, Sparkles, Trash2, Wand2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -15,14 +15,15 @@ import { ToolButton } from '@/components/ui/tool-button';
 import { memoryApi } from '@/services/api/memory';
 import { useResearchPrefs } from '@/stores/researchPrefsStore';
 import { Spacing, useTheme } from '@/theme';
-import { Loaded } from './Loaded';
-import { useEchoMay, useMemory, useMemoryChange, useSetEchoMay, useSetLearning } from './queries';
+import { Loaded } from '../settings/Loaded';
+import { useEchoMay, useMemory, useMemoryChange, usePersonalize, useSetEchoMay, useSetLearning, useSetPersonalize } from '../settings/queries';
 
 const FACT_MAX = 300;
 
 /**
- * Echo & memory: what Echo remembers about how I fish (read, add, correct, delete, or forget all of it), whether it
- * learns from chats, what it may do without asking, and where its research looks.
+ * Echo & memory, opened from Me (Jimmy, 2026-12-30: Echo and the AI's settings are not in Settings): what Echo
+ * remembers about how I fish (read, add, correct, delete, or forget all of it), whether it learns from chats, what it
+ * may do without asking, whether my fishing log tailors my plans, and where its research looks.
  */
 export function EchoMemoryScreen() {
   const { t } = useTranslation();
@@ -32,6 +33,8 @@ export function EchoMemoryScreen() {
   const change = useMemoryChange();
   const may = useEchoMay();
   const setMay = useSetEchoMay();
+  const personalize = usePersonalize();
+  const setPersonalize = useSetPersonalize();
   const sourcesOn = useResearchPrefs((s) => s.enabled.length);
   const [newFact, setNewFact] = useState('');
   const [editing, setEditing] = useState<{ id: number; fact: string } | null>(null);
@@ -52,27 +55,27 @@ export function EchoMemoryScreen() {
     change.mutate(() => memoryApi.remove(editing.id), { onSuccess: () => setEditing(null) });
   };
   const confirmForget = () =>
-    Alert.alert(t('settings.echo.forgetTitle'), t('settings.echo.forgetText'), [
+    Alert.alert(t('me.echo.forgetTitle'), t('me.echo.forgetText'), [
       { text: t('common.cancel'), style: 'cancel' },
-      { text: t('settings.echo.forget'), style: 'destructive', onPress: () => change.mutate(memoryApi.forgetAll) },
+      { text: t('me.echo.forget'), style: 'destructive', onPress: () => change.mutate(memoryApi.forgetAll) },
     ]);
 
   return (
-    <Screen header={<NavHeader title={t('settings.echo.title')} />}>
-      <AppText tone="secondary">{t('settings.echo.note')}</AppText>
+    <Screen header={<NavHeader title={t('me.echo.title')} />}>
+      <AppText tone="secondary">{t('me.echo.note')}</AppText>
       <Loaded query={memory}>
         {(m) => (
           <>
             <RowGroup>
               <RowItem
                 icon={<Sparkles size={18} color={colors.text} />}
-                title={t('settings.echo.learn')}
-                subtitle={t('settings.echo.learnSub')}
+                title={t('me.echo.learn')}
+                subtitle={t('me.echo.learnSub')}
                 value={m.enabled}
                 onValueChange={(on) => setLearning.mutate(on)}
               />
             </RowGroup>
-            <SectionTitle title={t('settings.echo.facts')} />
+            <SectionTitle title={t('me.echo.facts')} />
             {m.items.length ? (
               <RowGroup>
                 {m.items.map((item) => (
@@ -81,19 +84,19 @@ export function EchoMemoryScreen() {
               </RowGroup>
             ) : (
               <AppText variant="small" tone="secondary">
-                {t('settings.echo.noFacts')}
+                {t('me.echo.noFacts')}
               </AppText>
             )}
             <View style={styles.add}>
               <TextField
                 value={newFact}
                 onChangeText={setNewFact}
-                placeholder={t('settings.echo.addPh')}
+                placeholder={t('me.echo.addPh')}
                 maxLength={FACT_MAX}
                 returnKeyType="done"
                 onSubmitEditing={add}
               />
-              <ToolButton label={t('settings.echo.add')} onPress={add}>
+              <ToolButton label={t('me.echo.add')} onPress={add}>
                 <Plus size={22} color={colors.text} />
               </ToolButton>
             </View>
@@ -102,8 +105,8 @@ export function EchoMemoryScreen() {
                 <RowItem
                   icon={<Trash2 size={18} color={colors.warn} />}
                   tone="warn"
-                  title={t('settings.echo.forget')}
-                  subtitle={t('settings.echo.forgetSub')}
+                  title={t('me.echo.forget')}
+                  subtitle={t('me.echo.forgetSub')}
                   onPress={confirmForget}
                 />
               </RowGroup>
@@ -112,7 +115,7 @@ export function EchoMemoryScreen() {
         )}
       </Loaded>
 
-      <SectionTitle title={t('settings.echo.may')} />
+      <SectionTitle title={t('me.echo.may')} />
       <Loaded query={may}>
         {(perms) => (
           <RowGroup>
@@ -120,8 +123,8 @@ export function EchoMemoryScreen() {
               <RowItem
                 key={key}
                 icon={<Wand2 size={18} color={colors.text} />}
-                title={t(`settings.echo.perm.${key}`)}
-                subtitle={t('settings.echo.permSub')}
+                title={t(`me.echo.perm.${key}`)}
+                subtitle={t('me.echo.permSub')}
                 value={perms[key] === 'auto'}
                 onValueChange={(on) => setMay.mutate({ key, mode: on ? 'auto' : 'ask' })}
               />
@@ -130,6 +133,15 @@ export function EchoMemoryScreen() {
         )}
       </Loaded>
       <RowGroup>
+        {personalize.data ? (
+          <RowItem
+            icon={<Fish size={18} color={colors.text} />}
+            title={t('me.echo.personalize')}
+            subtitle={t('me.echo.personalizeSub')}
+            value={personalize.data.personalize}
+            onValueChange={(on) => setPersonalize.mutate(on)}
+          />
+        ) : null}
         <RowItem
           icon={<ListFilter size={18} color={colors.text} />}
           title={t('sources.title')}
@@ -140,7 +152,7 @@ export function EchoMemoryScreen() {
 
       <Sheet
         visible={!!editing}
-        title={t('settings.echo.editTitle')}
+        title={t('me.echo.editTitle')}
         onClose={() => setEditing(null)}
         footer={<Button label={t('common.save')} onPress={saveEdit} loading={change.isPending} disabled={!editing?.fact.trim()} />}
       >
@@ -149,9 +161,9 @@ export function EchoMemoryScreen() {
           onChangeText={(fact) => setEditing((now) => (now ? { ...now, fact } : now))}
           maxLength={FACT_MAX}
           multiline
-          accessibilityLabel={t('settings.echo.editTitle')}
+          accessibilityLabel={t('me.echo.editTitle')}
         />
-        <Button variant="danger" label={t('settings.echo.remove')} onPress={removeEdited} />
+        <Button variant="danger" label={t('me.echo.remove')} onPress={removeEdited} />
       </Sheet>
     </Screen>
   );

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import * as Location from 'expo-location';
-import { Ban, FileText, Fish, MapPin, Sparkles } from 'lucide-react-native';
+import { Ban, FileText, MapPin } from 'lucide-react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
@@ -16,11 +16,12 @@ import { prefs } from '@/storage';
 import { useTheme } from '@/theme';
 import { LOCATION_OFF, sendLocation } from '../echo/RemindersIntro';
 import { Loaded } from './Loaded';
-import { useDmFrom, useForgetLocation, usePersonalize, useReminderPrefs, useSetDmFrom, useSetPersonalize } from './queries';
+import { useDmFrom, useForgetLocation, useReminderPrefs, useSetDmFrom } from './queries';
 
 /**
- * Privacy: who may message me, who I blocked, whether my log tailors my plans, and the rough location the reminders
- * use. The location switch is this phone's (it decides whether the phone sends anything); the rest is the account's.
+ * Privacy: who may message me, who I blocked, and the rough location the reminders use. The location switch is this
+ * phone's (it decides whether the phone sends anything); the rest is the account's. What Echo remembers and whether
+ * my log tailors my plans are on Echo & memory, which opens from Me.
  */
 export function PrivacyScreen() {
   const { t } = useTranslation();
@@ -28,8 +29,6 @@ export function PrivacyScreen() {
   const queryClient = useQueryClient();
   const from = useDmFrom();
   const setFrom = useSetDmFrom();
-  const personalize = usePersonalize();
-  const setPersonalize = useSetPersonalize();
   const reminders = useReminderPrefs();
   const forget = useForgetLocation();
   const [sendsLocation, setSendsLocation] = useState(() => !prefs.get(LOCATION_OFF));
@@ -85,15 +84,6 @@ export function PrivacyScreen() {
 
       <SectionTitle title={t('settings.privacy.data')} />
       <RowGroup>
-        {personalize.data ? (
-          <RowItem
-            icon={<Fish size={18} color={colors.text} />}
-            title={t('settings.privacy.personalize')}
-            subtitle={t('settings.privacy.personalizeSub')}
-            value={personalize.data.personalize}
-            onValueChange={(on) => setPersonalize.mutate(on)}
-          />
-        ) : null}
         <RowItem
           icon={<MapPin size={18} color={colors.text} />}
           title={t('settings.privacy.location')}
@@ -114,12 +104,6 @@ export function PrivacyScreen() {
       ) : null}
 
       <RowGroup>
-        <RowItem
-          icon={<Sparkles size={18} color={colors.text} />}
-          title={t('settings.privacy.memory')}
-          subtitle={t('settings.privacy.memorySub')}
-          onPress={() => router.push('/settings/echo')}
-        />
         <RowItem
           icon={<FileText size={18} color={colors.text} />}
           title={t('settings.legal.privacy.title')}

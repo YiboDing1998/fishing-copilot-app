@@ -91,6 +91,7 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="me/pond" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen dangerouslySingular name="me/posts" />
           <Stack.Screen dangerouslySingular name="me/edit" />
+          <Stack.Screen dangerouslySingular name="me/echo" />
           <Stack.Screen dangerouslySingular name="settings/index" />
           <Stack.Screen dangerouslySingular name="settings/account" />
           <Stack.Screen dangerouslySingular name="settings/notifications" />
@@ -99,7 +100,6 @@ function RootStack() {
           <Stack.Screen dangerouslySingular name="settings/blocked" />
           <Stack.Screen dangerouslySingular name="settings/permissions" />
           <Stack.Screen dangerouslySingular name="settings/storage" />
-          <Stack.Screen dangerouslySingular name="settings/echo" />
           <Stack.Screen dangerouslySingular name="settings/about" />
           <Stack.Screen dangerouslySingular name="settings/legal/[doc]" />
           <Stack.Screen dangerouslySingular name="settings/credits" />
