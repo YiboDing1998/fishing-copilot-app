@@ -43,7 +43,6 @@ const INSIDE: { page: PageId; title: string; route?: Href }[] = [
   { page: 'privacy', title: 'settings.privacy.location' },
   { page: 'permissions', title: 'settings.permissions.location.title' },
   { page: 'permissions', title: 'settings.permissions.camera.title' },
-  { page: 'permissions', title: 'settings.permissions.photos.title' },
   { page: 'storage', title: 'settings.storage.clear' },
   { page: 'about', title: 'settings.about.version' },
   { page: 'about', title: 'settings.legal.terms.title', route: '/settings/legal/terms' },

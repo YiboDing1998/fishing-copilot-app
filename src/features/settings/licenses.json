@@ -60,6 +60,11 @@
     "url": "https://github.com/expo/expo"
   },
   {
+    "name": "expo-image-manipulator",
+    "license": "MIT",
+    "url": "https://github.com/expo/expo"
+  },
+  {
     "name": "expo-image-picker",
     "license": "MIT",
     "url": "https://github.com/expo/expo"

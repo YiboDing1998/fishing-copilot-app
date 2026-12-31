@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react';
 import { useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';
-import { useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
+import { infiniteQueryOptions, useInfiniteQuery, useQuery, type InfiniteData } from '@tanstack/react-query';
 import { peopleApi } from './api/people';
 import { postsApi, type FeedScope, type PostPage } from './api/posts';
 import { queryClient } from './query';
@@ -12,9 +12,7 @@ export function useMyPosts() {
 }
 
 type Place = { lat: number; lon: number };
-/** `at` is the point a Nearby page was asked around; the following page is asked around the same one. */
-type FeedPage = PostPage & { noLocation: boolean; at: Place | null };
-type FeedCursor = { before: number; at: Place | null };
+type FeedPage = PostPage & { noLocation: boolean };
 const flat = (data: InfiniteData<FeedPage>) => ({ posts: data.pages.flatMap((p) => p.posts), noLocation: data.pages[0].noLocation });
 
 /** Where the phone is, roughly; null when the angler has not allowed location. */
@@ -25,6 +23,27 @@ async function here(): Promise<Place | null> {
   return { lat: pos.coords.latitude, lon: pos.coords.longitude };
 }
 
+// The point the Nearby feed was last asked around. It lives in memory only: cached pages are written to the phone
+// for a week, and where the angler was must not be written with them.
+let nearby: Place | null = null;
+
+/** What useFeed asks for; apart from the hook so a test can look at what ends up in the cache. */
+export const feedOptions = (scope: FeedScope) =>
+  infiniteQueryOptions({
+    queryKey: ['posts', 'feed', scope],
+    initialPageParam: null as number | null,
+    queryFn: async ({ pageParam }): Promise<FeedPage> => {
+      if (scope !== 'local') return { ...(await postsApi.feed(scope, null, pageParam)), noLocation: false };
+      // Only page one locates the phone: later pages stay around the same point, so the list does not shift while it
+      // grows. After a restart the point is gone, and the next page locates again.
+      if (pageParam === null || !nearby) nearby = await here();
+      if (!nearby) return { posts: [], next: null, noLocation: true };
+      return { ...(await postsApi.feed(scope, nearby, pageParam)), noLocation: false };
+    },
+    getNextPageParam: (last) => last.next,
+    select: flat,
+  });
+
 /**
  * A community feed: Following, Everyone, or Nearby around where the phone is (empty with noLocation when location
  * is off). It loads a page at a time (fetchNextPage); `data.posts` is every page loaded so far. The community tabs,
@@ -34,20 +53,7 @@ async function here(): Promise<Place | null> {
  * few pages long; if anglers scroll through hundreds of posts, refresh page one only and drop the rest.
  */
 export function useFeed(scope: FeedScope) {
-  return useInfiniteQuery({
-    queryKey: ['posts', 'feed', scope],
-    initialPageParam: null as FeedCursor | null,
-    queryFn: async ({ pageParam }): Promise<FeedPage> => {
-      const before = pageParam?.before ?? null;
-      if (scope !== 'local') return { ...(await postsApi.feed(scope, null, before)), noLocation: false, at: null };
-      // Only page one locates the phone: later pages stay around the same point, so the list does not shift while it grows.
-      const at = pageParam?.at ?? (await here());
-      if (!at) return { posts: [], next: null, noLocation: true, at: null };
-      return { ...(await postsApi.feed(scope, at, before)), noLocation: false, at };
-    },
-    getNextPageParam: (last) => (last.next === null ? null : { before: last.next, at: last.at }),
-    select: flat,
-  });
+  return useInfiniteQuery(feedOptions(scope));
 }
 
 /** How long a search stays in the cache after its page closes: results are not worth keeping on the phone for a week. */

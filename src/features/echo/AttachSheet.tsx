@@ -25,6 +25,7 @@ import { useGear } from '../collection/queries';
 import { dayLabel, postTitle } from '../community/post-text';
 import { PinMap, type PinMapHandle } from '../log/PinMap';
 import type { Attachment } from '../plan/attachments';
+import { TITLE_MAX, postFacts } from './post-facts';
 
 export type SheetKind = 'plan' | 'gear' | 'post' | 'place';
 type ListProps = { attached: Attachment[]; onToggle: (item: Attachment) => void };
@@ -192,8 +193,6 @@ function Posts({ attached, onToggle }: ListProps) {
             const key = `post:${p.id}`;
             const title = postTitle(p);
             const image = p.photos[0] ? photoUrl(p.photos[0], true) : undefined;
-            // The facts only, not the author's note: Echo acts on what it reads, and the note is someone else's words.
-            const facts = [p.fished_on, p.size, p.method, p.rig];
             return (
               <RowItem
                 key={key}
@@ -201,7 +200,10 @@ function Posts({ attached, onToggle }: ListProps) {
                 subtitle={[all ? p.author : null, dayLabel(p.fished_on)].filter(Boolean).join(' · ')}
                 icon={image ? <Image source={image} style={styles.thumb} contentFit="cover" /> : <Fish size={19} color={colors.text} />}
                 selected={has(attached, key)}
-                onPress={() => onToggle({ key, kind: 'post', title, detail: facts.filter(Boolean).join(' · '), link: `#/p/${p.id}`, image })}
+                // Someone else's post goes without what its author typed freely: see postFacts.
+                onPress={() =>
+                  onToggle({ key, kind: 'post', title: all ? title.slice(0, TITLE_MAX) : title, detail: postFacts(p, !all), link: `#/p/${p.id}`, image })
+                }
               />
             );
           })}
