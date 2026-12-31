@@ -280,7 +280,14 @@ export function LogCatchScreen() {
                 <AppText style={[styles.railNum, { color: i === step ? Block.ink : colors.textSecondary }]}>{i + 1}</AppText>
               )}
             </View>
-            <AppText variant="tiny" numberOfLines={1} style={{ color: i === step ? Block.ink : i < step ? colors.onPrimary : colors.textSecondary }}>
+            {/* Four tiles share the row: "When & where" shrinks to fit rather than being cut off. */}
+            <AppText
+              variant="tiny"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.75}
+              style={{ color: i === step ? Block.ink : i < step ? colors.onPrimary : colors.textSecondary }}
+            >
               {label}
             </AppText>
           </Pressable>

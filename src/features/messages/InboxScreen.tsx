@@ -66,7 +66,8 @@ export function InboxScreen() {
                   </View>
                 ) : null}
               </View>
-              <AppText numberOfLines={1} style={[styles.tileLabel, { color: TILE[k].on }]}>
+              {/* Three tiles share the row: "New followers" shrinks to fit rather than being cut off. */}
+              <AppText numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.tileLabel, { color: TILE[k].on }]}>
                 {t(`messages.${k}`)}
               </AppText>
             </Pressable>

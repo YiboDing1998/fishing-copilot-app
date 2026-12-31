@@ -171,7 +171,8 @@ function ReadyCard({ job, where, date, onOpen }: { job: Job; where: string; date
                 {rec.window ? t('planCard.window', { start: rec.window.start, end: rec.window.end }) : where}
               </Text>
             </View>
-            {near ? <SkyIcon kind={skyOf(near, c.weather?.sun).kind} size={44} /> : null}
+            {/* In ink like the words beside it: an amber sun cannot be seen on the amber "caution" block. */}
+            {near ? <SkyIcon kind={skyOf(near, c.weather?.sun).kind} size={44} color={Block.ink} /> : null}
           </View>
           {stats.length ? (
             <View style={styles.stats}>
