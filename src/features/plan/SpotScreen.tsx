@@ -26,18 +26,26 @@ import { PlanHeader } from './components/PlanHeader';
 import { Composer, useComposer } from '../echo/Composer';
 import type { Picture } from '../echo/usePictures';
 import { Fold } from './components/bits';
+import { RetryPanel } from './components/RetryPanel';
 import { VerdictCard } from './components/VerdictCard';
-import { usePlanInLanguage } from './plan-text';
+import { usePlanInLanguage, usePlanTextRetry } from './plan-text';
 import { useJobPolling } from './useJobPolling';
 import { plansOf } from '../log/outing';
 
 type SendOptions = { plan?: boolean; anyway?: boolean; from?: string };
+
+/** Over a plan the server could not translate all of: its notice and its Retry. The plan under it shows what is translated. */
+function TranslationRetry({ job }: { job: Job }) {
+  const { problem, retry } = usePlanTextRetry(job);
+  return problem ? <RetryPanel problem={problem} onRetry={retry} /> : null;
+}
 
 /** A plan inside the chat: an earlier one, or one still being made. */
 function PlanInLanguage({ job, onSend }: { job: Job; onSend: (text: string) => void }) {
   const { state } = usePlanInLanguage(job);
   return (
     <>
+      <TranslationRetry job={job} />
       <PlanHeader state={state} />
       <PlanDashboard state={state} jobId={job.id} onSend={onSend} />
     </>
@@ -218,6 +226,14 @@ export function SpotScreen() {
     [latest, linked, load],
   );
 
+  // A step the server gave up on is tried again in its own job (plansApi.retry): the page then follows that job as a
+  // question just sent. A refusal goes back to the button that was tapped.
+  const again = async (job: Job) => {
+    await plansApi.retry(job.id, job.state.retry?.token ?? '');
+    await load();
+    setRunningId(job.id);
+  };
+
   const toggleFollow = async () => {
     if (!latest) return;
     try {
@@ -252,10 +268,15 @@ export function SpotScreen() {
   const renderJob = (job: Job, at?: number, picked?: string) => {
     if (job.status === 'clarify') return <ClarifyCard job={job} onSend={send} at={at} picked={picked} />;
     if (job.status === 'answered') return <AnswerView job={job} onSend={send} at={at} />;
+    const problem = job.state.retry;
     if (job.status === 'failed' && !job.state.candidates?.length)
       return (
         <AssistantBlock at={at}>
-          <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
+          {problem ? (
+            <RetryPanel problem={problem} done={job.state.echo?.done} onRetry={() => again(job)} />
+          ) : (
+            <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
+          )}
         </AssistantBlock>
       );
     return (
@@ -263,7 +284,9 @@ export function SpotScreen() {
         {job.status === 'stopped' ? (
           <AppText tone="warn">{serverText('Research was stopped. Findings saved so far are shown. Send “continue” to resume.')}</AppText>
         ) : null}
-        {job.status === 'failed' ? (
+        {problem ? (
+          <RetryPanel problem={problem} onRetry={() => again(job)} />
+        ) : job.status === 'failed' ? (
           <AppText tone="bad">{`${serverText('Research hit an error; findings saved so far are shown.')} ${serverText(job.error)}`}</AppText>
         ) : null}
         <PlanInLanguage job={job} onSend={send} />
@@ -302,6 +325,9 @@ export function SpotScreen() {
         {latest?.state.auto_update ? <AppText style={styles.banner}>{updateLine(latest)}</AppText> : null}
         {latest ? (
           <>
+            {/* The plan's last step failed (what was found is under it), or its translation has a part missing */}
+            {latest.state.retry ? <RetryPanel problem={latest.state.retry} onRetry={() => again(latest)} /> : null}
+            {arranged.latest ? <TranslationRetry job={arranged.latest} /> : null}
             <VerdictCard
               key={suggested}
               job={latest}

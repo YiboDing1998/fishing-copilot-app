@@ -344,6 +344,9 @@ export type JobState = {
   digest?: { date?: string; headline?: string; spots?: DigestSpot[]; note?: string };
   /** What Echo did for the user while answering (copilot/echo_tools.py), each with the page it links to. */
   echo?: { done?: { text: string; link?: string }[] };
+  /** A step the server could not finish after its own second try (copilot/reliability.py, server V1.4): tried again only on the
+   *  user's tap, in the same job. message and label are written by the server in the language of the request. */
+  retry?: RetryStep;
   plan_offer?: { label: string; request: string; anyway?: boolean };
   off_topic?: boolean;
   next_questions?: string[];
@@ -370,6 +373,9 @@ export type FishPhoto = {
   /** Up to four photos from the whole web, each with the page and the site it is on; the fields above hold the first. */
   pictures?: { url: string; page: string; title?: string; source: string }[];
 };
+
+/** What a failed step shows and what its retry sends back: the token is only ever sent, never shown. */
+export type RetryStep = { stage?: string; message: string; label: string; token: string };
 
 export type JobEvent = { message: string; stage: string; t?: number };
 

@@ -487,7 +487,7 @@ function FishPhotos({ fish, pictures }: { fish: FishPhoto; pictures: NonNullable
 }
 
 /** Something Echo did for the user (echo_tools.py): one line, which opens the plan it started or updated. */
-function DoneAction({ text, link }: { text: string; link?: string }) {
+export function DoneAction({ text, link }: { text: string; link?: string }) {
   const { colors } = useTheme();
   const to = appRoute(link);
   return (

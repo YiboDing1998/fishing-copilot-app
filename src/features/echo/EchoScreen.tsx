@@ -25,6 +25,7 @@ import type { Outing } from '../log/outing';
 import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { arrangeConversation } from '../plan/arrange';
+import { RetryPanel } from '../plan/components/RetryPanel';
 import { useJobPolling } from '../plan/useJobPolling';
 import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, ReminderCard, TripChoices } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
@@ -211,6 +212,14 @@ export function EchoScreen() {
     }
   };
 
+  // An answer the server gave up on is written again in its own job (plansApi.retry): Echo then follows that job as a
+  // question just asked. A refusal goes back to the button that was tapped.
+  const again = async (job: Job) => {
+    await plansApi.retry(job.id, job.state.retry?.token ?? '');
+    await load();
+    setRunningId(job.id);
+  };
+
   if (!data)
     return <Backdrop style={[styles.fill, { paddingTop: insets.top }]}>{error ? <ErrorView message={error} onRetry={load} /> : <LoadingView />}</Backdrop>;
 
@@ -264,7 +273,11 @@ export function EchoScreen() {
         key,
         node: (
           <EchoSaid at={m.created}>
-            <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
+            {job.state.retry ? (
+              <RetryPanel problem={job.state.retry} done={job.state.echo?.done} onRetry={() => again(job)} />
+            ) : (
+              <AppText tone="bad">{t('chat.failed', { error: serverText(job.error) || '?' })}</AppText>
+            )}
           </EchoSaid>
         ),
       });

@@ -36,7 +36,7 @@ jest.mock('./components/PlanDashboard', () => {
   return { PlanDashboard: ({ jobId, onSend }: { jobId: string; onSend: (msg: string) => void }) =>
     <Text onPress={() => onSend('What about the rig?')}>{jobId}</Text> };
 });
-jest.mock('./plan-text', () => ({ usePlanInLanguage: (job: unknown) => job }));
+jest.mock('./plan-text', () => ({ usePlanInLanguage: (job: unknown) => job, usePlanTextRetry: () => ({}) }));
 jest.mock('./components/JobViews', () => {
   const { Text } = jest.requireActual('react-native');
   return { ProgressView: () => <Text>progress</Text>, UserBubble: () => null, FeedbackBar: () => null, FoundReports: () => null };

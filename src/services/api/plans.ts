@@ -1,7 +1,13 @@
 import { request } from './client';
-import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message, PlanTab, TripChoice } from './plan-types';
+import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message, PlanTab, RetryStep, TripChoice } from './plan-types';
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
+
+/** A retry the app can offer: the server's message, its button label and the token the tap sends back; anything less is no retry. */
+const toRetry = (raw: unknown): RetryStep | undefined => {
+  const r = (raw ?? {}) as Partial<RetryStep>;
+  return [r.message, r.label, r.token].every((s) => typeof s === 'string' && s.trim()) ? (r as RetryStep) : undefined;
+};
 
 /**
  * Entry check for a job: the dashboard reads these arrays without guarding, so they are made arrays once
@@ -19,6 +25,7 @@ export function toJob(raw: unknown): Job {
   state.trip_choices = arr<TripChoice>(state.trip_choices).filter(
     (c) => c && [c.reminder_id, c.conversation_id, c.plan_job_id, c.water, c.date].every((s) => typeof s === 'string' && s.trim()),
   );
+  state.retry = toRetry(state.retry);
   if (state.recommendation) {
     // Options were plain strings before 12/8 and are {label, request} since (remove the string case a month after).
     const options = arr<string | PlanOption>(state.recommendation.options).map((o) => (typeof o === 'string' ? { label: o, request: o } : o));
@@ -127,13 +134,21 @@ export const plansApi = {
     return toJob(await request(`/api/jobs/${encodeURIComponent(id)}`));
   },
 
-  /** A finished plan's sentences in a language, {original: translated}; texts is null while the server is translating. */
-  async translate(id: string, language: 'en' | 'zh'): Promise<{ texts: Record<string, string> | null }> {
-    const res = await request<{ texts?: Record<string, string>; pending?: boolean }>(`/api/jobs/${encodeURIComponent(id)}/translate`, {
+  /** Tries a failed step again in its own job (server retry_jobs.py): the same job runs on, to be followed like a new one. */
+  retry(id: string, token: string): Promise<{ job_id: string; conversation_id: string }> {
+    return request(`/api/jobs/${encodeURIComponent(id)}/retry`, { method: 'POST', body: { retry_token: token } });
+  },
+
+  /**
+   * A finished plan's sentences in a language, {original: translated}; texts is null while the server is translating.
+   * retry: the server could not translate all of it (what it has is in texts). retryToken is sent once, on the user's tap.
+   */
+  async translate(id: string, language: 'en' | 'zh', retryToken?: string): Promise<{ texts: Record<string, string> | null; retry?: RetryStep }> {
+    const res = await request<{ texts?: Record<string, string>; pending?: boolean; retry?: unknown }>(`/api/jobs/${encodeURIComponent(id)}/translate`, {
       method: 'POST',
-      body: { language },
+      body: { language, retry_token: retryToken },
     });
-    return { texts: res.pending ? null : (res.texts ?? {}) };
+    return { texts: res.pending ? null : (res.texts ?? {}), retry: res.pending ? undefined : toRetry(res.retry) };
   },
 
   stop(id: string): Promise<{ ok: boolean }> {

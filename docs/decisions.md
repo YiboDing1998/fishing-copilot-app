@@ -408,3 +408,16 @@ own error offline until they move to the query cache.
   its plan. A saved answer without the plan is a success: the saved log opens and a notice says it no longer belongs to
   its plan. An answer with a different plan, or a different day than the one sent, is still not confirmed.
 - A new log from a plan is unchanged: its water is the plan's and the server must confirm the same plan.
+
+## Decision (2026-12-31): a step the server gave up on shows the server's Retry (owner)
+
+- Server V1.4 tries a failed writing step once more by itself; when that fails too the job comes back `failed` with
+  `state.retry` (`message`, `label`, `token`) and, for an answer, what Echo had already done (`state.echo.done`). The app
+  shows the message, those actions and the server's button in Echo and under a plan (`RetryPanel`, as the web page's
+  `job_buttons.js`). The tap posts the token to `/api/jobs/<id>/retry`; the same job runs again and the page follows it.
+  Nothing else retries: opening a page, a poll or a reload never sends a token, and the user's words are not sent again.
+- A plan the server could not translate all of comes back from `/translate` with what it has and a `retry`. The notice
+  shows over the plan; its button sends the token once and then asks as on opening. The sentences translated already
+  stay on the page meanwhile. A plan waiting for the retry of its own step is not asked for its translation.
+- A failed job without `state.retry` (older ones, other failures) reads as before. Not done: the web page's own notice
+  when the translation request itself fails (no network); the app then shows the plan as written, as it did.
