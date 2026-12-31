@@ -44,7 +44,7 @@ describe('a like given on the post page', () => {
     const other = { id: 'p2', liked: false, likes: 0 } as Post;
     queryClient.setQueryData(['posts', 'feed', 'national'], { pages: [{ posts: [post, other], next: null, noLocation: false }], pageParams: [null] });
     queryClient.setQueryData(['posts', 'mine'], [post]);
-    queryClient.setQueryData(['posts', 'settings'], { dm_from: 'everyone' });
+    queryClient.setQueryData(['posts', 'settings'], { personalize: true });
 
     likeChanged('p1', { liked: true, likes: 3 });
 
@@ -52,6 +52,6 @@ describe('a like given on the post page', () => {
     expect(feed?.pages[0].posts).toEqual([{ id: 'p1', liked: true, likes: 3 }, other]);
     expect(queryClient.getQueryData(['posts', 'mine'])).toEqual([{ id: 'p1', liked: true, likes: 3 }]);
     // Not a list of posts: left alone.
-    expect(queryClient.getQueryData(['posts', 'settings'])).toEqual({ dm_from: 'everyone' });
+    expect(queryClient.getQueryData(['posts', 'settings'])).toEqual({ personalize: true });
   });
 });

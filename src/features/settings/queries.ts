@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import i18n from '@/i18n';
 import { echoApi, type Permissions, type ReminderKind, type ReminderPrefs } from '@/services/api/echo';
 import { memoryApi, type MemoryState } from '@/services/api/memory';
@@ -17,10 +17,17 @@ const BLOCKED: QueryKey = ['people', 'blocked'];
 /**
  * A setting kept on the server: the row shows the new value at once (`guess`), takes what the server answers, and goes
  * back with the server's sentence if it was refused or the network is down.
+ *
+ * Two switches of one page flipped in a row are two requests, and each answer is the whole record as the server had
+ * it then; they can come back in either order. So an answer (or a step back) is shown only when no other change to
+ * the record is still on its way, and after the last one the record is read from the server again.
+ * Apart from the hook so a test can run two changes against each other.
  */
-function useSetting<T, V>(key: QueryKey, save: (value: V) => Promise<T>, guess: (now: T, value: V) => T) {
-  const queryClient = useQueryClient();
-  return useMutation({
+export function settingMutation<T, V>(queryClient: QueryClient, key: QueryKey, save: (value: V) => Promise<T>, guess: (now: T, value: V) => T) {
+  // A change still counts as on its way while its own callbacks run.
+  const last = () => queryClient.isMutating({ mutationKey: key }) === 1;
+  return {
+    mutationKey: key,
     mutationFn: save,
     onMutate: async (value: V) => {
       await queryClient.cancelQueries({ queryKey: key });
@@ -28,12 +35,20 @@ function useSetting<T, V>(key: QueryKey, save: (value: V) => Promise<T>, guess: 
       if (before !== undefined) queryClient.setQueryData<T>(key, guess(before, value));
       return before;
     },
-    onError: (err: Error, _value, before) => {
-      queryClient.setQueryData(key, before);
+    onError: (err: Error, _value: V, before: T | undefined) => {
+      if (last()) queryClient.setQueryData(key, before);
       Alert.alert(i18n.t('common.error'), err.message);
     },
-    onSuccess: (saved) => queryClient.setQueryData<T>(key, saved),
-  });
+    onSuccess: (saved: T) => {
+      if (last()) queryClient.setQueryData<T>(key, saved);
+    },
+    onSettled: () => {
+      if (last()) void queryClient.invalidateQueries({ queryKey: key });
+    },
+  };
+}
+function useSetting<T, V>(key: QueryKey, save: (value: V) => Promise<T>, guess: (now: T, value: V) => T) {
+  return useMutation<T, Error, V, T | undefined>(settingMutation(useQueryClient(), key, save, guess));
 }
 
 /** Which reminders are on, and the rough location the server keeps for them. */
@@ -91,12 +106,19 @@ export function useMemory() {
 export function useSetLearning() {
   return useSetting<MemoryState, boolean>(MEMORY, memoryApi.setEnabled, (now, enabled) => ({ ...now, enabled }));
 }
-/** Add, edit, remove or forget everything: the server answers with the whole list, which replaces the cached one. */
+/**
+ * Add, edit, remove or forget everything: the server answers with the whole list, which replaces the cached one. A
+ * load of the list still on its way (Me asks again each time it opens) was asked before the change and is dropped,
+ * or it would bring the removed memory back.
+ */
 export function useMemoryChange() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (change: () => Promise<MemoryState>) => change(),
-    onSuccess: (saved) => queryClient.setQueryData<MemoryState>(MEMORY, saved),
+    onSuccess: async (saved) => {
+      await queryClient.cancelQueries({ queryKey: MEMORY });
+      queryClient.setQueryData<MemoryState>(MEMORY, saved);
+    },
     onError: (err: Error) => Alert.alert(i18n.t('common.error'), err.message),
   });
 }
