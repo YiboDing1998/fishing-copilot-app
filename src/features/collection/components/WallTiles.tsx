@@ -35,10 +35,12 @@ export function WallTiles({
   const first = GARAGE.near.portrait[0];
   const board = first.walls[0]!;
   const shape = ((board[2][1] - board[0][1]) * first.h) / ((board[1][0] - board[0][0]) * first.w);
-  const w = Math.min((box.width - GAP * 3) / 2, ((box.height - GAP) / 2 - LABEL) / shape);
+  // Whole points, and the side padding rounded down: two tiles and the gap must never come out a fraction wider than
+  // the row, or the second tile wraps and the four stand in one column.
+  const w = Math.floor(Math.min((box.width - GAP * 3) / 2, ((box.height - GAP) / 2 - LABEL) / shape));
   const h = w * shape;
   return (
-    <View style={[styles.grid, { top: box.top, width: box.width, paddingHorizontal: (box.width - 2 * w - GAP) / 2, gap: GAP }]}>
+    <View style={[styles.grid, { top: box.top, width: box.width, paddingHorizontal: Math.floor((box.width - 2 * w - GAP) / 2), gap: GAP }]}>
       {GARAGE.near.portrait.map((near, n) => {
         const quad = near.walls[n]!;
         // the close view at the size that makes its pegboard the tile
