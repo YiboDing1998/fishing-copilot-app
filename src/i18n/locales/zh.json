@@ -12,6 +12,7 @@
     "daysAgo_other": "{{count}} 天前",
     "error": "出错了",
     "loading": "加载中…",
+    "more": "加载更多",
     "retry": "重试",
     "send": "发送",
     "today": "今天",
@@ -1066,7 +1067,7 @@
       "othersDone": "其他设备已退出登录",
       "delete": "删除账户",
       "deleteSub": "删除账户、计划和记忆，不能恢复",
-      "deleteText": "此操作无法撤销。请输入密码确认。",
+      "deleteText": "此操作无法撤销。你的账号、计划和 Echo 的记忆会被删除；你发的帖子和里面的照片不会一起删除，不想保留的请先删掉。请输入密码确认。",
       "deleteConfirm": "删除我的账户"
     },
     "notifications": {
@@ -1136,7 +1137,7 @@
     },
     "permissions": {
       "title": "系统权限",
-      "sub": "位置、相机、相册",
+      "sub": "位置、相机",
       "intro": "App 只在用到的时候才请求这些权限。已经回答过的权限，要到手机的系统设置里修改。",
       "on": "已允许",
       "off": "未允许",
@@ -1148,10 +1149,6 @@
       "camera": {
         "title": "相机",
         "sub": "拍渔获照片、拍照识鱼"
-      },
-      "photos": {
-        "title": "相册",
-        "sub": "选渔获照片和视频、头像和封面"
       },
       "openSystem": "打开系统设置",
       "openSystemSub": "在手机的设置里修改这个 App 的权限"

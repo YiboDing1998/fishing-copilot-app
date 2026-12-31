@@ -6,7 +6,7 @@ import { Heart, Play } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { photoUrl, postsApi, type Post } from '@/services/api/posts';
-import { queryClient } from '@/services/query';
+import { likeChanged } from '@/services/queries';
 import { Block, Fonts, Radius, Spacing, useTheme } from '@/theme';
 import { Avatar } from '../people/Avatar';
 import { hue, nice, postTitle } from './post-text';
@@ -26,6 +26,13 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [like, setLike] = useState({ liked: post.liked, likes: post.likes });
+  // The list has the post anew (liked on its own page, or loaded again): the card shows that, not what it began with,
+  // or the next tap would undo the like it does not show.
+  const [from, setFrom] = useState(post);
+  if (from !== post) {
+    setFrom(post);
+    setLike({ liked: post.liked, likes: post.likes });
+  }
   const cover = post.photos[0];
   const ratio = cover ? Math.min(1.4, Math.max(0.75, cover.height / Math.max(1, cover.width))) : 1;
   const tint = TINTS[hue(post.id) % (TINTS.length * 2)];
@@ -36,7 +43,7 @@ export function PostCard({ post, width }: { post: Post; width: number }) {
     try {
       const r = await postsApi.like(post.id);
       setLike({ liked: r.liked, likes: r.likes });
-      void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
+      likeChanged(post.id, { liked: r.liked, likes: r.likes });
     } catch {
       // Stays as it was; the next load shows the server's count.
     }

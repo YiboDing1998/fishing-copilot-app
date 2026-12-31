@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Clock, Search } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -28,17 +28,14 @@ export function HistoryScreen() {
     }
   }, []);
 
+  // Loads when the page comes into view, with the words that are in the search box then (back from a spot, the list
+  // is still the search), and a moment after the last key when the words change.
   useFocusEffect(
     useCallback(() => {
-      void load(query);
-      // Reload on focus only; typing is handled by the debounced effect below.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [load]),
+      const id = setTimeout(() => void load(query.trim()), query ? 250 : 0);
+      return () => clearTimeout(id);
+    }, [load, query]),
   );
-  useEffect(() => {
-    const id = setTimeout(() => void load(query.trim()), 250);
-    return () => clearTimeout(id);
-  }, [query, load]);
 
   const ago = (u: number) => {
     const d = daysAgo(u);

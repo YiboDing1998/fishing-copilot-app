@@ -20,22 +20,25 @@ type Actions = {
 // A long exchange under one comment starts folded to its first replies.
 const FOLDED = 3;
 
-/** A post's comments: each first-level comment with its replies under it. */
-export function CommentThreads({ comments, ...actions }: { comments: Comment[] } & Actions) {
+/**
+ * A post's comments: each first-level comment with its replies under it. `openThread` is the first-level comment whose
+ * replies show unfolded (the one my reply just went under).
+ */
+export function CommentThreads({ comments, openThread, ...actions }: { comments: Comment[]; openThread?: string } & Actions) {
   const threads = useMemo(() => toThreads(comments), [comments]);
   return (
     <>
       {threads.map((thread) => (
-        <Thread key={thread.root.id} thread={thread} {...actions} />
+        <Thread key={thread.root.id} thread={thread} unfolded={thread.root.id === openThread} {...actions} />
       ))}
     </>
   );
 }
 
-function Thread({ thread, ...actions }: { thread: CommentThread } & Actions) {
+function Thread({ thread, unfolded, ...actions }: { thread: CommentThread; unfolded: boolean } & Actions) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const replies = open ? thread.replies : thread.replies.slice(0, FOLDED);
+  const replies = open || unfolded ? thread.replies : thread.replies.slice(0, FOLDED);
   const folded = thread.replies.length - replies.length;
   return (
     <View style={styles.thread}>

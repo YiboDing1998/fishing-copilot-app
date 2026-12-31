@@ -53,7 +53,8 @@ function Backdrop({ cover, now, box }: { cover: string; now: number; box: number
   const { colors } = useTheme();
   const { data: sky } = useSky();
   const { look, phase } = lookAt(now, sky);
-  const h = height * 0.9;
+  // Never shorter than the head it lies behind (a small screen with large type makes the head tall).
+  const h = Math.max(height * 0.9, box);
   const w = (h * SHORE.w) / SHORE.h;
   const left = Math.max(width - w, Math.min(0, width * 0.3 - ((FALLS[0] + FALLS[2]) / 2) * w));
   const shade = cover ? 0.4 : SHADE[phase];

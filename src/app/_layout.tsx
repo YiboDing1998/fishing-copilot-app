@@ -24,7 +24,8 @@ void SplashScreen.preventAutoHideAsync();
 // The app is upright; the pond and the garage let go of this lock while they are open (useFreeRotation).
 if (Platform.OS !== 'web') void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
 
-function RootStack() {
+/** `fontsReady`: the app's own fonts are in (or failed, and the phone's font shows instead). */
+function RootStack({ fontsReady }: { fontsReady: boolean }) {
   const { colors, resolvedMode } = useTheme();
   const { t } = useTranslation();
   // What shows behind sliding screens: the navigator's background and the app's root view. Both default to white,
@@ -42,14 +43,19 @@ function RootStack() {
   const status = useAuthStore((s) => s.status);
   const bootstrap = useAuthStore((s) => s.bootstrap);
   const [bootError, setBootError] = useState<string | null>(null);
+  const [booted, setBooted] = useState(false);
 
   const runBoot = React.useCallback(
     () =>
       bootstrap()
         .catch((err: Error) => setBootError(err.message))
-        .finally(() => void SplashScreen.hideAsync()),
+        .finally(() => setBooted(true)),
     [bootstrap],
   );
+  // The splash screen stays up until the session is checked and the fonts are in, whichever takes longer.
+  useEffect(() => {
+    if (booted && fontsReady) void SplashScreen.hideAsync();
+  }, [booted, fontsReady]);
   // The session check waits for the phone's cache to be read back, so an offline launch can open from it.
   const restoring = useIsRestoring();
   useEffect(() => {
@@ -60,7 +66,7 @@ function RootStack() {
     void runBoot();
   };
 
-  if (status === 'loading') {
+  if (status === 'loading' || !fontsReady) {
     // The splash screen stays up while the session is checked; a failed check shows a retry.
     return (
       <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
@@ -134,13 +140,13 @@ function CrashScreen({ onRetry }: { onRetry: () => void }) {
 }
 
 export default function RootLayout() {
-  // The splash screen stays up until the app's own fonts are in; if they fail to load, the phone's font shows instead.
+  // The fonts load beside the cache restore and the session check, not before them (three files of 1.3 MB each: a
+  // download in a browser). Only the first screen waits for them.
   const [fontsLoaded, fontsError] = useFonts({
     [Fonts.medium]: require('../../assets/fonts/BaitBox-Medium.ttf'),
     [Fonts.bold]: require('../../assets/fonts/BaitBox-Bold.ttf'),
     [Fonts.black]: require('../../assets/fonts/BaitBox-Black.ttf'),
   });
-  if (!fontsLoaded && !fontsError) return null;
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <SafeAreaProvider>
@@ -149,7 +155,7 @@ export default function RootLayout() {
             {/* Every icon is drawn with the same heavy line, to sit with the bold type. */}
             <LucideProvider strokeWidth={2.4}>
               <ErrorBoundary fallback={({ resetError }) => <CrashScreen onRetry={resetError} />}>
-                <RootStack />
+                <RootStack fontsReady={fontsLoaded || !!fontsError} />
               </ErrorBoundary>
             </LucideProvider>
           </ThemeProvider>

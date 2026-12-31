@@ -1,5 +1,6 @@
 import { QueryClient, dehydrate } from '@tanstack/react-query';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
+import { Image } from 'expo-image';
 import { cacheStorage } from '@/storage';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -22,12 +23,15 @@ export const queryClient = new QueryClient({
 const persister = createAsyncStoragePersister({ storage: cacheStorage, key: 'server-cache', throttleTime: 1000 });
 
 /** Bump buster when a cached response shape changes, so old caches are thrown away instead of misread. */
-export const persistOptions = { persister, maxAge: 7 * DAY, buster: '4' };
+export const persistOptions = { persister, maxAge: 7 * DAY, buster: '5' };
 
-/** Forgets everything the last account loaded, in memory and on the phone (sign-in, sign-out, account deletion). */
+/**
+ * Forgets everything the last account loaded, in memory and on the phone (sign-in, sign-out, account deletion): the
+ * cached pages and the pictures they showed, private catch photos among them.
+ */
 export async function clearServerCache() {
   queryClient.clear();
-  await persister.removeClient();
+  await Promise.all([persister.removeClient(), Image.clearDiskCache(), Image.clearMemoryCache()]);
 }
 
 /**

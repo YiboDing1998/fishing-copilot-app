@@ -32,9 +32,11 @@ export function CommunityScreen() {
   const noLocation = !!feed.data?.noLocation;
   const error = feed.error?.message;
   const load = () => void feed.refetch();
-  // After a page fails the list stops asking for it on every scroll; pulling to refresh starts over.
+  // After a page fails the list stops asking for it on every scroll; pulling to refresh starts over. Not while the
+  // feed is being loaded again either: asking for the next page would call that off, and what it was to bring (a
+  // blocked angler's posts gone) would not show.
   const more = () => {
-    if (feed.hasNextPage && !feed.isFetchingNextPage && !feed.isFetchNextPageError) void feed.fetchNextPage();
+    if (feed.hasNextPage && !feed.isFetching && !feed.isFetchNextPageError) void feed.fetchNextPage();
   };
   useRefreshOnFocus(feed.refetch);
   useFocusEffect(

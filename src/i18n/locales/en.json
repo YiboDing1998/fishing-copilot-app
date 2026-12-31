@@ -13,6 +13,7 @@
     "daysAgo_other": "{{count}} days ago",
     "error": "Something went wrong",
     "loading": "Loading…",
+    "more": "Load more",
     "retry": "Try again",
     "send": "Send",
     "today": "Today",
@@ -1086,7 +1087,7 @@
       "othersDone": "Other devices were signed out",
       "delete": "Delete account",
       "deleteSub": "Deletes your account, plans and memory for good",
-      "deleteText": "This cannot be undone. Enter your password to confirm.",
+      "deleteText": "This cannot be undone. Your account, your plans and Echo's memory are removed. Your posts and their photos are not: delete any you don't want kept first. Enter your password to confirm.",
       "deleteConfirm": "Delete my account"
     },
     "notifications": {
@@ -1156,7 +1157,7 @@
     },
     "permissions": {
       "title": "System permissions",
-      "sub": "Location, camera, photos",
+      "sub": "Location, camera",
       "intro": "The app asks for these only when it needs them. One you already answered is changed in the phone's own settings.",
       "on": "Allowed",
       "off": "Not allowed",
@@ -1168,10 +1169,6 @@
       "camera": {
         "title": "Camera",
         "sub": "Catch photos and identifying a fish"
-      },
-      "photos": {
-        "title": "Photos",
-        "sub": "Picking catch photos and videos, your picture and cover"
       },
       "openSystem": "Open the phone's settings",
       "openSystemSub": "Change this app's permissions there"

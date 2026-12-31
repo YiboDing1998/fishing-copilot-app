@@ -15,8 +15,8 @@ import { serverUrl } from '@/services/api/client';
 import { peopleApi, type Profile } from '@/services/api/people';
 import { queryClient } from '@/services/query';
 import { Block, Fonts, Radius, useTheme } from '@/theme';
-import { asUpload } from '../log/picked';
 import { Avatar } from '../people/Avatar';
+import { profilePhoto } from './profile-photo';
 
 const NAME_MAX = 24;
 const BIO_MAX = 200;
@@ -45,14 +45,17 @@ export function EditProfileScreen() {
   useFocusEffect(load);
 
   // The same photo sheet as for posts and Echo, and the whole photo: the cover fills the Me page and the avatar is
-  // drawn round from its middle, so there is no crop step (the system's crop is square only on iOS).
+  // drawn round from its middle, so there is no crop step (the system's crop is square only on iOS). What is sent is
+  // a redrawn JPEG, not the photo file: see profilePhoto.
   const pick = async (kind: 'avatar' | 'cover') => {
     if (busy) return;
     try {
-      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
       if (r.canceled) return;
       setBusy(kind);
-      setP(await peopleApi.photo(kind, asUpload(r.assets[0])));
+      setP(await peopleApi.photo(kind, await profilePhoto(r.assets[0], kind)));
+      // Me shows the new photo even when this page was left while it was still on its way.
+      void queryClient.invalidateQueries({ queryKey: ['people', 'me'] });
     } catch (err) {
       Alert.alert(t('common.error'), (err as Error).message);
     } finally {

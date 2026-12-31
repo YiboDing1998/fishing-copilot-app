@@ -17,9 +17,13 @@ import { useReorderGear } from '../queries';
 /**
  * One boat slot of the garage: which boat is parked in it, swap in another boat you own, remove a boat, or add one by
  * picking its type, then its maker, then the model ("other" for a boat that is not listed; boats have no names).
- * `index` is the slot's place in the parking order (the first PARKED boats are in the garage).
+ * `tapped` is the tapped slot's place in the parking order (the first PARKED boats are in the garage).
+ *
+ * The server keeps the boats as one order, not a slot per boat, so the slots fill from the first: an empty slot tapped
+ * past the first empty one is the first empty one (its number is in the title), and a boat cannot move to a slot
+ * behind the last boat. Give each boat its own slot on the server if anglers want the first one left empty.
  */
-export function BoatSheet({ index, boats, onClose }: { index: number | null; boats: Boat[]; onClose: () => void }) {
+export function BoatSheet({ index: tapped, boats, onClose }: { index: number | null; boats: Boat[]; onClose: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const client = useQueryClient();
@@ -29,7 +33,10 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
   const [brand, setBrand] = useState<string | null>(null);
   const [model, setModel] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const index = tapped === null ? null : Math.min(tapped, boats.length);
   const here = index === null ? undefined : boats[index];
+  /** Where a boat parked "here" ends up: this slot, or the last boat's place when the slot is empty. */
+  const target = index === null ? -1 : Math.min(index, boats.length - 1);
   const listed = BOAT_BRANDS[type].find((b) => b.name === brand);
   const ready = brand === 'other' || (!!listed && !!model);
   const label = (boat: Boat) => (boat.brand && boat.model ? `${boat.brand} ${boat.model}` : t(`garage.boat.${boat.type}`));
@@ -47,8 +54,7 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
     if (index === null) return;
     const ids = boats.map((b) => b.id);
     const from = ids.indexOf(boat.id);
-    const to = Math.min(index, ids.length - 1);
-    [ids[from], ids[to]] = [ids[to], ids[from]];
+    [ids[from], ids[target]] = [ids[target], ids[from]];
     save(ids);
   };
   const add = useMutation({
@@ -57,7 +63,9 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
       const made = await gearApi.addBoat({ type, brand: listed ? listed.name : null, model: listed ? model : null });
       const ids = boats.map((b) => b.id);
       ids.splice(Math.min(slot, ids.length), 0, made.id);
-      return gearApi.order(ids);
+      // The boat is added once it is made. If only its place could not be saved it stays where the server put it (it
+      // can be swapped into the slot from this sheet); failing here would have a retry add a second, identical boat.
+      await gearApi.order(ids).catch(() => undefined);
     },
     onMutate: () => setError(null),
     onError: (err) => setError(err.message),
@@ -98,7 +106,8 @@ export function BoatSheet({ index, boats, onClose }: { index: number | null; boa
           </View>
           {boat === here ? (
             <Badge label={t('garage.here')} tone="go" />
-          ) : (
+          ) : i === target ? null : (
+            // (No button for the last boat under an empty slot: it has nowhere further to go.)
             <Button small variant="secondary" label={t(i < PARKED ? 'garage.swap' : 'garage.park')} onPress={() => park(boat)} />
           )}
           <Button small variant="danger" label={t('gear.remove')} onPress={() => remove(boat)} />

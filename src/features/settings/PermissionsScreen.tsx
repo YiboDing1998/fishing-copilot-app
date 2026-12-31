@@ -3,7 +3,7 @@ import { AppState, Linking, Platform } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { Camera, Images, MapPin, Settings } from 'lucide-react-native';
+import { Camera, MapPin, Settings } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/app-text';
 import { NavHeader } from '@/components/ui/nav-header';
@@ -11,20 +11,20 @@ import { RowGroup, RowItem } from '@/components/ui/row-item';
 import { Screen } from '@/components/ui/screen';
 import { useTheme } from '@/theme';
 
-// What the app asks the phone for, and nothing else: no contacts, microphone or background location.
-const KINDS = ['location', 'camera', 'photos'] as const;
+// What the app asks the phone for, and nothing else: no contacts, microphone or background location. Photos are not
+// here: they are picked in the system's own picker, which hands over only the ones chosen and needs no permission.
+// Asking for the photo library would give the app every photo on the phone for nothing.
+const KINDS = ['location', 'camera'] as const;
 type Kind = (typeof KINDS)[number];
 type Access = { granted: boolean; canAskAgain: boolean };
-const ICONS = { location: MapPin, camera: Camera, photos: Images };
+const ICONS = { location: MapPin, camera: Camera };
 const CHECK: Record<Kind, () => Promise<Access>> = {
   location: Location.getForegroundPermissionsAsync,
   camera: ImagePicker.getCameraPermissionsAsync,
-  photos: () => ImagePicker.getMediaLibraryPermissionsAsync(),
 };
 const ASK: Record<Kind, () => Promise<Access>> = {
   location: Location.requestForegroundPermissionsAsync,
   camera: ImagePicker.requestCameraPermissionsAsync,
-  photos: () => ImagePicker.requestMediaLibraryPermissionsAsync(),
 };
 // The phone's own settings page for this app; a browser has none.
 const openSystem = Platform.select({ web: undefined, default: () => Linking.openSettings() });
@@ -39,8 +39,8 @@ export function PermissionsScreen() {
   const [access, setAccess] = useState<Record<Kind, Access> | null>(null);
 
   const read = useCallback(async () => {
-    const [location, camera, photos] = await Promise.all(KINDS.map((kind) => CHECK[kind]()));
-    setAccess({ location, camera, photos });
+    const [location, camera] = await Promise.all(KINDS.map((kind) => CHECK[kind]()));
+    setAccess({ location, camera });
   }, []);
   useFocusEffect(
     useCallback(() => {
