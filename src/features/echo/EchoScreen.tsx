@@ -215,8 +215,11 @@ export function EchoScreen() {
   // An answer the server gave up on is written again in its own job (plansApi.retry): Echo then follows that job as a
   // question just asked. A refusal goes back to the button that was tapped.
   const again = async (job: Job) => {
-    await plansApi.retry(job.id, job.state.retry?.token ?? '');
-    await load();
+    try {
+      await plansApi.retry(job.id, job.state.retry?.token ?? '');
+    } finally {
+      await load(); // refused or not, Echo shows the conversation as the server has it now
+    }
     setRunningId(job.id);
   };
 

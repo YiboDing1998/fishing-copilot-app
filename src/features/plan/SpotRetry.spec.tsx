@@ -123,14 +123,16 @@ it('a failed answer under a plan shows what was done and Retry; the tap tries th
   expect(start).not.toHaveBeenCalled(); // the user's words are not sent again as a new question
 });
 
-it('a refused retry leaves the server’s reason at the button', async () => {
+it('a refused retry leaves the server’s reason at the button and reads the conversation again', async () => {
   const failed = toJob({ id: 'j2', status: 'failed', state: { retry: chatRetry } });
-  serve([asked, { role: 'assistant', content: chatRetry.message, job_id: 'j2' }], { p1: plan, j2: failed });
+  const read = serve([asked, { role: 'assistant', content: chatRetry.message, job_id: 'j2' }], { p1: plan, j2: failed });
   jest.spyOn(plansApi, 'retry').mockRejectedValue(new Error('This step has changed. Refresh the conversation.'));
   await show();
+  expect(read).toHaveBeenCalledTimes(1);
   await fireEvent.press(screen.getByText('Retry'));
   await wait(200);
   expect(screen.getByText('This step has changed. Refresh the conversation.')).toBeTruthy();
+  expect(read).toHaveBeenCalledTimes(2); // the conversation is read again, as the server asks
   expect(screen.queryByText('progress')).toBeNull();
 });
 

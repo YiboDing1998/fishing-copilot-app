@@ -229,8 +229,11 @@ export function SpotScreen() {
   // A step the server gave up on is tried again in its own job (plansApi.retry): the page then follows that job as a
   // question just sent. A refusal goes back to the button that was tapped.
   const again = async (job: Job) => {
-    await plansApi.retry(job.id, job.state.retry?.token ?? '');
-    await load();
+    try {
+      await plansApi.retry(job.id, job.state.retry?.token ?? '');
+    } finally {
+      await load(); // refused or not, the page shows the conversation as the server has it now
+    }
     setRunningId(job.id);
   };
 
