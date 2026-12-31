@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Image } from 'expo-image';
@@ -53,7 +53,8 @@ export function AttachSheet({ kind, visible, echoId, attached, onToggle, onClose
         label={t('attach.addPlace')}
         disabled={!place}
         onPress={() => {
-          if (place) onToggle(place);
+          // Adds, never takes away: the same place picked a second time stays attached.
+          if (place && !has(attached, place.key)) onToggle(place);
           close();
         }}
       />
@@ -216,7 +217,7 @@ function Posts({ attached, onToggle }: ListProps) {
 type Point = { lat: number; lon: number };
 
 /** A point on the map or where the phone is, sent with the water and county there. */
-function Place({ onChange }: { onChange: (place: Attachment) => void }) {
+function Place({ onChange }: { onChange: (place: Attachment | null) => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const pin = useRef<PinMapHandle>(null);
@@ -225,21 +226,31 @@ function Place({ onChange }: { onChange: (place: Attachment) => void }) {
   const [name, setName] = useState('');
   const [error, setError] = useState(false);
 
+  // The sheet closed: names still being looked up are for nobody, and must not make the closed sheet's place ready to add.
+  useEffect(
+    () => () => {
+      latest.current = null;
+    },
+    [],
+  );
+
   const pick = async (lat: number, lon: number) => {
     const at = { lat, lon };
     latest.current = at;
     setPoint(at);
     setError(false);
-    const show = (water: string, area: string) => {
-      const spot = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
-      const title = water || area || spot;
-      setName([water, area].filter(Boolean).join(' · ') || spot);
-      onChange({ key: `place:${spot}`, kind: 'place', title, detail: [area, spot].filter((x) => x && x !== title).join(' · ') });
-    };
-    show('', '');
-    const [waters, area] = await Promise.all([watersNear(lat, lon), placeOf(lat, lon)]);
+    const spot = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    setName(spot);
+    // Not ready to add until the names are in: Echo is to get the water and the county, not only the numbers.
+    onChange(null);
+    const [waters, place] = await Promise.all([watersNear(lat, lon), placeOf(lat, lon)]);
     // The pin may have moved on while the names were looked up.
-    if (latest.current === at) show(waters[0] ?? '', [area.county, area.state].filter(Boolean).join(', '));
+    if (latest.current !== at) return;
+    const water = waters[0] ?? '';
+    const area = [place.county, place.state].filter(Boolean).join(', ');
+    const title = water || area || spot;
+    setName([water, area].filter(Boolean).join(' · ') || spot);
+    onChange({ key: `place:${spot}`, kind: 'place', title, detail: [area, spot].filter((x) => x && x !== title).join(' · ') });
   };
   const locate = async () => {
     if (!(await Location.requestForegroundPermissionsAsync()).granted) return setError(true);
