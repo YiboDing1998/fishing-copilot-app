@@ -1,7 +1,7 @@
 import type { Conversation, Job, TripLog } from '@/services/api/plan-types';
 import type { Post } from '@/services/api/posts';
 
-/** One outing: a water on a day. `job_id` is a plan known to be for it (a followed spot's), whose name for the water counts. */
+/** plan_job_id identifies the actual trip. A follow's current job_id is only a hint for old cards. */
 export type Outing = Omit<TripLog, 'conversation_id'> & { job_id?: string };
 
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -25,15 +25,20 @@ export const waterOf = (job: Job) => job.state.trip?.waterbody || job.state.trip
 export const dayOf = (job: Job) => (job.state.trip?.date ?? '').slice(0, 10);
 
 /**
- * The conversation's finished plans that can be the outing's, the newest one per outing: none when it has no plan for
- * that water, one when it is clear, several when the angler has to say which. A plan's date can move after the trip, so
- * the day only narrows the choice down when a plan still has it.
+ * A bound trip never falls through to a different plan. Older cards may have only a water or day. Ask when
+ * several plans fit, even on the same water and day. If a date has moved, only the water can still be used.
  */
 export function plansOf(conversation: Conversation, jobs: Record<string, Job>, outing: Outing): Job[] {
   const plans = [...new Set(conversation.messages.map((m) => m.job_id ?? ''))]
     .map((id) => jobs[id])
-    .filter((j) => j?.status === 'done' && j.state.recommendation);
-  const known = plans.find((j) => j.id === outing.job_id);
+    .filter((j) => j?.status === 'done' && (j.state.recommendation || j.state.candidates?.length));
+  if (outing.plan_job_id) {
+    return plans.filter((j) =>
+      j.id === outing.plan_job_id && dayOf(j) && waterOf(j) &&
+      (!outing.date || dayOf(j) === outing.date) && (!outing.water || words(waterOf(j)) === words(outing.water)),
+    );
+  }
+  const known = plans.find((j) => j.id === outing.job_id && (!outing.date || dayOf(j) === outing.date));
   const water = (known && waterOf(known)) || outing.water;
   let found = plans;
   if (water) {
@@ -43,8 +48,8 @@ export function plansOf(conversation: Conversation, jobs: Record<string, Job>, o
   const thatDay = found.filter((j) => dayOf(j) === outing.date);
   if (thatDay.length) found = thatDay;
   if (known && found.includes(known)) return [known];
-  const newest = new Map(found.map((j) => [`${words(waterOf(j))}|${outing.date ?? dayOf(j)}`, j]));
-  return [...newest.values()];
+  if (outing.date && !thatDay.length) return [...new Map(found.map((j) => [words(waterOf(j)), j])).values()];
+  return found;
 }
 
 /**
@@ -53,8 +58,14 @@ export function plansOf(conversation: Conversation, jobs: Record<string, Job>, o
  */
 export function logsOf(posts: Post[], outing: TripLog): { sure?: Post; maybe: Post[] } {
   const thatDay = posts.filter((p) => p.conversation_id === outing.conversation_id && (!outing.date || p.fished_on === outing.date));
-  return {
-    sure: outing.date ? thatDay.find((p) => sameWater(p.water ?? '', outing.water ?? '')) : undefined,
-    maybe: thatDay.filter((p) => !outing.date || !p.water || !outing.water),
-  };
+  if (outing.plan_job_id) {
+    return {
+      sure: thatDay.find((p) => p.plan_job_id === outing.plan_job_id),
+      // Logs saved before the server exposed IDs may still belong to this trip. Only the angler can say.
+      maybe: thatDay.filter((p) => !p.plan_job_id && (!p.water || !outing.water || sameWater(p.water, outing.water))),
+    };
+  }
+  const named = thatDay.filter((p) => sameWater(p.water ?? '', outing.water ?? ''));
+  const sure = outing.date && named.length === 1 ? named[0] : undefined;
+  return { sure, maybe: thatDay.filter((p) => !p.water || !outing.water || (!sure && named.includes(p))) };
 }

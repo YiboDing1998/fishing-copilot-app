@@ -1,5 +1,5 @@
 import { request } from './client';
-import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message, PlanTab } from './plan-types';
+import type { PlanOption, RigState, Candidate, Conversation, ConversationSummary, Job, JobState, Message, PlanTab, TripChoice } from './plan-types';
 
 const arr = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 
@@ -16,6 +16,9 @@ export function toJob(raw: unknown): Job {
   state.changes = arr(state.changes);
   state.done_stages = arr(state.done_stages);
   state.searches = arr(state.searches);
+  state.trip_choices = arr<TripChoice>(state.trip_choices).filter(
+    (c) => c && [c.reminder_id, c.conversation_id, c.plan_job_id, c.water, c.date].every((s) => typeof s === 'string' && s.trim()),
+  );
   if (state.recommendation) {
     // Options were plain strings before 12/8 and are {label, request} since (remove the string case a month after).
     const options = arr<string | PlanOption>(state.recommendation.options).map((o) => (typeof o === 'string' ? { label: o, request: o } : o));
@@ -34,6 +37,10 @@ export function toJob(raw: unknown): Job {
 export type ResearchRequest = {
   message: string;
   conversationId?: string | null;
+  /** A look-back requested from one particular after-trip card. */
+  planJobId?: string;
+  /** A normal question about a saved plan. This does not count as going over the trip. */
+  contextPlanJobId?: string;
   state?: string;
   location?: string;
   species?: string;
@@ -93,6 +100,8 @@ export const plansApi = {
       body: {
         message: body.message,
         conversation_id: body.conversationId ?? undefined,
+        plan_job_id: body.planJobId,
+        context_plan_job_id: body.contextPlanJobId,
         sidebar: {
           ...ALL_SOURCES,
           state: body.state,

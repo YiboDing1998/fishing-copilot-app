@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { needsAccount, showError } from '@/components/app/show-error';
 import { AppText } from '@/components/ui/app-text';
+import { dialog } from '@/components/ui/dialog';
 import Constants from 'expo-constants';
 import { NavHeader } from '@/components/ui/nav-header';
 import { ErrorView, LoadingView } from '@/components/ui/state-views';
@@ -28,6 +29,7 @@ import { Fold } from './components/bits';
 import { VerdictCard } from './components/VerdictCard';
 import { usePlanInLanguage } from './plan-text';
 import { useJobPolling } from './useJobPolling';
+import { plansOf } from '../log/outing';
 
 type SendOptions = { plan?: boolean; anyway?: boolean; from?: string };
 
@@ -67,12 +69,13 @@ function EarlyResults({ job, onSend }: { job: Job; onSend: (text: string) => voi
 /** One spot (#/c/<conversation> on the web): the latest plan's verdict and tabs, earlier plans, then questions. */
 export function SpotScreen() {
   // update: the parts a daily briefing found out of date ("conditions,reports"), picked already in the card on top
-  const { id, update: suggested } = useLocalSearchParams<{ id: string; update?: string }>();
+  const { id, update: suggested, plan_job_id } = useLocalSearchParams<{ id: string; update?: string; plan_job_id?: string }>();
+  const [linked, setLinked] = useState(plan_job_id || undefined);
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [conversation, setConversation] = useState<Conversation | null>(null);
-  const [arranged, setArranged] = useState<Arranged | null>(null);
+  const [arranged, setArranged] = useState<(Arranged & { historical: boolean }) | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [following, setFollowing] = useState<Watch | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
@@ -92,8 +95,23 @@ export function SpotScreen() {
         echoPicturesApi.sent(id).catch(() => ({})),
       ]);
       const next = arrangeConversation(data.conversation.messages, data.jobs);
+      const historical = !!linked && next.latest?.id !== linked;
+      if (linked) {
+        const [chosen] = plansOf(data.conversation, data.jobs, { plan_job_id: linked });
+        if (!chosen || data.conversation.id !== id) {
+          setConversation(null);
+          setArranged(null);
+          return setError(translate('echo.tripUnavailable'));
+        }
+        if (historical) {
+          if (next.latest) next.older.unshift(next.latest);
+          next.older = next.older.filter((job) => job.id !== linked);
+          next.latest = chosen;
+          next.nextQuestions = chosen.state.recommendation?.next_questions ?? [];
+        }
+      }
       setConversation(data.conversation);
-      setArranged(next);
+      setArranged({ ...next, historical });
       setRunningId(next.running);
       setUpdateId(next.running && data.jobs[next.running]?.state.refresh ? next.running : null);
       setSent(pictures);
@@ -104,7 +122,7 @@ export function SpotScreen() {
     } catch (err) {
       setError((err as Error).message);
     }
-  }, [id]);
+  }, [id, linked]);
 
   useFocusEffect(
     useCallback(() => {
@@ -153,6 +171,14 @@ export function SpotScreen() {
   const ask = async (text: string, withPictures: Picture[] = [], opts?: SendOptions) => {
     const message = text.trim();
     if ((!message && !withPictures.length) || runningId || !id) return;
+    const ordinaryText = !opts?.plan && !withPictures.length;
+    if (arranged?.historical && !ordinaryText) {
+      // The server can scope text questions to a saved version. Never silently send a picture to a different plan.
+      return dialog(translate('spot.savedPlan'), translate('spot.switchFirst'), [
+        { text: translate('spot.openCurrent'), onPress: () => setLinked(undefined) },
+        { text: translate('common.cancel'), style: 'cancel' },
+      ]);
+    }
     composer.clear();
     setPending({ text: message, pictures: withPictures.map((p) => p.uri) });
     setSendError(null);
@@ -160,12 +186,14 @@ export function SpotScreen() {
       const res = await plansApi.start({
         message,
         conversationId: id,
+        contextPlanJobId: ordinaryText ? linked : undefined,
         forcePlan: opts?.plan,
         planAnyway: opts?.anyway,
         fromJob: opts?.from,
         pictures: withPictures.length ? withPictures.map((p) => p.id ?? '') : undefined,
         language: currentLanguage(),
       });
+      if (opts?.plan && linked) setLinked(undefined);
       setRunningId(res.job_id);
     } catch (err) {
       setPending(null);
@@ -181,12 +209,13 @@ export function SpotScreen() {
       if (!latest) return;
       try {
         await plansApi.refresh(latest.id, date, currentLanguage(), tabs);
-        await load();
+        if (linked) setLinked(undefined); // the refresh creates a newer version in this conversation
+        else await load();
       } catch (err) {
         showError(err); // the button may be far above the line where a failed message shows
       }
     },
-    [latest, load],
+    [latest, linked, load],
   );
 
   const toggleFollow = async () => {
@@ -288,7 +317,7 @@ export function SpotScreen() {
 
         {arranged.older.length ? (
           <View style={styles.older}>
-            <Fold first title={`${serverText('Earlier plans')} (${arranged.older.length})`}>
+            <Fold first title={`${arranged.historical ? t('spot.otherPlans') : serverText('Earlier plans')} (${arranged.older.length})`}>
               {arranged.older.map((job) => (
                 <Fold
                   key={job.id}

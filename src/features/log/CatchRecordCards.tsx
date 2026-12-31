@@ -64,9 +64,9 @@ export function CatchRecordCards({ post, onChanged }: { post: Post; onChanged: (
           <View style={styles.chips}>
             {trips.map((x) => (
               <Chip
-                key={x.conversation_id}
-                label={[x.water, nice(x.species), dayLabel(x.date)].filter(Boolean).join(' · ')}
-                onPress={() => void change(catchRecordsApi.setTrip(post.id, x.conversation_id))}
+                key={x.plan_job_id || x.conversation_id}
+                label={[x.water, x.state, nice(x.species), dayLabel(x.date)].filter(Boolean).join(' · ')}
+                onPress={() => void change(catchRecordsApi.setTrip(post.id, x.conversation_id, x.plan_job_id))}
               />
             ))}
           </View>
@@ -75,8 +75,8 @@ export function CatchRecordCards({ post, onChanged }: { post: Post; onChanged: (
       {post.conversation_id ? (
         <Card title={t('trip.tied')}>
           <View style={styles.chips}>
-            <Button small label={t('posts.openPlan')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: post.conversation_id as string } })} />
-            <Button small variant="ghost" label={t('trip.untie')} onPress={() => void change(catchRecordsApi.setTrip(post.id, null))} />
+            <Button small label={t('posts.openPlan')} onPress={() => router.push({ pathname: '/spot/[id]', params: { id: post.conversation_id as string, plan_job_id: post.plan_job_id || undefined } })} />
+            <Button small variant="ghost" label={t('trip.untie')} onPress={() => void change(catchRecordsApi.setTrip(post.id, null, post.plan_job_id))} />
           </View>
         </Card>
       ) : null}

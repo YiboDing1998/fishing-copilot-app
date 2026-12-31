@@ -7,8 +7,14 @@ import { dayOf, type Outing, plansOf, waterOf } from './outing';
 
 /** The angler says which outing is meant; nothing happens when the question is closed. */
 function askWhich(plans: Job[], date: string | undefined, then: (job: Job) => void) {
+  const labels = plans.map((j) => [waterOf(j), date ?? dayOf(j)].filter(Boolean).join(' · '));
   dialog(i18n.t('echo.whichTrip'), undefined, [
-    ...plans.map((j) => ({ text: [waterOf(j), date ?? dayOf(j)].filter(Boolean).join(' · '), onPress: () => then(j) })),
+    ...plans.map((j, i) => ({
+      text: labels.indexOf(labels[i]) === labels.lastIndexOf(labels[i])
+        ? labels[i]
+        : [labels[i], j.state.trip?.state, j.state.trip?.species, `(${i + 1})`].filter(Boolean).join(' · '),
+      onPress: () => then(j),
+    })),
     { text: i18n.t('common.cancel'), style: 'cancel' as const },
   ]);
 }
@@ -20,17 +26,23 @@ function askWhich(plans: Job[], date: string | undefined, then: (job: Job) => vo
 async function withOuting(conversationId: string, outing: Outing, then: (outing: Outing, job: Job | null) => void): Promise<void> {
   const { conversation, jobs } = await plansApi.get(conversationId);
   const plans = plansOf(conversation, jobs, outing);
-  const go = (job: Job | null) =>
-    then(job ? { ...outing, water: (!outing.job_id && outing.water) || waterOf(job), date: outing.date || dayOf(job), state: job.state.trip?.state ?? outing.state } : outing, job);
+  if (outing.plan_job_id && (!plans.length || conversation.id !== conversationId)) return dialog(i18n.t('echo.tripUnavailable'));
+  const go = (job: Job | null) => {
+    if (!job) return then(outing, null);
+    const water = waterOf(job) || outing.water;
+    if (outing.date && outing.date !== dayOf(job)) return then({ ...outing, water }, null);
+    const date = outing.date || dayOf(job);
+    then({ ...outing, water, date, state: job.state.trip?.state ?? outing.state, plan_job_id: date && water ? job.id : undefined }, job);
+  };
   if (plans.length > 1) askWhich(plans, outing.date, go);
   else go(plans[0] ?? null);
 }
 
 function openForm(conversationId: string, outing: Outing, job: Job | null) {
   const params: Record<string, string> = {};
-  // Without its water the server would tie the log to the conversation's newest plan of that day, which may be another
-  // trip's: the log is then saved on its own, and its page offers the trips it may belong to.
+  // Leave an unresolved legacy log without a water unattached. Its page can offer the trips it may belong to.
   if (outing.water) Object.assign(params, { conversation_id: conversationId, water: outing.water });
+  if (outing.plan_job_id) Object.assign(params, { conversation_id: conversationId, plan_job_id: outing.plan_job_id });
   if (outing.state) params.state = outing.state;
   if (outing.date) params.date = outing.date;
   if (outing.skunk) params.skunk = '1';
@@ -52,13 +64,14 @@ function openForm(conversationId: string, outing: Outing, job: Job | null) {
 
 /**
  * Log one outing of a conversation (Echo's after-trip card, the button under its receipt of a reply to that card): its
- * water and day, and its plan's fish, spot and rig, fill the first answers. Never those of another water. A conversation
- * that cannot be read, or has no plan for that water, opens the form with what `outing` says.
+ * water and day, and its plan's fish, spot and rig, fill the first answers. Only an old card with no plan ID may
+ * still open an incomplete form when the conversation is unavailable.
  */
 export async function logFromPlan(conversationId: string, outing: Outing = {}): Promise<void> {
   try {
     await withOuting(conversationId, outing, (found, job) => openForm(conversationId, found, job));
-  } catch {
+  } catch (err) {
+    if (outing.plan_job_id) return dialog(i18n.t('common.error'), (err as Error).message);
     openForm(conversationId, outing, null);
   }
 }
@@ -67,7 +80,8 @@ export async function logFromPlan(conversationId: string, outing: Outing = {}): 
 export async function lookBackOn(conversationId: string, outing: Outing, then: (outing: Outing) => void): Promise<void> {
   try {
     await withOuting(conversationId, outing, (found) => then(found));
-  } catch {
+  } catch (err) {
+    if (outing.plan_job_id || !outing.water) return dialog(i18n.t('common.error'), (err as Error).message);
     then(outing);
   }
 }

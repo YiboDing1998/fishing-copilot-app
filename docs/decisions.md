@@ -382,3 +382,19 @@ own error offline until they move to the query cache.
 - The after-trip card gets its water from the followed spot in its key (`/api/today` watches). Not followed any more: the day
   alone, so the angler is asked when that day has two waters.
 - Not handled: a water saved under a name in another language is not recognized as the same, so the form is offered again.
+
+## Decision (2026-12-30): an outing selected in Echo keeps its original plan
+
+- On a V1.3 server the reminder's `text.trip` and the receipt's `trip_response.log_draft` carry
+  `conversation_id` and `plan_job_id`. Use those for logging, reviewing and checking whether the trip is already
+  logged. A missing or moved plan stops the action. Old cards may have only a water and day, so the angler
+  chooses between matching plans. A legacy log with no plan ID can be opened for inspection.
+- When Echo asks which reminder the answer was for, only the most recent unanswered choice can be tapped.
+  The server receives the answer ID and the selected reminder ID, or null for Cancel. It owns the outcome.
+  Reload the conversation and reminders after the request, including when the response was lost.
+- A media attachment never moves a selected trip. The camera, album and video metadata can still supply details
+  for a standalone catch. The angler can adjust the hour and pin on a selected trip. A new day or water needs
+  a separate log. The same form keeps its client ID across retries.
+- A link from a catch or review opens the selected plan in its own conversation. Text questions use
+  `context_plan_job_id` there. Only an explicit review sends `plan_job_id` to research. An older plan cannot
+  receive a photo or an unrelated new plan, so the angler can switch to the current conversation first.

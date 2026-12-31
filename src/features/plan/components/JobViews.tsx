@@ -382,9 +382,17 @@ export function AnswerView({
  */
 function LogTrip({ trip }: { trip: TripLog }) {
   const { t } = useTranslation();
-  const { sure, maybe } = logsOf(useMyPosts().data ?? [], trip);
+  const posts = useMyPosts();
+  const { sure, maybe } = logsOf(posts.data ?? [], trip);
   const open = (id: string) => router.push({ pathname: '/post/[id]', params: { id } });
   const log = () => void logFromPlan(trip.conversation_id, trip);
+  if (!posts.data) {
+    return (
+      <Pressable disabled={!posts.isError} onPress={() => void posts.refetch()} accessibilityRole="button" style={styles.offer}>
+        <AppText style={styles.offerText}>{t(posts.isError ? 'common.retry' : 'common.loading')}</AppText>
+      </Pressable>
+    );
+  }
   const press = () => {
     if (sure) return open(sure.id);
     if (!maybe.length) return log();

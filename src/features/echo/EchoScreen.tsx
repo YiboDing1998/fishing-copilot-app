@@ -26,7 +26,7 @@ import { openLink } from '../plan/Markdown';
 import { AnswerView, ClarifyCard, InEcho, ProgressView, UserBubble } from '../plan/components/JobViews';
 import { arrangeConversation } from '../plan/arrange';
 import { useJobPolling } from '../plan/useJobPolling';
-import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, ReminderCard } from './EchoCards';
+import { DigestView, EcButton, EchoCard, EchoSaid, PendingCard, ReminderCard, TripChoices } from './EchoCards';
 import { EchoAvatar } from './EchoAvatar';
 import { HeroArt } from './HeroArt';
 import { useOpeningQuestions } from './useOpeningQuestions';
@@ -53,6 +53,7 @@ export function EchoScreen() {
   const [pending, setPending] = useState<{ text: string; pictures: string[] } | null>(null);
   const [runningId, setRunningId] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
+  const acting = useRef(new Set<string>());
   const composer = useComposer(setSendError);
 
   // A tapped notification: the thread opens at its reminder's card (focus = the reminder's id) instead of the end,
@@ -143,7 +144,7 @@ export function EchoScreen() {
 
   const ask = async (text: string, withPictures: Picture[] = []) => {
     const message = text.trim();
-    if ((!message && !withPictures.length) || runningId || !data) return;
+    if ((!message && !withPictures.length) || runningId || pending || !data) return;
     left.current = at;
     composer.clear();
     toEnd(false);
@@ -177,27 +178,37 @@ export function EchoScreen() {
   };
 
   // After a trip: go over the day in the spot's own conversation, where the plan is.
-  const lookBack = async (cid: string, when: string, { water, date }: Outing) => {
+  const lookBack = async (cid: string, when: string, { water, date, plan_job_id }: Outing) => {
     const trip = [water, date].filter(Boolean).join(', '); // the conversation may hold other trips
     try {
-      await plansApi.start({ message: t('echo.lookBackAsk', { when: trip ? `${when} (${trip})` : when }), conversationId: cid, language: currentLanguage() });
-    } catch {
-      // The spot page shows the conversation either way.
+      await plansApi.start({
+        message: t('echo.lookBackAsk', { when: trip ? `${when} (${trip})` : when }),
+        conversationId: cid,
+        planJobId: plan_job_id,
+        language: currentLanguage(),
+      });
+      router.push({ pathname: '/spot/[id]', params: { id: cid, plan_job_id } });
+    } catch (err) {
+      showError(err);
     }
-    router.push({ pathname: '/spot/[id]', params: { id: cid } });
   };
 
-  const act = async (fn: () => Promise<unknown>) => {
+  const act = async (key: string, fn: () => Promise<{ link?: string }>) => {
+    if (acting.current.has(key)) return;
+    acting.current.add(key);
+    setSendError(null);
     try {
-      const res = (await fn()) as { link?: string } | undefined;
+      const res = await fn();
       if (res?.link) {
         const m = res.link.match(/#\/c\/([^/?#]+)/);
         if (m) router.push({ pathname: '/spot/[id]', params: { id: m[1] } });
       }
     } catch (err) {
       setSendError((err as Error).message);
+    } finally {
+      await load();
+      acting.current.delete(key);
     }
-    void load();
   };
 
   if (!data)
@@ -238,6 +249,12 @@ export function EchoScreen() {
         node: (
           <EchoSaid at={m.created}>
             <AnswerView job={job} feedback={job.id === lastAnswer} onSend={(text, o) => (o?.plan ? startPlan(text, o.from, o.anyway) : ask(text))} />
+            {!runningId && !pending && i === data.messages.length - 1 && job.state.trip_choices?.length ? (
+              <TripChoices
+                choices={job.state.trip_choices}
+                onPick={(id) => void act(job.id, () => echoApi.chooseTrip(job.id, id, currentLanguage()))}
+              />
+            ) : null}
           </EchoSaid>
         ),
       });
@@ -261,7 +278,7 @@ export function EchoScreen() {
         reminder: r.id,
         node: (
           <EchoSaid at={r.created}>
-            <ReminderCard item={r} watches={today.watches} onDone={() => void act(() => echoApi.dismissReminder(r.id))} onLookBack={lookBack} onOpenLink={openLink} />
+            <ReminderCard item={r} watches={today.watches} onDone={() => void act(r.id, () => echoApi.dismissReminder(r.id))} onLookBack={lookBack} onOpenLink={openLink} />
           </EchoSaid>
         ),
       }),
@@ -350,8 +367,8 @@ export function EchoScreen() {
             <EchoSaid key={p.id} at={p.at}>
               <PendingCard
                 action={p}
-                onApprove={() => void act(() => echoApi.approve(p.id, currentLanguage()))}
-                onDismiss={() => void act(() => echoApi.dismiss(p.id))}
+                onApprove={() => void act(p.id, () => echoApi.approve(p.id, currentLanguage()))}
+                onDismiss={() => void act(p.id, () => echoApi.dismiss(p.id))}
               />
             </EchoSaid>
           ))}

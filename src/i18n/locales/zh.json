@@ -86,6 +86,10 @@
     "save": "保存"
   },
   "spot": {
+    "otherPlans": "其他方案",
+    "savedPlan": "已保存的行程",
+    "switchFirst": "发照片或另做方案前，请先打开当前对话。草稿会保留。",
+    "openCurrent": "打开当前对话",
     "ask": "问问这个钓点…",
     "plan": "计划",
     "planFor": "{{date}}的计划",
@@ -573,6 +577,8 @@
     "logTrip": "记录这趟出钓",
     "tripLogged": "已记录，打开这条日志",
     "whichTrip": "是哪趟出钓？",
+    "tripUnavailable": "这趟出钓有变化或已失效，请回到 Echo 重新打开。",
+    "actionUnconfirmed": "暂时无法确认操作结果，请先到 Echo 查看，再决定是否重试。",
     "maybeLogged": "那天已有一条日志，可能就是这趟的",
     "openLog": "打开日志"
   },
@@ -713,6 +719,9 @@
     "timeFromPhoto": "时间来自照片",
     "justTaken": "刚拍的",
     "noPhotoTime": "照片没有时间，下一步确认",
+    "keptTrip": "已保留出钓日期和地点，下一步请核对时间和地图标记。",
+    "unconfirmed": "暂时无法确认这趟是否已保存，请先查看日志，再决定是否重试。",
+    "tripDay": "这条日志对应 {{date}} 的出钓，其他日期请另记一条。",
     "placeFromPhoto": "位置来自照片",
     "phonePlace": "用了手机定位",
     "noPhotoPlace": "照片没有位置，下一步在地图上选",

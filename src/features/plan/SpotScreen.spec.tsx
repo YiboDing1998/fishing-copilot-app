@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/theme';
 import { SpotScreen } from './SpotScreen';
 
 const mockScroll = { scrollToEnd: jest.fn(), scrollTo: jest.fn() };
+const mockRoute: { id: string; plan_job_id?: string } = { id: 'c1' };
 jest.mock('react-native-keyboard-controller', () => {
   const { useImperativeHandle } = jest.requireActual('react');
   const { ScrollView, View } = jest.requireActual('react-native');
@@ -21,7 +22,7 @@ jest.mock('lucide-react-native', () => new Proxy({}, { get: () => () => null }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) }));
 jest.mock('expo-router', () => ({
   router: {},
-  useLocalSearchParams: () => ({ id: 'c1' }),
+  useLocalSearchParams: () => mockRoute,
   useFocusEffect: (run: () => void) => jest.requireActual('react').useEffect(run, [run]),
 }));
 jest.mock('@/services/api/watches', () => ({ fisheryKey: () => '', watchesApi: { list: async () => [] } }));
@@ -29,8 +30,12 @@ jest.mock('@/services/api/echo-pictures', () => ({ echoPicturesApi: { sent: asyn
 jest.mock('@/components/ui/nav-header', () => ({ NavHeader: () => null }));
 jest.mock('@/components/app/show-error', () => ({ showError: jest.fn(), needsAccount: () => false }));
 jest.mock('@/components/app/quota-estimate', () => ({ QuotaEstimate: () => null }));
-jest.mock('../echo/Composer', () => ({ Composer: () => null, useComposer: () => ({}) }));
-jest.mock('./components/PlanDashboard', () => ({ PlanDashboard: () => null }));
+jest.mock('../echo/Composer', () => ({ Composer: () => null, useComposer: () => ({ clear: jest.fn(), put: jest.fn() }) }));
+jest.mock('./components/PlanDashboard', () => {
+  const { Text } = jest.requireActual('react-native');
+  return { PlanDashboard: ({ jobId, onSend }: { jobId: string; onSend: (msg: string) => void }) =>
+    <Text onPress={() => onSend('What about the rig?')}>{jobId}</Text> };
+});
 jest.mock('./plan-text', () => ({ usePlanInLanguage: (job: unknown) => job }));
 jest.mock('./components/JobViews', () => {
   const { Text } = jest.requireActual('react-native');
@@ -62,6 +67,7 @@ function serve(job: ReturnType<typeof running>) {
 }
 
 beforeEach(() => {
+  delete mockRoute.plan_job_id;
   jest.useFakeTimers();
   jest.clearAllMocks();
 });
@@ -105,4 +111,34 @@ it('an answer being written keeps the page at its end, but not after the angler 
   mockScroll.scrollToEnd.mockClear();
   await wait(6000);
   expect(mockScroll.scrollToEnd).not.toHaveBeenCalled();
+});
+
+it('opens a log on its exact plan, scopes questions to that plan, and leaves ordinary browsing on the latest one', async () => {
+  const saved = { ...plan, state: { ...plan.state, trip: { ...plan.state.trip, waterbody: 'West River' } } };
+  const later = { ...plan, id: 'p2', state: { ...plan.state, trip: { ...plan.state.trip, waterbody: 'Cove Lake' } } };
+  const both = conversation({ role: 'user', content: 'plan 2', job_id: 'p2' }, { role: 'assistant', content: '', job_id: 'p2' });
+  jest.spyOn(plansApi, 'get').mockResolvedValue({ conversation: both, jobs: { p1: saved, p2: later } } as never);
+  const start = jest.spyOn(plansApi, 'start').mockRejectedValue(new Error('offline'));
+  mockRoute.plan_job_id = 'p1';
+  const page = await render(<SpotScreen />, { wrapper: ThemeProvider });
+  await wait(100);
+  expect(screen.queryByText('p2')).toBeNull();
+  await fireEvent.press(screen.getByText('p1'));
+  expect(start).toHaveBeenCalledWith(expect.objectContaining({ conversationId: 'c1', contextPlanJobId: 'p1' }));
+  expect(start.mock.calls[0][0].planJobId).toBeUndefined();
+  await page.unmount();
+  delete mockRoute.plan_job_id;
+  await render(<SpotScreen />, { wrapper: ThemeProvider });
+  await wait(100);
+  expect(screen.queryByText('p1')).toBeNull();
+  expect(screen.getByText('p2')).toBeTruthy();
+});
+
+it('does not open the latest dashboard if a linked trip has disappeared', async () => {
+  mockRoute.plan_job_id = 'missing';
+  jest.spyOn(plansApi, 'get').mockResolvedValue({ conversation: conversation(), jobs: { p1: plan } } as never);
+  await render(<SpotScreen />, { wrapper: ThemeProvider });
+  await wait(100);
+  expect(screen.queryByText('p1')).toBeNull();
+  expect(screen.getByText(/This trip changed/)).toBeTruthy();
 });

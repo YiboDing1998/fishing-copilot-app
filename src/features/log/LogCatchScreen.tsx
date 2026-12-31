@@ -57,6 +57,7 @@ const NOTE_MAX = 3000;
 type Shot = { id: string; uri: string; video?: boolean; duration?: number };
 type Params = {
   conversation_id?: string;
+  plan_job_id?: string;
   water?: string;
   species?: string;
   date?: string;
@@ -87,6 +88,10 @@ export function LogCatchScreen() {
   const insets = useSafeAreaInsets();
   const pin = useRef<PinMapHandle>(null);
   const [editing, setEditing] = useState<Post | null>(null);
+  const planId = params.edit ? editing?.plan_job_id : params.plan_job_id;
+  const tripDay = params.edit ? editing?.fished_on : params.date;
+  const tripWater = params.edit ? editing?.water : params.water;
+  const fromTrip = !!(planId || params.date || params.conversation_id);
   const [step, setStep] = useState(0);
   const [skunk, setSkunk] = useState(params.skunk === '1');
   const [shots, setShots] = useState<Shot[]>([]);
@@ -114,7 +119,7 @@ export function LogCatchScreen() {
   // One that is public already keeps its choice: it can be taken back.
   const canShare = COMMUNITY_OPEN || editing?.visibility === 'public';
   const [meta, setMeta] = useState<Record<string, string>>({
-    time_from: params.date && params.date !== localNow().slice(0, 10) ? 'plan' : 'now',
+    time_from: params.date ? 'plan' : 'now',
     place_from: params.lat ? 'plan' : '',
     photo_time: 'none',
     photo_place: 'none',
@@ -122,6 +127,7 @@ export function LogCatchScreen() {
   const [moment, setMoment] = useState<Moment | null>(null);
   const [msg, setMsg] = useState('');
   const [saving, setSaving] = useState(false);
+  const submitting = useRef(false);
   const [clientId] = useState(() => Crypto.randomUUID());
   // The allowance is used up: the photo is in, the angler names the fish.
   const [noGuess, setNoGuess] = useState<QuotaStop | null>(null);
@@ -174,7 +180,7 @@ export function LogCatchScreen() {
     pickPoint(pos.coords.latitude, pos.coords.longitude, 'device');
   };
 
-  // A photo or a video in: the first one's time and place fill the next step; the model's fish is only offered.
+  // A photo/video is evidence for a selected trip. Its metadata or a fresh camera fix may describe a different trip.
   const add = async (fromCamera: boolean) => {
     if (shots.length >= MAX_PHOTOS) return;
     const perm = fromCamera ? await ImagePicker.requestCameraPermissionsAsync() : { granted: true };
@@ -201,6 +207,7 @@ export function LogCatchScreen() {
         const time = video ? (up.meta?.time ?? '').slice(0, 16) : exifTime(a.exif);
         const at = video ? (up.meta?.lat != null && up.meta?.lon != null ? { lat: up.meta.lat, lon: up.meta.lon } : null) : exifPoint(a.exif);
         setMeta((m) => ({ ...m, photo_time: time ? 'yes' : 'no', photo_place: at ? 'yes' : 'no' }));
+        if (fromTrip) return;
         if (time) {
           setCaughtAt(time);
           setMeta((m) => ({ ...m, time_from: 'photo' }));
@@ -229,7 +236,8 @@ export function LogCatchScreen() {
 
   const fish = species || typed;
   const draft = (): PostDraft => ({
-    conversation_id: params.conversation_id ?? '',
+    conversation_id: editing?.conversation_id ?? params.conversation_id ?? '',
+    plan_job_id: planId || undefined,
     skunk,
     photo_ids: shots.map((s) => s.id),
     species: fish.trim(),
@@ -252,6 +260,8 @@ export function LogCatchScreen() {
     meta,
   });
   const save = async () => {
+    if (submitting.current || (params.edit && !editing)) return;
+    submitting.current = true;
     setSaving(true);
     setMsg('');
     try {
@@ -269,6 +279,7 @@ export function LogCatchScreen() {
     } catch (err) {
       if (needsAccount(err)) showError(err);
       else setMsg((err as Error).message);
+      submitting.current = false;
       setSaving(false);
     }
   };
@@ -363,7 +374,9 @@ export function LogCatchScreen() {
                 </>
               ) : null}
             </PhotoStage>
-            {meta.photo_time !== 'none' ? (
+            {meta.photo_time !== 'none' && fromTrip ? (
+              <Hint>{t('log.keptTrip')}</Hint>
+            ) : meta.photo_time !== 'none' ? (
               <View style={styles.found}>
                 <Found
                   icon={Clock}
@@ -461,6 +474,8 @@ export function LogCatchScreen() {
               <TimeField
                 value={caughtAt}
                 onChange={(v) => {
+                  if (params.edit && planId && tripDay && v.slice(0, 10) !== tripDay) return setMsg(t('log.tripDay', { date: tripDay }));
+                  setMsg('');
                   setCaughtAt(v);
                   setMeta((m) => ({ ...m, time_from: 'typed' }));
                 }}
@@ -482,6 +497,7 @@ export function LogCatchScreen() {
               <View style={styles.water}>
                 <FormInput
                   value={water}
+                  editable={!planId || !tripWater}
                   onChangeText={(v) => {
                     setWater(v);
                     setWaterTyped(!!v.trim());
@@ -491,7 +507,7 @@ export function LogCatchScreen() {
                 />
                 {place.county || place.state ? <Hint>{[place.county, place.state].filter(Boolean).join(', ')}</Hint> : null}
               </View>
-              {nearby.length ? (
+              {nearby.length && !(planId && tripWater) ? (
                 <View style={styles.chips}>
                   {nearby.map((n) => (
                     <Pick
@@ -676,7 +692,7 @@ export function LogCatchScreen() {
             label={step < STEPS.length - 1 ? t('log.next') : editing ? t('log.saveChanges') : t(skunk ? 'common.save' : 'log.save')}
             onPress={() => (step < STEPS.length - 1 ? go(step + 1) : void save())}
             loading={saving}
-            disabled={!!busy || !!voice.bar}
+            disabled={!!busy || !!voice.bar || (!!params.edit && !editing)}
             style={styles.next}
           />
         </View>

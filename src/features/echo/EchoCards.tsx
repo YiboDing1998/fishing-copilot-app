@@ -7,7 +7,7 @@ import type { Outing } from '../log/outing';
 import { AppText } from '@/components/ui/app-text';
 import { currentLanguage, currentLocale } from '@/i18n';
 import type { PendingAction, Reminder } from '@/services/api/echo';
-import type { DigestSpot, Job, SeasonPhase } from '@/services/api/plan-types';
+import type { DigestSpot, Job, SeasonPhase, TripChoice } from '@/services/api/plan-types';
 import type { Watch } from '@/services/api/watches';
 import { Skin, useTheme, round } from '@/theme';
 import { EchoAvatar } from './EchoAvatar';
@@ -139,6 +139,23 @@ export function PendingCard({ action, onApprove, onDismiss }: { action: PendingA
   );
 }
 
+/** Only a tap identifies the reminder. Echo already knows the outcome from the answer. */
+export function TripChoices({ choices, onPick }: { choices: TripChoice[]; onPick: (id: string | null) => void }) {
+  const { t } = useTranslation();
+  return (
+    <EchoCard ask title={t('echo.whichTrip')}>
+      {choices.map((trip) => (
+        <EcButton
+          key={trip.reminder_id}
+          label={[trip.water, trip.date, trip.state, trip.species].filter(Boolean).join(' · ')}
+          onPress={() => onPick(trip.reminder_id)}
+        />
+      ))}
+      <EcButton label={t('common.cancel')} onPress={() => onPick(null)} kind="ghost" />
+    </EchoCard>
+  );
+}
+
 /**
  * A reminder (echo.js reminder()): license dates, the night before a trip, after it. After a trip (owner 12/11: Echo
  * owns it) the card offers Log the catch and Go over the trip, named by the day: today, yesterday, two days ago
@@ -160,13 +177,14 @@ export function ReminderCard({
 }) {
   const { t } = useTranslation();
   const words = item.text[currentLanguage()] ?? item.text.en ?? item.text.zh ?? {};
-  const cid = (item.url ?? '').match(/^\/#\/(?:c|post|today)\/(.+)$/)?.[1] ?? '';
+  const trip = item.text.trip;
+  const cid = trip ? trip.conversation_id : (item.url ?? '').match(/^\/#\/(?:c|post|today)\/(.+)$/)?.[1] ?? '';
   const after = /:after$/.test(item.key ?? '');
   const ago = Math.min(Number((item.key ?? '').match(/:d(\d):after$/)?.[1] ?? 0), 2);
   // trip:<followed spot>:<trip day>:d<days after>:after: the day the log is for, not the latest plan's
   const [, spot, date] = (item.key ?? '').match(/^trip:([^:]+):(\d{4}-\d\d-\d\d):/) ?? [];
   const watch = watches.find((w) => w.id === spot);
-  const outing: Outing = { date, water: watch?.trip.waterbody || watch?.trip.location, state: watch?.trip.state, job_id: watch?.job_id ?? undefined };
+  const outing: Outing = trip ?? { date, water: watch?.trip.waterbody || watch?.trip.location, state: watch?.trip.state, job_id: watch?.job_id ?? undefined };
   const when = t(`echo.when.${ago}`);
   return (
     <EchoCard title={words.title ?? ''} text={words.body}>

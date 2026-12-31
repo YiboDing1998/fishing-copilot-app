@@ -5,7 +5,7 @@ import type { Reminder } from '@/services/api/echo';
 import type { Watch } from '@/services/api/watches';
 import { ThemeProvider } from '@/theme';
 import { logFromPlan, lookBackOn } from '../log/from-plan';
-import { ReminderCard } from './EchoCards';
+import { ReminderCard, TripChoices } from './EchoCards';
 
 jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: () => null }));
@@ -44,4 +44,30 @@ it('a card of a spot no longer followed passes on its day alone, so the angler i
   await show(card('gone'));
   await fireEvent.press(screen.getByText('Log the catch'));
   expect(logFromPlan).toHaveBeenLastCalledWith('c1', { date: '2026-12-27', water: undefined, state: undefined, job_id: undefined });
+});
+
+it('uses the trip saved on the card even after the followed spot moved to another plan', async () => {
+  const item = card('w1');
+  const trip = { conversation_id: 'c1', plan_job_id: 'original', water: 'West River', date: '2026-12-27' };
+  item.text.trip = trip;
+  await show(item);
+  await fireEvent.press(screen.getByText('Log the catch'));
+  expect(logFromPlan).toHaveBeenLastCalledWith('c1', trip);
+  await fireEvent.press(screen.getByText('Go over the trip'));
+  expect(lookBackOn).toHaveBeenLastCalledWith('c1', trip, expect.any(Function));
+});
+
+it('offers both trips by water and date, sending only the selected reminder ID or a cancellation', async () => {
+  const pick = jest.fn();
+  const trip = { conversation_id: 'c1', date: '2026-12-27' };
+  const choices = [
+    { ...trip, plan_job_id: 'first', reminder_id: 'r1', water: 'Green Lake' },
+    { ...trip, plan_job_id: 'second', reminder_id: 'r2', water: 'White River' },
+  ];
+  await render(<TripChoices choices={choices} onPick={pick} />, { wrapper: ThemeProvider });
+  expect(pick).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByText('White River · 2026-12-27'));
+  await fireEvent.press(screen.getByText('Green Lake · 2026-12-27'));
+  await fireEvent.press(screen.getByText('Cancel'));
+  expect(pick.mock.calls).toEqual([['r2'], ['r1'], [null]]);
 });

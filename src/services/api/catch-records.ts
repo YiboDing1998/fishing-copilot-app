@@ -21,7 +21,7 @@ export type LearningInput = Partial<Omit<Learning, 'parse_status'>>;
 export const TRANSCRIPT_MAX = 6000;
 
 /** A followed trip a catch may belong to, for the angler to confirm. */
-export type CatchTrip = { conversation_id: string; water: string; species: string; date: string };
+export type CatchTrip = { conversation_id: string; plan_job_id?: string; water: string; state?: string; species: string; date: string };
 export type CatchRecord = { learning: Learning | null; trips: CatchTrip[] };
 
 const path = (id: string) => `/api/v1/me/catch-records/${encodeURIComponent(id)}`;
@@ -37,8 +37,8 @@ export const catchRecordsApi = {
   async setLearning(id: string, body: LearningInput): Promise<CatchRecord> {
     return record(await request(`${path(id)}/learning`, { method: 'PUT', body }));
   },
-  /** One of the record's trips, or null to untie it. */
-  async setTrip(id: string, conversation_id: string | null): Promise<CatchRecord> {
-    return record(await request(`${path(id)}/trip`, { method: 'PUT', body: { conversation_id } }));
+  /** Tie to the selected plan, or untie only the version the angler saw. Older records may lack a plan ID. */
+  async setTrip(id: string, conversation_id: string | null, plan_job_id?: string): Promise<CatchRecord> {
+    return record(await request(`${path(id)}/trip`, { method: 'PUT', body: { conversation_id, plan_job_id: plan_job_id || undefined } }));
   },
 };

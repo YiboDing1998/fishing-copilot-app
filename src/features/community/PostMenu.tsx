@@ -14,7 +14,7 @@ export function postMenu(p: Post, after: (gone: boolean) => void) {
     ? [
         { label: t('posts.edit'), go: () => router.push({ pathname: '/log', params: { edit: p.id } }) },
         ...(p.conversation_id
-          ? [{ label: t('posts.openPlan'), go: () => router.push({ pathname: '/spot/[id]', params: { id: p.conversation_id as string } }) }]
+          ? [{ label: t('posts.openPlan'), go: () => router.push({ pathname: '/spot/[id]', params: { id: p.conversation_id as string, plan_job_id: p.plan_job_id || undefined } }) }]
           : []),
         // Made public, the server shows it to others at once: not while the community is closed
         ...(COMMUNITY_OPEN || p.visibility === 'public'

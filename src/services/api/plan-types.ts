@@ -3,8 +3,13 @@
  * a running job fills them in step by step, and older saved jobs lack newer fields. Only the fields the
  * app shows are typed; mappers in plans.ts make sure arrays are arrays.
  */
-/** One outing to log: its plan's conversation and day (the server ties the log to that plan). skunk: nothing was caught. */
-export type TripLog = { conversation_id: string; date?: string; water?: string; state?: string; skunk?: boolean };
+/** A server-selected outing keeps its plan ID from Echo through to the saved catch. Older receipts have no ID. */
+export type TripLog = { conversation_id: string; plan_job_id?: string; date?: string; water?: string; state?: string; skunk?: boolean };
+export type TripChoice = Required<Pick<TripLog, 'conversation_id' | 'plan_job_id' | 'water' | 'date'>> & {
+  reminder_id: string;
+  state?: string;
+  species?: string;
+};
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'stopped' | 'failed' | 'answered' | 'clarify' | 'digest';
 
@@ -333,6 +338,7 @@ export type JobState = {
   plan_offers?: { label: string; request: string; anyway?: boolean }[];
   /** On Echo's receipt of a reply to its after-trip card: the trip the log form opens for (server echo_context.trip_response). */
   trip_response?: { log_draft?: TripLog };
+  trip_choices?: TripChoice[];
   /** Echo's daily briefing (copilot/digest.py), on a job whose status is digest. */
   /** note: why part of the briefing is missing (the allowance is used up). */
   digest?: { date?: string; headline?: string; spots?: DigestSpot[]; note?: string };

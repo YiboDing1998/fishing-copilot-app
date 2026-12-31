@@ -1,5 +1,6 @@
 /** Echo, the app's agent and home (copilot/echo.py, echo_tools.py, reminders.py). */
-import type { SeasonPhase } from './plan-types';
+import i18n from '@/i18n';
+import type { SeasonPhase, TripLog } from './plan-types';
 import { request } from './client';
 
 export type Tracked = {
@@ -32,13 +33,20 @@ export type Reminder = {
   key?: string;
   url?: string;
   created: number;
-  text: { en?: { title?: string; body?: string }; zh?: { title?: string; body?: string } };
+  text: { en?: { title?: string; body?: string }; zh?: { title?: string; body?: string }; trip?: TripLog };
 };
 
 const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
 /** Reminder settings (copilot/reminder_prefs.py): whether the first-run guide was seen, and a rough location. */
 export type ReminderPrefs = { onboarded: boolean; location: { at?: number; state?: string } | null };
+
+// Never follow a link on a failed approval, including an interrupted response with HTTP 200.
+async function action(path: string, body?: object) {
+  const result = await request<{ ok: boolean; link?: string }>(path, { method: 'POST', body });
+  if (result?.ok !== true) throw new Error(i18n.t('echo.actionUnconfirmed'));
+  return result;
+}
 
 export const echoApi = {
   async state(): Promise<EchoState> {
@@ -56,10 +64,13 @@ export const echoApi = {
     return request<{ permissions: Permissions }>('/api/echo/permissions', { method: 'POST', body: { [key]: value } });
   },
   approve(id: string, language: 'en' | 'zh') {
-    return request<{ ok: boolean; link?: string }>(`/api/echo/actions/${encodeURIComponent(id)}/approve`, { method: 'POST', body: { language } });
+    return action(`/api/echo/actions/${encodeURIComponent(id)}/approve`, { language });
   },
   dismiss(id: string) {
-    return request(`/api/echo/actions/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
+    return action(`/api/echo/actions/${encodeURIComponent(id)}/dismiss`);
+  },
+  chooseTrip(answerId: string, reminderId: string | null, language: 'en' | 'zh') {
+    return action('/api/echo/trip-response', { answer_id: answerId, reminder_id: reminderId, language });
   },
   async reminders(): Promise<Reminder[]> {
     return arr<Reminder>((await request<{ items?: Reminder[] }>('/api/reminders')).items);
@@ -73,7 +84,7 @@ export const echoApi = {
     return request('/api/reminders/prefs', { method: 'POST', body });
   },
   dismissReminder(id: string) {
-    return request(`/api/reminders/${encodeURIComponent(id)}/dismiss`, { method: 'POST' });
+    return action(`/api/reminders/${encodeURIComponent(id)}/dismiss`);
   },
 };
 

@@ -1,4 +1,5 @@
 /** Community posts: feeds, a post, likes, comments, reports, my log (copilot/posts_routes.py, posts_social.py). */
+import i18n from '@/i18n';
 import type { LearningInput } from './catch-records';
 import { request, serverUrl } from './client';
 import type { QuotaStop } from './quota';
@@ -45,6 +46,7 @@ export type Post = {
   liked: boolean;
   comments: number;
   conversation_id?: string;
+  plan_job_id?: string;
   exact?: boolean;
   species_ai?: FishGuess;
   /** My own catch in the species catalog: choose = the name fits several fish, not_listed = none. */
@@ -83,6 +85,7 @@ export type PickedFile = Blob;
 /** The fields of a new or edited post (copilot/posts_routes.py post_create / post_edit). */
 export type PostDraft = {
   conversation_id?: string;
+  plan_job_id?: string;
   skunk: boolean;
   photo_ids: string[];
   species: string;
@@ -129,6 +132,13 @@ const toPost = (raw: Partial<Post>): Post =>
     liked: !!raw.liked,
   }) as Post;
 const posts = (v: unknown) => arr<Partial<Post>>(v).map(toPost);
+
+function savedPost(item: Partial<Post> | undefined, draft: PostDraft) {
+  if (!item?.id || (draft.plan_job_id && (
+    item.plan_job_id !== draft.plan_job_id || item.conversation_id !== draft.conversation_id || item.fished_on !== draft.fished_on
+  ))) throw new Error(i18n.t('log.unconfirmed'));
+  return toPost(item);
+}
 
 export function photoUrl(photo: PostPhoto, thumb = false): string | undefined {
   return serverUrl(`/api/posts/photos/${photo.id}${thumb ? '?thumb=1' : ''}`);
@@ -200,10 +210,12 @@ export const postsApi = {
     return request(`/api/posts/photos/${encodeURIComponent(id)}`, { method: 'DELETE' });
   },
   async create(draft: NewCatch): Promise<Post> {
-    return toPost((await request<{ item: Partial<Post> }>('/api/posts', { method: 'POST', body: { ...draft, count: 1 } })).item);
+    const result = await request<{ item: Partial<Post> }>('/api/posts', { method: 'POST', body: { ...draft, count: draft.skunk ? 0 : 1 } });
+    return savedPost(result?.item, draft);
   },
   async update(id: string, draft: PostDraft & { count: number }): Promise<Post> {
-    return toPost((await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft })).item);
+    const result = await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft });
+    return savedPost(result?.item, draft);
   },
   /** Which fish of the catalog it is, or 'none' of the ones offered. */
   async pickSpecies(id: string, species_code: string): Promise<Post> {

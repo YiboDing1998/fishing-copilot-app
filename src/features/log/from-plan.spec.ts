@@ -99,3 +99,52 @@ describe('the log form of one outing', () => {
     expect(opened()).toEqual({ conversation_id: 'c1', date: '2026-12-27', water: 'Green Lake', state: 'Washington', skunk: '1' });
   });
 });
+
+describe('server-selected trips', () => {
+  const bound = { date: '2026-12-27', water: 'Green Lake', plan_job_id: 'j1' };
+  const sameWater = {
+    ...conversation,
+    jobs: { ...conversation.jobs, j2: plan('j2', '2026-12-27', 'Coho Salmon') },
+  };
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('keeps a plan ID for a catch, a no-catch log and a look-back even when another plan shares its name and day', async () => {
+    jest.spyOn(plansApi, 'get').mockResolvedValue(sameWater as never);
+    for (const skunk of [true, false]) {
+      await logFromPlan('c1', { ...bound, skunk });
+      expect(opened()).toMatchObject({ ...bound, species: 'Rainbow Trout', conversation_id: 'c1' });
+      expect(opened().skunk).toBe(skunk ? '1' : undefined);
+    }
+    const then = jest.fn();
+    await lookBackOn('c1', bound, then);
+    expect(then).toHaveBeenCalledWith(expect.objectContaining(bound));
+  });
+
+  it('asks which plan when a legacy card can name only the same water and day', async () => {
+    jest.spyOn(plansApi, 'get').mockResolvedValue(sameWater as never);
+    await logFromPlan('c1', { date: bound.date, water: bound.water });
+    expect(router.push).not.toHaveBeenCalled();
+    expect(offered()[0].text).toContain('Rainbow Trout');
+    expect(offered()[1].text).toContain('Coho Salmon');
+    offered()[1].onPress?.();
+    expect(opened()).toMatchObject({ plan_job_id: 'j2', species: 'Coho Salmon' });
+  });
+
+  it.each([{ plan_job_id: 'gone' }, { date: '2026-12-26' }, { water: 'Cove Lake' }])('does not silently substitute a missing or changed plan %o', async (change) => {
+    jest.spyOn(plansApi, 'get').mockResolvedValue(sameWater as never);
+    const then = jest.fn();
+    await logFromPlan('c1', { ...bound, ...change });
+    await lookBackOn('c1', { ...bound, ...change }, then);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(then).not.toHaveBeenCalled();
+    expect(dialog).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not detach an exact plan on a network error', async () => {
+    jest.spyOn(plansApi, 'get').mockRejectedValue(new Error('offline'));
+    await logFromPlan('c1', bound);
+    expect(router.push).not.toHaveBeenCalled();
+    expect(dialog).toHaveBeenCalledWith('Something went wrong', 'offline');
+  });
+});

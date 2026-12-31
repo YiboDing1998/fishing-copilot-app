@@ -90,6 +90,10 @@
     "save": "Save"
   },
   "spot": {
+    "otherPlans": "Other plans",
+    "savedPlan": "Saved trip",
+    "switchFirst": "To send a photo or start another plan, open the current conversation first. Your draft will stay here.",
+    "openCurrent": "Open current conversation",
     "ask": "Ask about this spot…",
     "plan": "Plan",
     "planFor": "Plan for {{date}}",
@@ -592,6 +596,8 @@
     "logTrip": "Log this trip",
     "tripLogged": "Logged. Open the log",
     "whichTrip": "Which trip?",
+    "tripUnavailable": "This trip changed or is no longer available. Reopen it in Echo.",
+    "actionUnconfirmed": "Could not confirm this action. Check Echo before trying again.",
     "maybeLogged": "A log of that day may already be this trip's",
     "openLog": "Open the log"
   },
@@ -734,6 +740,9 @@
     "timeFromPhoto": "Time from the photo",
     "justTaken": "Just taken",
     "noPhotoTime": "No time in the photo; check it next",
+    "keptTrip": "Kept the trip date and location. Check the time and pin next.",
+    "unconfirmed": "Could not verify the saved trip. Check your log before trying again.",
+    "tripDay": "This log is for {{date}}. Start a new log for a different day.",
     "placeFromPhoto": "Spot from the photo",
     "phonePlace": "Phone location used",
     "noPhotoPlace": "No location in the photo; pick it next",
