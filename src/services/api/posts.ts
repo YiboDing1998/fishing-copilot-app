@@ -133,10 +133,17 @@ const toPost = (raw: Partial<Post>): Post =>
   }) as Post;
 const posts = (v: unknown) => arr<Partial<Post>>(v).map(toPost);
 
-function savedPost(item: Partial<Post> | undefined, draft: PostDraft) {
-  if (!item?.id || (draft.plan_job_id && (
-    item.plan_job_id !== draft.plan_job_id || item.conversation_id !== draft.conversation_id || item.fished_on !== draft.fished_on
-  ))) throw new Error(i18n.t('log.unconfirmed'));
+/**
+ * What the server saved. A new log of a plan must come back as that plan's, on the day that was sent. An edited one may
+ * also come back with no plan at all: the server drops the link when the corrected day, water or state no longer fits the
+ * plan, and saves the log all the same (catch_plan.check_edit). Any other plan than the one sent is not confirmed.
+ */
+function savedPost(item: Partial<Post> | undefined, draft: PostDraft, edited = false) {
+  const samePlan = item?.plan_job_id === draft.plan_job_id && item?.conversation_id === draft.conversation_id;
+  const noPlan = edited && !item?.plan_job_id;
+  if (!item?.id || (draft.plan_job_id && (!(samePlan || noPlan) || item.fished_on !== draft.fished_on))) {
+    throw new Error(i18n.t('log.unconfirmed'));
+  }
   return toPost(item);
 }
 
@@ -215,7 +222,7 @@ export const postsApi = {
   },
   async update(id: string, draft: PostDraft & { count: number }): Promise<Post> {
     const result = await request<{ item: Partial<Post> }>(`/api/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: draft });
-    return savedPost(result?.item, draft);
+    return savedPost(result?.item, draft, true);
   },
   /** Which fish of the catalog it is, or 'none' of the ones offered. */
   async pickSpecies(id: string, species_code: string): Promise<Post> {

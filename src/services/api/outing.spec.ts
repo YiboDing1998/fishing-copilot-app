@@ -1,7 +1,7 @@
 import { echoApi } from './echo';
 import { catchRecordsApi } from './catch-records';
 import { plansApi, toJob } from './plans';
-import { postsApi, type NewCatch } from './posts';
+import { postsApi, type NewCatch, type PostDraft } from './posts';
 
 const send = (data: unknown, status = 200) => {
   const fetch = jest.fn().mockResolvedValue({ status, ok: status === 200, json: async () => data });
@@ -65,4 +65,23 @@ it('sends the exact trip and zero count, and requires the server to confirm the 
   await expect(postsApi.create(draft)).rejects.toThrow('Could not verify');
   send({});
   await expect(postsApi.create(draft)).rejects.toThrow('Could not verify');
+});
+
+// The fault: the server saves an edited log and drops its plan when the corrected day or place no longer fits it, and the
+// app read that answer as "Could not verify the saved trip" although the log was saved.
+it('takes an edited log that comes back without its plan as saved, and no other plan or day as confirmed', async () => {
+  const draft = { ...selected, fished_on: '2027-01-04', skunk: false, count: 1 } as PostDraft & { count: number };
+  const kept = { ...selected, fished_on: draft.fished_on, id: 'post', count: 1 };
+  const sent = send({ item: kept });
+  await expect(postsApi.update('post', draft)).resolves.toMatchObject(kept);
+  expect(sent()).toMatchObject({ url: '/api/posts/post', body: draft });
+  send({ item: { ...kept, plan_job_id: '', conversation_id: '' } });
+  await expect(postsApi.update('post', draft)).resolves.toMatchObject({ id: 'post', fished_on: '2027-01-04', plan_job_id: '' });
+  send({ item: { ...kept, plan_job_id: 'second' } });
+  await expect(postsApi.update('post', draft)).rejects.toThrow('Could not verify');
+  send({ item: { ...kept, plan_job_id: '', conversation_id: '', fished_on: '2027-01-02' } });
+  await expect(postsApi.update('post', draft)).rejects.toThrow('Could not verify');
+  // a new log is confirmed only as the plan's, as before
+  send({ item: { ...kept, plan_job_id: '', conversation_id: '' } });
+  await expect(postsApi.create({ ...draft, client_id: 'draft' } as unknown as NewCatch)).rejects.toThrow('Could not verify');
 });

@@ -29,6 +29,7 @@ import { needsAccount, showError } from '@/components/app/show-error';
 import { useVoiceInput } from '@/components/app/voice-input';
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { dialog } from '@/components/ui/dialog';
 import { FormInput } from '@/components/ui/form-input';
 import { NavHeader } from '@/components/ui/nav-header';
 import { currentLanguage } from '@/i18n';
@@ -234,6 +235,12 @@ export function LogCatchScreen() {
     if (!editing?.photos.some((p) => p.id === s.id)) postsApi.deletePhoto(s.id).catch(() => undefined);
   };
 
+  // A saved log of a plan: its day and its water can be corrected. The server keeps the plan while they still fit it and
+  // drops it otherwise, and saves the log either way (catch_plan.check_edit), so the screen says so and refuses nothing.
+  const linked = !!(params.edit && planId);
+  const movedDay = linked && !!tripDay && caughtAt.slice(0, 10) !== tripDay;
+  const movedWater = linked && !!tripWater && water.trim() !== tripWater.trim();
+
   const fish = species || typed;
   const draft = (): PostDraft => ({
     conversation_id: editing?.conversation_id ?? params.conversation_id ?? '',
@@ -276,6 +283,8 @@ export function LogCatchScreen() {
       void queryClient.invalidateQueries({ queryKey: ['posts'] });
       void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });
+      // saved, and no longer a log of that plan: said once, on the saved log
+      if (editing?.plan_job_id && !item.plan_job_id) dialog(t('log.unlinkedTitle'), t('log.unlinked'));
     } catch (err) {
       if (needsAccount(err)) showError(err);
       else setMsg((err as Error).message);
@@ -474,12 +483,12 @@ export function LogCatchScreen() {
               <TimeField
                 value={caughtAt}
                 onChange={(v) => {
-                  if (params.edit && planId && tripDay && v.slice(0, 10) !== tripDay) return setMsg(t('log.tripDay', { date: tripDay }));
                   setMsg('');
                   setCaughtAt(v);
                   setMeta((m) => ({ ...m, time_from: 'typed' }));
                 }}
               />
+              {movedDay ? <Hint>{t('log.mayUnlink')}</Hint> : null}
             </Field>
             <Field label={t('log.where')}>
               <View style={[styles.map, { borderColor: colors.border, backgroundColor: colors.surface }]}>
@@ -497,7 +506,7 @@ export function LogCatchScreen() {
               <View style={styles.water}>
                 <FormInput
                   value={water}
-                  editable={!planId || !tripWater}
+                  editable={!planId || !tripWater || !!params.edit}
                   onChangeText={(v) => {
                     setWater(v);
                     setWaterTyped(!!v.trim());
@@ -506,8 +515,9 @@ export function LogCatchScreen() {
                   style={styles.flex}
                 />
                 {place.county || place.state ? <Hint>{[place.county, place.state].filter(Boolean).join(', ')}</Hint> : null}
+                {movedWater ? <Hint>{t('log.mayUnlink')}</Hint> : null}
               </View>
-              {nearby.length && !(planId && tripWater) ? (
+              {nearby.length && (params.edit || !(planId && tripWater)) ? (
                 <View style={styles.chips}>
                   {nearby.map((n) => (
                     <Pick
@@ -680,6 +690,7 @@ export function LogCatchScreen() {
               />
             ) : null}
             <Hint>{visibility !== 'public' ? t('log.whoPrivate') : t(exact ? 'log.whoPublicExact' : 'log.whoPublic')}</Hint>
+            {movedDay || movedWater ? <Hint>{t('log.mayUnlink')}</Hint> : null}
           </>
         ) : null}
       </KeyboardAwareScrollView>

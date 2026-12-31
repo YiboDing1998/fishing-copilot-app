@@ -398,3 +398,13 @@ own error offline until they move to the query cache.
 - A link from a catch or review opens the selected plan in its own conversation. Text questions use
   `context_plan_job_id` there. Only an explicit review sends `plan_job_id` to research. An older plan cannot
   receive a photo or an unrelated new plan, so the angler can switch to the current conversation first.
+
+## Decision (2026-12-31): a saved log of a plan can have its day and water corrected (owner)
+
+- The V1.3 server lets an edit change the day, water or state of a log that belongs to a plan. It keeps the plan while
+  they still fit it, drops the plan otherwise, and saves the log either way. The entry above ("A new day or water needs a
+  separate log") now holds for a new log only.
+- The edit form takes another day, leaves the water open, and says under the field that the log may no longer belong to
+  its plan. A saved answer without the plan is a success: the saved log opens and a notice says it no longer belongs to
+  its plan. An answer with a different plan, or a different day than the one sent, is still not confirmed.
+- A new log from a plan is unchanged: its water is the plan's and the server must confirm the same plan.
