@@ -144,6 +144,8 @@ export function EchoScreen() {
   // The composer empties at once and gets its content back if the message did not go out. A request can take 20 s to
   // fail: what was typed or attached meanwhile stays, and the old attachments come back beside it.
   const send = async () => {
+    // A second tap while the first is on its way: nothing, or it would put the message it finds back in the composer.
+    if (sending.current) return;
     const typed = draft;
     const items = attached;
     setDraft('');

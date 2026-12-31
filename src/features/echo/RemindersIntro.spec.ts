@@ -29,16 +29,18 @@ describe('the rough location for reminders', () => {
   });
 
   it('is not sent after "Not now" on the first-run guide, even once the map or Nearby has the phone permission', async () => {
-    chooseLocation(false);
+    await chooseLocation(false);
     await sendLocation();
-    expect(echoApi.setReminderPrefs).not.toHaveBeenCalled();
+    expect(Location.getCurrentPositionAsync).not.toHaveBeenCalled();
+    // The one call is "Not now" itself: what the account sent before (another phone, a reinstall) is forgotten too.
+    expect(jest.mocked(echoApi.setReminderPrefs).mock.calls).toEqual([[{ forget_location: true }]]);
   });
 
   it('is sent again after "Allow location" on the guide', async () => {
-    chooseLocation(false);
-    chooseLocation(true);
+    await chooseLocation(false);
+    await chooseLocation(true);
     await sendLocation();
-    expect(echoApi.setReminderPrefs).toHaveBeenCalledTimes(1);
+    expect(echoApi.setReminderPrefs).toHaveBeenLastCalledWith({ location: { latitude: 47.61, longitude: -122.33 } });
   });
 
   it('is not sent when it is turned off while the phone is still being found', async () => {

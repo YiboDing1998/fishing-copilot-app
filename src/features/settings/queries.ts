@@ -1,5 +1,5 @@
 import { Alert } from 'react-native';
-import { useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
+import { hashKey, useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import i18n from '@/i18n';
 import { echoApi, type Permissions, type ReminderKind, type ReminderPrefs } from '@/services/api/echo';
 import { memoryApi, type MemoryState } from '@/services/api/memory';
@@ -20,35 +20,46 @@ const BLOCKED: QueryKey = ['people', 'blocked'];
  *
  * Two switches of one page flipped in a row are two requests, and each answer is the whole record as the server had
  * it then; they can come back in either order. So an answer (or a step back) is shown only when no other change to
- * the record is still on its way, and after the last one the record is read from the server again.
+ * the record is still on its way, and after the last one the record is read from the server again. The step back
+ * goes to what the server is known to hold (`runs`), not to what the row showed before: that already held the
+ * guesses of the changes before it, which may have failed too.
  * Apart from the hook so a test can run two changes against each other.
  */
 export function settingMutation<T, V>(queryClient: QueryClient, key: QueryKey, save: (value: V) => Promise<T>, guess: (now: T, value: V) => T) {
+  const id = hashKey(key);
   // A change still counts as on its way while its own callbacks run.
   const last = () => queryClient.isMutating({ mutationKey: key }) === 1;
   return {
     mutationKey: key,
     mutationFn: save,
     onMutate: async (value: V) => {
+      if (!runs.has(id)) runs.set(id, queryClient.getQueryData<T>(key));
       await queryClient.cancelQueries({ queryKey: key });
       const before = queryClient.getQueryData<T>(key);
       if (before !== undefined) queryClient.setQueryData<T>(key, guess(before, value));
-      return before;
     },
-    onError: (err: Error, _value: V, before: T | undefined) => {
-      if (last()) queryClient.setQueryData(key, before);
+    onError: (err: Error) => {
+      if (last()) queryClient.setQueryData(key, runs.get(id));
       Alert.alert(i18n.t('common.error'), err.message);
     },
     onSuccess: (saved: T) => {
+      runs.set(id, saved);
       if (last()) queryClient.setQueryData<T>(key, saved);
     },
     onSettled: () => {
-      if (last()) void queryClient.invalidateQueries({ queryKey: key });
+      if (!last()) return;
+      runs.delete(id);
+      void queryClient.invalidateQueries({ queryKey: key });
     },
   };
 }
+/**
+ * While changes to a record are on their way: what the server is known to hold, by the record's key. That is the
+ * record as it was before the first of them, then each answer. Forgotten when the last change has ended.
+ */
+const runs = new Map<string, unknown>();
 function useSetting<T, V>(key: QueryKey, save: (value: V) => Promise<T>, guess: (now: T, value: V) => T) {
-  return useMutation<T, Error, V, T | undefined>(settingMutation(useQueryClient(), key, save, guess));
+  return useMutation<T, Error, V>(settingMutation(useQueryClient(), key, save, guess));
 }
 
 /** Which reminders are on, and the rough location the server keeps for them. */

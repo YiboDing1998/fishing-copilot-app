@@ -88,17 +88,34 @@ export function useLikedPosts() {
 }
 
 /**
- * A like given or taken back: the new count goes into every cached list that holds the post (feeds, searches, mine,
- * saved), so its card shows it everywhere without loading those lists again. The Liked list itself is loaded again.
+ * A like given or taken back: the new count goes into the cached lists that hold the post (feeds, searches, mine,
+ * saved), so its card shows it everywhere without loading those lists again (loading Nearby again would locate the
+ * phone). The Liked list itself is loaded again.
  */
 export function likeChanged(id: string, like: { liked: boolean; likes: number }) {
-  const fix = (p: Post) => (p.id === id ? { ...p, ...like } : p);
-  queryClient.setQueriesData<unknown>({ queryKey: ['posts'] }, (data: unknown) => {
-    if (Array.isArray(data)) return (data as Post[]).map(fix);
-    const paged = data as InfiniteData<PostPage> | undefined;
-    // Anything else under ['posts'] is not a list of posts and stays as it is.
-    return paged?.pages ? { ...paged, pages: paged.pages.map((page) => ({ ...page, posts: page.posts.map(fix) })) } : data;
-  });
+  // The same list back when the post is not in it, so a list without the post is left alone.
+  const inList = (list: Post[]) => (list.some((p) => p.id === id) ? list.map((p) => (p.id === id ? { ...p, ...like } : p)) : list);
+  const write = () => {
+    for (const query of queryClient.getQueryCache().findAll({ queryKey: ['posts'] })) {
+      const data = query.state.data as Post[] | InfiniteData<PostPage> | undefined;
+      let next = data;
+      if (Array.isArray(data)) next = inList(data);
+      else if (Array.isArray(data?.pages)) {
+        const pages = data.pages.map((page) => (inList(page.posts) === page.posts ? page : { ...page, posts: inList(page.posts) }));
+        if (pages.some((page, i) => page !== data.pages[i])) next = { ...data, pages };
+      }
+      if (next === data) continue;
+      // The list is no fresher for this: it keeps its age, and one that was waiting to be loaded again still is.
+      const waiting = query.state.isInvalidated;
+      queryClient.setQueryData(query.queryKey, next, { updatedAt: query.state.dataUpdatedAt });
+      if (waiting) void queryClient.invalidateQueries({ queryKey: query.queryKey, exact: true, refetchType: 'none' });
+    }
+  };
+  // A list being loaded right now (its next page, a refresh) ends with the pages it had when it began, without the
+  // like: it goes in again once that load has ended.
+  const loading = queryClient.getQueryCache().findAll({ queryKey: ['posts'], fetchStatus: 'fetching' });
+  write();
+  void Promise.allSettled(loading.map((query) => query.promise)).then(write);
   void queryClient.invalidateQueries({ queryKey: ['posts', 'liked'] });
 }
 

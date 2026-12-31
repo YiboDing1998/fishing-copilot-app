@@ -37,7 +37,7 @@ describe('the Nearby feed', () => {
 
 describe('a like given on the post page', () => {
   // A cached query holds a timer until it is dropped (gcTime); without this the test worker cannot exit.
-  afterAll(() => queryClient.clear());
+  afterEach(() => queryClient.clear());
 
   it('shows on the post\'s card in every list, so the next tap there does not take it back', () => {
     const post = { id: 'p1', liked: false, likes: 2 } as Post;
@@ -53,5 +53,44 @@ describe('a like given on the post page', () => {
     expect(queryClient.getQueryData(['posts', 'mine'])).toEqual([{ id: 'p1', liked: true, likes: 3 }]);
     // Not a list of posts: left alone.
     expect(queryClient.getQueryData(['posts', 'settings'])).toEqual({ personalize: true });
+  });
+
+  it('does not pass a list off as just loaded: one without the post, or one waiting to be loaded again', async () => {
+    const hour = Date.now() - 3_600_000;
+    queryClient.setQueryData(['posts', 'saved'], [{ id: 'p2', liked: false, likes: 0 }], { updatedAt: hour });
+    queryClient.setQueryData(['posts', 'mine'], [{ id: 'p1', liked: false, likes: 2 }], { updatedAt: hour });
+    await queryClient.invalidateQueries({ queryKey: ['posts'], refetchType: 'none' });
+
+    likeChanged('p1', { liked: true, likes: 3 });
+
+    for (const key of [['posts', 'saved'], ['posts', 'mine']]) {
+      expect(queryClient.getQueryState(key)).toMatchObject({ isInvalidated: true, dataUpdatedAt: hour });
+    }
+    expect(queryClient.getQueryData(['posts', 'mine'])).toEqual([{ id: 'p1', liked: true, likes: 3 }]);
+  });
+
+  it('is still there after a feed that was loading its next page has finished', async () => {
+    const post = { id: 'p1', liked: false, likes: 2 } as Post;
+    let arrive = (_page: { posts: Post[]; next: null }) => {};
+    jest
+      .mocked(postsApi.feed)
+      .mockClear()
+      .mockResolvedValueOnce({ posts: [post], next: 40 })
+      // Loading on: the first page is asked again (still not liked), then the second, which is slow.
+      .mockResolvedValueOnce({ posts: [post], next: 40 })
+      .mockImplementationOnce(() => new Promise((resolve) => (arrive = resolve)));
+    await queryClient.fetchInfiniteQuery(feedOptions('national'));
+    const more = queryClient.fetchInfiniteQuery({ ...feedOptions('national'), pages: 2, staleTime: 0 });
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
+    expect(postsApi.feed).toHaveBeenCalledTimes(3);
+
+    // The heart is tapped while the second page is on its way.
+    likeChanged('p1', { liked: true, likes: 3 });
+    arrive({ posts: [], next: null });
+    await more;
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
+
+    const feed = queryClient.getQueryData<{ pages: { posts: Post[] }[] }>(['posts', 'feed', 'national']);
+    expect(feed?.pages[0].posts).toEqual([{ id: 'p1', liked: true, likes: 3 }]);
   });
 });

@@ -115,6 +115,8 @@ export function SpotScreen() {
 
   // The composer empties at once and gets its words back if the question did not go out (unless more was typed since).
   const sendDraft = async () => {
+    // A second tap while the first is on its way: nothing, or it would put the question it finds back in the composer.
+    if (sending.current) return;
     const typed = draft;
     setDraft('');
     if (!(await send(typed))) setDraft((now) => now || typed);

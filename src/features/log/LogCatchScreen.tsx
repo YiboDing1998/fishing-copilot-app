@@ -126,11 +126,11 @@ export function LogCatchScreen() {
     const n = ++picked.current;
     setPoint({ lat, lon });
     setMeta((m) => ({ ...m, place_from: from }));
-    // The county and state of the last point are not this point's: they go at once, and what is found here replaces
-    // them whole (a county found without a state must not keep the old state).
-    setPlace({ county: '', state: '' });
+    // What is found here replaces the last point's county and state whole (a county found without a state must not
+    // keep the old state). When the phone could not be asked, the old ones stay: they are most likely still right
+    // (the plan's state), and none at all would be saved otherwise.
     void placeOf(lat, lon).then((p) => {
-      if (picked.current === n) setPlace(p);
+      if (p && picked.current === n) setPlace(p);
     });
     void watersNear(lat, lon).then((names) => {
       if (picked.current !== n) return;

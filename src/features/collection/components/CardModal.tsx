@@ -27,7 +27,7 @@ export function CardModal({
   banner?: string | null;
 }) {
   const { t } = useTranslation();
-  const { width, height } = useWindowDimensions();
+  const { width } = useWindowDimensions();
   const [back, setBack] = useState(false);
   // The backs show the angler's own posts (cached; without them the backs show the logged catches instead).
   const posts = useMyPosts().data ?? [];
@@ -44,14 +44,7 @@ export function CardModal({
     onIndex((index + d + cards.length) % cards.length);
   };
   return (
-    // An iPhone shows a modal upright unless told otherwise: the card opens the way the pond under it is turned.
-    <Modal
-      visible={!!card}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-      supportedOrientations={[width > height ? 'landscape' : 'portrait']}
-    >
+    <Modal visible={!!card} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         {banner ? (
           <View style={styles.banner}>

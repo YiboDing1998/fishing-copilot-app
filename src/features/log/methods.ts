@@ -52,8 +52,9 @@ export const METHODS: { kind: MethodKind; zh: string; en: string; items: [string
 
 // A rig's words → a method; the first match wins, so the specific come before the general.
 const WORDS: [RegExp, string][] = [
-  // Live bait before the lures: a "live minnow" is not the minnow lure.
-  [/live (bait|minnow|herring)|shiner/i, 'bait:Live bait'],
+  // "Live ..." before the lures: a "live minnow" is not the minnow lure. A bare "shiner" stays after them: it is
+  // also a lure's colour ("crankbait, sexy shiner").
+  [/live (bait|minnow|herring)/i, 'bait:Live bait'],
   // Short words as whole words: "egi" is inside "begin" and "region", "roe" inside "Monroe".
   [/squid jig|\begi\b/i, 'lure:Squid jig'],
   [/spinnerbait/i, 'lure:Spinnerbait'],
@@ -71,6 +72,7 @@ const WORDS: [RegExp, string][] = [
   [/\broe\b|eggs?\b|cured|corky|yarn/i, 'bait:Roe / eggs'],
   [/shrimp|prawn/i, 'bait:Shrimp'],
   [/worm|nightcrawler/i, 'bait:Worms'],
+  [/shiner/i, 'bait:Live bait'],
   [/cut bait|ballyhoo|herring|anchov|sardine|mackerel/i, 'bait:Cut bait'],
   [/powerbait|dough/i, 'bait:Dough bait'],
   [/squid strip/i, 'bait:Squid strips'],

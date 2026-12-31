@@ -37,7 +37,7 @@ describe('two switches of one settings page flipped in a row', () => {
     stop = new QueryObserver<Prefs>(client, { queryKey: KEY, queryFn: read }).subscribe(() => undefined);
     await settled();
     const options = settingMutation<Prefs, Partial<Prefs>>(client, KEY, save, (now, change) => ({ ...now, ...change }));
-    const change = (value: Partial<Prefs>) => new MutationObserver<Prefs, Error, Partial<Prefs>, Prefs | undefined>(client, options).mutate(value);
+    const change = (value: Partial<Prefs>) => new MutationObserver<Prefs, Error, Partial<Prefs>>(client, options).mutate(value);
 
     const first = change({ daily: false });
     const second = change({ rules: false });
@@ -54,5 +54,31 @@ describe('two switches of one settings page flipped in a row', () => {
     await settled();
 
     expect(client.getQueryData(KEY)).toEqual({ daily: false, rules: false });
+  });
+
+  it('both go back on when neither reached the server', async () => {
+    // The network is down for the changes and for the read that follows them.
+    let online = true;
+    const read = () => (online ? Promise.resolve({ daily: true, rules: true }) : Promise.reject(new Error('Could not reach the server.')));
+    stop = new QueryObserver<Prefs>(client, { queryKey: KEY, queryFn: read, retry: false }).subscribe(() => undefined);
+    await settled();
+    online = false;
+    const fails: ((err: Error) => void)[] = [];
+    const save = jest.fn(() => new Promise<Prefs>((_resolve, reject) => fails.push(reject)));
+    const options = settingMutation<Prefs, Partial<Prefs>>(client, KEY, save, (now, change) => ({ ...now, ...change }));
+    const change = (value: Partial<Prefs>) => new MutationObserver<Prefs, Error, Partial<Prefs>>(client, options).mutate(value).catch(() => undefined);
+
+    const first = change({ daily: false });
+    const second = change({ rules: false });
+    await settled();
+    expect(client.getQueryData(KEY)).toEqual({ daily: false, rules: false });
+
+    fails[0](new Error('Could not reach the server.'));
+    await first;
+    fails[1](new Error('Could not reach the server.'));
+    await second;
+    await settled();
+
+    expect(client.getQueryData(KEY)).toEqual({ daily: true, rules: true });
   });
 });

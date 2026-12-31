@@ -251,7 +251,7 @@ function Place({ onChange }: { onChange: (place: Attachment | null) => void }) {
     // The pin may have moved on while the names were looked up.
     if (latest.current !== at) return;
     const water = waters[0] ?? '';
-    const area = [place.county, place.state].filter(Boolean).join(', ');
+    const area = [place?.county, place?.state].filter(Boolean).join(', ');
     const title = water || area || spot;
     setName([water, area].filter(Boolean).join(' · ') || spot);
     onChange({ key: `place:${spot}`, kind: 'place', title, detail: [area, spot].filter((x) => x && x !== title).join(' · ') });

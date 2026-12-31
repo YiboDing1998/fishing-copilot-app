@@ -649,8 +649,10 @@ is what a later change must keep; the list of findings is in the PR.
 - **"Not now" is "location off".** The reminders guide's "Not now" writes the same device preference as the switch in
   Settings > Privacy (`chooseLocation`), so the rough location is not sent later just because location was allowed
   for the map. `sendLocation` reads the switch again after the phone was located, and tells the server to forget
-  once more if the switch went off while the location was on its way. An angler who tapped "Not now" before this
-  change still has the switch on: the app cannot tell that tap from a first run.
+  once more if the switch went off while the location was on its way. "Not now" also asks the server to forget
+  (best effort): the account may have sent a location from another phone or before a reinstall, and the switch
+  must not say off while the server still uses one. An angler who tapped "Not now" before this change still has
+  the switch on: the app cannot tell that tap from a first run.
 - **Someone else's post goes to Echo as facts only** (`postFacts`): the day, the measured size, and the method when it
   is one of the app's own (`METHODS`). The rig, the size as typed and a method of the author's own words are free
   text that would reach Echo as if I had written it; the title is cut to 80 characters. This narrows what a
@@ -673,17 +675,18 @@ is what a later change must keep; the list of findings is in the PR.
   `useStartPlan`, `RigExtras`, Log Catch.
 - **Echo follows a job the server says is running** when it opens (`arrangeConversation(...).running`), like the spot
   page. If the server ever leaves a job "running" for good, both pages wait for it: end such jobs on the server.
-- **A like is written into every cached list** (`likeChanged`) instead of loading the lists again: loading Nearby
-  again would locate the phone on every like. Cards and the follow button take their state from their props again
-  whenever those change.
+- **A like is written into the cached lists that hold the post** (`likeChanged`) instead of loading the lists
+  again: loading Nearby again would locate the phone on every like. The write does not make a list look freshly
+  loaded (it keeps its age and its "load again" mark), and it is repeated after a load that was under way, which
+  would otherwise end without it. Cards and the follow button take their state from their props again whenever
+  those change.
 - **Settings switches** (`settingMutation`): while another change to the same record is on its way an answer is not
   shown, and after the last one the record is read again. Each answer is the whole record, and two can come back
-  in either order.
+  in either order. A failed change steps back to what the server is known to hold (the record before the run of
+  changes, then each answer), not to what the row showed before it.
 - **Boats fill the garage's slots in order.** The server keeps one order, not a slot per boat, so the sheet opens on
   the first empty slot and offers no move that would do nothing. A new boat counts as added once it is made; a
   failed save of its place is not an error (a retry used to add a second boat).
-- **Sheets and the card open the way the screen is turned** (`supportedOrientations` from the window's shape). Not
-  seen on a phone yet: check a boat sheet and a card with the garage and the pond held sideways.
 - **The map's catches layer reads on to 100 posts** of the Everyone feed; Echo's attach sheet has "Load more". When
   the community outgrows that, the map needs its own request for the area in view.
 - **Fonts load beside the session check**, not before it; only the first screen waits for them.
@@ -691,4 +694,7 @@ is what a later change must keep; the list of findings is in the PR.
   post's fourth, Delete, needs a sheet; see 2026-12-25); alerts do nothing in the browser build (sign out there
   has no confirm); video on Android is untried; Messages, History and the spot page keep server data in page state
   (the chat got a guard against a poll undoing a send, not the move to TanStack Query); Android's reverse geocoder
-  may need the location permission for a pin dropped by hand.
+  may need the location permission for a pin dropped by hand; on an iPhone a sheet or a fish card opened while
+  the garage or the pond is held sideways still opens upright (letting the modal follow the window's shape was
+  tried and taken back: the card is sized from the width alone, so its close button left the screen, and a modal
+  that allows a turn the screen lock does not can crash on iOS; it needs a phone to get right).
