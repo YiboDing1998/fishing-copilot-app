@@ -45,7 +45,7 @@ wall and a pond. It talks to the Flask server in `LuyangG42/fishing-copilot-v2`;
 - 登录、退出登录、删除账户时清掉上一个账号的数据：内存里的 store 和手机上的缓存（`authStore` 调 `clearServerCache` 统一清理）。
 - 用户可见文案全部走 i18n（`en.json` 和 `zh.json` 一起改）。服务器返回的错误句子原样显示。
 - 不用 `console.*`（lint 报错）。
-- 崩溃上报（Sentry，`src/services/error-reports.ts`）只带错误本身和 App / 系统 / 机型信息：不设置用户，不带请求、输入内容、定位和操作轨迹。要多带一项数据，先改 `scrubReport` 和它的测试，并同步 App 内隐私政策。
+- 崩溃上报（Sentry，`src/services/error-reports.ts`）只带错误本身和 App / 系统 / 机型信息：不设置用户，不带请求、输入内容、定位和操作轨迹；不开 Sentry 原生端（`enableNative`）和性能追踪（不写 `tracesSampleRate`，写 0 也会打开）。发出去的字段由 `scrubReport` 里的允许清单决定：要多带一项数据，先改清单和它的测试，并同步 App 内隐私政策。
 
 ### 测试
 

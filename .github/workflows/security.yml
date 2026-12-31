@@ -14,9 +14,11 @@ on:
   workflow_dispatch:
 
 # The event is part of the group: the daily run and a push both have ref=main, and a merge must not cancel that day's run.
+# Only a pull request's older run is cancelled by a newer one, because the newer run scans the same commits again. A
+# push run scans just the commits of its own push, so on main each one runs to the end, one after the other.
 concurrency:
   group: security-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -33,8 +35,13 @@ jobs:
           persist-credentials: false
       - uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
         with:
-          # Only keys that TruffleHog checked and found live fail the run, so a made-up key in a test does not.
-          extra_args: --results=verified
+          # The action above is only a wrapper: the scanner itself is a container image, `latest` unless a version is
+          # given. Keep this the same release as the action, and change the two together.
+          version: 3.101.0
+          # A key fails the run when TruffleHog checked it and found it live, and also when the check itself failed
+          # (the service was down or gave no clear answer): that key may be live. A made-up key in a test is checked
+          # and turned down by its service, so it does not fail the run.
+          extra_args: --results=verified,unknown
 
   dependency-audit:
     name: Dependency audit (npm)

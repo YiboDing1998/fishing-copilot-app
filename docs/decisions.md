@@ -630,10 +630,10 @@ under `monitoring/`. How to switch each piece on: `docs/monitoring.md`.
 
 - **Discord**: a pull request opened or merged, and a failed CI or Security run, post to one channel through the
   repository secret `DISCORD_WEBHOOK_URL`. One reusable workflow (`notify-failure.yml`) writes the failure message.
-- **Security workflow**: TruffleHog for live keys and an audit of the packages the app ships, on every pull request
-  and daily. The audit goes through `scripts/audit-prod.mjs` because `npm audit` cannot accept a single advisory:
-  two domutils advisories (under react-native-svg, reached only by `SvgCss`, which the app does not use) have no fix
-  that fits and would have kept the check red from the first day.
+- **Security workflow**: TruffleHog for committed keys and an audit of the packages the app ships, on every pull
+  request and daily. The audit goes through `scripts/audit-prod.mjs` because `npm audit` cannot accept a single
+  advisory: two domutils advisories (under react-native-svg, reached only by `SvgCss`, which the app does not use)
+  have no fix that fits and would have kept the check red from the first day.
 - **Semgrep** is not added: its rule sets could not be downloaded where this was built, so the code was never seen
   to pass. Add it after a clean run.
 - **Crash reports** use `@sentry/react-native` (a native module; part of Expo Go for SDK 58, where it reports
@@ -641,6 +641,31 @@ under `monitoring/`. How to switch each piece on: `docs/monitoring.md`.
   system and device model, and nothing about the person: no account, request, typed text, location, screenshot or
   trail of actions, and a failed server call is not sent. The privacy policy in the app gained a sentence about it.
 - **No Sentry config plugin yet**: it uploads source maps during a native build and needs an auth token there. Add
-  it, and native crash reports with it, at the first EAS build.
-- **No error screen was added**: a render error nothing catches still closes the app as before. What is new is that
-  it gets reported. A retry screen (an `ErrorBoundary` in the root layout) is a feature of its own.
+  it at the first EAS build.
+
+### Changed on 2026-12-30, after the review of all app pull requests
+
+Four things the entry above got wrong or left open, found by reading the Sentry library (8.28.1) and React Native
+0.88 themselves:
+
+- **JavaScript errors only, in every build.** Sentry's native half is off (`enableNative: false`). It sends native
+  crash reports and session counts on its own, and the library leaves `beforeSend` out when it starts the native
+  side, so none of that would pass `scrubReport`. A crash in native code is therefore not reported. The price:
+  outside Expo Go a report has no system version or device model. Turning the native half on needs the same list
+  of allowed fields on the native side first.
+- **A list of allowed fields, not a list of removed ones.** `scrubReport` builds what is sent from named fields.
+  The earlier version deleted known fields, so a field a later Sentry version added would have gone out unseen.
+  The test runs the real library with only the network replaced and compares the report that leaves the phone.
+- **No `tracesSampleRate`, not even 0.** The library turns tracing on for any number there, and tracing puts
+  Sentry's headers on every request the app makes. The settings have no such key, `tracePropagationTargets` is
+  empty, and the test fails if tracing comes back.
+- **A screen that fails to draw is caught, reported and shows a retry screen.** The earlier entry said such an
+  error was already reported; it was not. React Native 0.88 hands it straight to its own exception manager, past
+  the global handler Sentry listens on. `Sentry.ErrorBoundary` now wraps the app in the root layout. This also
+  changes what the person sees with no Sentry address at all: "Something went wrong" and a retry button in place
+  of the app closing.
+
+Also changed then: crash reports start when `error-reports.ts` is first imported, and the root layout imports it
+before anything else, so an error while the other modules load (i18n reads storage as it loads) is reported. The
+secret scan also fails for a key it could not check, runs to the end for every push to `main`, and pins the
+scanner's image. An accepted advisory is accepted only under the chain of packages it was judged under.

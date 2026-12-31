@@ -1,3 +1,5 @@
+// First on purpose: importing this starts crash reports, so an error while the lines below load is reported too.
+import { ErrorBoundary } from '@/services/error-reports';
 import '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -14,13 +16,10 @@ import { useIsRestoring } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { useTranslation } from 'react-i18next';
 import { ErrorView } from '@/components/ui/state-views';
-import { startErrorReports } from '@/services/error-reports';
 import { persistOptions, queryClient } from '@/services/query';
 import { useAuthStore } from '@/stores/authStore';
 import { Fonts, ThemeProvider, useTheme } from '@/theme';
 
-// First, so an error while the app starts is reported too. Does nothing in a build without a Sentry address.
-startErrorReports();
 void SplashScreen.preventAutoHideAsync();
 // The app is upright; the pond and the garage let go of this lock while they are open (useFreeRotation).
 if (Platform.OS !== 'web') void ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP);
@@ -121,6 +120,19 @@ function RootStack() {
   );
 }
 
+/** In place of the whole app when a screen fails to draw. The boundary has reported the error by then. */
+function CrashScreen({ onRetry }: { onRetry: () => void }) {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  // The failure can come before the session check that normally takes the splash screen down.
+  useEffect(() => void SplashScreen.hideAsync(), []);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
+      <ErrorView message={t('common.error')} onRetry={onRetry} />
+    </View>
+  );
+}
+
 export default function RootLayout() {
   // The splash screen stays up until the app's own fonts are in; if they fail to load, the phone's font shows instead.
   const [fontsLoaded, fontsError] = useFonts({
@@ -136,7 +148,9 @@ export default function RootLayout() {
           <ThemeProvider>
             {/* Every icon is drawn with the same heavy line, to sit with the bold type. */}
             <LucideProvider strokeWidth={2.4}>
-              <RootStack />
+              <ErrorBoundary fallback={({ resetError }) => <CrashScreen onRetry={resetError} />}>
+                <RootStack />
+              </ErrorBoundary>
             </LucideProvider>
           </ThemeProvider>
         </KeyboardProvider>
