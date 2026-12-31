@@ -227,7 +227,7 @@ export function LogCatchScreen() {
     setSaving(true);
     setMsg('');
     try {
-      const item = editing ? await postsApi.update(editing.id, { ...draft(), count: editing.count }) : await postsApi.create(draft());
+      const item = editing ? await postsApi.update(editing.id, { ...draft(), count: editing.count ?? 1 }) : await postsApi.create(draft());
       void queryClient.invalidateQueries({ queryKey: ['posts'] });
       void queryClient.invalidateQueries({ queryKey: ['collection'] });
       router.replace({ pathname: '/post/[id]', params: { id: item.id } });

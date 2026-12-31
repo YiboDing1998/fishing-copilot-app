@@ -658,8 +658,8 @@ is what a later change must keep; the list of findings is in the PR.
 - **Profile photos leave the phone as a redrawn JPEG** (`profilePhoto`, `expo-image-manipulator`, part of Expo Go):
   at most 800 px (picture) or 2000 px (cover) on the longest side. The system picker hands over an iPhone's HEIC
   original untouched, with where it was taken inside and several MB large; `quality` does not change that. Catch
-  photos still go as picked, because the post's time and place are read from them on the phone and the server
-  strips them.
+  photos still go as picked (the post's time and place are read from them); whether the server strips the place
+  from a stored catch photo was not checked in this review and should be before release.
 - **The Nearby point is not cached.** It is a module variable in `src/services/queries.ts`; cached pages and their
   cursors hold no coordinates (cache `buster` 4 -> 5 throws the old ones away). After a restart the next page
   locates the phone again.

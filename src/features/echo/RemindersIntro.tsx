@@ -55,7 +55,7 @@ export function RemindersIntro({ visible, onDone }: { visible: boolean; onDone: 
   const finish = async (allow: boolean) => {
     prefs.set(INTRO_SEEN, '1');
     chooseLocation(allow);
-    if (allow &&(await Location.requestForegroundPermissionsAsync()).granted) await sendLocation().catch(() => undefined);
+    if (allow && (await Location.requestForegroundPermissionsAsync()).granted) await sendLocation().catch(() => undefined);
     await echoApi.setReminderPrefs({ onboarded: true }).catch(() => undefined);
     onDone();
   };
