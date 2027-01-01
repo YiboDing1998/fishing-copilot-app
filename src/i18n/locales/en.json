@@ -1194,7 +1194,7 @@
       "server": "Server version"
     },
     "legal": {
-      "updated": "Beta · updated December 25, 2026",
+      "updated": "Beta · updated December 27, 2026",
       "terms": {
         "title": "Terms of use",
         "sections": [
@@ -1245,7 +1245,7 @@
           },
           {
             "h": "Who else handles it",
-            "p": "For plans, chat and fish identification, your questions, the relevant memory and the photos you upload are sent to an AI model provider for processing. For weather and water conditions, a spot's coordinates are sent to weather and water data services. Beyond that, we give data to others only when the law requires it."
+            "p": "For plans, chat and fish identification, your questions, the relevant memory and the photos you upload are sent to an AI model provider for processing. For weather and water conditions, a spot's coordinates are sent to weather and water data services. If the app hits an error, a report with the error, the app version and the phone model is sent to an error-reporting service (Sentry); it does not include your account, your content or your location. Beyond that, we give data to others only when the law requires it."
           },
           {
             "h": "Kept on your phone",

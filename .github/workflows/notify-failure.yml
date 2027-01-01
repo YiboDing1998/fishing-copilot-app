@@ -1,0 +1,72 @@
+# Posts "<workflow> failed" to the team's Discord channel. Called as the last job of a workflow, so the message is
+# written in one place:
+#
+#   notify:
+#     needs: [job-a, job-b]
+#     if: ${{ !cancelled() && (contains(join(needs.*.result, ','), 'failure') || contains(join(needs.*.result, ','), 'cancelled')) }}
+#     uses: ./.github/workflows/notify-failure.yml
+#     with:
+#       name: App CI
+#       needs: ${{ toJSON(needs) }}
+#     secrets:
+#       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+#
+# !cancelled(): a run replaced by a newer push is not news; a job that was cancelled on its own (a timeout) still is.
+
+name: Notify failure
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: What failed, as it should read in the message ("App CI").
+        required: true
+        type: string
+      needs:
+        description: toJSON(needs) of the calling job.
+        required: true
+        type: string
+    secrets:
+      DISCORD_WEBHOOK_URL:
+        required: false
+
+permissions: {}
+
+jobs:
+  discord:
+    name: Notify Discord
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Send Discord notification
+        # A pull request from a fork gets no secrets: skip instead of failing.
+        if: ${{ env.DISCORD_WEBHOOK_URL != '' }}
+        env:
+          WORKFLOW_NAME: ${{ inputs.name }}
+          NEEDS_JSON: ${{ inputs.needs }}
+        run: |
+          node <<'NODE' > payload.json
+          const failed = Object.entries(JSON.parse(process.env.NEEDS_JSON))
+            .filter(([, job]) => ['failure', 'cancelled'].includes(job.result))
+            .map(([name, job]) => `${name}: ${job.result}`);
+          const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_HEAD_REF, GITHUB_REF_NAME, GITHUB_SHA, GITHUB_ACTOR } = process.env;
+          const payload = {
+            username: 'GitHub Actions',
+            // A branch name is written by whoever pushed it: it must not be able to ping anyone.
+            allowed_mentions: { parse: [] },
+            content: [
+              `:rotating_light: **${process.env.WORKFLOW_NAME} ${failed.some((job) => job.endsWith('cancelled')) ? 'cancelled' : 'failed'}**`,
+              `**Repository:** ${GITHUB_REPOSITORY}`,
+              `**Ref:** ${GITHUB_HEAD_REF || GITHUB_REF_NAME}`,
+              `**Commit:** ${GITHUB_SHA.slice(0, 7)}`,
+              `**Actor:** ${GITHUB_ACTOR}`,
+              `**Jobs:** ${failed.join(', ')}`,
+              `**Run:** ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`,
+            ].join('\n'),
+          };
+          process.stdout.write(JSON.stringify(payload));
+          NODE
+
+          curl --fail-with-body -sS -H 'Content-Type: application/json' -d @payload.json "$DISCORD_WEBHOOK_URL"

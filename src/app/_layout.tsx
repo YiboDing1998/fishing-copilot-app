@@ -1,3 +1,5 @@
+// First on purpose: importing this starts crash reports, so an error while the lines below load is reported too.
+import { ErrorBoundary } from '@/services/error-reports';
 import '@/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -124,6 +126,19 @@ function RootStack({ fontsReady }: { fontsReady: boolean }) {
   );
 }
 
+/** In place of the whole app when a screen fails to draw. The boundary has reported the error by then. */
+function CrashScreen({ onRetry }: { onRetry: () => void }) {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  // The failure can come before the session check that normally takes the splash screen down.
+  useEffect(() => void SplashScreen.hideAsync(), []);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background, justifyContent: 'center' }}>
+      <ErrorView message={t('common.error')} onRetry={onRetry} />
+    </View>
+  );
+}
+
 export default function RootLayout() {
   // The fonts load beside the cache restore and the session check, not before them (three files of 1.3 MB each: a
   // download in a browser). Only the first screen waits for them.
@@ -139,7 +154,9 @@ export default function RootLayout() {
           <ThemeProvider>
             {/* Every icon is drawn with the same heavy line, to sit with the bold type. */}
             <LucideProvider strokeWidth={2.4}>
-              <RootStack fontsReady={fontsLoaded || !!fontsError} />
+              <ErrorBoundary fallback={({ resetError }) => <CrashScreen onRetry={resetError} />}>
+                <RootStack fontsReady={fontsLoaded || !!fontsError} />
+              </ErrorBoundary>
             </LucideProvider>
           </ThemeProvider>
         </KeyboardProvider>

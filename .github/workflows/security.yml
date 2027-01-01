@@ -1,0 +1,67 @@
+# Security checks: secrets committed by mistake, and known advisories in the packages the app ships.
+# Both block a pull request. The daily run catches an advisory published after the code was merged.
+# No paths-ignore here, unlike ci.yml: a key can be pasted into a Markdown file too.
+
+name: Security
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # 14:00 UTC, early morning on the US west coast. A schedule only runs from the default branch.
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+
+# The event is part of the group: the daily run and a push both have ref=main, and a merge must not cancel that day's run.
+# Only a pull request's older run is cancelled by a newer one, because the newer run scans the same commits again. A
+# push run scans just the commits of its own push, so on main each one runs to the end, one after the other.
+concurrency:
+  group: security-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Secret scan (TruffleHog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the scan reads the commits of the pull request or push, not only the last one
+          persist-credentials: false
+      - uses: trufflesecurity/trufflehog@3dc82c45120c916f3c5bbc5d56f4a75bbb70cb47 # v3.101.0
+        with:
+          # The action above is only a wrapper: the scanner itself is a container image, `latest` unless a version is
+          # given. Keep this the same release as the action, and change the two together.
+          version: 3.101.0
+          # A key fails the run when TruffleHog checked it and found it live, and also when the check itself failed
+          # (the service was down or gave no clear answer): that key may be live. A made-up key in a test is checked
+          # and turned down by its service, so it does not fail the run.
+          extra_args: --results=verified,unknown
+
+  dependency-audit:
+    name: Dependency audit (npm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/audit-prod.mjs
+
+  notify:
+    needs: [secret-scan, dependency-audit]
+    if: ${{ !cancelled() && (contains(join(needs.*.result, ','), 'failure') || contains(join(needs.*.result, ','), 'cancelled')) }}
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      name: App Security
+      needs: ${{ toJSON(needs) }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

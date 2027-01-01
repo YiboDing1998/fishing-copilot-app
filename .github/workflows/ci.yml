@@ -29,3 +29,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ci
+
+  notify:
+    needs: [check]
+    if: ${{ !cancelled() && (contains(join(needs.*.result, ','), 'failure') || contains(join(needs.*.result, ','), 'cancelled')) }}
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      name: App CI
+      needs: ${{ toJSON(needs) }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}

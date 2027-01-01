@@ -1,0 +1,65 @@
+# Tells the team's Discord channel when a pull request is opened and when it is merged.
+# A pull request closed without merging is not announced.
+
+name: PR Notify
+
+on:
+  pull_request:
+    types: [opened, closed]
+
+permissions: {}
+
+jobs:
+  notify:
+    name: Notify Discord
+    runs-on: ubuntu-latest
+    if: ${{ github.event.action == 'opened' || github.event.pull_request.merged == true }}
+    timeout-minutes: 5
+    env:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+    steps:
+      - name: Send Discord notification
+        # A pull request from a fork gets no secrets: skip instead of failing.
+        if: ${{ env.DISCORD_WEBHOOK_URL != '' }}
+        # The title and branch names are written by the author. They reach the script as environment values, never as
+        # part of its text, so they cannot run as shell or JavaScript.
+        env:
+          PR_ACTION: ${{ github.event.action }}
+          PR_MERGED: ${{ github.event.pull_request.merged }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_CREATED_AT: ${{ github.event.pull_request.created_at }}
+          PR_MERGED_AT: ${{ github.event.pull_request.merged_at }}
+        run: |
+          node <<'NODE' > payload.json
+          const pr = process.env;
+          const merged = pr.PR_ACTION === 'closed' && pr.PR_MERGED === 'true';
+          const payload = {
+            username: 'GitHub Actions',
+            allowed_mentions: { parse: [] },
+            embeds: [
+              {
+                author: { name: merged ? '✅ Pull request merged' : '🆕 Pull request opened' },
+                title: `#${pr.PR_NUMBER} ${pr.PR_TITLE}`.slice(0, 256),
+                url: pr.PR_URL,
+                // GitHub's own colors: merged is purple, open is green.
+                color: merged ? 0x8250df : 0x1a7f37,
+                fields: [
+                  { name: 'Repository', value: pr.GITHUB_REPOSITORY, inline: true },
+                  { name: merged ? 'Merged by' : 'Author', value: merged ? pr.PR_MERGED_BY : pr.PR_AUTHOR, inline: true },
+                  { name: 'Branch', value: `\`${pr.PR_BASE}\` ← \`${pr.PR_HEAD}\``, inline: false },
+                ],
+                timestamp: merged ? pr.PR_MERGED_AT : pr.PR_CREATED_AT,
+                footer: { text: 'GitHub Actions' },
+              },
+            ],
+          };
+          process.stdout.write(JSON.stringify(payload));
+          NODE
+
+          curl --fail-with-body -sS -H 'Content-Type: application/json' -d @payload.json "$DISCORD_WEBHOOK_URL"
