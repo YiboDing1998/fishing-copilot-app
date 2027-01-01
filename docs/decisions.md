@@ -696,7 +696,9 @@ Jimmy asked why the Echo.AI server had no channels like Circle's. Notices no lon
   there in Discord; its address did not change, so the secret `DISCORD_WEBHOOK_URL` was left alone.
 - `#alertmanager` and `#uptime`: the server's alerts, one webhook each. The split is made in the server
   repository (`monitoring/alertmanager/alertmanager.yml`): what the check from outside finds goes to `#uptime`.
-- `#sentry`: empty. Sentry's Discord integration needs a paid plan; on the free plan new errors arrive by email.
+- `#sentry`: Sentry's own Discord integration posts there, for the app's project and the server's. Jimmy chose
+  to connect it during the Sentry organization's 14-day trial (ends 2027-01-15). The integration is a paid-plan
+  feature, so it may stop after that date; email notices stay either way.
 
 ## Decision (2026-12-31): fixes from the review of PRs 1 to 8
 
