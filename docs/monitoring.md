@@ -12,9 +12,14 @@ What tells the team that something is wrong with the app, and how each piece is 
 
 ## Discord
 
-All notices go to one channel through one webhook, kept in the repository secret `DISCORD_WEBHOOK_URL`
-(Settings > Secrets and variables > Actions). The webhook is the one named "GitHub Actions" in the Echo.AI server
-(channel settings > Integrations > Webhooks).
+This repository's notices go to the channel `#github-action` of the Echo.AI server through one webhook, kept in the
+repository secret `DISCORD_WEBHOOK_URL` (Settings > Secrets and variables > Actions). The webhook is the one named
+"GitHub Actions" (channel settings > Integrations > Webhooks). A webhook posts to the channel it is set to in
+Discord, so moving it to another channel changes nothing here: the address stays the same.
+
+The server's alerts use two more channels and a webhook of their own in each: `#alertmanager` (the server and the
+monitoring stack) and `#uptime` (what the check from outside finds). `#sentry` is kept for Sentry's notices and is
+empty for now, see below.
 
 - The address is a password for posting to the channel. It belongs in the secret and nowhere else: not in a file, a
   commit, an issue or a chat. If it leaks, delete the webhook in Discord, make a new one and replace the secret.
@@ -67,8 +72,10 @@ Keys (DSN). It is not a secret, since every copy of the app contains it, but it 
 - No performance tracing, and no `tracesSampleRate` in the settings, not even 0: any number there turns tracing
   on, and tracing adds Sentry's headers to every request the app makes, the map and weather services included.
 - In the Sentry project, also turn on Security & Privacy > "Prevent Storing of IP Addresses".
-- To get notices in Discord, connect Sentry's own Discord integration to the same server (Sentry > Settings >
-  Integrations > Discord) and add an alert rule for new issues.
+- Sentry tells you about a new error by email. Notices in Discord need Sentry's own Discord integration, which the
+  free Developer plan does not have (email only; integrations start with the Team plan, sentry.io/pricing, January
+  2027). On a paid plan: Sentry > Settings > Integrations > Discord, then an alert rule for new issues that posts
+  to `#sentry`.
 
 Left for the first store build:
 
