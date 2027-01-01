@@ -9,7 +9,7 @@ What tells the team that something is wrong with the app, and how each piece is 
 | CI failed (typecheck, lint, tests) | Discord | `notify` job in `.github/workflows/ci.yml` |
 | A key was committed, or a shipped package has a high or critical advisory | Discord, and the check on the pull request is red | `.github/workflows/security.yml` |
 | The app hit a JavaScript error on someone's phone | Sentry | `src/services/error-reports.ts` |
-| The test server cannot be reached at all, machine or network included | Discord | `.github/workflows/server-check.yml` |
+| The test server cannot be reached at all, machine or network included | Sentry | an uptime monitor in Sentry, see below |
 
 ## Discord
 
@@ -53,21 +53,19 @@ the pull request checks and notices work, but the daily run does not start until
 
 ## Server check from outside
 
-`server-check.yml` asks the test server's `/api/health` from GitHub every 15 minutes. The server's own alerts leave
-from the server, so they are silent when the whole machine is off or has no network; this check is for that case.
-It posts to `#github-action` once when the server goes away and once when it answers again.
+Sentry asks the test server's `/api/health` every 5 minutes, from several places in the world. The server's own alerts
+leave from the server, so they are silent when the whole machine is off or has no network; this check is for that
+case. Three failed checks in a row open the issue "Downtime detected" in the project `fish-server`, and one good check
+closes it. The project's alert tells people the same way as for errors: by email and in `#sentry`.
 
-- The address is the repository secret `SERVER_HEALTH_URL` (the full address, ending in `/api/health`). It is a secret
-  because this repository and its run logs are public. Without it every run is red: a check that quietly checks
-  nothing would be worse than none. When the server moves, change the secret.
-- One run tries eight times over 2 to 4 minutes, so a deploy is not news. With GitHub's own delays (a scheduled run
-  can start late, and can be dropped when GitHub is busy), expect the message 15 to 40 minutes after the outage.
-- When only the backend stops, `#alertmanager` says so within about 3 minutes and this check repeats it later. When
-  this check speaks and `#alertmanager` is silent, the machine or its network is down.
+- Every outage opens the same issue again. That is why the alert of `fish-server` also has the trigger "A resolved
+  issue regresses": with Sentry's default triggers the second outage sent no message (tried on 2027-01-01).
+- It is set up in Sentry and not in this repository: Monitors > Uptime. When the server moves, change the address
+  there. Every Sentry plan includes one uptime monitor.
+- When only the backend stops, `#alertmanager` says so within about 3 minutes and Sentry repeats it after 10 to 15.
+  When Sentry speaks and `#alertmanager` is silent, the machine or its network is down.
 - **Not covered**: Prometheus or Alertmanager dying while the backend is fine. Nothing says so then. The heartbeat
-  described in the server repository (`monitoring/README.md`, healthchecks.io) closes that gap and needs an account.
-- GitHub switches schedules off in a public repository after 60 days without activity. Actions > Server check shows
-  a button to switch it on again.
+  described in the server repository (`monitoring/README.md`) closes that gap.
 
 ## Crash reports (Sentry)
 

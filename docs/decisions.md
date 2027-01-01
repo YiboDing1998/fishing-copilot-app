@@ -700,14 +700,16 @@ Jimmy asked why the Echo.AI server had no channels like Circle's. Notices no lon
   to connect it during the Sentry organization's 14-day trial (ends 2027-01-15). The integration is a paid-plan
   feature, so it may stop after that date; email notices stay either way.
 
-### Added on 2027-01-01: a check of the server from outside, run by GitHub
+### Added on 2027-01-01: a check of the server from outside, run by Sentry
 
 The server cannot report its own power or network failure. The server repository's answer is a heartbeat to
-healthchecks.io, which needs one more account. GitHub asks the server instead and needs none
-(`server-check.yml`, every 15 minutes, free because this repository is public). It is slower than the heartbeat and
-does not notice the alerting itself dying. Add the heartbeat when the server carries real users.
+healthchecks.io, which needs one more account. An uptime monitor in the Sentry organization we already have needs
+none and is part of every plan. It does not notice the alerting itself dying; add the heartbeat when the server
+carries real users.
 
-It lives here because Actions does not run in the server repository at the moment. Move it there when it does.
+A scheduled GitHub workflow was tried first (#11) and removed the same day: it was set to every 15 minutes, and in
+the first 9 hours GitHub started it once. GitHub's documentation says that scheduled runs can be late or dropped. Do
+not use a schedule here for anything that has to be on time; the daily security run is fine with being late.
 
 ## Decision (2026-12-31): fixes from the review of PRs 1 to 8
 
