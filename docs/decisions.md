@@ -688,6 +688,18 @@ before anything else, so an error while the other modules load (i18n reads stora
 secret scan also fails for a key it could not check, runs to the end for every push to `main`, and pins the
 scanner's image. An accepted advisory is accepted only under the chain of packages it was judged under.
 
+### Changed on 2027-01-01: one Discord channel per kind of notice
+
+Jimmy asked why the Echo.AI server had no channels like Circle's. Notices no longer share `#常规`:
+
+- `#github-action`: this repository's pull request and failure notices. The "GitHub Actions" webhook was moved
+  there in Discord; its address did not change, so the secret `DISCORD_WEBHOOK_URL` was left alone.
+- `#alertmanager` and `#uptime`: the server's alerts, one webhook each. The split is made in the server
+  repository (`monitoring/alertmanager/alertmanager.yml`): what the check from outside finds goes to `#uptime`.
+- `#sentry`: Sentry's own Discord integration posts there, for the app's project and the server's. Jimmy chose
+  to connect it during the Sentry organization's 14-day trial (ends 2027-01-15). The integration is a paid-plan
+  feature, so it may stop after that date; email notices stay either way.
+
 ## Decision (2026-12-31): fixes from the review of PRs 1 to 8
 
 Jimmy asked for a review of every PR (2026-12-30) and then for every finding worth fixing to be fixed. What follows
