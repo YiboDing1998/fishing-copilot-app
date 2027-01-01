@@ -1,0 +1,87 @@
+# Asks the test server from outside whether it is alive, and says so in Discord when it is not.
+#
+# The server's own alerts (fishing-copilot-v2, monitoring/) leave from the server itself, so they stay silent when the
+# whole machine is off or cut off from the network. This check runs at GitHub and still speaks up then.
+# It does not notice the alerting on the server dying while the backend is fine: see docs/monitoring.md.
+
+name: Server check
+
+on:
+  schedule:
+    # Every 15 minutes, away from the full hour, when GitHub's schedules are most often late.
+    # A schedule only runs from the default branch.
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+# One at a time: two runs side by side would both announce the same change.
+concurrency:
+  group: server-check
+
+permissions: {}
+
+jobs:
+  check:
+    name: Ask the server from outside
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # One message when the server goes away and one when it is back, not one every 15 minutes: what was last
+      # announced is kept in the Actions cache. If that is ever lost, an outage is announced once more.
+      - name: Read what was last announced
+        uses: actions/cache/restore@v6
+        with:
+          path: server-check-state
+          key: server-check-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: server-check-
+
+      - name: Ask the server
+        id: ask
+        env:
+          # The full address of /api/health. A secret because this repository and its logs are public.
+          SERVER_HEALTH_URL: ${{ secrets.SERVER_HEALTH_URL }}
+        run: |
+          if [ -z "$SERVER_HEALTH_URL" ]; then
+            echo "::error::The repository secret SERVER_HEALTH_URL is not set, so nothing was checked."
+            exit 1
+          fi
+
+          # 2 to 4 minutes of tries, so that a deploy or a short hiccup is not news. curl stays quiet on purpose:
+          # its error text names the server's IP address, which GitHub would not mask.
+          now=down
+          for try in 1 2 3 4 5 6 7 8; do
+            if curl -fs --max-time 10 "$SERVER_HEALTH_URL" 2>/dev/null | jq -e '.ok == true' >/dev/null 2>&1; then
+              now=up
+              break
+            fi
+            echo "Try $try: no healthy answer."
+            [ "$try" = 8 ] || sleep 20
+          done
+
+          before=$(cat server-check-state 2>/dev/null || echo up)
+          echo "Before: $before. Now: $now."
+          if [ "$now" != "$before" ]; then
+            echo "$now" > server-check-state
+            echo "changed=$now" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tell Discord
+        if: ${{ steps.ask.outputs.changed }}
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          NOW: ${{ steps.ask.outputs.changed }}
+        run: |
+          if [ "$NOW" = down ]; then
+            text=$'🔴 **The test server cannot be reached from outside**\nNo healthy answer to eight tries over a few minutes. If #alertmanager is silent too, the whole machine is off or has no network: look at it in the cloud console.'
+          else
+            text='✅ **The test server answers again**'
+          fi
+          jq -n --arg content "$text" '{username: "Server check", allowed_mentions: {parse: []}, content: $content}' \
+            | curl --fail-with-body -sS -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK_URL"
+
+      # Only after Discord took the message: if it did not, this run is red and the next one tries again.
+      - name: Remember what was announced
+        if: ${{ steps.ask.outputs.changed }}
+        uses: actions/cache/save@v6
+        with:
+          path: server-check-state
+          key: server-check-${{ github.run_id }}-${{ github.run_attempt }}

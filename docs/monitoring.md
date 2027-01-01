@@ -9,6 +9,7 @@ What tells the team that something is wrong with the app, and how each piece is 
 | CI failed (typecheck, lint, tests) | Discord | `notify` job in `.github/workflows/ci.yml` |
 | A key was committed, or a shipped package has a high or critical advisory | Discord, and the check on the pull request is red | `.github/workflows/security.yml` |
 | The app hit a JavaScript error on someone's phone | Sentry | `src/services/error-reports.ts` |
+| The test server cannot be reached at all, machine or network included | Discord | `.github/workflows/server-check.yml` |
 
 ## Discord
 
@@ -49,6 +50,24 @@ seen whether the code passes. Add `semgrep.yml` once a run on this code is clean
 
 A schedule and a push trigger only run from the default branch. While day-to-day work merges into another branch,
 the pull request checks and notices work, but the daily run does not start until these files are on `main`.
+
+## Server check from outside
+
+`server-check.yml` asks the test server's `/api/health` from GitHub every 15 minutes. The server's own alerts leave
+from the server, so they are silent when the whole machine is off or has no network; this check is for that case.
+It posts to `#github-action` once when the server goes away and once when it answers again.
+
+- The address is the repository secret `SERVER_HEALTH_URL` (the full address, ending in `/api/health`). It is a secret
+  because this repository and its run logs are public. Without it every run is red: a check that quietly checks
+  nothing would be worse than none. When the server moves, change the secret.
+- One run tries eight times over 2 to 4 minutes, so a deploy is not news. With GitHub's own delays (a scheduled run
+  can start late, and can be dropped when GitHub is busy), expect the message 15 to 40 minutes after the outage.
+- When only the backend stops, `#alertmanager` says so within about 3 minutes and this check repeats it later. When
+  this check speaks and `#alertmanager` is silent, the machine or its network is down.
+- **Not covered**: Prometheus or Alertmanager dying while the backend is fine. Nothing says so then. The heartbeat
+  described in the server repository (`monitoring/README.md`, healthchecks.io) closes that gap and needs an account.
+- GitHub switches schedules off in a public repository after 60 days without activity. Actions > Server check shows
+  a button to switch it on again.
 
 ## Crash reports (Sentry)
 
