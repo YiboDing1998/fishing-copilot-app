@@ -9,12 +9,18 @@ What tells the team that something is wrong with the app, and how each piece is 
 | CI failed (typecheck, lint, tests) | Discord | `notify` job in `.github/workflows/ci.yml` |
 | A key was committed, or a shipped package has a high or critical advisory | Discord, and the check on the pull request is red | `.github/workflows/security.yml` |
 | The app hit a JavaScript error on someone's phone | Sentry | `src/services/error-reports.ts` |
+| The test server cannot be reached at all, machine or network included | Discord | `.github/workflows/server-check.yml` |
 
 ## Discord
 
-All notices go to one channel through one webhook, kept in the repository secret `DISCORD_WEBHOOK_URL`
-(Settings > Secrets and variables > Actions). The webhook is the one named "GitHub Actions" in the Echo.AI server
-(channel settings > Integrations > Webhooks).
+This repository's notices go to the channel `#github-action` of the Echo.AI server through one webhook, kept in the
+repository secret `DISCORD_WEBHOOK_URL` (Settings > Secrets and variables > Actions). The webhook is the one named
+"GitHub Actions" (channel settings > Integrations > Webhooks). A webhook posts to the channel it is set to in
+Discord, so moving it to another channel changes nothing here: the address stays the same.
+
+The server's alerts use two more channels and a webhook of their own in each: `#alertmanager` (the server and the
+monitoring stack) and `#uptime` (what the check from outside finds). `#sentry` gets Sentry's notices through
+Sentry's own Discord integration, see below.
 
 - The address is a password for posting to the channel. It belongs in the secret and nowhere else: not in a file, a
   commit, an issue or a chat. If it leaks, delete the webhook in Discord, make a new one and replace the secret.
@@ -45,6 +51,24 @@ seen whether the code passes. Add `semgrep.yml` once a run on this code is clean
 A schedule and a push trigger only run from the default branch. While day-to-day work merges into another branch,
 the pull request checks and notices work, but the daily run does not start until these files are on `main`.
 
+## Server check from outside
+
+`server-check.yml` asks the test server's `/api/health` from GitHub every 15 minutes. The server's own alerts leave
+from the server, so they are silent when the whole machine is off or has no network; this check is for that case.
+It posts to `#github-action` once when the server goes away and once when it answers again.
+
+- The address is the repository secret `SERVER_HEALTH_URL` (the full address, ending in `/api/health`). It is a secret
+  because this repository and its run logs are public. Without it every run is red: a check that quietly checks
+  nothing would be worse than none. When the server moves, change the secret.
+- One run tries eight times over 2 to 4 minutes, so a deploy is not news. With GitHub's own delays (a scheduled run
+  can start late, and can be dropped when GitHub is busy), expect the message 15 to 40 minutes after the outage.
+- When only the backend stops, `#alertmanager` says so within about 3 minutes and this check repeats it later. When
+  this check speaks and `#alertmanager` is silent, the machine or its network is down.
+- **Not covered**: Prometheus or Alertmanager dying while the backend is fine. Nothing says so then. The heartbeat
+  described in the server repository (`monitoring/README.md`, healthchecks.io) closes that gap and needs an account.
+- GitHub switches schedules off in a public repository after 60 days without activity. Actions > Server check shows
+  a button to switch it on again.
+
 ## Crash reports (Sentry)
 
 Off by default. A build sends reports only when it was made with `EXPO_PUBLIC_SENTRY_DSN` set (see `.env.example`;
@@ -67,8 +91,13 @@ Keys (DSN). It is not a secret, since every copy of the app contains it, but it 
 - No performance tracing, and no `tracesSampleRate` in the settings, not even 0: any number there turns tracing
   on, and tracing adds Sentry's headers to every request the app makes, the map and weather services included.
 - In the Sentry project, also turn on Security & Privacy > "Prevent Storing of IP Addresses".
-- To get notices in Discord, connect Sentry's own Discord integration to the same server (Sentry > Settings >
-  Integrations > Discord) and add an alert rule for new issues.
+- Sentry tells you about a new error by email and in `#sentry`. The Discord half is Sentry's own integration
+  (Sentry > Settings > Integrations > Discord), added as an action to the alert "Send a notification for high
+  priority issues" of the project `fish-app`. It was connected on 2027-01-01, during the 14-day trial of the
+  Sentry organization, which ends on 2027-01-15. The integration belongs to the Team plan and up
+  (sentry.io/pricing, January 2027), and Sentry does not say whether an alert set up in a trial keeps posting on
+  the free Developer plan. If `#sentry` goes quiet after that date, email still works; the ways back are a paid
+  plan, or a small relay behind the project's "Webhooks (Legacy)".
 
 Left for the first store build:
 
